@@ -22,6 +22,10 @@
   function clear() { app.innerHTML = ''; window.scrollTo(0, 0); }
   function label(list, id) { return (list.find(x => x.id === id) || {}).label || id; }
   function save() { LifeSim.saveGame(G.s); }
+  // 기록이 화면을 넘치면 맨 아래(최근 줄 + 버튼)까지 내린다. 아래 버튼 영역이 최근 줄을 가리지 않게 한다.
+  function scrollToBottom() {
+    requestAnimationFrame(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }));
+  }
   function makeRng(s) { return LifeSim.createRng((s.seed * 31 + s.age * 7919 + s.history.length) >>> 0); }
 
   // ── 타이틀 ──
@@ -137,7 +141,7 @@
   function addLog(text, isNew = true, isEvent = false) {
     const line = el('div', `log-line${isEvent || text.startsWith('⚡') ? ' event' : ''}${isNew ? ' new' : ''}`, text);
     log.append(line);
-    if (isNew) line.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    if (isNew) scrollToBottom();
   }
 
   function showIdleDock() {
@@ -152,6 +156,7 @@
       const change = button(`지금 계획: ${plan ? plan.emoji + ' ' + plan.label : '-'} · 바꾸기 (멘탈 -5)`, 'choice small', () => showPlanPicker(true));
       dock.append(change);
     }
+    scrollToBottom();
   }
 
   // 한 해 진행. auto 면 멈출 일이 생길 때까지 계속 진행한다.
@@ -210,6 +215,7 @@
     card.append(list);
     if (isChange) card.append(button('취소', 'btn ghost', showIdleDock));
     dock.append(card);
+    scrollToBottom();
   }
 
   // ── 이벤트 ──
@@ -234,7 +240,7 @@
     }
     card.append(list);
     dock.append(card);
-    card.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    scrollToBottom();
   }
 
   function choose(ev, index) {
@@ -252,6 +258,7 @@
     }));
     card.lastChild.style.marginTop = '12px';
     dock.append(card);
+    scrollToBottom();
   }
 
   // 기획서 6-2 형식의 판정 카드
