@@ -1,0 +1,121 @@
+// 한 해 진행: 시기 전환, 계획 성장, 노화, 사망, 이벤트
+(function (root) {
+  const LifeSim = root.LifeSim;
+
+  LifeSim.PERIODS = [
+    { id: 'childhood', label: '유년기', from: 0, to: 7, hasPlan: false, targetStops: 2 },
+    { id: 'elementary', label: '초등학생', from: 8, to: 13, hasPlan: true, targetStops: 3 },
+    { id: 'middle', label: '중학생', from: 14, to: 16, hasPlan: true, targetStops: 3 },
+    { id: 'high', label: '고등학생', from: 17, to: 19, hasPlan: true, targetStops: 3 },
+    { id: 'youth', label: '청년', from: 20, to: 29, hasPlan: true, targetStops: 3 },
+    { id: 'thirties', label: '30대', from: 30, to: 39, hasPlan: true, targetStops: 3 },
+    { id: 'midlife', label: '중년', from: 40, to: 59, hasPlan: true, targetStops: 3 },
+    { id: 'senior', label: '노년', from: 60, to: 999, hasPlan: true, targetStops: 3 }
+  ];
+  const MAX_STOPS = 4;
+  const MAX_AGE = 100;
+
+  LifeSim.periodOf = function (age) {
+    return LifeSim.PERIODS.find(p => age >= p.from && age <= p.to);
+  };
+
+  LifeSim.newGame = function (seed, data) {
+    const birth = LifeSim.rollBirth(LifeSim.createRng(seed), data);
+    return LifeSim.createCharacter(birth, seed, data);
+  };
+
+  // 40세 이후 사망 확률 (게임 밸런스 함수, 통계 아님). 70~90세에 대부분 사망하도록 맞춤.
+  LifeSim.deathChance = function (age, health) {
+    const healthFactor = 1.5 - health / 100;   // 체력 0 → 1.5배, 100 → 0.5배
+    return Math.min(1, 0.0012 * Math.exp(0.088 * (age - 40)) * healthFactor);
+  };
+
+  // 지금 살고 있는 나이의 사망 확률. 20세 미만은 공식 통계만 쓰고 게임 스탯과 무관하다.
+  function mortality(state, data) {
+    const age = state.age;
+    const m = data.stats.childMortality;
+    const pick = (group) => (m.byWealth && group[state.birth.wealth] != null) ? group[state.birth.wealth] : group.all;
+    if (age === 0) return pick(m.infant);
+    if (age <= 9) return pick(m.child);
+    if (age <= 19) return pick(m.teen);
+    if (age < 40) return 0;
+    return LifeSim.deathChance(age, state.stats.health);
+  }
+
+  function childhoodGrowth(s, data) {
+    const parent = data.birth.parents.find(p => p.id === s.birth.parent);
+    const parts = LifeSim.applyEffects(s, parent ? parent.childGrowth : {}, data);
+    return parts.length ? `${parent.label} 곁에서 자랐다. ${parts.join(', ')}` : '무럭무럭 자랐다.';
+  }
+
+  function agingLine(s, data) {
+    const loss = s.age >= 50 ? 2 : s.age >= 30 ? 1 : 0;
+    if (!loss) return '';
+    return LifeSim.applyEffects(s, { health: -loss }, data).join(', ');
+  }
+
+  // 남은 해와 이미 멈춘 횟수로 이번 해 이벤트 확률을 정한다
+  function eventChance(s, period) {
+    if (s.stopsThisPeriod >= MAX_STOPS) return 0;
+    const want = period.targetStops - s.stopsThisPeriod;
+    if (want <= 0) return 0.1;                  // 목표를 채운 뒤에도 가끔은 일이 생긴다
+    const remaining = Math.max(1, Math.min(period.to, 80) - s.age + 1);
+    return Math.min(1, want / remaining);
+  }
+
+  LifeSim.advanceYear = function (state, data, rng) {
+    let s = LifeSim.clone(state);
+    const out = { state: s, line: null, event: null, needPlan: false, died: false };
+    if (!s.alive) return out;
+
+    // 1) 사망 판정: 지금 나이의 한 해를 넘기지 못했는지 (계획을 고르는 중이면 이미 넘긴 해)
+    if (!s.awaitingPlan) {
+      if (s.age >= MAX_AGE || rng.next() < mortality(s, data)) {
+        s.alive = false;
+        out.died = true;
+        return out;
+      }
+      // 2) 나이 +1, 새 시기 시작이면 계획을 먼저 고르게 한다
+      s.age += 1;
+      const period = LifeSim.periodOf(s.age);
+      if (period.id !== s.periodId) {
+        s.periodId = period.id;
+        s.stopsThisPeriod = 0;
+        if (period.hasPlan) {
+          s.awaitingPlan = true;
+          s.plan = null;
+          s.record.lockedPlanCount += LifeSim.getPlans(s, data).filter(p => p.locked).length;
+          out.needPlan = true;
+          return out;
+        }
+      }
+    }
+    s.awaitingPlan = false;
+    const period = LifeSim.periodOf(s.age);
+
+    // 3) 한 해 성장
+    let line;
+    if (period.hasPlan && s.plan) {
+      const g = LifeSim.applyPlanGrowth(s, data, rng);
+      s = g.state;
+      line = g.line;
+    } else {
+      line = childhoodGrowth(s, data);
+    }
+    const aging = agingLine(s, data);
+    if (aging) line = `${line} ${aging}`;
+    out.line = `${s.age}세 ▸ ${line}`;
+    s.history.push({ age: s.age, text: out.line });
+
+    // 4) 이벤트
+    if (rng.next() < eventChance(s, period)) {
+      const ev = LifeSim.pickEvent(s, data, rng);
+      if (ev) {
+        s.stopsThisPeriod += 1;
+        out.event = ev;
+      }
+    }
+    out.state = s;
+    return out;
+  };
+})(window);
