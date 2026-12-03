@@ -1,0 +1,118 @@
+// 시기별 계획. 성장치·비용은 게임 밸런스 값.
+// 성인기 계획의 돈 수입은 2차 계획(회사 생활·연봉)이 들어오기 전까지 쓰는 임시 값이다.
+(function (P) {
+  const add = (plan) => P.push(plan);
+
+  // ── 초등 (8~13) ──
+  add({ id: 'el_academy', periods: ['elementary'], label: '동네 학원', emoji: '📚',
+    growth: { study: 3 }, cost: 200, lockedIf: { wealth: ['poor'] }, lockedReason: '학원비를 낼 형편이 아니었다',
+    yearText: ['학원 차량 시간에 맞춰 하루가 돌아갔다.', '받아쓰기 점수가 조금 올랐다.'] });
+  add({ id: 'el_library', periods: ['elementary'], label: '도서관 다니기', emoji: '📖',
+    growth: { study: 2, sense: 1 }, cost: 0, talentHint: { talent: 'language', chance: 0.2, text: '사서 선생님이 "책을 정말 빨리 읽는구나" 하고 놀랐다.' },
+    yearText: ['방과 후엔 늘 도서관 창가 자리에 앉았다.', '읽은 책 목록이 공책 한 권을 채웠다.'] });
+  add({ id: 'el_art', periods: ['elementary'], label: '미술 학원', emoji: '🎨',
+    growth: { sense: 3 }, cost: 150, lockedIf: { wealth: ['poor'] }, lockedReason: '재료비까지 낼 형편이 아니었다',
+    talentHint: { talent: 'aesthetic', chance: 0.25, text: '미술 선생님이 감각이 남다르다고 했다.' },
+    yearText: ['손톱 밑에 늘 물감이 끼어 있었다.', '스케치북이 금방금방 닳았다.'] });
+  add({ id: 'el_play', periods: ['elementary'], label: '동네에서 뛰어놀기', emoji: '⚽', default: true,
+    growth: { health: 2, social: 2 }, cost: 0,
+    talentHint: { talent: 'athletic', chance: 0.15, text: '운동회 이어달리기에서 혼자 두 명을 제쳤다.' },
+    yearText: ['해가 질 때까지 놀이터에 있었다.', '무릎에 반창고가 떨어질 날이 없었다.'] });
+
+  // ── 중등 (14~16) ──
+  add({ id: 'mid_academy', periods: ['middle'], label: '종합 학원', emoji: '📚',
+    growth: { study: 4, mental: -1 }, cost: 400, lockedIf: { wealth: ['poor'] }, lockedReason: '학원비를 낼 형편이 아니었다',
+    talentHint: { talent: 'math', chance: 0.2, text: '수학 선생님이 풀이를 보고 잠깐 말을 멈췄다.' },
+    yearText: ['학원 생활에 익숙해졌다.', '밤 10시 버스가 익숙해졌다.'] });
+  add({ id: 'music_lesson', periods: ['middle'], label: '음악 레슨', emoji: '🎤',
+    growth: { sense: 4 }, cost: 300, lockedIf: { wealth: ['poor'] }, lockedReason: '레슨비를 낼 형편이 아니었다',
+    talentHint: { talent: 'pitch', chance: 0.25, text: '레슨 선생님이 "음정이 원래 이렇게 정확했니?" 하고 물었다.' },
+    yearText: ['연습실 거울 앞에서 같은 소절을 백 번 불렀다.', '목이 쉬어도 연습은 쉬지 않았다.'] });
+  add({ id: 'mid_sports', periods: ['middle'], label: '운동부', emoji: '🏃',
+    growth: { health: 4, social: 1 }, cost: 0,
+    talentHint: { talent: 'athletic', chance: 0.2, text: '체육 선생님이 기록지를 두 번 확인했다.' },
+    yearText: ['아침 운동 때문에 6시에 일어났다.', '운동화 밑창이 한 해에 두 번 닳았다.'] });
+  add({ id: 'mid_game', periods: ['middle'], label: '게임 랭크 올리기', emoji: '🎮',
+    growth: { reflex: 4, study: -1 }, cost: 0,
+    talentHint: { talent: 'reflex', chance: 0.2, text: '같이 하던 친구가 "너 손 진짜 빠르다"고 했다.' },
+    yearText: ['티어가 한 단계 올랐다.', '엄마의 잔소리도 한 단계 올랐다.'] });
+  add({ id: 'mid_default', periods: ['middle'], label: '그럭저럭 지낸다', emoji: '🙂', default: true,
+    growth: { social: 2, study: 1 }, cost: 0,
+    yearText: ['친구들과 떡볶이를 먹으며 하루를 보냈다.', '특별한 일 없이 한 해가 지나갔다.'] });
+
+  // ── 고등 (17~19) ──
+  add({ id: 'hi_academy', periods: ['high'], label: '학원 두 개', emoji: '📚',
+    growth: { study: 5, mental: -2 }, cost: 800, lockedIf: { wealth: ['poor'] }, lockedReason: '학원 하나도 벅찬 형편이었다',
+    yearText: ['자정 넘어 귀가하는 날이 많아졌다.', '모의고사 성적표를 받을 때마다 숨을 참았다.'] });
+  add({ id: 'hi_self', periods: ['high'], label: '혼자 공부 (인강·자습)', emoji: '✏️',
+    growth: { study: 3, mental: -1 }, cost: 0,
+    yearText: ['독서실 칸막이 안에서 한 해를 보냈다.', '무료 인강 진도표에 형광펜이 늘어갔다.'] });
+  add({ id: 'hi_music', periods: ['high'], label: '입시 음악 레슨', emoji: '🎤',
+    growth: { sense: 5 }, cost: 600, lockedIf: { wealth: ['poor'] }, lockedReason: '입시 레슨비는 꿈도 못 꿀 형편이었다',
+    talentHint: { talent: 'pitch', chance: 0.25, text: '입시 선생님이 "너는 될 수도 있겠다"고 말했다.' },
+    yearText: ['연습실 불을 마지막으로 끄는 사람이 되었다.'] });
+  add({ id: 'hi_parttime', periods: ['high'], label: '알바하며 학교 다니기', emoji: '🏪',
+    growth: { social: 2, study: 1, money: 300 }, cost: 0,
+    talentHint: { talent: 'business', chance: 0.15, text: '사장님이 "너 장사 감각 있다"며 웃었다.' },
+    yearText: ['주말마다 편의점 계산대에 섰다.', '번 돈의 절반은 집에 보탰다.'] });
+  add({ id: 'hi_default', periods: ['high'], label: '그럭저럭 지낸다', emoji: '🙂', default: true,
+    growth: { study: 2, social: 1 }, cost: 0,
+    yearText: ['수업은 들었고, 나머지는 흘러갔다.'] });
+
+  // ── 청년 (20~29) ──
+  add({ id: 'yo_study', periods: ['youth'], label: '공부·자격증', emoji: '📘',
+    growth: { study: 3, mental: -1 }, cost: 200,
+    yearText: ['자격증 문제집이 책상에 쌓였다.', '도서관 열람실 자리를 맡는 게 일과가 되었다.'] });
+  add({ id: 'yo_work', periods: ['youth'], label: '일해서 돈 모으기', emoji: '💼',
+    growth: { social: 1, money: 1200 }, cost: 0,
+    yearText: ['통장 잔고가 조금씩 늘었다.', '월급날만 기다리며 한 달을 버텼다.'] });
+  add({ id: 'yo_people', periods: ['youth'], label: '사람 만나기', emoji: '🤝',
+    growth: { social: 3, bond: 2 }, cost: 300,
+    talentHint: { talent: 'speech', chance: 0.2, text: '모임에서 당신이 말할 때마다 다들 웃었다.' },
+    yearText: ['주말 약속이 빈 적이 없었다.'] });
+  add({ id: 'yo_default', periods: ['youth'], label: '그럭저럭 지낸다', emoji: '🙂', default: true,
+    growth: { mental: 2, money: 600 }, cost: 0,
+    yearText: ['아르바이트와 휴식 사이를 오갔다.'] });
+
+  // ── 30대 (30~39) ──
+  add({ id: 'th_career', periods: ['thirties'], label: '일에 집중', emoji: '💼',
+    growth: { social: 2, mental: -2, money: 2000 }, cost: 0,
+    yearText: ['야근이 일상이 되었다.', '명함의 직함이 조금 길어졌다.'] });
+  add({ id: 'th_family', periods: ['thirties'], label: '가족과 시간 보내기', emoji: '🏠',
+    growth: { bond: 3, money: 1200 }, cost: 0,
+    yearText: ['저녁 식탁에 둘러앉는 날이 많았다.'] });
+  add({ id: 'th_selfdev', periods: ['thirties'], label: '자기계발', emoji: '📘',
+    growth: { study: 2, social: 1, money: 1000 }, cost: 200,
+    yearText: ['퇴근 후 온라인 강의를 들었다.'] });
+  add({ id: 'th_default', periods: ['thirties'], label: '그럭저럭 지낸다', emoji: '🙂', default: true,
+    growth: { mental: 1, money: 1000 }, cost: 0,
+    yearText: ['비슷한 하루가 비슷하게 지나갔다.'] });
+
+  // ── 중년 (40~59) ──
+  add({ id: 'md_work', periods: ['midlife'], label: '버티며 일하기', emoji: '💼',
+    growth: { money: 1800, mental: -1 }, cost: 0,
+    yearText: ['후배들이 하나둘 상사가 되었다.', '출근길 지하철 자리가 익숙해졌다.'] });
+  add({ id: 'md_health', periods: ['midlife'], label: '건강 챙기기', emoji: '🏃',
+    growth: { health: 3, money: 1000 }, cost: 100,
+    yearText: ['건강검진 결과지를 꼼꼼히 읽기 시작했다.'] });
+  add({ id: 'md_bond', periods: ['midlife'], label: '관계 챙기기', emoji: '☎️',
+    growth: { bond: 3, money: 1000 }, cost: 0,
+    yearText: ['오래된 친구에게 먼저 전화를 걸었다.'] });
+  add({ id: 'md_default', periods: ['midlife'], label: '그럭저럭 지낸다', emoji: '🙂', default: true,
+    growth: { money: 1000 }, cost: 0,
+    yearText: ['한 해가 눈 깜짝할 새 지나갔다.'] });
+
+  // ── 노년 (60~) ──
+  add({ id: 'sn_walk', periods: ['senior'], label: '매일 걷기', emoji: '🚶',
+    growth: { health: 2, mental: 1 }, cost: 0,
+    yearText: ['동네 공원을 한 바퀴씩 돌았다.'] });
+  add({ id: 'sn_family', periods: ['senior'], label: '가족·친구와 지내기', emoji: '🏠',
+    growth: { bond: 3 }, cost: 0,
+    yearText: ['명절이 아니어도 전화가 왔다.'] });
+  add({ id: 'sn_hobby', periods: ['senior'], label: '취미 배우기', emoji: '🎨',
+    growth: { sense: 2, mental: 2 }, cost: 100,
+    yearText: ['복지관 수업에서 새 친구를 사귀었다.'] });
+  add({ id: 'sn_default', periods: ['senior'], label: '그럭저럭 지낸다', emoji: '🙂', default: true,
+    growth: { mental: 1 }, cost: 0,
+    yearText: ['창밖 계절이 바뀌는 걸 지켜보았다.'] });
+})(window.GAME_DATA.plans);
