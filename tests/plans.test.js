@@ -1,6 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { load } = require('./load');
+// 컨디션 '평범', 흔들림 0 으로 고정 (성장 수치를 정확히 검사할 때)
+const FLAT = { mood: 'normal', jitter: 0 };
 
 function makeState(LifeSim, GAME_DATA, over = {}) {
   const birth = { gender: 'f', region: 'metro', wealth: 'normal', debt: false, parent: 'warm',
@@ -47,14 +49,14 @@ test('재능 분야 성장은 1.5배 반올림, 비용만큼 돈이 줄고, 100�
   let s = makeState(LifeSim, GAME_DATA, { birth: { talents: ['pitch', 'math'] }, stats: { sense: 10, money: 1000 } });
   s.age = 25;   // 성인은 계획 비용을 스스로 낸다
   s = LifeSim.setPlan(s, 'music_lesson', GAME_DATA, { isChange: false });
-  const r = LifeSim.applyPlanGrowth(s, GAME_DATA, LifeSim.createRng(1));
+  const r = LifeSim.applyPlanGrowth(s, GAME_DATA, LifeSim.createRng(1), FLAT);
   assert.strictEqual(r.state.stats.sense, 16);
   assert.strictEqual(r.state.stats.money, 700);
   assert.match(r.line, /감성 \+6/);
 
   let t = makeState(LifeSim, GAME_DATA, { stats: { health: 99 } });
   t = LifeSim.setPlan(t, 'mid_sports', GAME_DATA, { isChange: false });
-  assert.strictEqual(LifeSim.applyPlanGrowth(t, GAME_DATA, LifeSim.createRng(1)).state.stats.health, 100);
+  assert.strictEqual(LifeSim.applyPlanGrowth(t, GAME_DATA, LifeSim.createRng(1), FLAT).state.stats.health, 100);
 });
 
 test('재능 힌트 확률이 1이면 숨겨진 재능이 공개되고, 재능이 없으면 공개되지 않는다', () => {
@@ -63,13 +65,13 @@ test('재능 힌트 확률이 1이면 숨겨진 재능이 공개되고, 재능�
   data.plans.find(p => p.id === 'music_lesson').talentHint.chance = 1;
   let s = makeState(LifeSim, data, { birth: { talents: ['pitch', 'math'] } });
   s = LifeSim.setPlan(s, 'music_lesson', data, { isChange: false });
-  const r = LifeSim.applyPlanGrowth(s, data, LifeSim.createRng(1));
+  const r = LifeSim.applyPlanGrowth(s, data, LifeSim.createRng(1), FLAT);
   assert.strictEqual(r.revealedTalent, 'pitch');
   assert.ok(r.state.talentsKnown.includes('pitch'));
 
   let u = makeState(LifeSim, data, { birth: { talents: ['math', 'language'] } });
   u = LifeSim.setPlan(u, 'music_lesson', data, { isChange: false });
-  assert.strictEqual(LifeSim.applyPlanGrowth(u, data, LifeSim.createRng(1)).revealedTalent, null);
+  assert.strictEqual(LifeSim.applyPlanGrowth(u, data, LifeSim.createRng(1), FLAT).revealedTalent, null);
 });
 
 test('20세 미만 계획 비용은 부모님이 내므로 본인 자산이 줄지 않는다', () => {
@@ -77,7 +79,7 @@ test('20세 미만 계획 비용은 부모님이 내므로 본인 자산이 줄�
   let s = makeState(LifeSim, GAME_DATA, { stats: { money: 1000 } });
   s.age = 15;
   s = LifeSim.setPlan(s, 'mid_academy', GAME_DATA, { isChange: false });
-  const r = LifeSim.applyPlanGrowth(s, GAME_DATA, LifeSim.createRng(1));
+  const r = LifeSim.applyPlanGrowth(s, GAME_DATA, LifeSim.createRng(1), FLAT);
   assert.strictEqual(r.state.stats.money, 1000);
   assert.doesNotMatch(r.line, /자산/);
 });
@@ -86,5 +88,57 @@ test('스탯이 70 이상이면 성장이 절반(올림)으로 줄어든다', ()
   const { LifeSim, GAME_DATA } = load();
   let s = makeState(LifeSim, GAME_DATA, { stats: { health: 80 } });
   s = LifeSim.setPlan(s, 'mid_sports', GAME_DATA, { isChange: false });   // health +4
-  assert.strictEqual(LifeSim.applyPlanGrowth(s, GAME_DATA, LifeSim.createRng(1)).state.stats.health, 82);
+  assert.strictEqual(LifeSim.applyPlanGrowth(s, GAME_DATA, LifeSim.createRng(1), FLAT).state.stats.health, 82);
+});
+
+
+test('컨디션 분포가 설정 확률과 ±5%p', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const s = makeState(LifeSim, GAME_DATA, { birth: { parent: 'busy' }, stats: { mental: 60 } });
+  const rng = LifeSim.createRng(77);
+  const n = { good: 0, normal: 0, idle: 0, slump: 0 };
+  for (let i = 0; i < 4000; i++) n[LifeSim.rollMood(s, GAME_DATA, rng)]++;
+  const w = GAME_DATA.moods.weights;
+  for (const k of Object.keys(n)) assert.ok(Math.abs(n[k] / 4000 - w[k] / 100) <= 0.05, `${k} ${n[k] / 4000}`);
+});
+
+test('멘탈이 낮으면 슬럼프가 더 잦다', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const count = (mental) => {
+    const s = makeState(LifeSim, GAME_DATA, { birth: { parent: 'busy' }, stats: { mental } });
+    const rng = LifeSim.createRng(5); let k = 0;
+    for (let i = 0; i < 4000; i++) if (LifeSim.rollMood(s, GAME_DATA, rng) === 'slump') k++;
+    return k;
+  };
+  assert.ok(count(10) > count(80) * 1.5);
+});
+
+test('의욕은 1.5배, 딴짓은 1/3, 슬럼프는 주 스탯 -1', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const run = (mood) => {
+    let s = makeState(LifeSim, GAME_DATA, { birth: { talents: ['math', 'language'] }, stats: { health: 20 } });
+    s = LifeSim.setPlan(s, 'mid_sports', GAME_DATA, { isChange: false });   // health +4, social +1
+    return LifeSim.applyPlanGrowth(s, GAME_DATA, LifeSim.createRng(1), { mood, jitter: 0 });
+  };
+  assert.strictEqual(run('good').state.stats.health, 26);
+  assert.strictEqual(run('idle').state.stats.health, 21);
+  const slump = run('slump');
+  assert.strictEqual(slump.state.stats.health, 19);
+  assert.strictEqual(slump.mood, 'slump');
+  assert.match(slump.line, /^😞/);
+});
+
+test('같은 계획을 20년 해도 5년 안에 같은 문장이 반복되지 않는다', () => {
+  const { LifeSim, GAME_DATA } = load();
+  let s = makeState(LifeSim, GAME_DATA, { periodId: 'midlife' });
+  s = LifeSim.setPlan(s, 'md_default', GAME_DATA, { isChange: false });
+  const rng = LifeSim.createRng(9);
+  const texts = [];
+  for (let i = 0; i < 20; i++) {
+    const r = LifeSim.applyPlanGrowth(s, GAME_DATA, rng);
+    s = r.state;
+    texts.push(r.text);
+  }
+  for (let i = 0; i < texts.length; i++)
+    for (let j = i + 1; j < Math.min(texts.length, i + 5); j++) assert.notStrictEqual(texts[i], texts[j], `${i},${j}: ${texts[i]}`);
 });

@@ -53,35 +53,79 @@
     return parts;
   };
 
-  LifeSim.applyPlanGrowth = function (state, data, rng) {
+  // 올해의 컨디션을 뽑는다 (기획서 3-5)
+  LifeSim.rollMood = function (state, data, rng) {
+    const M = data.moods;
+    const w = Object.assign({}, M.weights);
+    if (state.stats.mental < 30) { w.slump += M.lowMentalSlumpBonus; w.normal -= M.lowMentalSlumpBonus; }
+    if (state.birth.parent === 'warm' || state.birth.rare === 'iron_mental') {
+      w.slump -= M.calmSlumpReduce; w.normal += M.calmSlumpReduce;
+    }
+    const items = Object.keys(w).map(k => ({ k, w: Math.max(0, w[k]) }));
+    return rng.weighted(items, it => it.w).k;
+  };
+
+  // 최근에 쓴 문장을 피해 하나 고른다
+  LifeSim.pickFresh = function (state, candidates, rng) {
+    const recent = state.recentLines || [];
+    const fresh = candidates.filter(t => !recent.includes(t));
+    const text = rng.pick(fresh.length ? fresh : candidates);
+    state.recentLines = recent.concat([text]).slice(-4);
+    return text;
+  };
+
+  // 계획의 주 스탯: 돈이 아닌 첫 번째 양의 성장 (없으면 money)
+  function mainStat(plan) {
+    const k = Object.keys(plan.growth).find(k => k !== 'money' && plan.growth[k] > 0);
+    return k || 'money';
+  }
+
+  // opts: { mood, jitter } — 테스트에서 컨디션·흔들림을 고정할 때만 쓴다
+  LifeSim.applyPlanGrowth = function (state, data, rng, opts) {
     const s = LifeSim.clone(state);
     const plan = data.plans.find(p => p.id === s.plan);
-    if (!plan) return { state: s, line: '', revealedTalent: null };
+    if (!plan) return { state: s, line: '', text: '', mood: 'normal', revealedTalent: null };
+    const mood = (opts && opts.mood) || LifeSim.rollMood(s, data, rng);
+    const main = mainStat(plan);
 
-    // 성장치 계산: 재능 분야 양의 성장은 1.5배 반올림
-    // 스탯이 70 이상이면 성장이 절반(올림)으로 줄어든다 (너무 일찍 100에 닿지 않게)
     const effects = {};
     for (const [k, v] of Object.entries(plan.growth)) {
-      let g = (k !== 'money' && v > 0 && talentBoosts(s, k, data)) ? Math.round(v * 1.5) : v;
-      if (k !== 'money' && g > 0 && s.stats[k] >= 70) g = Math.ceil(g / 2);
+      if (k === 'money') { effects[k] = v; continue; }     // 수입은 컨디션과 무관
+      let g = (v > 0 && talentBoosts(s, k, data)) ? Math.round(v * 1.5) : v;
+      // 스탯이 70 이상이면 성장이 절반(올림)으로 줄어든다 (너무 일찍 100에 닿지 않게)
+      if (g > 0 && s.stats[k] >= 70) g = Math.ceil(g / 2);
+      if (g > 0) {
+        if (mood === 'good') g = Math.round(g * 1.5);
+        else if (mood === 'idle') g = Math.floor(g / 3);
+        else if (mood === 'slump') g = (k === main) ? -1 : 0;
+        else {
+          const j = opts && opts.jitter != null ? opts.jitter : rng.int(-1, 1);
+          g = Math.max(0, g + j);
+        }
+      }
       effects[k] = g;
     }
     // 20세 미만의 계획 비용은 부모님이 낸다 (형편은 잠긴 계획으로 이미 드러난다)
     if (plan.cost && s.age >= 20) effects.money = (effects.money || 0) - plan.cost;
     const parts = LifeSim.applyEffects(s, effects, data);
 
-    let text = plan.yearText && plan.yearText.length ? rng.pick(plan.yearText) : '';
+    const pool = mood === 'normal'
+      ? (plan.yearText || []).concat(data.moods.lines.normal[main] || [])
+      : (data.moods.lines[mood][main] || data.moods.lines[mood].mental);
+    let text = LifeSim.pickFresh(s, pool, rng);
 
-    // 재능 발견
+    // 재능 발견 (의욕·평범한 해에만)
     let revealedTalent = null;
     const hint = plan.talentHint;
-    if (hint && s.birth.talents.includes(hint.talent) && !s.talentsKnown.includes(hint.talent)) {
+    if (hint && (mood === 'good' || mood === 'normal') && s.birth.talents.includes(hint.talent) && !s.talentsKnown.includes(hint.talent)) {
       if (rng.next() < hint.chance) {
         revealedTalent = hint.talent;
         s.talentsKnown.push(hint.talent);
         text = hint.text;
       }
     }
-    return { state: s, line: [text, parts.join(', ')].filter(Boolean).join(' '), revealedTalent };
+    const emoji = data.moods.emoji[mood];
+    const line = [emoji, text, parts.join(', ')].filter(Boolean).join(' ');
+    return { state: s, line, text, mood, revealedTalent };
   };
 })(window);
