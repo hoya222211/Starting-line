@@ -17,12 +17,14 @@
       label(b.genders, state.birth.gender),
       `${label(b.regions, state.birth.region)}에서 태어남`
     ].join(' · ');
+    const changes = (state.record.wealthChanges || []).map(c =>
+      `${c.age}세, ${c.note} (${b.wealthLabels[c.from]} → ${b.wealthLabels[c.to]})`);
     return {
       lines: [
         state.birth.debt ? `${born} (빚 있음)` : born,
         `잠겨 있던 계획 ${state.record.lockedPlanCount}개`,
         `형편 때문에 오른 목표치 합계 +${state.record.wealthPenaltyTotal}`
-      ]
+      ].concat(changes)
     };
   };
 })(window);

@@ -33,7 +33,7 @@ test('createCharacter 기본값과 재도전 횟수', () => {
   for (const wealth of ['rich', 'normal', 'poor']) {
     const s = LifeSim.createCharacter({ ...base, wealth }, 5, GAME_DATA);
     assert.strictEqual(s.age, 0);
-    assert.strictEqual(s.version, 1);
+    assert.strictEqual(s.version, LifeSim.SAVE_VERSION);
     assert.strictEqual(s.periodId, 'childhood');
     assert.strictEqual(s.talentsKnown.length, 0); // vm 컨텍스트 배열이라 deepStrictEqual 대신 길이로 비교
     assert.strictEqual(s.retriesLeft, expect[wealth]);
@@ -42,12 +42,17 @@ test('createCharacter 기본값과 재도전 횟수', () => {
   }
 });
 
-test('시작 자산: rich > normal > poor, 빚이 있으면 음수', () => {
+test('내 돈은 0에서 시작하고, 지금 형편·빚은 출생 형편과 같게 시작', () => {
   const { LifeSim, GAME_DATA } = load();
   const base = { gender: 'm', region: 'capital', parent: 'busy', talents: ['math', 'pitch'], rare: null };
-  const m = w => LifeSim.createCharacter({ ...base, wealth: w, debt: false }, 1, GAME_DATA).stats.money;
-  assert.ok(m('rich') > m('normal') && m('normal') > m('poor'));
-  for (const w of ['rich', 'normal', 'poor']) {
-    assert.ok(LifeSim.createCharacter({ ...base, wealth: w, debt: true }, 1, GAME_DATA).stats.money < 0, w);
+  for (const w of ['rich', 'normal', 'poor']) for (const debt of [true, false]) {
+    const s = LifeSim.createCharacter({ ...base, wealth: w, debt }, 1, GAME_DATA);
+    assert.strictEqual(s.stats.money, 0);
+    assert.strictEqual(s.wealthNow, w);
+    assert.strictEqual(s.debtNow, debt);
+    assert.strictEqual(s.version, LifeSim.SAVE_VERSION);
+    assert.strictEqual(s.family.father.alive, true);
+    assert.ok(s.family.father.age >= 28 && s.family.mother.age >= 28);
+    assert.strictEqual(s.life.exercise, 'none');
   }
 });

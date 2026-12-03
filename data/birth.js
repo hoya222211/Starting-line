@@ -20,8 +20,15 @@ window.GAME_DATA.birth = {
   debtChance: { rich: 0.03, normal: 0.15, poor: 0.35 },
   debtAmount: { rich: 8000, normal: 3000, poor: 1500 },
 
-  // 시작 자산(만원) — 게임 밸런스 값
-  startMoney: { rich: 5000, normal: 1000, poor: 100 },
+  // 내 돈은 0에서 시작한다. 8~19세 용돈(만원/년), 20세 독립 지원(만원) — 게임 밸런스 값, 통계 아님
+  allowance: { rich: 60, normal: 30, poor: 10 },
+  independence: { rich: 3000, normal: 500, poor: 0 },
+  goldSpoonBonus: 20000,
+  // 20세 독립 문장 ({n} = 지원 금액)
+  independenceText: { some: '독립. 집에서 {n}만원을 보태 주었다.', none: '독립. 집에서 보태 줄 돈은 없었다.' },   // 금수저 특성: 독립 때 추가 지원
+  wealthOrder: ['poor', 'normal', 'rich'],
+  // 부모님 나이(태어날 때) — 게임 밸런스 값
+  parentAge: { min: 29, max: 35 },
 
   // 재도전 기회 (기획서 6-3)
   retries: { rich: 2, normal: 1, poor: 0 },

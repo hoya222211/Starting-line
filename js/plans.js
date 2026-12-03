@@ -9,8 +9,11 @@
   LifeSim.matchesLock = function (cond, state) {
     if (!cond) return false;
     const b = state.birth;
-    if (cond.wealth && cond.wealth.includes(b.wealth)) return true;
-    if (cond.debt === true && b.debt) return true;
+    // 잠금은 '지금 형편'을 따른다 (출생 형편은 출발선 기록용)
+    const wealth = state.wealthNow || b.wealth;
+    const debt = state.debtNow != null ? state.debtNow : b.debt;
+    if (cond.wealth && cond.wealth.includes(wealth)) return true;
+    if (cond.debt === true && debt) return true;
     if (cond.gender && cond.gender === b.gender) return true;
     if (cond.region && cond.region.includes(b.region)) return true;
     return false;
@@ -23,6 +26,22 @@
         const locked = !plan.default && LifeSim.matchesLock(plan.lockedIf, state);
         return { plan, locked, lockedReason: locked ? plan.lockedReason || null : null };
       });
+  };
+
+  // 지금 형편을 한 단계 올리거나(+1) 내린다(-1). 출발선 기록과 타임라인에 남긴다.
+  LifeSim.shiftWealth = function (state, delta, note, data) {
+    data = data || root.GAME_DATA;
+    const s = LifeSim.clone(state);
+    const order = data.birth.wealthOrder;
+    const from = s.wealthNow;
+    const i = LifeSim.clamp(order.indexOf(from) + delta, 0, order.length - 1);
+    const to = order[i];
+    if (to === from) return s;
+    s.wealthNow = to;
+    s.record.wealthChanges.push({ age: s.age, from, to, note });
+    const L = data.birth.wealthLabels;
+    s.milestones.push({ age: s.age, icon: delta < 0 ? '📉' : '📈', text: `${note} (${L[from]} → ${L[to]})` });
+    return s;
   };
 
   LifeSim.setPlan = function (state, planId, data, opts) {

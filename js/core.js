@@ -7,6 +7,9 @@
     return Math.min(max, Math.max(min, n));
   };
 
+  // 저장 형식 버전. 상태 구조가 바뀌면 올린다 (예전 저장본은 이어하기 없이 새로 시작)
+  LifeSim.SAVE_VERSION = 2;
+
   // 0~100 범위로 고정하는 스탯 목록 (money 는 제외: 음수 가능)
   LifeSim.BOUNDED_STATS = ['study', 'health', 'sense', 'reflex', 'social', 'mental', 'bond', 'fame'];
 

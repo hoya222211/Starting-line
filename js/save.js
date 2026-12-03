@@ -4,7 +4,7 @@
   const LifeSim = root.LifeSim;
   const SAVE_KEY = 'hanbeon.save.v1';
   const COLLECTION_KEY = 'hanbeon.collection.v1';
-  const VERSION = 1;
+  const VERSION = LifeSim.SAVE_VERSION;   // core.js 한 곳에서 관리
 
   function defaultStorage() {
     try { return root.localStorage || null; } catch (e) { return null; }

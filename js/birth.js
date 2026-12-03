@@ -39,9 +39,8 @@
     const rng = LifeSim.createRng(seed ^ 0x5eed);
     const around = (center) => LifeSim.clamp(center + rng.int(-10, 10), 0, 100);
 
-    let money = b.startMoney[birth.wealth];
-    if (birth.debt) money -= b.debtAmount[birth.wealth];
-    if (birth.rare === 'gold_spoon') money += 20000;
+    // 내 돈은 0에서 시작한다 (집안 재산은 형편 이름으로만 보여준다, 기획서 4-3)
+    const money = 0;
 
     const stats = {
       study: around(30), health: around(30), sense: around(30), reflex: around(30), social: around(30),
@@ -50,8 +49,9 @@
     if (birth.rare === 'genius') stats.study = LifeSim.clamp(stats.study + 20, 0, 100);
     if (birth.rare === 'iron_mental') stats.mental = LifeSim.clamp(stats.mental + 25, 0, 100);
 
+    const pa = b.parentAge;
     return {
-      version: 1,
+      version: LifeSim.SAVE_VERSION,
       seed,
       age: 0,
       periodId: 'childhood',
@@ -65,7 +65,18 @@
       stopsThisPeriod: 0,
       seenEvents: [],
       history: [],
-      record: { lockedPlanCount: 0, wealthPenaltyTotal: 0 },
+      record: { lockedPlanCount: 0, wealthPenaltyTotal: 0, wealthChanges: [] },
+      wealthNow: birth.wealth,
+      debtNow: !!birth.debt,
+      life: { exercise: 'none', lateSnack: false, invest: 'deposit', spending: 'normal', housing: 'parents', donate: false },
+      family: {
+        father: { age: rng.int(pa.min, pa.max) + 1, alive: true },
+        mother: { age: rng.int(pa.min, pa.max), alive: true },
+        spouse: null,
+        children: []
+      },
+      recentLines: [],
+      milestones: [],
       alive: true,
       ending: null
     };

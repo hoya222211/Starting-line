@@ -43,7 +43,7 @@
   });
   E.push({
     id: 'dragon', order: 4, title: '🐉 개천에서 난 용',
-    condition: { wealth: ['poor'], anyOf: [{ fame: { min: 70 } }, { money: { min: 100000 } }] },
+    condition: { birthWealth: ['poor'], anyOf: [{ fame: { min: 70 } }, { money: { min: 100000 } }] },
     scene: [
       '그가 자란 동네의 낡은 놀이터는 이제 없어졌다.',
       '인터뷰마다 기자들은 "노력의 비결"을 물었다.',

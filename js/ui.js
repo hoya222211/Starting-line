@@ -126,7 +126,8 @@
       st.append(bar);
       stats.append(st);
     }
-    const money = el('div', 'money', `💰 ${s.stats.money.toLocaleString()}만원`);
+    const home = D.birth.wealthLabels[s.wealthNow] + (s.debtNow ? ' · 빚 있음' : '');
+    const money = el('div', 'money', `💰 내 돈 ${s.stats.money.toLocaleString()}만원  🏠 ${home}`);
     stats.append(money);
     const t = el('div', 'talents');
     if (s.talentsKnown.length) {

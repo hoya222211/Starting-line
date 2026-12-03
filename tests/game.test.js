@@ -166,3 +166,53 @@ test('유년기 1~7세 문장은 모두 다르고 데이터에 있는 문장이�
     for (const t of texts) assert.ok(all.includes(t), t);
   }
 });
+
+test('8~19세 용돈은 지금 형편에 따라, 20세에 독립 지원', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const data = noKidDeath(JSON.parse(JSON.stringify(GAME_DATA)));
+  data.events = [];
+  for (const wealth of ['rich', 'normal', 'poor']) {
+    let s = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth, debt: false, parent: 'warm',
+      talents: ['math', 'pitch'], rare: null }, 4, data);
+    const rng = LifeSim.createRng(2);
+    let at19 = null, at20 = null;
+    while (s.age < 20 || s.awaitingPlan) {
+      const r = LifeSim.advanceYear(s, data, rng);
+      s = r.state;
+      if (r.needPlan) { s = LifeSim.setPlan(s, LifeSim.getPlans(s, data).find(p => p.plan.default).plan.id, data, {}); continue; }
+      if (s.age === 7) assert.strictEqual(s.stats.money, 0);
+      if (s.age === 19) at19 = s.stats.money;
+      if (s.age === 20) at20 = s.stats.money;
+    }
+    assert.strictEqual(at19, data.birth.allowance[wealth] * 12, wealth);
+    assert.ok(at20 >= at19 + data.birth.independence[wealth] - 1, wealth);
+    assert.ok(s.milestones.some(m => m.age === 20), '독립 마일스톤');
+  }
+});
+
+test('형편이 바뀌면 계획 잠금이 지금 형편 기준으로 바뀌고 출발선 기록에 남는다', () => {
+  const { LifeSim, GAME_DATA } = load();
+  let s = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth: 'normal', debt: false, parent: 'warm',
+    talents: ['math', 'pitch'], rare: null }, 4, GAME_DATA);
+  s.age = 14; s.periodId = 'middle';
+  assert.ok(!LifeSim.getPlans(s, GAME_DATA).find(p => p.plan.id === 'music_lesson').locked);
+  s = LifeSim.shiftWealth(s, -1, '아버지가 실직했다');
+  assert.strictEqual(s.wealthNow, 'poor');
+  assert.strictEqual(s.birth.wealth, 'normal');
+  assert.ok(LifeSim.getPlans(s, GAME_DATA).find(p => p.plan.id === 'music_lesson').locked);
+  const rec = LifeSim.buildStartRecord(s, GAME_DATA).lines;
+  assert.ok(rec.some(l => l.includes('14세') && l.includes('아버지가 실직했다')), rec.join('/'));
+  assert.ok(s.milestones.some(m => m.age === 14));
+  // 가장 아래·위에서는 더 내려가거나 올라가지 않는다
+  assert.strictEqual(LifeSim.shiftWealth(s, -1, 'x').wealthNow, 'poor');
+});
+
+test('판정의 형편 보정은 지금 형편을 따른다', () => {
+  const { LifeSim, GAME_DATA } = load();
+  let s = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth: 'rich', debt: false, parent: 'warm',
+    talents: ['math', 'pitch'], rare: null }, 4, GAME_DATA);
+  s = LifeSim.shiftWealth(LifeSim.shiftWealth(s, -1, 'a'), -1, 'b');
+  const check = GAME_DATA.checks.find(c => c.id === 'check_suneung');
+  const r = LifeSim.resolveCheck(check, s, LifeSim.createRng(1), GAME_DATA);
+  assert.ok(r.targetMods.some(m => m.type === 'wealth' && m.value === 5));
+});

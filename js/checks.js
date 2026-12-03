@@ -30,10 +30,10 @@
 
     // ── 목표치 (출발선) ──
     const targetMods = [];
-    const w = state.birth.wealth;
+    const w = state.wealthNow || state.birth.wealth;   // 지금 형편 기준
     const wv = (check.wealthMod && check.wealthMod[w]) || 0;
     targetMods.push({ reason: (check.wealthReason && check.wealthReason[w]) || data.birth.wealthLabels[w], value: wv, type: 'wealth' });
-    if (check.costly && state.birth.debt) {
+    if (check.costly && (state.debtNow != null ? state.debtNow : state.birth.debt)) {
       targetMods.push({ reason: check.debtReason || '빚 걱정이 늘 따라다녔다', value: 2, type: 'debt' });
     }
     for (const m of check.extraMods || []) {

@@ -14,7 +14,8 @@
       if (r.max != null && v > r.max) return false;
     }
     const b = state.birth;
-    if (cond.wealth && !cond.wealth.includes(b.wealth)) return false;
+    if (cond.wealth && !cond.wealth.includes(state.wealthNow || b.wealth)) return false;   // 지금 형편
+    if (cond.birthWealth && !cond.birthWealth.includes(b.wealth)) return false;            // 출생 형편 (출발선)
     if (cond.gender && cond.gender !== b.gender) return false;
     if (cond.region && !cond.region.includes(b.region)) return false;
     if (cond.debt != null && cond.debt !== b.debt) return false;

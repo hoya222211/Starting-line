@@ -112,6 +112,22 @@
       line = c.line;
       out.text = c.text;
     }
+    // 용돈(8~19세)과 20세 독립 지원 (기획서 4-3)
+    const B = data.birth;
+    if (s.age >= 8 && s.age <= 19) {
+      const a = B.allowance[s.wealthNow];
+      s.stats.money += a;
+      if (a) line += `, 용돈 +${a}만원`;
+    }
+    if (s.age === 20 && !s.flags.independent) {
+      s.flags.independent = true;
+      let support = B.independence[s.wealthNow];
+      if (s.birth.rare === 'gold_spoon') support += B.goldSpoonBonus;
+      s.stats.money += support;
+      const msg = support > 0 ? B.independenceText.some.replace('{n}', support.toLocaleString()) : B.independenceText.none;
+      line += ` 🏠 ${msg}`;
+      s.milestones.push({ age: 20, icon: '🏠', text: msg });
+    }
     const aging = agingLine(s, data);
     if (aging) line = `${line} ${aging}`;
     out.line = `${s.age}세 ▸ ${line}`;
