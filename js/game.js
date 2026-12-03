@@ -128,6 +128,15 @@
       line += ` 🏠 ${msg}`;
       s.milestones.push({ age: 20, icon: '🏠', text: msg });
     }
+    // 생활 설정 (운동·야식, 20세부터 생활비·돈 굴리기·기부)
+    if (data.life) {
+      const plan = s.plan && data.plans.find(p => p.id === s.plan);
+      const income = (period.hasPlan && plan && s.age >= 20 && plan.growth.money > 0) ? plan.growth.money : 0;
+      const lr = LifeSim.applyLifeYear(s, data, rng, income);
+      s = lr.state;
+      s.lastFlow = lr.line ? { age: s.age, line: lr.line, flow: lr.flow } : null;
+      out.moneyLine = lr.line;
+    }
     const aging = agingLine(s, data);
     if (aging) line = `${line} ${aging}`;
     out.line = `${s.age}세 ▸ ${line}`;

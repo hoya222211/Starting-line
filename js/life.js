@@ -1,0 +1,81 @@
+// 생활 설정: 운동·야식·돈 굴리기·소비·사는 곳·기부 (기획서 3-6)
+(function (root) {
+  const LifeSim = root.LifeSim;
+
+  LifeSim.getLifeOptions = function (state, data) {
+    const L = data.life;
+    return L.groups.map(g => {
+      const unlocked = state.age >= g.fromAge;
+      const options = (g.options || []).map(o => {
+        const locked = !unlocked || (o.minMoney != null && state.stats.money < o.minMoney);
+        return { id: o.id, label: o.label, locked, reason: locked ? (unlocked ? o.lockedReason : L.lockedAgeReason.replace('{n}', g.fromAge)) : null };
+      });
+      return { key: g.key, label: g.label, toggle: !!g.toggle, unlocked,
+        reason: unlocked ? null : L.lockedAgeReason.replace('{n}', g.fromAge), value: state.life[g.key], options };
+    });
+  };
+
+  // 바꿀 수 없는 값(잠김)이면 그대로 둔다. 바꾸는 데 대가는 없다.
+  LifeSim.setLife = function (state, key, value, data) {
+    const g = LifeSim.getLifeOptions(state, data).find(x => x.key === key);
+    if (!g || !g.unlocked) return state;
+    if (!g.toggle) {
+      const o = g.options.find(x => x.id === value);
+      if (!o || o.locked) return state;
+    }
+    const s = LifeSim.clone(state);
+    s.life[key] = g.toggle ? !!value : value;
+    return s;
+  };
+
+  // 1년치 생활 설정 적용. income 은 올해 계획에서 들어온 수입(이미 money 에 더해짐)
+  LifeSim.applyLifeYear = function (state, data, rng, income) {
+    const L = data.life;
+    const s = LifeSim.clone(state);
+    const flow = { income: income || 0, living: 0, invest: 0, donate: 0 };
+    const parts = [];
+    if (s.age >= 8) {
+      const eff = { health: L.exerciseHealth[s.life.exercise] || 0 };
+      if (s.life.lateSnack) { eff.health += L.lateSnack.health; eff.mental = L.lateSnack.mental; }
+      LifeSim.applyEffects(s, eff, data);
+    }
+    if (s.age < 20) return { state: s, line: null, flow };
+
+    // 사는 곳이 부모님 집인데 부모님이 모두 돌아가셨으면 월세로 본다
+    let housing = s.life.housing;
+    const fam = s.family;
+    if (housing === 'parents' && fam && !fam.father.alive && !fam.mother.alive) housing = 'monthly';
+    const H = L.housing[housing];
+    const SP = L.spending[s.life.spending];
+    flow.living = Math.round((L.baseLiving + H.cost) * SP.mult);
+    s.stats.money -= flow.living;
+    LifeSim.applyEffects(s, H.effects, data);
+    LifeSim.applyEffects(s, SP.effects, data);
+
+    if (s.life.donate && flow.income > 0) {
+      flow.donate = Math.max(1, Math.round(flow.income * L.donate.rate));
+      s.stats.money -= flow.donate;
+      s.flags.donateYears = Number(s.flags.donateYears || 0) + 1;
+      s.flags.donatedTotal = Number(s.flags.donatedTotal || 0) + flow.donate;
+      if (s.flags.donateYears >= L.donate.fameAfterYears) LifeSim.applyEffects(s, { fame: 1 }, data);
+    }
+
+    // 남은 돈이 있을 때만 굴린다 (빚에는 수익도 손실도 붙이지 않는다)
+    const T = L.flowText;
+    let investText;
+    if (s.stats.money > 0) {
+      const R = L.returns[s.life.invest];
+      const rate = R.rate != null ? R.rate : R.min + rng.next() * (R.max - R.min);
+      flow.invest = Math.round(s.stats.money * rate);
+      s.stats.money += flow.invest;
+      investText = `${T.invest} ${rate >= 0 ? '+' : ''}${(rate * 100).toFixed(1)}% (${flow.invest >= 0 ? '+' : ''}${flow.invest})`;
+    } else {
+      investText = T.nothingToInvest;
+    }
+    if (flow.income) parts.push(`${T.income} +${flow.income}`);
+    parts.push(`${T.living} -${flow.living}`);
+    if (flow.donate) parts.push(`${T.donate} -${flow.donate}`);
+    parts.push(investText);
+    return { state: s, line: `💰 ${parts.join(' / ')}`, flow };
+  };
+})(window);

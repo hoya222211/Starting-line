@@ -1,0 +1,44 @@
+// 생활 설정 (기획서 3-6). 모든 금액·비율은 게임 밸런스 값이며 실제 투자·생활비 정보가 아니다.
+// 금액 단위: 만원/년
+window.GAME_DATA.life = {
+  groups: [
+    { key: 'exercise', label: '🏃 운동', fromAge: 8, options: [
+      { id: 'none', label: '안 함' }, { id: 'some', label: '틈틈이' }, { id: 'often', label: '자주' }] },
+    { key: 'lateSnack', label: '🌙 야식', fromAge: 8, toggle: true },
+    { key: 'invest', label: '💰 돈 굴리기', fromAge: 20, options: [
+      { id: 'deposit', label: '예금' }, { id: 'savings', label: '적금' }, { id: 'stock', label: '주식' },
+      { id: 'subscription', label: '청약', minMoney: 3000, lockedReason: '청약에 넣을 목돈이 없다' }] },
+    { key: 'spending', label: '🛒 소비', fromAge: 20, options: [
+      { id: 'frugal', label: '아껴 쓰기' }, { id: 'normal', label: '보통' }, { id: 'enjoy', label: '즐기며 쓰기' }] },
+    { key: 'housing', label: '🏠 사는 곳', fromAge: 20, options: [
+      { id: 'parents', label: '부모님 집' }, { id: 'monthly', label: '월세' },
+      { id: 'jeonse', label: '전세', minMoney: 10000, lockedReason: '전세 보증금이 없다' }] },
+    { key: 'donate', label: '🎁 기부 (수입의 1%)', fromAge: 20, toggle: true }
+  ],
+  lockedAgeReason: '{n}세부터 정할 수 있다',
+
+  exerciseHealth: { none: 0, some: 1, often: 2 },
+  lateSnack: { mental: 1, health: -1 },
+
+  baseLiving: 400,
+  housing: {
+    parents: { cost: 0, effects: { bond: 1, mental: -1 } },
+    monthly: { cost: 500, effects: {} },
+    jeonse: { cost: 150, effects: { mental: 1 } }
+  },
+  spending: {
+    frugal: { mult: 0.7, effects: { mental: -1 } },
+    normal: { mult: 1, effects: {} },
+    enjoy: { mult: 1.4, effects: { mental: 2 } }
+  },
+  returns: {
+    deposit: { rate: 0.02 },
+    savings: { rate: 0.035 },
+    stock: { min: -0.2, max: 0.25 },
+    subscription: { rate: 0.03 }
+  },
+  donate: { rate: 0.01, fameAfterYears: 5 },
+
+  // 올해 돈의 흐름 한 줄
+  flowText: { income: '수입', living: '생활비', invest: '돈 굴리기', donate: '기부', nothingToInvest: '굴릴 돈이 없었다' }
+};
