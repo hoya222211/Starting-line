@@ -5,7 +5,12 @@
   const app = document.getElementById('app');
   const AUTO_DELAY = 220;   // 자동 진행 한 해당 간격(ms)
 
-  const G = { s: null, rng: null, auto: false, busy: false };
+  const G = { s: null, rng: null, auto: false, busy: false, timer: null };
+  // 자동 진행을 멈춘다 (예약된 다음 해 진행도 취소해 두 배속으로 겹치지 않게)
+  function stopAuto() {
+    G.auto = false;
+    if (G.timer) { clearTimeout(G.timer); G.timer = null; }
+  }
 
   // ── 작은 도우미 ──
   function el(tag, cls, text) {
@@ -19,7 +24,7 @@
     b.addEventListener('click', onClick);
     return b;
   }
-  function clear() { app.innerHTML = ''; app.classList.remove('wide'); closeSheet(); window.scrollTo(0, 0); }
+  function clear() { stopAuto(); app.innerHTML = ''; app.classList.remove('wide'); closeSheet(); window.scrollTo(0, 0); }
   function label(list, id) { return (list.find(x => x.id === id) || {}).label || id; }
   function save() { LifeSim.saveGame(G.s); }
   // 기록이 화면을 넘치면 맨 아래(최근 줄 + 버튼)까지 내린다. 아래 버튼 영역이 최근 줄을 가리지 않게 한다.
@@ -288,9 +293,10 @@
     G.busy = false;
     if (auto) {
       dock.innerHTML = '';
-      dock.append(button('⏸ 멈추기', 'btn ghost', () => { G.auto = false; showIdleDock(); }));
+      dock.append(button('⏸ 멈추기', 'btn ghost', () => { stopAuto(); showIdleDock(); }));
       G.auto = true;
-      setTimeout(() => { if (G.auto) advance(true); }, AUTO_DELAY);
+      if (G.timer) clearTimeout(G.timer);
+      G.timer = setTimeout(() => { G.timer = null; if (G.auto) advance(true); }, AUTO_DELAY);
     } else {
       showIdleDock();
     }
@@ -298,7 +304,7 @@
 
   // ── 계획 고르기 ──
   function showPlanPicker(isChange) {
-    G.auto = false;
+    stopAuto();
     dock.innerHTML = '';
     const period = LifeSim.periodOf(G.s.age);
     const card = el('div', 'card');
@@ -334,7 +340,7 @@
 
   // ── 이벤트 ──
   function showEvent(ev) {
-    G.auto = false;
+    stopAuto();
     dock.innerHTML = '';
     const card = el('div', 'card');
     card.append(el('p', 'event-title', `⚡ ${ev.title}`), el('p', '', ev.text));
@@ -397,7 +403,7 @@
 
   // ── 엔딩 ──
   function finishLife() {
-    G.auto = false;
+    stopAuto();
     const ending = LifeSim.judgeEnding(G.s, D.endings);
     G.s.ending = { id: ending.id, title: ending.title, scene: ending.scene, summary: ending.summary };
     LifeSim.recordEnding(ending.id, G.s.age);
