@@ -1,0 +1,64 @@
+// 주사위 판정: 주사위(1~20) + 보정치 ≥ 목표치
+(function (root) {
+  const LifeSim = root.LifeSim;
+
+  function talentLabel(id, data) {
+    const t = data.birth.talents.find(x => x.id === id);
+    return t ? t.label : id;
+  }
+
+  LifeSim.resolveCheck = function (check, state, rng, data) {
+    data = data || root.GAME_DATA;
+    const roll = rng.int(1, 20);
+
+    // ── 보정치 (재능과 노력) ──
+    const mods = [];
+    if (check.stat) {
+      const v = Math.floor((state.stats[check.stat] || 0) / 20);
+      mods.push({ label: data.statLabels[check.stat] || check.stat, value: v });
+    }
+    if (check.talent && state.birth.talents.includes(check.talent)) {
+      mods.push({ label: `${talentLabel(check.talent, data)} 재능`, value: 3 });
+    }
+    const plans = [].concat(check.planBonus || []);
+    if (state.plan && plans.includes(state.plan)) {
+      mods.push({ label: check.planLabel || '계획', value: 2 });
+    }
+    if (check.majorBonus && state.flags.major && check.majorBonus[state.flags.major]) {
+      mods.push({ label: '전공', value: check.majorBonus[state.flags.major] });
+    }
+
+    // ── 목표치 (출발선) ──
+    const targetMods = [];
+    const w = state.birth.wealth;
+    const wv = (check.wealthMod && check.wealthMod[w]) || 0;
+    targetMods.push({ reason: (check.wealthReason && check.wealthReason[w]) || data.birth.wealthLabels[w], value: wv, type: 'wealth' });
+    if (check.costly && state.birth.debt) {
+      targetMods.push({ reason: check.debtReason || '빚 걱정이 늘 따라다녔다', value: 2, type: 'debt' });
+    }
+    for (const m of check.extraMods || []) {
+      if (LifeSim.matchesLock(m.if, state)) targetMods.push({ reason: m.reason, value: m.add, type: 'extra' });
+    }
+
+    const cleanMods = mods.filter(m => m.value !== 0);
+    const cleanTarget = targetMods.filter(m => m.value !== 0);
+    const total = roll + cleanMods.reduce((a, m) => a + m.value, 0);
+    const target = check.base + cleanTarget.reduce((a, m) => a + m.value, 0);
+    const success = total >= target;
+    const texts = success ? check.successText : check.failText;
+    return {
+      checkId: check.id, name: check.name, roll, mods: cleanMods, total,
+      base: check.base, target, targetMods: cleanTarget, success,
+      text: texts && texts.length ? rng.pick(texts) : ''
+    };
+  };
+
+  // 형편 때문에 오른 목표치를 출발선 기록에 더한다
+  LifeSim.applyCheckRecord = function (state, result) {
+    const s = LifeSim.clone(state);
+    s.record.wealthPenaltyTotal += result.targetMods
+      .filter(m => m.type === 'wealth' || m.type === 'debt')
+      .reduce((a, m) => a + m.value, 0);
+    return s;
+  };
+})(window);

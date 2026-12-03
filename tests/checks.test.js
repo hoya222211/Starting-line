@@ -1,0 +1,54 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const { load } = require('./load');
+
+// 첫 주사위가 n 이 나오는 시드를 찾는다
+function seedForRoll(LifeSim, n) {
+  for (let seed = 1; seed < 100000; seed++) if (LifeSim.createRng(seed).int(1, 20) === n) return seed;
+  throw new Error('seed not found');
+}
+
+function musicState(LifeSim, GAME_DATA, wealth, debt = false) {
+  const s = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth, debt, parent: 'warm',
+    talents: ['pitch', 'math'], rare: null }, 1, GAME_DATA);
+  s.stats.sense = 19;           // 스탯 보정 0 (기획서 6-2 예시 재현)
+  s.plan = 'music_lesson';
+  return s;
+}
+
+test('기획서 6-2 예시: 빠듯한 집 음악 오디션 18 대 20 실패', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const check = GAME_DATA.checks.find(c => c.id === 'check_music_audition');
+  const r = LifeSim.resolveCheck(check, musicState(LifeSim, GAME_DATA, 'poor'), LifeSim.createRng(seedForRoll(LifeSim, 13)));
+  assert.strictEqual(r.roll, 13);
+  assert.strictEqual(r.total, 18);
+  assert.strictEqual(r.target, 20);
+  assert.strictEqual(r.success, false);
+  assert.ok(r.targetMods.some(m => m.reason === '레슨을 받을 형편이 아니었다' && m.value === 5));
+  assert.ok(r.text.length > 0);
+});
+
+test('같은 조건 넉넉한 집은 목표치 15로 성공', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const check = GAME_DATA.checks.find(c => c.id === 'check_music_audition');
+  const r = LifeSim.resolveCheck(check, musicState(LifeSim, GAME_DATA, 'rich'), LifeSim.createRng(seedForRoll(LifeSim, 13)));
+  assert.strictEqual(r.target, 15);
+  assert.strictEqual(r.success, true);
+});
+
+test('빚 + 돈 드는 판정이면 목표치 +2, 0인 보정은 목록에 없다', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const check = GAME_DATA.checks.find(c => c.id === 'check_music_audition');
+  const r = LifeSim.resolveCheck(check, musicState(LifeSim, GAME_DATA, 'rich', true), LifeSim.createRng(5));
+  assert.ok(r.targetMods.some(m => m.value === 2 && m.reason === '빚 독촉 전화가 연습을 끊었다'));
+  assert.ok(r.mods.every(m => m.value !== 0));
+  assert.ok(r.targetMods.every(m => m.value !== 0));
+});
+
+test('applyCheckRecord 는 형편 때문에 오른 목표치를 누적한다', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const check = GAME_DATA.checks.find(c => c.id === 'check_music_audition');
+  const s = musicState(LifeSim, GAME_DATA, 'poor');
+  const r = LifeSim.resolveCheck(check, s, LifeSim.createRng(1));
+  assert.strictEqual(LifeSim.applyCheckRecord(s, r).record.wealthPenaltyTotal, 5);
+});
