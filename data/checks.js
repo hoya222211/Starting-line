@@ -38,6 +38,14 @@
   });
 
   C.push({
+    id: 'check_marriage', name: '인연', base: 11, stat: 'social', talent: 'speech',
+    wealthMod: { rich: 0, normal: 0, poor: 1 },
+    wealthReason: { poor: '데이트 비용을 늘 먼저 계산했다' },
+    successText: ['두 번째 만남은 세 번째, 네 번째로 이어졌다.', '헤어질 때마다 다음 약속을 먼저 잡았다.'],
+    failText: ['답장이 점점 늦어지더니 끊겼다.', '좋은 사람이었지만, 타이밍이 맞지 않았다.']
+  });
+
+  C.push({
     id: 'check_music_audition', name: '음악 오디션', base: 15, stat: 'sense', talent: 'pitch',
     planBonus: ['music_lesson', 'hi_music'], planLabel: '연습',
     costly: true, debtReason: '빚 독촉 전화가 연습을 끊었다',

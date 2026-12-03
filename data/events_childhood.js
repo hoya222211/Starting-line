@@ -44,7 +44,7 @@
       { label: '틀린 단어를 열 번씩 쓴다', effects: { study: 3, mental: -1 }, revealTalent: 'language', result: '다음 시험은 100점이었다.' },
       { label: '시험지를 가방 깊숙이 넣는다', effects: { mental: 1 }, result: '엄마는 일주일 뒤에야 그걸 발견했다.' }
     ] });
-  E.push({ id: 'el_parents_late', title: '늦게 오는 부모님', ageMin: 8, ageMax: 13, route: [], condition: { wealth: ['poor', 'normal'] }, weight: 6, once: true,
+  E.push({ id: 'el_parents_late', title: '늦게 오는 부모님', ageMin: 8, ageMax: 13, route: [], condition: { wealth: ['poor', 'normal'], parentsAlive: true }, weight: 6, once: true,
     text: '오늘도 부모님은 밤 늦게 들어온다. 냉장고에는 데워 먹으라는 쪽지와 반찬통이 있었다.',
     choices: [
       { label: '동생 밥까지 차려 준다', effects: { bond: 3, mental: -1, social: 1 }, result: '일찍 철이 들었다는 말을 들었다.' },

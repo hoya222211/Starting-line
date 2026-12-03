@@ -27,7 +27,7 @@
   // 40세 이후 사망 확률 (게임 밸런스 함수, 통계 아님). 70~90세에 대부분 사망하도록 맞춤.
   LifeSim.deathChance = function (age, health) {
     const healthFactor = 1.5 - health / 100;   // 체력 0 → 1.5배, 100 → 0.5배
-    return Math.min(1, 0.0012 * Math.exp(0.088 * (age - 40)) * healthFactor);
+    return Math.min(1, 0.0005 * Math.exp(0.105 * (age - 40)) * healthFactor);
   };
 
   // 지금 살고 있는 나이의 사망 확률. 20세 미만은 공식 통계만 쓰고 게임 스탯과 무관하다.
@@ -67,6 +67,41 @@
     if (want <= 0) return 0.1;                  // 목표를 채운 뒤에도 가끔은 일이 생긴다
     const remaining = Math.max(1, Math.min(period.to, 80) - s.age + 1);
     return Math.min(1, want / remaining);
+  }
+
+  function familyYear(s, data, rng) {
+    const F = data.family;
+    const fam = s.family;
+    if (!F || !fam) return [];
+    const lines = [];
+    for (const key of ['father', 'mother']) {
+      const p = fam[key];
+      if (!p.alive) continue;
+      p.age += 1;
+      if (p.age >= 100 || rng.next() < LifeSim.deathChance(p.age, F.parentHealth)) {
+        p.alive = false;
+        const pool = s.age < 20 ? F.parentDeath.child : (s.stats.bond >= F.closeBond ? F.parentDeath.close : F.parentDeath.distant);
+        const text = rng.pick(pool).split('{who}').join(F.who[key]);
+        lines.push(text);
+        s.milestones.push({ age: s.age, icon: '🕯️', text: `${F.who[key]}께서 돌아가셨다` });
+        // 두 분 모두 돌아가시면 상속 (빚이 있으면 상속 포기 이벤트)
+        if (!fam.father.alive && !fam.mother.alive) {
+          if (s.debtNow) s.flags.inheritDebt = true;
+          else {
+            const n = F.inheritance[s.wealthNow] || 0;
+            if (n > 0) { s.stats.money += n; lines.push(F.inheritText.replace('{n}', n.toLocaleString())); }
+          }
+        }
+      }
+    }
+    if (fam.spouse) fam.spouse.age += 1;
+    for (const c of fam.children) c.age += 1;
+    if (fam.children.length && rng.next() < F.childLineChance) {
+      const youngest = Math.min.apply(null, fam.children.map(c => c.age));
+      const group = F.childLines.find(g => youngest >= g.min && youngest <= g.max);
+      if (group) lines.push(`👨‍👩‍👧 ${LifeSim.pickFresh(s, group.lines, rng)}`);
+    }
+    return lines;
   }
 
   LifeSim.advanceYear = function (state, data, rng) {
@@ -141,6 +176,10 @@
     if (aging) line = `${line} ${aging}`;
     out.line = `${s.age}세 ▸ ${line}`;
     s.history.push({ age: s.age, text: out.line });
+
+    // 가족: 나이를 먹고, 부모님의 죽음과 상속, 자녀 이야기 (기획서 4-5)
+    out.familyLines = familyYear(s, data, rng);
+    for (const t of out.familyLines) s.history.push({ age: s.age, text: `${s.age}세 ▸ ${t}` });
 
     // 4) 이벤트 — forced 이벤트(수능, 취업 시즌 등)는 확률·횟수 제한 없이 먼저 나온다
     const forced = data.events.filter(e => e.forced && LifeSim.isEligible(e, s));

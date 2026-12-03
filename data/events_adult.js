@@ -6,7 +6,7 @@
       { label: '나간다', effects: { social: 3, bond: 3, money: -10 }, result: '다들 조금씩 늙었고, 많이 그대로였다.' },
       { label: '바쁘다고 한다', effects: { mental: 1 }, result: '단톡방 사진만 넘겨 봤다.' }
     ] });
-  E.push({ id: 'ad_parents_hospital', title: '부모님 병원비', ageMin: 35, ageMax: 55, route: [], condition: {}, weight: 7, once: true,
+  E.push({ id: 'ad_parents_hospital', title: '부모님 병원비', ageMin: 35, ageMax: 55, route: [], condition: { parentsAlive: true }, weight: 7, once: true,
     text: '아버지가 쓰러지셨다는 전화를 받았다. 수술은 잘 끝났지만 병원비 고지서가 남았다.',
     choices: [
       { label: '내가 전부 부담한다', effects: { money: -2000, bond: 5, mental: -3 }, result: '적금 하나를 깼다.' },

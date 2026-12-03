@@ -38,6 +38,7 @@
     const to = order[i];
     if (to === from) return s;
     s.wealthNow = to;
+    s.flags.wealthShifts = Number(s.flags.wealthShifts || 0) + 1;
     s.record.wealthChanges.push({ age: s.age, from, to, note });
     const L = data.birth.wealthLabels;
     s.milestones.push({ age: s.age, icon: delta < 0 ? '📉' : '📈', text: `${note} (${L[from]} → ${L[to]})` });

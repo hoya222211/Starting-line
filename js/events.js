@@ -18,7 +18,9 @@
     if (cond.birthWealth && !cond.birthWealth.includes(b.wealth)) return false;            // 출생 형편 (출발선)
     if (cond.gender && cond.gender !== b.gender) return false;
     if (cond.region && !cond.region.includes(b.region)) return false;
-    if (cond.debt != null && cond.debt !== b.debt) return false;
+    if (cond.debt != null && cond.debt !== (state.debtNow != null ? state.debtNow : b.debt)) return false;
+    if (cond.parent && !cond.parent.includes(b.parent)) return false;
+    if (cond.parentsAlive && state.family && !state.family.father.alive && !state.family.mother.alive) return false;
     if (cond.route && !cond.route.includes(state.route)) return false;
     if (cond.ageMin != null && state.age < cond.ageMin) return false;
     if (cond.ageMax != null && state.age > cond.ageMax) return false;
@@ -83,6 +85,19 @@
       s.talentsKnown.push(o.revealTalent);
     }
     if (o.setPlan) s.plan = o.setPlan;
+    if (o.wealthShift) Object.assign(s, LifeSim.shiftWealth(s, o.wealthShift, o.wealthNote || '', data));
+    if (o.clearDebt) s.debtNow = false;
+    if (o.marry && s.family) {
+      s.flags.married = true;
+      s.family.spouse = { age: s.age };
+      s.milestones.push({ age: s.age, icon: '💍', text: data.family.marryText });
+    }
+    if (o.haveChild && s.family) {
+      s.family.children.push({ age: 0 });
+      s.flags.childCount = Number(s.flags.childCount || 0) + 1;
+      s.milestones.push({ age: s.age, icon: '👶', text: data.family.childText });
+    }
+    if (o.milestone) s.milestones.push({ age: s.age, icon: o.milestone.icon, text: o.milestone.text });
     return parts;
   }
 

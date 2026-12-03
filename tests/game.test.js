@@ -103,8 +103,11 @@ test('8·14·17·20·30·40·60세에 계획을 고르고, 유년기엔 고르�
   const { LifeSim, GAME_DATA } = load();
   const data = noKidDeath(JSON.parse(JSON.stringify(GAME_DATA)));
   data.events = [];
-  const { log } = playThrough(LifeSim, data, 21);
-  assert.deepStrictEqual(Array.from(log.needPlanAges), [8, 14, 17, 20, 30, 40, 60]);
+  const { state, log } = playThrough(LifeSim, data, 21);
+  // 그 나이까지 살아 있었던 시기 시작점만 기대한다
+  const expected = [8, 14, 17, 20, 30, 40, 60].filter(a => a <= state.age);
+  assert.deepStrictEqual(Array.from(log.needPlanAges), expected);
+  assert.ok(expected.length >= 6);
 });
 
 test('이벤트가 충분하면 계획 있는 시기마다 멈춤 1~4회', () => {

@@ -22,7 +22,7 @@
           onFail: { effects: { mental: -5 } } } },
       { label: '공부에 집중한다', effects: { study: 2 }, result: '공고 사진을 휴대폰에 저장만 해 두었다.' }
     ] });
-  E.push({ id: 'hi_part_time_family', title: '집안 사정', ageMin: 17, ageMax: 19, route: [], condition: { wealth: ['poor'] }, weight: 7, once: true,
+  E.push({ id: 'hi_part_time_family', title: '집안 사정', ageMin: 17, ageMax: 19, route: [], condition: { wealth: ['poor'], parentsAlive: true }, weight: 7, once: true,
     text: '아버지 가게가 문을 닫았다. 저녁 식탁에서 아무도 먼저 말을 꺼내지 않았다.',
     choices: [
       { label: '주말 알바를 늘린다', effects: { money: 300, study: -3, bond: 3 }, result: '번 돈을 봉투째 엄마에게 드렸다.' },
