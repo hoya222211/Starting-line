@@ -50,7 +50,7 @@
     const scenes = C.byAge[s.age] || [];
     const parentLines = C.byParent[s.birth.parent] || [];
     const useParent = !scenes.length || (parentLines.length && rng.next() < C.parentChance);
-    const text = LifeSim.pickFresh(s, useParent ? parentLines : scenes, rng);
+    const text = LifeSim.pickFresh(s, useParent ? [parentLines, scenes] : [scenes, parentLines], rng);
     return { text, line: [text, parts.join(', ')].filter(Boolean).join(' ') };
   }
 

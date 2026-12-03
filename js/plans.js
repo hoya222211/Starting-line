@@ -65,12 +65,21 @@
     return rng.weighted(items, it => it.w).k;
   };
 
-  // 최근에 쓴 문장을 피해 하나 고른다
+  // 최근에 쓴 문장을 피해 하나 고른다.
+  // candidates 는 문장 배열 또는 [우선 풀, 대체 풀, …]. 모두 최근에 썼다면 가장 오래전에 쓴 문장을 고른다.
   LifeSim.pickFresh = function (state, candidates, rng) {
     const recent = state.recentLines || [];
-    const fresh = candidates.filter(t => !recent.includes(t));
-    const text = rng.pick(fresh.length ? fresh : candidates);
-    state.recentLines = recent.concat([text]).slice(-8);
+    const pools = Array.isArray(candidates[0]) ? candidates : [candidates];
+    let text = null;
+    for (const pool of pools) {
+      const fresh = pool.filter(t => !recent.includes(t));
+      if (fresh.length) { text = rng.pick(fresh); break; }
+    }
+    if (text == null) {
+      const first = pools[0];
+      text = first.slice().sort((a, b) => recent.indexOf(a) - recent.indexOf(b))[0];
+    }
+    state.recentLines = recent.filter(t => t !== text).concat([text]).slice(-8);
     return text;
   };
 
