@@ -1,0 +1,113 @@
+// 이벤트: 조건 검사, 추첨, 선택 처리
+(function (root) {
+  const LifeSim = root.LifeSim;
+  const STAT_KEYS = ['study', 'health', 'sense', 'reflex', 'social', 'mental', 'bond', 'fame', 'money'];
+
+  // 조건 객체가 상태에 맞는지 (이벤트 condition, 선택지 showIf, 엔딩 condition 공용)
+  LifeSim.matchesCondition = function (cond, state) {
+    if (!cond) return true;
+    for (const k of STAT_KEYS) {
+      const r = cond[k];
+      if (!r) continue;
+      const v = state.stats[k];
+      if (r.min != null && v < r.min) return false;
+      if (r.max != null && v > r.max) return false;
+    }
+    const b = state.birth;
+    if (cond.wealth && !cond.wealth.includes(b.wealth)) return false;
+    if (cond.gender && cond.gender !== b.gender) return false;
+    if (cond.region && !cond.region.includes(b.region)) return false;
+    if (cond.debt != null && cond.debt !== b.debt) return false;
+    if (cond.route && !cond.route.includes(state.route)) return false;
+    if (cond.ageMin != null && state.age < cond.ageMin) return false;
+    if (cond.ageMax != null && state.age > cond.ageMax) return false;
+    if (cond.flags) {
+      for (const f of cond.flags.has || []) if (!state.flags[f]) return false;
+      for (const f of cond.flags.not || []) if (state.flags[f]) return false;
+    }
+    if (cond.counters) {
+      for (const [f, r] of Object.entries(cond.counters)) {
+        const v = Number(state.flags[f] || 0);
+        if (r.min != null && v < r.min) return false;
+        if (r.max != null && v > r.max) return false;
+      }
+    }
+    if (cond.anyOf && !cond.anyOf.some(c => LifeSim.matchesCondition(c, state))) return false;
+    return true;
+  };
+
+  LifeSim.isEligible = function (event, state) {
+    if (state.age < event.ageMin || state.age > event.ageMax) return false;
+    if (event.once && state.seenEvents.includes(event.id)) return false;
+    if (event.route && event.route.length && !event.route.includes(state.route)) return false;
+    return LifeSim.matchesCondition(event.condition, state);
+  };
+
+  LifeSim.choiceLocked = function (choice, state) {
+    const locked = LifeSim.matchesLock(choice.lockedIf, state);
+    return { locked, reason: locked ? choice.lockedReason || null : null };
+  };
+
+  // 화면에 보일 선택지 (showIf 가 안 맞으면 숨김, 잠김 여부 포함)
+  LifeSim.visibleChoices = function (event, state) {
+    const out = [];
+    event.choices.forEach((choice, index) => {
+      if (choice.showIf && !LifeSim.matchesCondition(choice.showIf, state)) return;
+      const l = LifeSim.choiceLocked(choice, state);
+      out.push({ choice, index, locked: l.locked, reason: l.reason });
+    });
+    return out;
+  };
+
+  LifeSim.pickEvent = function (state, data, rng) {
+    const pool = data.events.filter(e => LifeSim.isEligible(e, state));
+    if (!pool.length) return null;
+    return rng.weighted(pool, e => e.weight || 1);
+  };
+
+  // 선택지·판정 결과 공통 처리
+  function applyOutcome(s, o, data) {
+    if (!o) return [];
+    const parts = LifeSim.applyEffects(s, o.effects, data);
+    if (o.setFlag) Object.assign(s.flags, o.setFlag);
+    if (o.incFlag) for (const [k, v] of Object.entries(o.incFlag)) s.flags[k] = Number(s.flags[k] || 0) + v;
+    if (o.changeRoute) s.route = o.changeRoute;
+    if (o.revealTalent && s.birth.talents.includes(o.revealTalent) && !s.talentsKnown.includes(o.revealTalent)) {
+      s.talentsKnown.push(o.revealTalent);
+    }
+    if (o.setPlan) s.plan = o.setPlan;
+    return parts;
+  }
+
+  LifeSim.applyChoice = function (state, event, choiceIndex, data, rng) {
+    let s = LifeSim.clone(state);
+    const choice = event.choices[choiceIndex];
+    const texts = [];
+    let parts = applyOutcome(s, choice, data);
+    if (choice.result) texts.push(choice.result);
+
+    // 재도전 기회 사용
+    if (choice.useRetry) {
+      s.retriesLeft = Math.max(0, s.retriesLeft - 1);
+      delete s.flags['canRetry_' + choice.useRetry];
+    }
+
+    // 판정
+    let check = null;
+    if (choice.check) {
+      const def = data.checks.find(c => c.id === choice.check.id);
+      check = LifeSim.resolveCheck(def, s, rng, data);
+      s = LifeSim.applyCheckRecord(s, check);
+      const branch = check.success ? choice.check.onSuccess : choice.check.onFail;
+      parts = parts.concat(applyOutcome(s, branch, data));
+      if (check.text) texts.push(check.text);
+      if (branch && branch.result) texts.push(branch.result);
+      if (!check.success && s.retriesLeft > 0) s.flags['canRetry_' + def.id] = true;
+    }
+
+    if (!s.seenEvents.includes(event.id)) s.seenEvents.push(event.id);
+    const resultText = [texts.join(' '), parts.join(', ')].filter(Boolean).join(' ');
+    s.history.push({ age: s.age, text: `⚡ ${event.title} — ${resultText}` });
+    return { state: s, resultText, check };
+  };
+})(window);
