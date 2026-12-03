@@ -1,0 +1,73 @@
+// 출생 가챠와 캐릭터 생성
+(function (root) {
+  const LifeSim = root.LifeSim;
+
+  // 형편은 공식 통계 비율(data/stats.js)로 뽑는다
+  function rollWealth(rng, data) {
+    const w = data.stats.wealth;
+    const r = rng.next();
+    if (r < w.poor) return 'poor';
+    if (r < w.poor + w.normal) return 'normal';
+    return 'rich';
+  }
+
+  LifeSim.rollBirth = function (rng, data) {
+    const b = data.birth;
+    const wealth = rollWealth(rng, data);
+    const gender = rng.weighted(b.genders, g => g.weight).id;
+    const region = rng.weighted(b.regions, r => r.weight).id;
+    const debt = rng.next() < b.debtChance[wealth];
+    const parent = rng.weighted(b.parents, p => p.weight).id;
+
+    // 서로 다른 재능 2개
+    const pool = b.talents.map(t => t.id);
+    const first = pool.splice(rng.int(0, pool.length - 1), 1)[0];
+    const second = pool[rng.int(0, pool.length - 1)];
+
+    // 희귀 특성: 해당 형편에서 나올 수 있는 것 중 하나만, 각자 확률로
+    let rare = null;
+    for (const t of b.rares) {
+      if (t.onlyWealth && t.onlyWealth !== wealth) continue;
+      if (rng.next() < t.chance) { rare = t.id; break; }
+    }
+
+    return { gender, region, wealth, debt, parent, talents: [first, second], rare };
+  };
+
+  LifeSim.createCharacter = function (birth, seed, data) {
+    const b = data.birth;
+    const rng = LifeSim.createRng(seed ^ 0x5eed);
+    const around = (center) => LifeSim.clamp(center + rng.int(-10, 10), 0, 100);
+
+    let money = b.startMoney[birth.wealth];
+    if (birth.debt) money -= b.debtAmount[birth.wealth];
+    if (birth.rare === 'gold_spoon') money += 20000;
+
+    const stats = {
+      study: around(30), health: around(30), sense: around(30), reflex: around(30), social: around(30),
+      mental: around(60), bond: around(60), fame: 0, money
+    };
+    if (birth.rare === 'genius') stats.study = LifeSim.clamp(stats.study + 20, 0, 100);
+    if (birth.rare === 'iron_mental') stats.mental = LifeSim.clamp(stats.mental + 25, 0, 100);
+
+    return {
+      version: 1,
+      seed,
+      age: 0,
+      periodId: 'childhood',
+      birth: { ...birth, talents: birth.talents.slice() },
+      stats,
+      talentsKnown: [],
+      plan: null,
+      route: 'none',
+      flags: {},
+      retriesLeft: b.retries[birth.wealth],
+      stopsThisPeriod: 0,
+      seenEvents: [],
+      history: [],
+      record: { lockedPlanCount: 0, wealthPenaltyTotal: 0 },
+      alive: true,
+      ending: null
+    };
+  };
+})(window);

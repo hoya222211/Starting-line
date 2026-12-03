@@ -1,0 +1,57 @@
+// 출생 가챠 목록. 여기 있는 가중치·금액은 모두 "게임 밸런스 값, 통계 아님".
+// (형편 비율만 data/stats.js 의 공식 통계를 쓴다)
+window.GAME_DATA.birth = {
+  genders: [
+    { id: 'm', label: '남자', weight: 1 },
+    { id: 'f', label: '여자', weight: 1 }
+  ],
+
+  // 게임 밸런스 값, 통계 아님
+  regions: [
+    { id: 'capital_school', label: '수도권 학군지', weight: 15 },
+    { id: 'capital', label: '수도권', weight: 35 },
+    { id: 'metro', label: '지방 광역시', weight: 30 },
+    { id: 'rural', label: '농어촌', weight: 20 }
+  ],
+
+  wealthLabels: { rich: '넉넉한 집', normal: '평범한 집', poor: '빠듯한 집' },
+
+  // 빚이 있을 확률과 빚 크기(만원) — 게임 밸런스 값, 통계 아님
+  debtChance: { rich: 0.03, normal: 0.15, poor: 0.35 },
+  debtAmount: { rich: 8000, normal: 3000, poor: 1500 },
+
+  // 시작 자산(만원) — 게임 밸런스 값
+  startMoney: { rich: 5000, normal: 1000, poor: 100 },
+
+  // 재도전 기회 (기획서 6-3)
+  retries: { rich: 2, normal: 1, poor: 0 },
+
+  parents: [
+    { id: 'edu_high', label: '교육열 높은 부모', weight: 1, childGrowth: { study: 2 } },
+    { id: 'laissez', label: '방임형 부모', weight: 1, childGrowth: { social: 1 } },
+    { id: 'business', label: '사업가 집안', weight: 1, childGrowth: { social: 2 } },
+    { id: 'busy', label: '맞벌이로 바쁜 부모', weight: 1, childGrowth: { health: 1 } },
+    { id: 'warm', label: '다정한 부모', weight: 1, childGrowth: { bond: 2, mental: 1 } }
+  ],
+
+  // 숨겨진 재능 (2개 뽑음). stat 은 재능이 성장 1.5배를 주는 스탯
+  talents: [
+    { id: 'math', label: '수리', stat: 'study' },
+    { id: 'language', label: '언어', stat: 'study' },
+    { id: 'athletic', label: '운동신경', stat: 'health' },
+    { id: 'aesthetic', label: '미적 감각', stat: 'sense' },
+    { id: 'pitch', label: '음감', stat: 'sense' },
+    { id: 'reflex', label: '반응속도', stat: 'reflex' },
+    { id: 'business', label: '사업 감각', stat: 'social' },
+    { id: 'speech', label: '말솜씨', stat: 'social' }
+  ],
+
+  // 희귀 특성 — 각 3% 내외. onlyWealth 가 있으면 그 형편에서만 나온다.
+  rares: [
+    { id: 'genius', label: '천재', chance: 0.03 },
+    { id: 'iron_mental', label: '강철 멘탈', chance: 0.03 },
+    { id: 'gold_spoon', label: '금수저', chance: 0.03, onlyWealth: 'rich' },
+    { id: 'unlucky', label: '불운 체질', chance: 0.03 },
+    { id: 'late_bloomer', label: '대기만성', chance: 0.03 }
+  ]
+};
