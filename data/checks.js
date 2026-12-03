@@ -29,6 +29,15 @@
   });
 
   C.push({
+    id: 'check_small_shop', name: '작은 가게 열기', base: 13, stat: 'social', talent: 'business',
+    costly: true, debtReason: '대출 이자가 매달 발목을 잡았다',
+    wealthMod: { rich: 0, normal: 1, poor: 2 },
+    wealthReason: { normal: '권리금을 깎느라 자리가 조금 외졌다', poor: '보증금이 부족해 골목 안쪽에 자리를 잡았다' },
+    successText: ['점심시간마다 가게 앞에 줄이 생겼다.', '단골손님이 다른 단골손님을 데려왔다.'],
+    failText: ['개업 떡을 돌린 지 일 년 만에 임대 문의 종이를 붙였다.', '장사는 생각보다 훨씬 어려웠다.']
+  });
+
+  C.push({
     id: 'check_music_audition', name: '음악 오디션', base: 15, stat: 'sense', talent: 'pitch',
     planBonus: ['music_lesson', 'hi_music'], planLabel: '연습',
     costly: true, debtReason: '빚 독촉 전화가 연습을 끊었다',

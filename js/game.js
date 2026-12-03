@@ -107,8 +107,12 @@
     out.line = `${s.age}세 ▸ ${line}`;
     s.history.push({ age: s.age, text: out.line });
 
-    // 4) 이벤트
-    if (rng.next() < eventChance(s, period)) {
+    // 4) 이벤트 — forced 이벤트(수능, 취업 시즌 등)는 확률·횟수 제한 없이 먼저 나온다
+    const forced = data.events.filter(e => e.forced && LifeSim.isEligible(e, s));
+    if (forced.length) {
+      s.stopsThisPeriod += 1;
+      out.event = rng.weighted(forced, e => e.weight || 1);
+    } else if (rng.next() < eventChance(s, period)) {
       const ev = LifeSim.pickEvent(s, data, rng);
       if (ev) {
         s.stopsThisPeriod += 1;

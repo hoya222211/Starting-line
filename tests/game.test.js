@@ -125,3 +125,25 @@ test('이벤트가 충분하면 계획 있는 시기마다 멈춤 1~4회', () =>
     if (state.age >= 62) assert.ok((log.stops.senior || 0) <= 4);
   }
 });
+
+test('forced 이벤트는 해당 나이에 반드시 나온다 (수능처럼)', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const data = noKidDeath(JSON.parse(JSON.stringify(GAME_DATA)));
+  data.events = [{ id: 'must', title: '수능', ageMin: 19, ageMax: 19, route: [], condition: {}, weight: 1,
+    once: true, forced: true, text: 'x', choices: [{ label: 'a', result: 'r' }] }];
+  // 같은 나이대에 자주 뽑히는 다른 이벤트가 있어도 forced 가 이겨야 한다
+  data.events.push({ id: 'filler', title: 'f', ageMin: 17, ageMax: 19, route: [], condition: {}, weight: 50,
+    once: false, text: 'x', choices: [{ label: 'a', result: 'r' }] });
+  for (let seed = 1; seed <= 30; seed++) {
+    let s = LifeSim.newGame(seed, data);
+    const rng = LifeSim.createRng(seed);
+    let seenAt = null;
+    while (s.alive && s.age < 20) {
+      const r = LifeSim.advanceYear(s, data, rng);
+      s = r.state;
+      if (r.needPlan) { s = LifeSim.setPlan(s, LifeSim.getPlans(s, data).find(p => p.plan.default).plan.id, data, {}); continue; }
+      if (r.event) { if (r.event.id === 'must') seenAt = s.age; s = LifeSim.applyChoice(s, r.event, 0, data, rng).state; }
+    }
+    assert.strictEqual(seenAt, 19, `seed ${seed}`);
+  }
+});

@@ -1,0 +1,96 @@
+// 고등(17~19)·대학·취업 이벤트
+(function (E) {
+  E.push({ id: 'hi_mock_exam', title: '모의고사 성적표', ageMin: 17, ageMax: 18, route: [], condition: { study: { max: 50 } }, weight: 8, once: true,
+    text: '모의고사 성적표를 받아 든 손이 떨렸다. 엄마는 아무 말 없이 학원 전단지를 식탁에 올려두었다.',
+    choices: [
+      { label: '학원을 하나 더 다닌다', lockedIf: { wealth: ['poor'] }, lockedReason: '학원비를 더 낼 수 없었다',
+        effects: { study: 5, mental: -8, money: -300 }, result: '밤 11시 귀가가 일상이 되었다.' },
+      { label: '무료 인강으로 버틴다', effects: { study: 3, mental: -4 }, result: '이어폰 자국이 귀에 남았다.' },
+      { label: '내 방식대로 해보겠다고 말한다', effects: { mental: 4, bond: -4 }, result: '엄마는 한숨을 쉬었지만 더는 말하지 않았다.' }
+    ] });
+  E.push({ id: 'hi_night_study', title: '야간 자율학습', ageMin: 17, ageMax: 18, route: [], condition: {}, weight: 6, once: true,
+    text: '밤 10시, 야자 감독 선생님이 복도를 지나갔다. 창밖에는 학원 차들이 줄지어 서 있었다.',
+    choices: [
+      { label: '끝까지 남는다', effects: { study: 3, health: -1 }, result: '교실 불을 끄고 나오는 게 익숙해졌다.' },
+      { label: '몰래 빠져나와 떡볶이를 먹는다', effects: { social: 2, mental: 2 }, result: '그날 떡볶이는 유난히 맛있었다.' }
+    ] });
+  E.push({ id: 'hi_audition_offer', title: '오디션 공고', ageMin: 17, ageMax: 18, route: [], condition: { sense: { min: 40 } }, weight: 6, once: true,
+    text: '기획사 공개 오디션 공고를 봤다. 마감은 다음 주였다.',
+    choices: [
+      { label: '오디션을 본다', check: { id: 'check_music_audition',
+          onSuccess: { changeRoute: 'music', setFlag: { musicTrainee: true }, effects: { fame: 10 } },
+          onFail: { effects: { mental: -5 } } } },
+      { label: '공부에 집중한다', effects: { study: 2 }, result: '공고 사진을 휴대폰에 저장만 해 두었다.' }
+    ] });
+  E.push({ id: 'hi_part_time_family', title: '집안 사정', ageMin: 17, ageMax: 19, route: [], condition: { wealth: ['poor'] }, weight: 7, once: true,
+    text: '아버지 가게가 문을 닫았다. 저녁 식탁에서 아무도 먼저 말을 꺼내지 않았다.',
+    choices: [
+      { label: '주말 알바를 늘린다', effects: { money: 300, study: -3, bond: 3 }, result: '번 돈을 봉투째 엄마에게 드렸다.' },
+      { label: '공부로 갚겠다고 다짐한다', effects: { study: 3, mental: -5 }, result: '책상 앞 포스트잇에 날짜를 적었다.' }
+    ] });
+  E.push({ id: 'hi_suneung', title: '수능', ageMin: 19, ageMax: 19, route: [], forced: true,
+    condition: { flags: { not: ['musicTrainee'] } }, weight: 1, once: true,
+    text: '수능 날 아침. 엄마가 싸 준 도시락이 가방 안에서 따뜻했다.',
+    choices: [
+      { label: '시험장으로 간다', check: { id: 'check_suneung',
+          onSuccess: { changeRoute: 'study', setFlag: { university: true } },
+          onFail: { changeRoute: 'survival' } } }
+    ] });
+  E.push({ id: 'hi_retry', title: '다시 한 번?', ageMin: 20, ageMax: 22, route: [], forced: true,
+    condition: { flags: { has: ['canRetry_check_suneung'], not: ['university'] } }, weight: 1, once: false,
+    text: '친구들은 대학 새내기 사진을 올렸다. 당신 책상에는 작년 문제집이 그대로 있었다.',
+    choices: [
+      { label: '재수한다', useRetry: 'check_suneung', effects: { mental: -5, money: -500 },
+        check: { id: 'check_suneung',
+          onSuccess: { changeRoute: 'study', setFlag: { university: true } },
+          onFail: { changeRoute: 'survival' } } },
+      { label: '일을 시작한다', setFlag: { canRetry_check_suneung: false }, changeRoute: 'survival', result: '문제집을 동생에게 물려주었다.' }
+    ] });
+
+  // ── 대학·취업 (route: study) ──
+  E.push({ id: 'uni_deposit', title: '자취방 보증금', ageMin: 20, ageMax: 21, route: ['study'], condition: {}, weight: 7, once: true,
+    text: '학교 근처 원룸 보증금이 생각보다 훨씬 비쌌다.',
+    choices: [
+      { label: '부모님이 보증금을 내준다', lockedIf: { wealth: ['poor'] }, lockedReason: '보증금을 마련할 방법이 없었다',
+        effects: { study: 2, mental: 2, money: -500 }, result: '학교까지 걸어서 5분이었다.' },
+      { label: '고시원에 들어간다', effects: { mental: -3, money: -100 }, result: '벽 너머 기침 소리까지 들렸다.' },
+      { label: '왕복 3시간 통학한다', effects: { health: -2, study: 1 }, result: '지하철에서 전공 책을 읽는 게 습관이 되었다.' }
+    ] });
+  E.push({ id: 'uni_life', title: '대학 생활', ageMin: 20, ageMax: 23, route: ['study'], condition: {}, weight: 6, once: true,
+    text: '동아리 박람회 날, 캠퍼스가 전단지로 뒤덮였다.',
+    choices: [
+      { label: '학회에 들어가 스펙을 쌓는다', effects: { study: 3, social: 1 }, result: '이력서에 쓸 한 줄이 생겼다.' },
+      { label: '밴드 동아리에 들어간다', effects: { sense: 3, social: 2 }, revealTalent: 'pitch', result: '첫 공연 날 손이 덜덜 떨렸다.' },
+      { label: '알바에 집중한다', effects: { money: 600, social: 1 }, result: '학점보다 통장 잔고가 먼저였다.' }
+    ] });
+  E.push({ id: 'job_season', title: '공채 시즌', ageMin: 24, ageMax: 24, route: ['study'], forced: true,
+    condition: { flags: { has: ['university'], not: ['employed'] } }, weight: 1, once: true,
+    text: '하반기 공채가 시작됐다. 자기소개서 첫 줄을 쓰는 데만 사흘이 걸렸다.',
+    choices: [
+      { label: '대기업 공채에 지원한다', check: { id: 'check_job_large',
+          onSuccess: { changeRoute: 'company', setFlag: { employed: true, company: 'large' }, effects: { money: 1000 } },
+          onFail: { effects: { mental: -5 } } } },
+      { label: '중소기업에 지원한다', check: { id: 'check_job_small',
+          onSuccess: { changeRoute: 'company', setFlag: { employed: true, company: 'small' } },
+          onFail: { effects: { mental: -5 } } } }
+    ] });
+  E.push({ id: 'job_season2', title: '다시, 취업 준비', ageMin: 25, ageMax: 27, route: ['study'], forced: true,
+    condition: { flags: { has: ['university'], not: ['employed'] } }, weight: 1, once: true,
+    text: '졸업 유예를 한 학기 더 했다. 통장 잔고와 자신감이 같이 줄어들었다.',
+    choices: [
+      { label: '중소기업에 지원한다', check: { id: 'check_job_small',
+          onSuccess: { changeRoute: 'company', setFlag: { employed: true, company: 'small' } },
+          onFail: { changeRoute: 'survival' } } },
+      { label: '대기업에 한 번 더 도전한다', effects: { mental: -3 }, check: { id: 'check_job_large',
+          onSuccess: { changeRoute: 'company', setFlag: { employed: true, company: 'large' } },
+          onFail: { changeRoute: 'survival', effects: { mental: -5 } } } },
+      { label: '일단 아르바이트부터 한다', changeRoute: 'survival', effects: { money: 300 }, result: '편의점 조끼가 생각보다 잘 어울렸다.' }
+    ] });
+  E.push({ id: 'first_salary', title: '첫 월급', ageMin: 24, ageMax: 29, route: ['company'], condition: {}, weight: 8, once: true,
+    text: '첫 월급이 들어왔다. 액수를 확인하는 손가락이 조금 떨렸다.',
+    choices: [
+      { label: '부모님께 용돈을 드린다', effects: { bond: 4, money: -50 }, result: '엄마는 괜찮다면서 봉투를 오래 쥐고 있었다.' },
+      { label: '적금을 든다', effects: { money: 200, mental: 1 }, result: '통장 이름을 "언젠가"라고 지었다.' },
+      { label: '나에게 선물한다', effects: { mental: 3, money: -100 }, result: '그날 산 신발을 오래 신었다.' }
+    ] });
+})(window.GAME_DATA.events);
