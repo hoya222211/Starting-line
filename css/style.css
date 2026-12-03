@@ -115,3 +115,34 @@ button { font: inherit; cursor: pointer; }
 /* ── 도감 ── */
 .dex-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .dex-item.unseen { color: var(--lock); }
+
+/* ── 진행 화면 3열 (v0.4) ── */
+#app.wide { max-width: 480px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); }
+.center { display: flex; flex-direction: column; min-height: 100vh; min-width: 0; }
+.side { display: none; }
+.tabs { display: flex; gap: 6px; margin-top: 8px; }
+.tab { flex: 1; padding: 6px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 13px; color: var(--ink); }
+@media (min-width: 1000px) {
+  #app.wide { max-width: 1120px; }
+  .layout { grid-template-columns: 290px minmax(0, 480px) 290px; gap: 22px; justify-content: center; }
+  .side { display: block; position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow: auto; padding-top: 16px; }
+  .tabs { display: none; }
+}
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); margin-bottom: 14px; font-size: 14px; }
+.panel-title { font-size: 15px; margin: 0 0 10px; }
+.life-row { padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.life-label { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 13px; }
+.pill.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.pill.locked { color: var(--lock); cursor: not-allowed; }
+.why { font-size: 12px; color: var(--lock); margin-top: 4px; }
+.flow { padding-top: 10px; }
+.life-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 4px; }
+.life-bar i { display: block; height: 100%; background: var(--accent); }
+.milestones, .family, .record { list-style: none; padding: 0; margin: 8px 0 0; }
+.milestones li, .family li { padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.sheet-back { position: fixed; inset: 0; background: rgba(40, 30, 20, .35); z-index: 20; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 78vh; overflow: auto; background: var(--paper); border-radius: 18px 18px 0 0; padding: 16px 16px 22px; z-index: 21; max-width: 480px; margin: 0 auto; animation: up .25s ease; }
+@keyframes up { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }

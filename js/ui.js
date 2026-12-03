@@ -19,7 +19,7 @@
     b.addEventListener('click', onClick);
     return b;
   }
-  function clear() { app.innerHTML = ''; window.scrollTo(0, 0); }
+  function clear() { app.innerHTML = ''; app.classList.remove('wide'); closeSheet(); window.scrollTo(0, 0); }
   function label(list, id) { return (list.find(x => x.id === id) || {}).label || id; }
   function save() { LifeSim.saveGame(G.s); }
   // 기록이 화면을 넘치면 맨 아래(최근 줄 + 버튼)까지 내린다. 아래 버튼 영역이 최근 줄을 가리지 않게 한다.
@@ -93,14 +93,21 @@
   }
 
   // ── 진행 화면 ──
-  let topbar, log, dock;
+  let topbar, log, dock, leftSide, rightSide;
 
   function showMain() {
     clear();
+    app.classList.add('wide');
+    const layout = el('div', 'layout');
+    leftSide = el('aside', 'side side-left');
+    rightSide = el('aside', 'side side-right');
+    const center = el('div', 'center');
     topbar = el('div', 'topbar');
     log = el('div', 'log');
     dock = el('div', 'dock');
-    app.append(topbar, log, dock);
+    center.append(topbar, log, dock);
+    layout.append(leftSide, center, rightSide);
+    app.append(layout);
     for (const h of G.s.history.slice(-40)) addLog(h.text, false);
     renderTop();
     const pending = G.s.pendingEventId && D.events.find(e => e.id === G.s.pendingEventId);
@@ -136,7 +143,112 @@
     }
     const hidden = 2 - s.talentsKnown.length;
     if (hidden > 0) t.append(`숨겨진 재능 ${hidden}개`);
-    topbar.append(row, stats, t);
+    const tabs = el('div', 'tabs');
+    tabs.append(button('⚙️ 생활', 'tab', () => openSheet('life')));
+    tabs.append(button('📍 인생', 'tab', () => openSheet('timeline')));
+    tabs.append(button('👨‍👩‍👧 가족', 'tab', () => openSheet('family')));
+    topbar.append(row, stats, t, tabs);
+    renderSides();
+  }
+
+  // ── 양옆 패널 (넓은 화면) / 아래에서 올라오는 시트 (휴대폰) ──
+  function lifePanel() {
+    const box = el('div', 'panel');
+    box.append(el('h3', 'panel-title', '⚙️ 생활 설정'));
+    for (const g of LifeSim.getLifeOptions(G.s, D)) {
+      const row = el('div', 'life-row');
+      row.append(el('div', 'life-label', g.label));
+      if (!g.unlocked) {
+        row.append(el('div', 'why', `🔒 ${g.reason}`));
+      } else if (g.toggle) {
+        const on = !!g.value;
+        row.append(button(on ? '☑ 하는 중' : '☐ 안 함', `pill${on ? ' on' : ''}`, () => changeLife(g.key, !on)));
+      } else {
+        const pills = el('div', 'pills');
+        for (const o of g.options) {
+          const b = button(o.locked ? `🔒 ${o.label}` : o.label, `pill${g.value === o.id ? ' on' : ''}${o.locked ? ' locked' : ''}`, () => changeLife(g.key, o.id));
+          if (o.locked) { b.disabled = true; b.title = o.reason; }
+          pills.append(b);
+        }
+        row.append(pills);
+        const lockedOne = g.options.find(o => o.locked && o.reason);
+        if (lockedOne) row.append(el('div', 'why', `🔒 ${lockedOne.label}: ${lockedOne.reason}`));
+      }
+      box.append(row);
+    }
+    const flow = el('div', 'flow');
+    flow.append(el('div', 'life-label', '올해 돈의 흐름'));
+    flow.append(el('div', 'small muted', G.s.lastFlow ? G.s.lastFlow.line : '20세부터 직접 돈을 관리합니다.'));
+    box.append(flow);
+    return box;
+  }
+
+  function timelinePanel() {
+    const box = el('div', 'panel');
+    box.append(el('h3', 'panel-title', '📍 나의 인생'));
+    const bar = el('div', 'life-bar');
+    const fill = el('i');
+    fill.style.width = `${Math.min(100, G.s.age / 90 * 100)}%`;
+    bar.append(fill);
+    box.append(bar, el('div', 'small muted', `${G.s.age}세`));
+    const list = el('ul', 'milestones');
+    if (!G.s.milestones.length) list.append(el('li', 'muted small', '아직 큰 사건이 없습니다.'));
+    for (const m of G.s.milestones.slice(-14)) list.append(el('li', '', `${m.icon} ${m.age}세 · ${m.text}`));
+    box.append(list);
+    return box;
+  }
+
+  function familyPanel() {
+    const box = el('div', 'panel');
+    const f = G.s.family;
+    const W = D.family.who;
+    box.append(el('h3', 'panel-title', '👨‍👩‍👧 가족'));
+    const ul = el('ul', 'family');
+    const person = (name, p) => ul.append(el('li', p.alive === false ? 'muted' : '', p.alive === false ? `🕯️ ${name}` : `${name} ${p.age}세`));
+    person(W.father, f.father);
+    person(W.mother, f.mother);
+    if (f.spouse) person('배우자', f.spouse);
+    f.children.forEach((c, i) => person(`자녀 ${i + 1}`, c));
+    box.append(ul);
+    box.append(el('h3', 'panel-title', '🏁 출발선'));
+    const rec = el('ul', 'record small');
+    LifeSim.buildStartRecord(G.s, D).lines.forEach(t => rec.append(el('li', '', t)));
+    rec.append(el('li', '', `지금: ${D.birth.wealthLabels[G.s.wealthNow]}${G.s.debtNow ? ' · 빚 있음' : ''}`));
+    box.append(rec);
+    return box;
+  }
+
+  function renderSides() {
+    if (!leftSide) return;
+    leftSide.innerHTML = '';
+    rightSide.innerHTML = '';
+    leftSide.append(lifePanel());
+    rightSide.append(timelinePanel(), familyPanel());
+    if (sheetKind) openSheet(sheetKind);   // 열린 시트도 새로 그린다
+  }
+
+  function changeLife(key, value) {
+    G.s = LifeSim.setLife(G.s, key, value, D);
+    save();
+    renderSides();
+  }
+
+  let sheetKind = null;
+  function openSheet(kind) {
+    closeSheet(true);
+    sheetKind = kind;
+    const back = el('div', 'sheet-back');
+    back.addEventListener('click', () => closeSheet());
+    const sheet = el('div', 'sheet');
+    sheet.append(kind === 'life' ? lifePanel() : kind === 'timeline' ? timelinePanel() : familyPanel());
+    sheet.append(button('닫기', 'btn ghost', () => closeSheet()));
+    back.id = 'sheet-back';
+    sheet.id = 'sheet';
+    document.body.append(back, sheet);
+  }
+  function closeSheet(keepKind) {
+    for (const id of ['sheet', 'sheet-back']) { const n = document.getElementById(id); if (n) n.remove(); }
+    if (!keepKind) sheetKind = null;
   }
 
   function addLog(text, isNew = true, isEvent = false) {
@@ -169,6 +281,7 @@
     if (r.died) { G.busy = false; return finishLife(); }
     if (r.needPlan) { G.busy = false; save(); renderTop(); return showPlanPicker(false); }
     if (r.line) addLog(r.line);
+    for (const t of r.familyLines || []) addLog(`${G.s.age}세 ▸ ${t}`, true, true);
     renderTop();
     save();
     if (r.event) { G.busy = false; return showEvent(r.event); }
