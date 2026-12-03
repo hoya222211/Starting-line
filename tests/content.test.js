@@ -90,3 +90,11 @@ test('시드 200개 자동 플레이: 모두 엔딩 도달, 평균 멈춤 15~35�
   const avg = totalStops / N;
   assert.ok(avg >= 15 && avg <= 35, `avg ${avg}`);
 });
+
+test('늦게 핀 꽃(lateSuccess) 플래그는 50세 이후에만 얻는다', () => {
+  const { GAME_DATA } = load();
+  const sets = (o) => o && o.setFlag && o.setFlag.lateSuccess;
+  for (const e of GAME_DATA.events) for (const c of e.choices) {
+    if (sets(c) || (c.check && (sets(c.check.onSuccess) || sets(c.check.onFail)))) assert.ok(e.ageMin >= 50, e.id);
+  }
+});

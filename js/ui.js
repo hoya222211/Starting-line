@@ -46,8 +46,7 @@
     const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
     G.s = LifeSim.newGame(seed, D);
     G.rng = makeRng(G.s);
-    LifeSim.clearSave();
-    showBirth();
+    showBirth();   // 기존 저장은 '인생 시작하기'를 누를 때 덮어쓴다
   }
 
   function showBirth() {
@@ -100,7 +99,9 @@
     app.append(topbar, log, dock);
     for (const h of G.s.history.slice(-40)) addLog(h.text, false);
     renderTop();
+    const pending = G.s.pendingEventId && D.events.find(e => e.id === G.s.pendingEventId);
     if (G.s.awaitingPlan) showPlanPicker();
+    else if (pending) showEvent(pending);
     else showIdleDock();
   }
 

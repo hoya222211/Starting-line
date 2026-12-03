@@ -71,8 +71,9 @@ test('해당 이벤트가 없으면 pickEvent 는 null', () => {
 
 test('효과는 0~100으로 고정, 돈은 음수 허용, 본 이벤트로 기록', () => {
   const { LifeSim, data, s } = setup();
+  s.age = 25;   // 성인이어야 본인 자산에서 지출된다
   s.stats.money = 0;
-  const e = ev({ choices: [{ label: 'a', effects: { mental: -200, money: -500 }, setFlag: { hurt: true }, result: '아팠다' }] });
+  const e = ev({ ageMax: 99, choices: [{ label: 'a', effects: { mental: -200, money: -500 }, setFlag: { hurt: true }, result: '아팠다' }] });
   const r = LifeSim.applyChoice(s, e, 0, data, LifeSim.createRng(1));
   assert.strictEqual(r.state.stats.mental, 0);
   assert.strictEqual(r.state.stats.money, -500);
@@ -115,4 +116,27 @@ test('useRetry 선택지는 재도전 횟수를 하나 쓰고 표시를 지운�
   const r = LifeSim.applyChoice(s, e, 0, data, LifeSim.createRng(1));
   assert.strictEqual(r.state.retriesLeft, 0);
   assert.ok(!r.state.flags.canRetry_check_suneung);
+});
+
+test('20세 미만 이벤트의 돈 지출은 부모님 몫이라 본인 자산이 줄지 않는다 (수입은 그대로)', () => {
+  const { LifeSim, data, s } = setup();
+  s.age = 10;
+  s.stats.money = 1000;
+  const e = ev({ ageMin: 0, ageMax: 99, choices: [{ label: 'a', effects: { money: -600, study: 2 }, result: 'r' },
+    { label: 'b', effects: { money: 300 }, result: 'r' }] });
+  assert.strictEqual(LifeSim.applyChoice(s, e, 0, data, LifeSim.createRng(1)).state.stats.money, 1000);
+  assert.strictEqual(LifeSim.applyChoice(s, e, 1, data, LifeSim.createRng(1)).state.stats.money, 1300);
+  s.age = 25;
+  assert.strictEqual(LifeSim.applyChoice(s, e, 0, data, LifeSim.createRng(1)).state.stats.money, 400);
+});
+
+test('이벤트가 뜨면 상태에 pendingEventId 가 저장되고, 선택하면 지워진다', () => {
+  const { LifeSim, data, s } = setup();
+  data.events = [ev({ id: 'must', ageMin: 0, ageMax: 99, forced: true, once: true })];
+  s.age = 30; s.periodId = 'thirties'; s.plan = 'th_default';
+  const r = LifeSim.advanceYear(s, data, LifeSim.createRng(1));
+  assert.strictEqual(r.event.id, 'must');
+  assert.strictEqual(r.state.pendingEventId, 'must');
+  const after = LifeSim.applyChoice(r.state, r.event, 0, data, LifeSim.createRng(1)).state;
+  assert.ok(!after.pendingEventId);
 });

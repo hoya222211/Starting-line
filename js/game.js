@@ -119,6 +119,8 @@
         out.event = ev;
       }
     }
+    // 화면이 닫히거나 새로고침돼도 이 이벤트를 다시 보여줄 수 있게 상태에 남긴다
+    if (out.event) s.pendingEventId = out.event.id;
     out.state = s;
     return out;
   };

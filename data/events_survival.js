@@ -25,7 +25,7 @@
         result: '쉰 명 중 가장 나이 많은 수강생이었지만, 합격자 명단에 이름이 있었다.' },
       { label: '지금은 여유가 없다', effects: {}, result: '광고판 사진만 찍어 두었다.' }
     ] });
-  E.push({ id: 'sv_small_shop', title: '작은 가게', ageMin: 45, ageMax: 62, route: ['survival'], condition: { money: { min: -2000 } }, weight: 8, once: true,
+  E.push({ id: 'sv_small_shop', title: '작은 가게', ageMin: 50, ageMax: 62, route: ['survival'], condition: { money: { min: -2000 } }, weight: 8, once: true,
     text: '오랫동안 모아 둔 돈과 손맛을 믿고, 골목 끝 작은 가게 자리를 보러 갔다.',
     choices: [
       { label: '분식집을 연다', check: { id: 'check_small_shop',

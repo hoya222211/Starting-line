@@ -68,7 +68,13 @@
   // 선택지·판정 결과 공통 처리
   function applyOutcome(s, o, data) {
     if (!o) return [];
-    const parts = LifeSim.applyEffects(s, o.effects, data);
+    let effects = o.effects;
+    // 20세 미만의 지출은 부모님 몫이다 (계획 비용과 같은 규칙). 수입은 그대로 더한다.
+    if (effects && s.age < 20 && effects.money < 0) {
+      effects = Object.assign({}, effects);
+      delete effects.money;
+    }
+    const parts = LifeSim.applyEffects(s, effects, data);
     if (o.setFlag) Object.assign(s.flags, o.setFlag);
     if (o.incFlag) for (const [k, v] of Object.entries(o.incFlag)) s.flags[k] = Number(s.flags[k] || 0) + v;
     if (o.changeRoute) s.route = o.changeRoute;
@@ -105,6 +111,7 @@
       if (!check.success && s.retriesLeft > 0) s.flags['canRetry_' + def.id] = true;
     }
 
+    delete s.pendingEventId;
     if (!s.seenEvents.includes(event.id)) s.seenEvents.push(event.id);
     const resultText = [texts.join(' '), parts.join(', ')].filter(Boolean).join(' ');
     s.history.push({ age: s.age, text: `⚡ ${event.title} — ${resultText}` });
