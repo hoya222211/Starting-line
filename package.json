@@ -1,0 +1,6 @@
+{
+  "name": "starting-line",
+  "private": true,
+  "description": "출발선 — 대한민국에서 태어난다는 것 (개발용 테스트 스크립트만 있음, 배포물은 빌드 없음)",
+  "scripts": { "test": "node --test tests/*.test.js" }
+}
