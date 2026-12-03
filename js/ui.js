@@ -1,0 +1,339 @@
+// 화면 표시. DOM 은 이 파일에서만 다룬다. 게임 규칙은 LifeSim 함수만 호출한다.
+(function (root) {
+  const LifeSim = root.LifeSim;
+  const D = root.GAME_DATA;
+  const app = document.getElementById('app');
+  const AUTO_DELAY = 220;   // 자동 진행 한 해당 간격(ms)
+
+  const G = { s: null, rng: null, auto: false, busy: false };
+
+  // ── 작은 도우미 ──
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function button(label, cls, onClick) {
+    const b = el('button', cls || 'btn', label);
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function clear() { app.innerHTML = ''; window.scrollTo(0, 0); }
+  function label(list, id) { return (list.find(x => x.id === id) || {}).label || id; }
+  function save() { LifeSim.saveGame(G.s); }
+  function makeRng(s) { return LifeSim.createRng((s.seed * 31 + s.age * 7919 + s.history.length) >>> 0); }
+
+  // ── 타이틀 ──
+  function showTitle() {
+    clear();
+    const sc = el('div', 'screen title-screen');
+    const h = el('h1', 'logo', '출발선');
+    sc.append(h, el('div', 'logo-line'), el('p', 'subtitle', '대한민국에서 태어난다는 것'));
+    sc.append(el('p', 'title-quote', '당신은 어떤 출발선에서 태어날까요?'));
+
+    const saved = LifeSim.loadGame();
+    if (saved && saved.alive) {
+      sc.append(button(`이어하기 (${saved.age}세)`, 'btn', () => { G.s = saved; G.rng = makeRng(saved); showMain(); }));
+    }
+    sc.append(button('새로 태어나기', saved && saved.alive ? 'btn ghost' : 'btn', startNewLife));
+    sc.append(button('엔딩 도감', 'btn ghost', showDex));
+    app.append(sc);
+  }
+
+  // ── 출생 ──
+  function startNewLife() {
+    const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+    G.s = LifeSim.newGame(seed, D);
+    G.rng = makeRng(G.s);
+    LifeSim.clearSave();
+    showBirth();
+  }
+
+  function showBirth() {
+    clear();
+    const b = G.s.birth;
+    const B = D.birth;
+    const sc = el('div', 'screen');
+    sc.append(el('h2', 'event-title', '👶 당신이 태어났습니다'));
+    const card = el('div', 'card');
+    const rows = [
+      ['성별', label(B.genders, b.gender)],
+      ['지역', label(B.regions, b.region)],
+      ['가정 형편', B.wealthLabels[b.wealth], b.wealth === 'poor' ? 'tag-poor' : b.wealth === 'rich' ? 'tag-rich' : ''],
+      ['부모님', label(B.parents, b.parent)],
+      ['빚', b.debt ? '있음' : '없음', b.debt ? 'tag-poor' : ''],
+      ['재능', '숨겨진 재능 2개 (아직 모름)'],
+      ['특성', b.rare ? label(B.rares, b.rare) : '—']
+    ];
+    const lines = rows.map(([k, v, cls]) => {
+      const line = el('div', 'birth-line');
+      const val = el('b', cls || '', v);
+      line.append(el('span', 'muted', k), val);
+      card.append(line);
+      return line;
+    });
+    const w = D.stats.wealth;
+    card.append(el('div', 'source', `가정 형편 확률 출처: ${w.source} (${w.year}) · 빠듯함 ${(w.poor * 100).toFixed(1)}% / 평범함 ${(w.normal * 100).toFixed(1)}% / 넉넉함 ${(w.rich * 100).toFixed(1)}%`));
+    sc.append(card);
+    const go = button('인생 시작하기', 'btn', () => {
+      G.s.history.push({ age: 0, text: `0세 ▸ ${B.wealthLabels[b.wealth]}, ${label(B.regions, b.region)}에서 태어났다.` });
+      save();
+      showMain();
+    });
+    go.style.visibility = 'hidden';
+    sc.append(go);
+    app.append(sc);
+    // 한 줄씩 보여주는 연출
+    lines.forEach((ln, i) => setTimeout(() => ln.classList.add('show'), 250 + i * 350));
+    setTimeout(() => { go.style.visibility = 'visible'; }, 250 + lines.length * 350);
+  }
+
+  // ── 진행 화면 ──
+  let topbar, log, dock;
+
+  function showMain() {
+    clear();
+    topbar = el('div', 'topbar');
+    log = el('div', 'log');
+    dock = el('div', 'dock');
+    app.append(topbar, log, dock);
+    for (const h of G.s.history.slice(-40)) addLog(h.text, false);
+    renderTop();
+    if (G.s.awaitingPlan) showPlanPicker();
+    else showIdleDock();
+  }
+
+  function renderTop() {
+    const s = G.s;
+    topbar.innerHTML = '';
+    const row = el('div', 'age-row');
+    const period = LifeSim.periodOf(s.age);
+    row.append(el('span', 'age', `${s.age}세`), el('span', 'period', period ? period.label : ''));
+    const stats = el('div', 'stats');
+    for (const k of ['study', 'health', 'sense', 'reflex', 'social', 'mental', 'bond', 'fame']) {
+      const st = el('div', 'stat');
+      st.append(el('span', '', `${D.statLabels[k]} ${s.stats[k]}`));
+      const bar = el('div', 'bar');
+      const fill = el('i');
+      fill.style.width = `${s.stats[k]}%`;
+      bar.append(fill);
+      st.append(bar);
+      stats.append(st);
+    }
+    const money = el('div', 'money', `💰 ${s.stats.money.toLocaleString()}만원`);
+    stats.append(money);
+    const t = el('div', 'talents');
+    if (s.talentsKnown.length) {
+      t.append('재능 ');
+      s.talentsKnown.forEach(id => t.append(el('span', 'chip', label(D.birth.talents, id))));
+    }
+    const hidden = 2 - s.talentsKnown.length;
+    if (hidden > 0) t.append(`숨겨진 재능 ${hidden}개`);
+    topbar.append(row, stats, t);
+  }
+
+  function addLog(text, isNew = true, isEvent = false) {
+    const line = el('div', `log-line${isEvent || text.startsWith('⚡') ? ' event' : ''}${isNew ? ' new' : ''}`, text);
+    log.append(line);
+    if (isNew) line.scrollIntoView({ block: 'end', behavior: 'smooth' });
+  }
+
+  function showIdleDock() {
+    dock.innerHTML = '';
+    const row = el('div', 'btn-row');
+    row.append(button('다음 해 ▶', 'btn ghost', () => advance(false)));
+    row.append(button('일이 생길 때까지 ▶▶', 'btn', () => advance(true)));
+    dock.append(row);
+    const period = LifeSim.periodOf(G.s.age);
+    if (period && period.hasPlan && G.s.plan) {
+      const plan = D.plans.find(p => p.id === G.s.plan);
+      const change = button(`지금 계획: ${plan ? plan.emoji + ' ' + plan.label : '-'} · 바꾸기 (멘탈 -5)`, 'choice small', () => showPlanPicker(true));
+      dock.append(change);
+    }
+  }
+
+  // 한 해 진행. auto 면 멈출 일이 생길 때까지 계속 진행한다.
+  function advance(auto) {
+    if (G.busy) return;
+    G.busy = true;
+    const r = LifeSim.advanceYear(G.s, D, G.rng);
+    G.s = r.state;
+    if (r.died) { G.busy = false; return finishLife(); }
+    if (r.needPlan) { G.busy = false; save(); renderTop(); return showPlanPicker(false); }
+    if (r.line) addLog(r.line);
+    renderTop();
+    save();
+    if (r.event) { G.busy = false; return showEvent(r.event); }
+    G.busy = false;
+    if (auto) {
+      dock.innerHTML = '';
+      dock.append(button('⏸ 멈추기', 'btn ghost', () => { G.auto = false; showIdleDock(); }));
+      G.auto = true;
+      setTimeout(() => { if (G.auto) advance(true); }, AUTO_DELAY);
+    } else {
+      showIdleDock();
+    }
+  }
+
+  // ── 계획 고르기 ──
+  function showPlanPicker(isChange) {
+    G.auto = false;
+    dock.innerHTML = '';
+    const period = LifeSim.periodOf(G.s.age);
+    const card = el('div', 'card');
+    card.append(el('p', 'event-title', `━━ ${period.label} 시기 (${period.from}~${period.to === 999 ? '' : period.to}세) ━━`));
+    card.append(el('p', 'muted small', isChange ? '계획을 바꾸면 멘탈이 5 줄어듭니다.' : '이번 시기에 집중할 것은?'));
+    const list = el('div', '');
+    list.style.display = 'grid';
+    list.style.gap = '8px';
+    for (const p of LifeSim.getPlans(G.s, D)) {
+      const b = el('button', `choice${p.locked ? ' locked' : ''}`);
+      b.append(el('span', 'emoji', p.locked ? '🔒' : p.plan.emoji));
+      const txt = el('span', '');
+      txt.append(el('span', '', p.plan.label));
+      if (p.locked) txt.append(el('span', 'why', p.lockedReason));
+      else if (p.plan.cost) txt.append(el('span', 'why', `연 ${p.plan.cost}만원`));
+      b.append(txt);
+      if (p.locked) b.disabled = true;
+      else b.addEventListener('click', () => {
+        G.s = LifeSim.setPlan(G.s, p.plan.id, D, { isChange: !!isChange });
+        addLog(`📌 계획: ${p.plan.emoji} ${p.plan.label}`, true, true);
+        renderTop();
+        save();
+        if (isChange) showIdleDock();
+        else advance(false);   // 고른 해의 나머지를 진행
+      });
+      list.append(b);
+    }
+    card.append(list);
+    if (isChange) card.append(button('취소', 'btn ghost', showIdleDock));
+    dock.append(card);
+  }
+
+  // ── 이벤트 ──
+  function showEvent(ev) {
+    G.auto = false;
+    dock.innerHTML = '';
+    const card = el('div', 'card');
+    card.append(el('p', 'event-title', `⚡ ${ev.title}`), el('p', '', ev.text));
+    const list = el('div', '');
+    list.style.display = 'grid';
+    list.style.gap = '8px';
+    for (const c of LifeSim.visibleChoices(ev, G.s)) {
+      const b = el('button', `choice${c.locked ? ' locked' : ''}`);
+      b.append(el('span', 'emoji', c.locked ? '🔒' : c.choice.check ? '🎲' : '▸'));
+      const txt = el('span', '');
+      txt.append(el('span', '', c.choice.label));
+      if (c.locked) txt.append(el('span', 'why', c.reason));
+      b.append(txt);
+      if (c.locked) b.disabled = true;
+      else b.addEventListener('click', () => choose(ev, c.index));
+      list.append(b);
+    }
+    card.append(list);
+    dock.append(card);
+    card.scrollIntoView({ block: 'end', behavior: 'smooth' });
+  }
+
+  function choose(ev, index) {
+    const r = LifeSim.applyChoice(G.s, ev, index, D, G.rng);
+    G.s = r.state;
+    save();
+    renderTop();
+    addLog(G.s.history[G.s.history.length - 1].text, true, true);
+    dock.innerHTML = '';
+    const card = el('div', 'card');
+    if (r.check) card.append(checkView(r.check));
+    else card.append(el('p', '', r.resultText));
+    card.append(button('계속', 'btn', () => {
+      if (G.s.awaitingPlan) showPlanPicker(false); else showIdleDock();
+    }));
+    card.lastChild.style.marginTop = '12px';
+    dock.append(card);
+  }
+
+  // 기획서 6-2 형식의 판정 카드
+  function checkView(c) {
+    const box = el('div', 'check');
+    box.append(el('p', 'event-title', `🎲 ${c.name} 판정`));
+    const left = [`주사위 ${c.roll}`].concat(c.mods.map(m => `${m.label} ${m.value > 0 ? '+' : ''}${m.value}`)).join(' + ');
+    const r1 = el('div', 'row');
+    r1.append(el('span', '', left), el('b', '', `= ${c.total}`));
+    const r2 = el('div', 'row');
+    const tgt = el('span', '', `목표치 ${c.base}`);
+    for (const m of c.targetMods) {
+      tgt.append(` +${m.value} `);
+      tgt.append(el('span', 'target-reason', `(${m.reason})`));
+    }
+    r2.append(tgt, el('b', '', `= ${c.target}`));
+    box.append(r1, r2);
+    const v = el('p', `verdict ${c.success ? 'ok' : 'no'}`, c.success ? `▸ 성공. ${c.text}` : `▸ 실패. ${c.text.replace(/^실패\.\s*/, '')}`);
+    box.append(v);
+    return box;
+  }
+
+  // ── 엔딩 ──
+  function finishLife() {
+    G.auto = false;
+    const ending = LifeSim.judgeEnding(G.s, D.endings);
+    G.s.ending = { id: ending.id, title: ending.title, scene: ending.scene, summary: ending.summary };
+    LifeSim.recordEnding(ending.id, G.s.age);
+    LifeSim.clearSave();
+    showEnding(ending);
+  }
+
+  function showEnding(ending) {
+    clear();
+    const s = G.s;
+    const sc = el('div', 'screen');
+    sc.append(el('p', 'muted small', `${s.age}세에 생을 마쳤습니다`));
+    sc.append(el('h2', 'ending-title', ending.title));
+    const scene = el('div', 'card scene');
+    ending.scene.forEach(t => scene.append(el('p', '', t)));
+    scene.append(el('p', 'summary', `“${ending.summary}”`));
+    sc.append(scene);
+
+    const rec = el('div', 'card');
+    rec.append(el('p', 'event-title', '🏁 출발선 기록'));
+    const ul = el('ul', 'record');
+    LifeSim.buildStartRecord(s, D).lines.forEach(t => ul.append(el('li', '', t)));
+    rec.append(ul);
+    sc.append(rec);
+
+    if (ending.quiet) {
+      const m = D.stats.childMortality;
+      sc.append(el('p', 'source', `영아·아동 사망률 출처: ${m.source} (${m.year})`));
+    } else {
+      sc.append(el('p', 'reborn', '다음 생에는 다르게 살아볼까요?'));
+    }
+    sc.append(button('다시 태어나기', 'btn', startNewLife));
+    sc.append(button('엔딩 도감', 'btn ghost', showDex));
+    app.append(sc);
+  }
+
+  // ── 엔딩 도감 ──
+  function showDex() {
+    clear();
+    const sc = el('div', 'screen');
+    sc.append(el('h2', 'event-title', '📖 엔딩 도감'));
+    const col = LifeSim.loadCollection();
+    const card = el('div', 'card');
+    const sorted = D.endings.slice().sort((a, b) => a.order - b.order);
+    let seen = 0;
+    for (const e of sorted) {
+      const got = col[e.id];
+      if (got) seen++;
+      const row = el('div', `dex-item${got ? '' : ' unseen'}`);
+      row.append(el('span', '', got ? e.title : '❔ ???'));
+      row.append(el('span', 'small muted', got ? `${got.count}회 · 최고 ${got.bestAge}세` : ''));
+      card.append(row);
+    }
+    sc.append(el('p', 'muted small', `${seen} / ${sorted.length} 수집`));
+    sc.append(card);
+    sc.append(button('처음으로', 'btn ghost', showTitle));
+    app.append(sc);
+  }
+
+  showTitle();
+})(window);

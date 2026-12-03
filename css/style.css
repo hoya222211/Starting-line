@@ -1,0 +1,117 @@
+/* 출발선 — 모바일 세로 우선. 종이 질감의 담담한 톤 */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+
+:root {
+  --paper: #f6f1e7;
+  --card: #fffdf8;
+  --ink: #2b2622;
+  --ink-soft: #6f655c;
+  --line: #e2d8c6;
+  --accent: #c2492f;      /* 출발선의 붉은 선 */
+  --accent-soft: #f3d9cf;
+  --good: #3f7a5a;
+  --bad: #9a3b2a;
+  --lock: #a89f93;
+  --radius: 14px;
+  --shadow: 0 2px 10px rgba(60, 45, 30, 0.08);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+#app {
+  max-width: 480px;
+  min-height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── 공통 ── */
+.screen { flex: 1; display: flex; flex-direction: column; padding: 20px 18px 28px; gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+.muted { color: var(--ink-soft); }
+.small { font-size: 13px; }
+.source { font-size: 12px; color: var(--ink-soft); margin-top: 6px; }
+button { font: inherit; cursor: pointer; }
+.btn {
+  display: block; width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--ink);
+  background: var(--ink); color: var(--paper); font-weight: 600; text-align: center;
+}
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn:active { transform: translateY(1px); }
+.btn-row { display: flex; gap: 10px; }
+.btn-row .btn { flex: 1; }
+
+/* ── 타이틀 ── */
+.title-screen { justify-content: center; text-align: center; gap: 22px; }
+.logo { font-size: 46px; font-weight: 800; letter-spacing: -1px; margin: 0; }
+.logo-line { height: 4px; width: 120px; margin: 4px auto 0; background: var(--accent); border-radius: 2px; }
+.subtitle { margin: 0; color: var(--ink-soft); }
+.title-quote { font-size: 14px; color: var(--ink-soft); margin: 8px 0 0; }
+
+/* ── 출생 ── */
+.birth-line { opacity: 0; transform: translateY(6px); transition: opacity .4s, transform .4s; padding: 8px 0; border-bottom: 1px dashed var(--line); display: flex; justify-content: space-between; gap: 10px; }
+.birth-line.show { opacity: 1; transform: none; }
+.birth-line b { font-weight: 700; }
+.tag-poor { color: var(--bad); }
+.tag-rich { color: var(--good); }
+
+/* ── 진행 화면 ── */
+.topbar { position: sticky; top: 0; z-index: 5; background: var(--paper); padding: 12px 18px 8px; border-bottom: 1px solid var(--line); }
+.age-row { display: flex; justify-content: space-between; align-items: baseline; }
+.age { font-size: 22px; font-weight: 800; }
+.period { color: var(--ink-soft); font-size: 14px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 8px; margin-top: 6px; font-size: 12px; }
+.stat { display: flex; flex-direction: column; }
+.stat .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.stat .bar i { display: block; height: 100%; background: var(--ink-soft); }
+.money { grid-column: span 2; font-weight: 600; }
+.talents { margin-top: 6px; font-size: 12px; color: var(--ink-soft); }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); margin-right: 4px; font-size: 12px; }
+
+.log { flex: 1; padding: 12px 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.log-line { color: var(--ink-soft); }
+.log-line.event { color: var(--ink); }
+.log-line.new { animation: fade .35s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.dock { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--paper) 18px); padding: 18px 18px 22px; display: flex; flex-direction: column; gap: 10px; }
+
+/* ── 계획·선택지 ── */
+.choice {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+}
+.choice:hover:not(:disabled) { border-color: var(--ink); }
+.choice .emoji { font-size: 20px; }
+.choice.locked { color: var(--lock); background: #f1ece2; cursor: not-allowed; }
+.choice .why { display: block; font-size: 12px; color: var(--lock); }
+.event-title { font-weight: 800; font-size: 18px; margin: 0 0 6px; }
+
+/* ── 판정 카드 ── */
+.check { font-variant-numeric: tabular-nums; }
+.check .dice { font-size: 13px; color: var(--ink-soft); }
+.check .row { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+.check .target-reason { color: var(--bad); }
+.check .verdict { margin-top: 8px; font-weight: 800; }
+.check .verdict.ok { color: var(--good); }
+.check .verdict.no { color: var(--bad); }
+
+/* ── 엔딩 ── */
+.ending-title { font-size: 24px; font-weight: 800; margin: 0; }
+.scene p { margin: 0 0 6px; }
+.summary { font-weight: 700; }
+.record li { margin-bottom: 4px; }
+.reborn { text-align: center; color: var(--accent); font-weight: 700; }
+
+/* ── 도감 ── */
+.dex-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.dex-item.unseen { color: var(--lock); }

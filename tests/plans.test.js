@@ -45,6 +45,7 @@ test('재능 분야 성장은 1.5배 반올림, 비용만큼 돈이 줄고, 100�
   const { LifeSim, GAME_DATA } = load();
   // 음감(pitch) 재능 → sense 스탯. 음악 레슨 growth sense 4 → 6
   let s = makeState(LifeSim, GAME_DATA, { birth: { talents: ['pitch', 'math'] }, stats: { sense: 10, money: 1000 } });
+  s.age = 25;   // 성인은 계획 비용을 스스로 낸다
   s = LifeSim.setPlan(s, 'music_lesson', GAME_DATA, { isChange: false });
   const r = LifeSim.applyPlanGrowth(s, GAME_DATA, LifeSim.createRng(1));
   assert.strictEqual(r.state.stats.sense, 16);
@@ -69,4 +70,21 @@ test('재능 힌트 확률이 1이면 숨겨진 재능이 공개되고, 재능�
   let u = makeState(LifeSim, data, { birth: { talents: ['math', 'language'] } });
   u = LifeSim.setPlan(u, 'music_lesson', data, { isChange: false });
   assert.strictEqual(LifeSim.applyPlanGrowth(u, data, LifeSim.createRng(1)).revealedTalent, null);
+});
+
+test('20세 미만 계획 비용은 부모님이 내므로 본인 자산이 줄지 않는다', () => {
+  const { LifeSim, GAME_DATA } = load();
+  let s = makeState(LifeSim, GAME_DATA, { stats: { money: 1000 } });
+  s.age = 15;
+  s = LifeSim.setPlan(s, 'mid_academy', GAME_DATA, { isChange: false });
+  const r = LifeSim.applyPlanGrowth(s, GAME_DATA, LifeSim.createRng(1));
+  assert.strictEqual(r.state.stats.money, 1000);
+  assert.doesNotMatch(r.line, /자산/);
+});
+
+test('스탯이 70 이상이면 성장이 절반(올림)으로 줄어든다', () => {
+  const { LifeSim, GAME_DATA } = load();
+  let s = makeState(LifeSim, GAME_DATA, { stats: { health: 80 } });
+  s = LifeSim.setPlan(s, 'mid_sports', GAME_DATA, { isChange: false });   // health +4
+  assert.strictEqual(LifeSim.applyPlanGrowth(s, GAME_DATA, LifeSim.createRng(1)).state.stats.health, 82);
 });

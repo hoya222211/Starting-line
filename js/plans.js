@@ -59,11 +59,15 @@
     if (!plan) return { state: s, line: '', revealedTalent: null };
 
     // 성장치 계산: 재능 분야 양의 성장은 1.5배 반올림
+    // 스탯이 70 이상이면 성장이 절반(올림)으로 줄어든다 (너무 일찍 100에 닿지 않게)
     const effects = {};
     for (const [k, v] of Object.entries(plan.growth)) {
-      effects[k] = (k !== 'money' && v > 0 && talentBoosts(s, k, data)) ? Math.round(v * 1.5) : v;
+      let g = (k !== 'money' && v > 0 && talentBoosts(s, k, data)) ? Math.round(v * 1.5) : v;
+      if (k !== 'money' && g > 0 && s.stats[k] >= 70) g = Math.ceil(g / 2);
+      effects[k] = g;
     }
-    if (plan.cost) effects.money = (effects.money || 0) - plan.cost;
+    // 20세 미만의 계획 비용은 부모님이 낸다 (형편은 잠긴 계획으로 이미 드러난다)
+    if (plan.cost && s.age >= 20) effects.money = (effects.money || 0) - plan.cost;
     const parts = LifeSim.applyEffects(s, effects, data);
 
     let text = plan.yearText && plan.yearText.length ? rng.pick(plan.yearText) : '';
