@@ -70,7 +70,7 @@
     const recent = state.recentLines || [];
     const fresh = candidates.filter(t => !recent.includes(t));
     const text = rng.pick(fresh.length ? fresh : candidates);
-    state.recentLines = recent.concat([text]).slice(-4);
+    state.recentLines = recent.concat([text]).slice(-8);
     return text;
   };
 

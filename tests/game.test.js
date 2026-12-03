@@ -147,3 +147,22 @@ test('forced 이벤트는 해당 나이에 반드시 나온다 (수능처럼)', 
     assert.strictEqual(seenAt, 19, `seed ${seed}`);
   }
 });
+
+test('유년기 1~7세 문장은 모두 다르고 데이터에 있는 문장이다', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const data = noKidDeath(JSON.parse(JSON.stringify(GAME_DATA)));
+  data.events = [];
+  const all = [].concat(...Object.values(data.childhood.byAge), ...Object.values(data.childhood.byParent));
+  for (let seed = 1; seed <= 30; seed++) {
+    let s = LifeSim.newGame(seed, data);
+    const rng = LifeSim.createRng(seed);
+    const texts = [];
+    while (s.age < 7) {
+      const r = LifeSim.advanceYear(s, data, rng);
+      s = r.state;
+      texts.push(r.text);
+    }
+    assert.strictEqual(new Set(texts).size, texts.length, `seed ${seed}: ${texts.join(' | ')}`);
+    for (const t of texts) assert.ok(all.includes(t), t);
+  }
+});

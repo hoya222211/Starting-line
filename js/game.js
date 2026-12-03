@@ -42,10 +42,16 @@
     return LifeSim.deathChance(age, state.stats.health);
   }
 
-  function childhoodGrowth(s, data) {
+  // 유년기: 나이별 장면 또는 부모 성향 문장 + 부모 성향에 따른 성장 (기획서 3-5)
+  function childhoodGrowth(s, data, rng) {
+    const C = data.childhood;
     const parent = data.birth.parents.find(p => p.id === s.birth.parent);
     const parts = LifeSim.applyEffects(s, parent ? parent.childGrowth : {}, data);
-    return parts.length ? `${parent.label} 곁에서 자랐다. ${parts.join(', ')}` : '무럭무럭 자랐다.';
+    const scenes = C.byAge[s.age] || [];
+    const parentLines = C.byParent[s.birth.parent] || [];
+    const useParent = !scenes.length || (parentLines.length && rng.next() < C.parentChance);
+    const text = LifeSim.pickFresh(s, useParent ? parentLines : scenes, rng);
+    return { text, line: [text, parts.join(', ')].filter(Boolean).join(' ') };
   }
 
   function agingLine(s, data) {
@@ -99,8 +105,12 @@
       const g = LifeSim.applyPlanGrowth(s, data, rng);
       s = g.state;
       line = g.line;
+      out.text = g.text;
+      out.mood = g.mood;
     } else {
-      line = childhoodGrowth(s, data);
+      const c = childhoodGrowth(s, data, rng);
+      line = c.line;
+      out.text = c.text;
     }
     const aging = agingLine(s, data);
     if (aging) line = `${line} ${aging}`;
