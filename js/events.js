@@ -238,6 +238,9 @@
       s.flags.gradAge = s.age + years + (s.birth.gender === 'm' ? M.militaryYears : 0);
     }
     if (o.milestone) s.milestones.push({ age: s.age, icon: o.milestone.icon, text: o.milestone.text });
+    // 청약 당첨 (v0.11): 계약하면 집과 대출이 생긴다, 포기하면 가입 기간이 처음부터
+    if (o.buyHome && data.shop) parts.push(LifeSim.buyHome(s, o.buyHome, data));
+    if (o.subForfeit && data.shop) parts.push(LifeSim.forfeitSub(s, data));
     // 메달 병역 특례 (v0.11): 아직 복무하지 않은 남성은 예술·체육요원으로 면제, 복무 중이면 조기 전역
     if (o.milExempt && s.birth.gender === 'm' && !s.flags.served) {
       const MIL = data.career.military;

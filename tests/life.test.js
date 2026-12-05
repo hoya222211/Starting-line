@@ -35,10 +35,12 @@ test('20세 전에는 돈 관련 항목이 잠기고 생활비도 나가지 않�
   assert.strictEqual(LifeSim.setLife(s, 'invest', 'stock', GAME_DATA).life.invest, 'deposit');
 });
 
-test('청약·전세는 목돈이 있어야 열린다', () => {
+test('전세는 목돈이, 내 집은 집이 있어야 열린다 (청약은 v0.11부터 따로 통장)', () => {
   const { LifeSim, GAME_DATA } = load();
   const poor = LifeSim.getLifeOptions(person(LifeSim, GAME_DATA, 25, 1000), GAME_DATA);
-  assert.ok(poor.find(g => g.key === 'invest').options.find(o => o.id === 'subscription').locked);
+  assert.ok(!poor.find(g => g.key === 'invest').options.some(o => o.id === 'subscription'));
+  assert.ok(poor.find(g => g.key === 'housing').options.find(o => o.id === 'own').locked);
+  assert.ok(!poor.find(g => g.key === 'subscription').options.find(o => o.id === 'm10').locked);
   assert.ok(poor.find(g => g.key === 'housing').options.find(o => o.id === 'jeonse').locked);
   const rich = LifeSim.getLifeOptions(person(LifeSim, GAME_DATA, 25, 20000), GAME_DATA);
   assert.ok(!rich.find(g => g.key === 'housing').options.find(o => o.id === 'jeonse').locked);

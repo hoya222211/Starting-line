@@ -175,6 +175,13 @@
     const home = D.birth.wealthLabels[s.wealthNow] + (s.debtNow ? ' · 빚 있음' : '');
     const money = el('div', 'money', `💰 내 돈 ${s.stats.money.toLocaleString()}만원  🏠 ${home}`);
     stats.append(money);
+    // 내 집·대출·청약 통장 (v0.11)
+    const o = s.owned;
+    const assets = [];
+    if (o && o.home) assets.push(`${o.home.icon} ${o.home.name}`);
+    if (o && o.loan) assets.push(`대출 ${o.loan.left.toLocaleString()}만원`);
+    if (s.sub && s.sub.balance) assets.push(`청약 통장 ${s.sub.balance.toLocaleString()}만원`);
+    if (assets.length) stats.append(el('div', 'money', assets.join(' · ')));
     // 직업·직급·연봉 (기획서 7-3)
     const job = LifeSim.jobSummary(s, D);
     if (job) stats.append(el('div', 'money', job));
@@ -189,6 +196,7 @@
     tabs.append(button('⚙️ 생활', 'tab', () => openSheet('life')));
     tabs.append(button('📍 인생', 'tab', () => openSheet('timeline')));
     tabs.append(button('👨‍👩‍👧 가족', 'tab', () => openSheet('family')));
+    if (D.shop) tabs.append(button(D.shop.text.tab, 'tab', () => openSheet('shop')));
     topbar.append(row, stats, t, tabs);
     renderSides();
   }
@@ -215,6 +223,9 @@
         row.append(pills);
         const lockedOne = g.options.find(o => o.locked && o.reason);
         if (lockedOne) row.append(el('div', 'why', `🔒 ${lockedOne.label}: ${lockedOne.reason}`));
+        if (g.key === 'subscription' && G.s.sub && G.s.sub.months && D.shop) {
+          row.append(el('div', 'small muted', D.shop.text.subStatus.replace('{n}', G.s.sub.balance.toLocaleString()).replace('{m}', G.s.sub.months)));
+        }
       }
       box.append(row);
     }
@@ -287,6 +298,11 @@
     person(W.mother, f.mother);
     if (f.spouse) person('배우자', f.spouse);
     f.children.forEach((c, i) => person(`자녀 ${i + 1}`, c));
+    // 반려동물 (v0.11)
+    if (G.s.owned && D.shop) for (const p of G.s.owned.pets) {
+      const d = D.shop.pets.find(x => x.id === p.type);
+      ul.append(el('li', '', `${d.icon} ${p.name} ${p.age}살`));
+    }
     box.append(ul);
     box.append(el('h3', 'panel-title', '🏁 출발선'));
     const rec = el('ul', 'record small');
@@ -296,11 +312,54 @@
     return box;
   }
 
+  // 🛍️ 상점 (v0.11): 물건·경험·집·반려동물. 멈춘 동안에도 살 수 있다.
+  function shopPanel() {
+    const box = el('div', 'panel');
+    const T = D.shop.text;
+    box.append(el('h3', 'panel-title', T.title));
+    const o = G.s.owned;
+    const ownedRow = el('div', 'life-row');
+    ownedRow.append(el('div', 'life-label', T.ownedTitle));
+    const have = [];
+    if (o) {
+      for (const it of o.items) { const d = D.shop.items.find(x => x.id === it.id); if (d) have.push(`${d.icon} ${d.name}`); }
+      for (const p of o.pets) { const d = D.shop.pets.find(x => x.id === p.type); have.push(`${d.icon} ${p.name}`); }
+      if (o.home) have.push(`${o.home.icon} ${o.home.name}`);
+    }
+    ownedRow.append(el('div', 'small muted', have.length ? have.join(' · ') : T.nothingOwned));
+    box.append(ownedRow);
+    const list = LifeSim.shopList(G.s, D);
+    for (const key of ['exp', 'goods', 'pets', 'home']) {
+      const row = el('div', 'life-row');
+      row.append(el('div', 'life-label', T.sections[key]));
+      for (const x of list[key]) {
+        const b = button(`${x.locked ? '🔒 ' : ''}${x.icon} ${x.name} · ${x.price.toLocaleString()}만`, `choice small shop-item${x.locked ? ' locked' : ''}`, () => buyItem(x.id));
+        if (x.locked) b.disabled = true;
+        b.title = x.reason || x.desc || '';
+        row.append(b);
+        row.append(el('div', 'small muted', x.locked ? `🔒 ${x.reason}` : x.desc || ''));
+      }
+      box.append(row);
+    }
+    box.append(el('div', 'source', T.note));
+    return box;
+  }
+
+  function buyItem(id) {
+    const r = LifeSim.buy(G.s, id, D);
+    if (!r.text) return;
+    G.s = r.state;
+    addLog(r.text, true, false, 'log-notice');
+    save();
+    renderTop();
+  }
+
   function renderSides() {
     if (!leftSide) return;
     leftSide.innerHTML = '';
     rightSide.innerHTML = '';
     leftSide.append(lifePanel());
+    if (D.shop) leftSide.append(shopPanel());
     rightSide.append(timelinePanel(), familyPanel());
     if (sheetKind) openSheet(sheetKind);   // 열린 시트도 새로 그린다
   }
@@ -318,7 +377,7 @@
     const back = el('div', 'sheet-back');
     back.addEventListener('click', () => closeSheet());
     const sheet = el('div', 'sheet');
-    sheet.append(kind === 'life' ? lifePanel() : kind === 'timeline' ? timelinePanel() : familyPanel());
+    sheet.append(kind === 'life' ? lifePanel() : kind === 'timeline' ? timelinePanel() : kind === 'shop' ? shopPanel() : familyPanel());
     sheet.append(button('닫기', 'btn ghost', () => closeSheet()));
     back.id = 'sheet-back';
     sheet.id = 'sheet';

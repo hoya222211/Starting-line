@@ -229,6 +229,17 @@
       { label: '받는다', effects: { bond: 6, mental: 3 }, result: '목소리는 그대로였다. 둘 다 한참을 웃었다.' },
       { label: '나중에 걸겠다고 생각한다', effects: { mental: -1 }, result: '그 "나중"은 생각보다 빨리 지나갔다.' }
     ] });
+  // ── 청약 당첨 (v0.11): 청약 통장 추첨은 js/shop.js, 당첨되면 subWin 플래그 → 이 이벤트 ──
+  E.push({ id: 'sub_win', title: '청약 당첨', ageMin: 20, ageMax: 100, route: [], forced: true, weight: 1, once: false,
+    condition: { flags: { has: ['subWin'] } },
+    text: '"축하합니다. 청약에 당첨되셨습니다." 문자를 두 번 읽고 나서야 손이 떨렸다. 계약금은 분양가의 20%, 나머지는 대출이다.',
+    choices: [
+      { label: '계약한다', lockedIf: { cantAfford: 'sub' }, lockedReason: '통장 잔액과 내 돈을 합쳐도 계약금이 모자랐다',
+        buyHome: 'sub', setFlag: { subWin: false }, effects: { mental: 6 },
+        result: '모델하우스에서 받아 온 평면도를 냉장고에 붙였다.' },
+      { label: '포기한다', subForfeit: true, setFlag: { subWin: false }, effects: { mental: -2 },
+        result: '대출 이자를 계산기로 몇 번이고 두드려 보다가 결국 내려놓았다.' }
+    ] });
   E.push({ id: 'sn_tidy', title: '정리', ageMin: 70, ageMax: 95, route: [], condition: {}, weight: 5, once: true,
     text: '서랍을 정리하다 오래된 사진 한 장을 발견했다. 사진 속 당신은 스무 살이었다.',
     choices: [

@@ -3,7 +3,11 @@
   const LifeSim = root.LifeSim;
 
   // order 가 작은 엔딩부터 검사해 처음 맞는 것
+  // 돈 조건은 순자산(내 돈 + 집 + 청약 통장 − 대출)으로 본다 (v0.11)
   LifeSim.judgeEnding = function (state, endings) {
+    if (LifeSim.netWorth && state.owned) {
+      state = Object.assign({}, state, { stats: Object.assign({}, state.stats, { money: LifeSim.netWorth(state) }) });
+    }
     const sorted = endings.slice().sort((a, b) => a.order - b.order);
     return sorted.find(e => LifeSim.matchesCondition(e.condition, state)) || sorted[sorted.length - 1];
   };

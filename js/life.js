@@ -7,7 +7,8 @@
     return L.groups.map(g => {
       const unlocked = state.age >= g.fromAge;
       const options = (g.options || []).map(o => {
-        const locked = !unlocked || (o.minMoney != null && state.stats.money < o.minMoney);
+        const locked = !unlocked || (o.minMoney != null && state.stats.money < o.minMoney) ||
+          (o.needsHome && !(state.owned && state.owned.home));
         return { id: o.id, label: o.label, locked, reason: locked ? (unlocked ? o.lockedReason : L.lockedAgeReason.replace('{n}', g.fromAge)) : null };
       });
       return { key: g.key, label: g.label, toggle: !!g.toggle, unlocked,
@@ -30,7 +31,8 @@
 
   // 1년치 생활 설정 적용. income 은 올해 계획·직장에서 들어온 수입(이미 money 에 더해짐)
   // extraSpend 는 수입이 늘어 함께 는 씀씀이 (직장 연봉의 일부, 게임 값)
-  LifeSim.applyLifeYear = function (state, data, rng, income, extraSpend) {
+  // ownCosts: 상점·청약에서 이미 나간 돈의 설명 (js/shop.js ownedYear)
+  LifeSim.applyLifeYear = function (state, data, rng, income, extraSpend, ownCosts) {
     const L = data.life;
     const s = LifeSim.clone(state);
     const flow = { income: income || 0, living: 0, invest: 0, donate: 0 };
@@ -46,6 +48,8 @@
     let housing = s.life.housing;
     const fam = s.family;
     if (housing === 'parents' && fam && !fam.father.alive && !fam.mother.alive) housing = 'monthly';
+    if (housing === 'own' && !(s.owned && s.owned.home)) housing = 'monthly';
+    if (!L.housing[housing]) housing = 'monthly';
     const H = L.housing[housing];
     const SP = L.spending[s.life.spending];
     flow.living = Math.round((L.baseLiving + H.cost + (extraSpend || 0)) * SP.mult);
@@ -71,7 +75,7 @@
     const T = L.flowText;
     let investText;
     if (s.stats.money > 0) {
-      const R = L.returns[s.life.invest];
+      const R = L.returns[s.life.invest] || L.returns.deposit;   // 옛 저장의 '청약'은 예금으로
       const rate = R.rate != null ? R.rate : R.min + rng.next() * (R.max - R.min);
       flow.invest = Math.round(s.stats.money * rate);
       s.stats.money += flow.invest;
@@ -83,6 +87,7 @@
     if (flow.income) parts.push(`${T.income} ${flow.income > 0 ? '+' : ''}${flow.income}`);
     parts.push(`${T.living} -${flow.living}`);
     if (flow.donate) parts.push(`${T.donate} -${flow.donate}`);
+    for (const c of ownCosts || []) parts.push(c);
     parts.push(investText);
     return { state: s, line: `💰 ${parts.join(' / ')}`, flow };
   };

@@ -168,3 +168,7 @@ button { font: inherit; cursor: pointer; }
 .donate-link { display: inline-block; padding: 6px 14px; border-radius: 16px; background: var(--accent-soft); color: var(--accent); font-weight: 700; text-decoration: none; }
 .donate-link:hover { text-decoration: underline; }
 .title-screen .donate { margin-top: 24px; }
+
+/* 🛍️ 상점 (v0.11) */
+.shop-item { margin: 6px 0 0; padding: 6px 10px; font-size: 13px; }
+.shop-item + .small { margin: 0 0 2px 4px; font-size: 11px; }

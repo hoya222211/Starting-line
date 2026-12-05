@@ -1,0 +1,115 @@
+// 🛍️ 상점·반려동물·집·청약 (기획서 3-6, 3-8, v0.11)
+const test = require('node:test');
+const assert = require('node:assert');
+const { load } = require('./load');
+
+function adult(LifeSim, D, money, region) {
+  const s = LifeSim.createCharacter({ gender: 'f', region: region || 'metro', wealth: 'normal', debt: false, parent: 'busy',
+    talents: [], rare: null }, 9, D);
+  s.age = 30; s.stats.money = money; s.stats.mental = 50; s.stats.health = 50; s.stats.sense = 30;
+  return s;
+}
+const all = (l) => [].concat(l.goods, l.exp, l.home, l.pets);
+
+test('20세 전에는 살 수 없고, 돈이 모자라면 잠긴다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const kid = adult(LifeSim, D, 99999); kid.age = 15;
+  assert.ok(all(LifeSim.shopList(kid, D)).every(x => x.locked));
+  const poor = adult(LifeSim, D, 100);
+  const l = LifeSim.shopList(poor, D);
+  assert.ok(l.goods.find(x => x.id === 'car_small').locked);
+  assert.ok(!l.exp.find(x => x.id === 'dinner').locked);
+  assert.strictEqual(LifeSim.buy(poor, 'car_small', D).text, null);
+});
+
+test('물건: 사면 돈이 빠지고 매년 효과, 수명이 다하면 사라진다. 차는 하나만', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  let s = adult(LifeSim, D, 10000);
+  s = LifeSim.buy(s, 'piano', D).state;
+  assert.strictEqual(s.stats.money, 10000 - 300);
+  assert.ok(LifeSim.shopList(s, D).goods.find(x => x.id === 'piano').locked, '이미 가진 물건');
+  const before = s.stats.sense;
+  const t = LifeSim.clone(s); t.age += 1;
+  LifeSim.ownedYear(t, D, LifeSim.createRng(1));
+  assert.strictEqual(t.stats.sense, before + 1);
+  t.age = s.age + 20;
+  const r = LifeSim.ownedYear(t, D, LifeSim.createRng(1));
+  assert.ok(!t.owned.items.length && r.lines.length, '수명이 다했다');
+  s = LifeSim.buy(s, 'car_small', D).state;
+  s = LifeSim.buy(s, 'car_mid', D).state;
+  assert.deepStrictEqual(s.owned.items.map(x => x.id).filter(x => x.startsWith('car')), ['car_mid']);
+});
+
+test('경험은 해마다 한 번, 부모님이 안 계시면 효도 여행이 잠긴다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  let s = adult(LifeSim, D, 5000);
+  s = LifeSim.buy(s, 'trip', D).state;
+  assert.strictEqual(s.stats.mental, 56);
+  assert.ok(LifeSim.shopList(s, D).exp.find(x => x.id === 'trip').locked);
+  s.age += 1;
+  assert.ok(!LifeSim.shopList(s, D).exp.find(x => x.id === 'trip').locked);
+  s.family.father.alive = false; s.family.mother.alive = false;
+  assert.ok(LifeSim.shopList(s, D).exp.find(x => x.id === 'parents_trip').locked);
+});
+
+test('반려동물: 최대 2마리, 매년 돌봄비와 멘탈, 수명이 다하면 기록을 남기고 떠난다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  let s = adult(LifeSim, D, 5000);
+  s = LifeSim.buy(s, 'dog:shelter', D).state;
+  s = LifeSim.buy(s, 'cat:breeder', D).state;
+  assert.strictEqual(s.owned.pets.length, 2);
+  assert.notStrictEqual(s.owned.pets[0].name, s.owned.pets[1].name);
+  assert.ok(LifeSim.shopList(s, D).pets.every(x => x.locked));
+  const m = s.stats.money;
+  const r = LifeSim.ownedYear(s, D, LifeSim.createRng(1));
+  assert.strictEqual(s.stats.money, m - 250);
+  assert.ok(r.costs.some(c => c.includes('-250')));
+  s.owned.pets[0].age = s.owned.pets[0].life - 1;
+  const r2 = LifeSim.ownedYear(s, D, LifeSim.createRng(1));
+  assert.strictEqual(s.owned.pets.length, 1);
+  assert.ok(r2.lines.some(l => l.includes('🕯️')));
+});
+
+test('집: 계약금 30% + 대출, 사는 곳이 내 집, 대출은 해마다 갚고, 엔딩은 순자산으로 본다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  let s = adult(LifeSim, D, 12000);
+  assert.ok(!LifeSim.shopList(s, D).home.find(x => x.id === 'apt_local').locked);
+  assert.ok(LifeSim.shopList(s, D).home.find(x => x.id === 'apt_capital').locked);
+  s = LifeSim.buy(s, 'apt_local', D).state;
+  assert.strictEqual(s.stats.money, 12000 - 9000);
+  assert.strictEqual(s.owned.loan.left, 21000);
+  assert.strictEqual(s.life.housing, 'own');
+  assert.strictEqual(LifeSim.netWorth(s), 3000 + 30000 - 21000);
+  LifeSim.ownedYear(s, D, LifeSim.createRng(1));
+  assert.strictEqual(s.owned.loan.left, 21000 - 840);
+  // 엔딩 판정은 순자산 (집이 있으면 넉넉한 노년이 될 수 있다)
+  s.stats.money = 60000; s.owned.loan = null; s.stats.bond = 40; s.age = 85;
+  assert.strictEqual(LifeSim.judgeEnding(s, D.endings).id, 'quiet_wealth');
+});
+
+test('청약: 매달 넣으면 통장에 쌓이고, 2년 뒤부터 추첨, 당첨 이벤트에서 계약하거나 포기한다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  let s = adult(LifeSim, D, 3000);
+  s = LifeSim.setLife(s, 'subscription', 'm25', D);
+  LifeSim.ownedYear(s, D, LifeSim.createRng(1));
+  assert.strictEqual(s.sub.balance, 300);
+  assert.strictEqual(s.stats.money, 2700);
+  // 당첨될 때까지 해를 넘긴다
+  let won = false;
+  for (let y = 0; y < 200 && !won; y++) { s.stats.money = 3000; LifeSim.ownedYear(s, D, LifeSim.createRng(y + 5)); won = !!s.flags.subWin; }
+  assert.ok(won, '언젠가는 당첨된다');
+  const ev = D.events.find(e => e.id === 'sub_win');
+  assert.ok(LifeSim.isEligible(ev, s));
+  // 계약금(지방 28,000 × 20%)이 모자라면 계약이 잠긴다
+  s.stats.money = 0; s.sub.balance = 1000;
+  assert.ok(LifeSim.visibleChoices(ev, s)[0].locked);
+  s.stats.money = 6000;
+  const r = LifeSim.applyChoice(s, ev, 0, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(r.owned.home.price, 28000);
+  assert.strictEqual(r.stats.money, 6000 + 1000 - 5600);
+  assert.strictEqual(r.sub.balance, 0);
+  assert.ok(!r.flags.subWin);
+  const f = LifeSim.applyChoice(s, ev, 1, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(f.sub.months, 0);
+  assert.ok(!f.owned.home);
+});

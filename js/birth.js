@@ -69,7 +69,9 @@
       record: { lockedPlanCount: 0, wealthPenaltyTotal: 0, wealthChanges: [] },
       wealthNow: birth.wealth,
       debtNow: !!birth.debt,
-      life: { exercise: 'none', lateSnack: false, invest: 'deposit', spending: 'normal', housing: 'parents', donate: false },
+      life: { exercise: 'none', lateSnack: false, invest: 'deposit', subscription: 'none', spending: 'normal', housing: 'parents', donate: false },
+      owned: { items: [], exp: {}, pets: [], home: null, loan: null },   // 상점 (v0.11)
+      sub: { balance: 0, months: 0 },                                     // 청약 통장
       family: {
         father: { age: rng.int(pa.min, pa.max) + 1, alive: true },
         mother: { age: rng.int(pa.min, pa.max), alive: true },

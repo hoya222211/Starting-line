@@ -197,10 +197,13 @@
         }
       }
     }
+    // 상점·청약 (v0.11): 유지비·대출·청약 납입, 물건·반려동물 효과와 수명, 청약 추첨
+    let own = { costs: [], lines: [] };
+    if (data.shop && LifeSim.ownedYear) own = LifeSim.ownedYear(s, data, rng);
     if (data.life) {
       const plan = s.plan && data.plans.find(p => p.id === s.plan);
       const planIncome = (!s.job && !jobNet && !s.flags.inService && period.hasPlan && plan && s.age >= 20 && plan.growth.money > 0) ? plan.growth.money : 0;
-      const lr = LifeSim.applyLifeYear(s, data, rng, planIncome + jobNet + pension, Math.max(0, Math.round(jobNet * (data.career ? data.career.incomeSpend : 0))));
+      const lr = LifeSim.applyLifeYear(s, data, rng, planIncome + jobNet + pension, Math.max(0, Math.round(jobNet * (data.career ? data.career.incomeSpend : 0))), own.costs);
       s = lr.state;
       s.lastFlow = lr.line ? { age: s.age, line: lr.line, flow: lr.flow } : null;
       out.moneyLine = lr.line;
@@ -211,7 +214,7 @@
     s.history.push({ age: s.age, text: out.line });
 
     // 가족: 나이를 먹고, 부모님의 죽음과 상속, 자녀 이야기 (기획서 4-5)
-    out.familyLines = familyYear(s, data, rng);
+    out.familyLines = own.lines.concat(familyYear(s, data, rng));
     for (const t of out.familyLines) s.history.push({ age: s.age, text: `${s.age}세 ▸ ${t}` });
 
     // 4) 이벤트 — forced 이벤트(수능, 취업 시즌 등)는 확률·횟수 제한 없이 먼저 나온다
