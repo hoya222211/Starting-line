@@ -14,7 +14,7 @@
 
   // '음악 활동' 계획을 고른 청년에게는 오디션 기회가 반드시 한 번 온다
   E.push({ id: 'mu_audition_plan', title: '공개 오디션', ageMin: 21, ageMax: 27, route: [], forced: true, weight: 1, once: true,
-    condition: { plan: ['yo_music'], jobKind: ['none', 'survival'], flags: { not: ['musicTrainee', 'musicPivot', 'inService'] } },
+    condition: { plan: ['yo_music'], jobKind: ['none', 'survival'], flags: { not: ['musicTrainee', 'musicPivot', 'inService', 'retaking'] } },
     text: '합주실 사장님이 전단지 한 장을 건넸다. "이번 공개 오디션, 너 나가 봐."',
     choices: [
       { label: '오디션을 본다', check: { id: 'check_music_audition',

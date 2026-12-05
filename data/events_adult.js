@@ -1,4 +1,4 @@
-// 30대 이후 공통 이벤트와 노년 이벤트
+﻿// 30대 이후 공통 이벤트와 노년 이벤트
 (function (E) {
   E.push({ id: 'ad_reunion', title: '동창회', ageMin: 30, ageMax: 45, route: [], condition: {}, weight: 6, once: true,
     text: '고등학교 동창회 단톡방이 오랜만에 시끄러웠다.',
@@ -13,12 +13,14 @@
       { label: '형제들과 나눈다', effects: { money: -700, bond: 2 }, result: '단톡방에서 계좌번호가 오갔다.' },
       { label: '간병을 맡는다', effects: { bond: 6, health: -3, mental: -4 }, result: '보호자 침대에서 쪽잠을 자는 날이 이어졌다.' }
     ] });
-  E.push({ id: 'ad_burnout', title: '번아웃', ageMin: 28, ageMax: 60, route: [], condition: { mental: { max: 20 } }, weight: 9, once: true,
+  // 번아웃: 멘탈 20 이하이면 몇 년마다 다시 온다 (v0.9, burnoutNext 로 간격)
+  E.push({ id: 'ad_burnout', title: '번아웃', ageMin: 22, ageMax: 80, route: [], weight: 12, once: false,
+    condition: { mental: { max: 20 }, anyOf: [{ flags: { not: ['burnoutNext'] } }, { ageReached: 'burnoutNext' }] },
     text: '아침에 눈을 떴는데 몸이 침대에서 떨어지지 않았다.',
     choices: [
-      { label: '상담을 받는다', effects: { mental: 15, money: -100 }, result: '처음으로 "힘들다"는 말을 소리 내어 했다.' },
-      { label: '휴가를 낸다', effects: { mental: 10 }, result: '일주일 동안 휴대폰을 꺼 두었다.' },
-      { label: '그냥 버틴다', effects: { mental: 2, health: -3 }, result: '커피가 하루 세 잔에서 다섯 잔이 되었다.' }
+      { label: '상담을 받는다', setFlagAge: { burnoutNext: 4 }, effects: { mental: 15, money: -100 }, result: '처음으로 "힘들다"는 말을 소리 내어 했다.' },
+      { label: '휴가를 낸다', setFlagAge: { burnoutNext: 4 }, effects: { mental: 10 }, result: '일주일 동안 휴대폰을 꺼 두었다.' },
+      { label: '그냥 버틴다', setFlagAge: { burnoutNext: 4 }, effects: { mental: 2, health: -3 }, result: '커피가 하루 세 잔에서 다섯 잔이 되었다.' }
     ] });
   // 이직 (v0.8): 중소기업 → 대기업 경력직 판정, 대기업 → 다른 대기업
   E.push({ id: 'ad_job_offer', title: '이직 제안', ageMin: 28, ageMax: 50, route: ['company'], condition: { jobKind: ['company'] }, weight: 7, once: true,

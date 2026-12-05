@@ -55,7 +55,7 @@
     ] });
   // 수능 다음 해: 진학할지, 재수할지, 일을 시작할지 (재수는 최대 2번)
   const RETAKE = { counters: { suneungTries: { max: 2 } } };
-  E.push({ id: 'hi_decision', title: '진로 결정', ageMin: 20, ageMax: 24, route: [], forced: true,
+  E.push({ id: 'hi_decision', title: '진로 결정', ageMin: 20, ageMax: 30, route: [], forced: true,
     condition: { flags: { has: ['suneungDone'], not: ['uniDecided', 'retaking', 'musicTrainee'] } }, weight: 1, once: false,
     text: '성적표를 앞에 두고 식탁에 둘러앉았다. 이제 정해야 했다.',
     choices: [
@@ -81,7 +81,8 @@
     ] });
 
   // 재수한 해의 다음 해: 다시 수능
-  E.push({ id: 'hi_resuneung', title: '다시, 수능', ageMin: 21, ageMax: 23, route: [], forced: true,
+  // 다른 필수 이벤트와 겹쳐 한 해씩 밀릴 수 있어서 나이 범위를 넉넉히 둔다
+  E.push({ id: 'hi_resuneung', title: '다시, 수능', ageMin: 21, ageMax: 30, route: [], forced: true,
     condition: { flags: { has: ['retaking'], not: ['musicTrainee'] } }, weight: 1, once: false,
     text: '일 년 만에 다시 수능장 앞에 섰다. 교문 앞 후배들의 응원 소리가 낯설었다.',
     choices: [

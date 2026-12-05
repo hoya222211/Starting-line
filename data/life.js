@@ -20,7 +20,7 @@ window.GAME_DATA.life = {
   exerciseHealth: { none: 0, some: 1, often: 2 },
   lateSnack: { mental: 1, health: -1 },
 
-  baseLiving: 400,
+  baseLiving: 600,
   housing: {
     parents: { cost: 0, effects: { bond: 1, mental: -1 } },
     monthly: { cost: 500, effects: {} },

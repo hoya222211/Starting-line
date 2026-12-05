@@ -1,4 +1,16 @@
-// 주사위 판정 정의 (기획서 6장). 목표치·보정은 게임 밸런스 값.
+﻿// 주사위 판정 정의 (기획서 6장). 목표치·보정은 게임 밸런스 값.
+
+// 멘탈이 낮으면 모든 판정에서 내 점수가 깎인다 (기획서 7-3-3, v0.9, 게임 값).
+// 위에서부터 처음 맞는 단계 하나만 쓴다. 판정에 noMental: true 가 있으면 빼지 않는다.
+window.GAME_DATA.mentalPenalty = {
+  checks: [
+    { max: 10, add: 4, reason: '몸도 마음도 바닥이었다' },
+    { max: 20, add: 2, reason: '지쳐서 집중이 되지 않았다' }
+  ],
+  growthMax: 20,                     // 이 이하면 계획 성장(멘탈 제외)이 절반
+  growthNote: '(지쳐서 성장이 더뎠다)'
+};
+
 (function (C) {
   C.push({
     id: 'check_suneung', name: '수능', base: 14, stat: 'study', talent: 'math',
@@ -133,7 +145,7 @@
 
   // 아동 보호 (v0.8): 신고 뒤 확인이 빨랐는지, 아이가 마음을 열었는지. 형편과 무관하다.
   C.push({
-    id: 'check_child_report', name: '신고', base: 9, stat: 'social',
+    id: 'check_child_report', name: '신고', base: 9, stat: 'social', noMental: true,
     successText: ['그날 저녁, 경찰과 상담원이 바로 그 집을 찾아갔다.', '상담원이 "알려 주셔서 다행"이라고 했다.'],
     failText: ['확인은 몇 주 뒤에야 이뤄졌다.', '처음엔 "별일 아니다"라는 답이 돌아왔다. 두 번째 신고 뒤에야 움직였다.']
   });

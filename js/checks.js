@@ -47,6 +47,12 @@
     for (const m of check.extraMods || []) {
       if (LifeSim.matchesLock(m.if, state)) targetMods.push({ reason: m.reason, value: m.add, type: 'extra' });
     }
+    // 멘탈이 낮으면 불리하다 (기획서 7-3-3)
+    const MP = data.mentalPenalty;
+    if (MP && !check.noMental) {
+      const lv = MP.checks.find(l => state.stats.mental <= l.max);
+      if (lv) targetMods.push({ reason: lv.reason, value: lv.add, type: 'mental' });
+    }
 
     const cleanMods = mods.filter(m => m.value !== 0);
     const cleanTarget = targetMods.filter(m => m.value !== 0);

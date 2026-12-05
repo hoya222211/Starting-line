@@ -122,6 +122,9 @@
     const main = mainStat(plan);
 
     const effects = {};
+    // 멘탈이 낮은 해에는 성장이 절반 (기획서 7-3-3)
+    const MP = data.mentalPenalty;
+    const tired = MP && s.stats.mental <= MP.growthMax;
     for (const [k, v] of Object.entries(plan.growth)) {
       // 수입은 컨디션과 무관. 직업이 있으면 연봉이 대신하므로 계획의 수입은 쓰지 않는다.
       if (k === 'money') { if (!s.job || v < 0) effects[k] = v; continue; }
@@ -136,6 +139,7 @@
           const j = opts && opts.jitter != null ? opts.jitter : rng.int(-1, 1);
           g = Math.max(0, g + j);
         }
+        if (tired && k !== 'mental' && g > 0) g = Math.floor(g / 2);
       }
       effects[k] = g;
     }
@@ -162,7 +166,7 @@
       }
     }
     const emoji = data.moods.emoji[mood];
-    const line = [emoji, text, parts.join(', ')].filter(Boolean).join(' ');
+    const line = [emoji, text, parts.join(', '), tired ? MP.growthNote : ''].filter(Boolean).join(' ');
     return { state: s, line, text, mood, revealedTalent };
   };
 })(window);
