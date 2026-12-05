@@ -58,7 +58,7 @@
       { label: '아직은 혼자 해 본다', effects: { mental: 1, health: -2 }, result: '천천히, 그래도 내 손으로 밥을 지었다.' }
     ] });
 
-  E.push({ id: 'tw_trip', title: '미뤄 둔 여행', ageMin: 80, ageMax: 92, route: [], condition: { health: { min: 30 } }, weight: 6, once: true,
+  E.push({ id: 'tw_trip', title: '미뤄 둔 여행', ageMin: 80, ageMax: 92, route: [], condition: { health: { min: 10 } }, weight: 6, once: true,
     text: '"언젠가 가 봐야지" 하던 곳이 문득 떠올랐다.',
     choices: [
       { label: '고향에 다녀온다', effects: { money: -100, mental: 5, bond: 2 },
