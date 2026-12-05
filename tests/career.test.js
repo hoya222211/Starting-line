@@ -1,4 +1,4 @@
-const test = require('node:test');
+﻿const test = require('node:test');
 const assert = require('node:assert');
 const { load } = require('./load');
 
@@ -103,7 +103,7 @@ test('승진 심사: 연차가 차면 나오고, 성별 불리함은 임원 심�
   assert.ok(!LifeSim.resolveCheck(normalCheck, s, LifeSim.createRng(1), GAME_DATA).targetMods.some(m => m.type === 'extra'));
   const execCheck = GAME_DATA.checks.find(c => c.id === 'check_promotion_exec');
   const fr = LifeSim.resolveCheck(execCheck, s, LifeSim.createRng(1), GAME_DATA);
-  assert.ok(fr.targetMods.some(m => m.type === 'extra' && m.value === 2 && m.reason));
+  assert.ok(fr.targetMods.some(m => m.type === 'extra' && m.value === 4 && m.reason));
   const m = adult(LifeSim, GAME_DATA, { age: 50, gender: 'm' });
   assert.ok(!LifeSim.resolveCheck(execCheck, m, LifeSim.createRng(1), GAME_DATA).targetMods.some(x => x.type === 'extra'));
   // 부장에서는 임원 심사 선택지만 보인다

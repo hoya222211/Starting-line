@@ -53,10 +53,11 @@ window.GAME_DATA.mentalPenalty = {
   });
 
   // 임원 심사. 성별 불리함은 이 판정에만 (기획서 6-1 예시, 2장 원칙 1: 정해진 실패가 아니다)
+  // v0.9: 여성 −4 는 임원 중 여성 비율이 통계(7.4%, data/stats.js womenExec)에 가깝게 나오도록 시뮬레이션으로 맞춘 게임 값
   C.push({
     id: 'check_promotion_exec', name: '임원 심사', base: 24, rankBase: true, stat: 'social', talent: 'speech',
     planBonus: ['th_career', 'md_work'], planLabel: '일에 집중',
-    extraMods: [{ if: { gender: 'f' }, add: 2, reason: '임원 후보 명단에 여성 이름은 드물었다' }],
+    extraMods: [{ if: { gender: 'f' }, add: 4, reason: '임원 후보 명단에 여성 이름은 드물었다 — 실제 대기업 임원 중 여성 7.4%' }],
     successText: ['임원실 문패에 내 이름이 걸렸다.', '축하 화분이 사무실 복도를 채웠다.'],
     failText: ['인사 발표 날, 조용히 책상 정리를 시작한 선배들이 보였다.', '"다음에 한 번 더 보자"는 말이 마지막 위로였다.']
   });
