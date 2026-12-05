@@ -161,3 +161,10 @@ button { font: inherit; cursor: pointer; }
 .speed { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 700; }
 .speed.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .log-line.log-notice { font-size: 13px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
+
+/* 후원 연결 (기획서 10장): 담담하게, 눈에 띄되 크지 않게 */
+.donate { text-align: center; border-left: 3px solid var(--accent); }
+.donate-text { margin: 0 0 8px; }
+.donate-link { display: inline-block; padding: 6px 14px; border-radius: 16px; background: var(--accent-soft); color: var(--accent); font-weight: 700; text-decoration: none; }
+.donate-link:hover { text-decoration: underline; }
+.title-screen .donate { margin-top: 24px; }

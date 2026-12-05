@@ -34,6 +34,25 @@
     b.addEventListener('click', onClick);
     return b;
   }
+  // 후원 단체 공식 사이트 링크 (기획서 10장). 새 탭으로 연다.
+  function donateBox(text, withSource) {
+    const DN = D.donate;
+    if (!DN) return null;
+    const box = el('div', 'card donate');
+    box.append(el('p', 'donate-text', text));
+    const a = el('a', 'donate-link', DN.linkLabel);
+    a.href = DN.url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    box.append(a);
+    if (withSource) {
+      const W = D.stats.wealth;
+      box.append(el('p', 'source', `아동 빈곤율 출처: ${W.source} (${W.year}) · ${DN.note}`));
+    } else {
+      box.append(el('p', 'source', DN.note));
+    }
+    return box;
+  }
   function clear() { stopAuto(); app.innerHTML = ''; app.classList.remove('wide'); closeSheet(); window.scrollTo(0, 0); }
   function label(list, id) { return (list.find(x => x.id === id) || {}).label || id; }
   function save() { LifeSim.saveGame(G.s); }
@@ -57,6 +76,8 @@
     }
     sc.append(button('새로 태어나기', saved && saved.alive ? 'btn ghost' : 'btn', startNewLife));
     sc.append(button('엔딩 도감', 'btn ghost', showDex));
+    const dn = D.donate && donateBox(D.donate.banner, false);
+    if (dn) sc.append(dn);
     app.append(sc);
   }
 
@@ -558,6 +579,13 @@
     }
     sc.append(button('다시 태어나기', 'btn', startNewLife));
     sc.append(button('엔딩 도감', 'btn ghost', showDex));
+    // 후원 연결: 엔딩 카드 아래 (기획서 10장). 영아·아동 사망 엔딩에서는 보여주지 않는다 (조용한 톤 유지).
+    if (D.donate && !ending.quiet) {
+      const DN = D.donate;
+      const rate = (D.stats.wealth.poor * 100).toFixed(1);
+      const t = (s.birth.wealth === 'poor' ? DN.ending.poor : DN.ending.other).replace('{rate}', rate);
+      sc.append(donateBox(t, true));
+    }
     app.append(sc);
   }
 
