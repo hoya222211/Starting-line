@@ -1,41 +1,41 @@
 // 공직 루트: 장교·부사관·경찰·공무원 (기획서 7-3-2, v0.9)
 // s.job = { kind: 'public', branch, rank, yearsInRank, years, rankTries, term? }
-// 보수: 공무원(civil)은 data/stats.js civilPay 봉급표(2026, 기본급) × 12. grade 가 봉급표의 직급이다.
-//       장교·부사관·경찰은 봉급표를 아직 넣지 않아 전체 근로자 나이대별 월평균 소득(data/stats.js salary.allWorkers) × 계급 배율(mult, 게임 값).
-// 계급 배율·진급 연차·목표치·심사 횟수는 모두 게임 값이다.
+// 보수: 갈래마다 data/stats.js 의 봉급표(payTable, 2026, 기본급) × 12. pay 는 그 봉급표의 열 이름이다 (v0.11).
+//       공무원 civilPay, 장교·부사관 militaryPay, 경찰 policePay. 장군은 준장 열.
+// 진급 연차·목표치·심사 횟수는 모두 게임 값이다.
 // maxTries: 그 계급에서 다음 계급 심사를 볼 수 있는 횟수, forcedOut: 다 떨어지면 계급 정년으로 전역
 window.GAME_DATA.public = {
   branches: {
-    officer: { name: '육군 장교', icon: '🎖️', promoWord: '진급 심사', ranks: [
-      { id: 'lt2', name: '소위', mult: 0.8, years: 1, promoBase: 5 },
-      { id: 'lt1', name: '중위', mult: 0.85, years: 2, promoBase: 7 },
-      { id: 'cpt', name: '대위', mult: 0.95, years: 5, promoBase: 12, maxTries: 2, forcedOut: true },
-      { id: 'maj', name: '소령', mult: 1.15, years: 6, promoBase: 15, maxTries: 2, forcedOut: true },
-      { id: 'ltc', name: '중령', mult: 1.35, years: 6, promoBase: 18, maxTries: 2, forcedOut: true },
-      { id: 'col', name: '대령', mult: 1.6, years: 6, promoBase: 23, maxTries: 2, forcedOut: true },
-      { id: 'gen', name: '장군', mult: 2.2 }
+    officer: { name: '육군 장교', icon: '🎖️', payTable: 'militaryPay', promoWord: '진급 심사', ranks: [
+      { id: 'lt2', name: '소위', pay: '소위', years: 1, promoBase: 5 },
+      { id: 'lt1', name: '중위', pay: '중위', years: 2, promoBase: 7 },
+      { id: 'cpt', name: '대위', pay: '대위', years: 5, promoBase: 12, maxTries: 2, forcedOut: true },
+      { id: 'maj', name: '소령', pay: '소령', years: 6, promoBase: 15, maxTries: 2, forcedOut: true },
+      { id: 'ltc', name: '중령', pay: '중령', years: 6, promoBase: 18, maxTries: 2, forcedOut: true },
+      { id: 'col', name: '대령', pay: '대령', years: 6, promoBase: 23, maxTries: 2, forcedOut: true },
+      { id: 'gen', name: '장군', pay: '준장' }
     ] },
-    nco: { name: '육군 부사관', icon: '🪖', promoWord: '진급 심사', ranks: [
-      { id: 'ssg', name: '하사', mult: 0.75, years: 3, promoBase: 7 },
-      { id: 'sfc', name: '중사', mult: 0.85, years: 6, promoBase: 11 },
-      { id: 'msg', name: '상사', mult: 1.0, years: 8, promoBase: 15, maxTries: 2, forcedOut: true },
-      { id: 'sgm', name: '원사', mult: 1.15 }
+    nco: { name: '육군 부사관', icon: '🪖', payTable: 'militaryPay', promoWord: '진급 심사', ranks: [
+      { id: 'ssg', name: '하사', pay: '하사', years: 3, promoBase: 7 },
+      { id: 'sfc', name: '중사', pay: '중사', years: 6, promoBase: 11 },
+      { id: 'msg', name: '상사', pay: '상사', years: 8, promoBase: 15, maxTries: 2, forcedOut: true },
+      { id: 'sgm', name: '원사', pay: '원사' }
     ] },
-    police: { name: '경찰', icon: '👮', promoWord: '승진 심사', ranks: [
-      { id: 'insp', name: '경위', mult: 0.95, years: 6, promoBase: 10 },
-      { id: 'sinsp', name: '경감', mult: 1.1, years: 6, promoBase: 14, maxTries: 3 },
-      { id: 'supt', name: '경정', mult: 1.3, years: 7, promoBase: 18, maxTries: 2 },
-      { id: 'ssupt', name: '총경', mult: 1.6, years: 7, promoBase: 23, maxTries: 2 },
-      { id: 'cmdr', name: '경무관', mult: 2.0 }
+    police: { name: '경찰', icon: '👮', payTable: 'policePay', promoWord: '승진 심사', ranks: [
+      { id: 'insp', name: '경위', pay: '경위', years: 6, promoBase: 10 },
+      { id: 'sinsp', name: '경감', pay: '경감', years: 6, promoBase: 14, maxTries: 3 },
+      { id: 'supt', name: '경정', pay: '경정', years: 7, promoBase: 18, maxTries: 2 },
+      { id: 'ssupt', name: '총경', pay: '총경', years: 7, promoBase: 23, maxTries: 2 },
+      { id: 'cmdr', name: '경무관', pay: '경무관' }
     ] },
-    civil: { name: '공무원', icon: '🏛️', promoWord: '승진 심사', ranks: [
-      { id: 'g9', name: '9급', grade: 9, years: 4, promoBase: 6 },
-      { id: 'g8', name: '8급', grade: 8, years: 4, promoBase: 8 },
-      { id: 'g7', name: '7급', grade: 7, years: 6, promoBase: 11 },
-      { id: 'g6', name: '6급', grade: 6, years: 8, promoBase: 14 },
-      { id: 'g5', name: '5급', grade: 5, years: 8, promoBase: 18, maxTries: 2 },
-      { id: 'g4', name: '4급', grade: 4, years: 8, promoBase: 22, maxTries: 2 },
-      { id: 'g3', name: '3급', grade: 3 }
+    civil: { name: '공무원', icon: '🏛️', payTable: 'civilPay', promoWord: '승진 심사', ranks: [
+      { id: 'g9', name: '9급', pay: '9급', years: 4, promoBase: 6 },
+      { id: 'g8', name: '8급', pay: '8급', years: 4, promoBase: 8 },
+      { id: 'g7', name: '7급', pay: '7급', years: 6, promoBase: 11 },
+      { id: 'g6', name: '6급', pay: '6급', years: 8, promoBase: 14 },
+      { id: 'g5', name: '5급', pay: '5급', years: 8, promoBase: 18, maxTries: 2 },
+      { id: 'g4', name: '4급', pay: '4급', years: 8, promoBase: 22, maxTries: 2 },
+      { id: 'g3', name: '3급', pay: '3급' }
     ] }
   },
   militaryHobong: 2,     // 병역을 마친 남성의 호봉 가산 (게임 단순화)
@@ -49,8 +49,7 @@ window.GAME_DATA.public = {
     passed: '{branch} {rank} 합격',
     promoted: '{rank} 진급',
     discharged: '전역',
-    payNote: '군·경찰 보수는 봉급표가 아니라 전체 근로자 나이대별 평균 × 계급 배율(게임 값)로 계산.',
-    civilNote: '봉급(기본급)만, 수당 제외. 호봉 = 1 + 근무 햇수(병역 +2), 승진 때 호봉 재획정은 생략(게임 단순화).',
+    payNote: '봉급(기본급)만, 수당 제외. 호봉 = 1 + 근무 햇수(병역 +2), 표의 마지막 호봉에서 멈추고 승진 때 호봉 재획정은 생략(게임 단순화).',
     hobong: '{n}호봉',
     rotc: 'ROTC 후보생 선발',
     nco: '부사관 지원 합격'

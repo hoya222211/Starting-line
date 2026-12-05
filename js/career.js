@@ -39,15 +39,11 @@
     }
     const band = LifeSim.ageBand(state.age);
     if (j.kind === 'public') {
-      const r = LifeSim.rankList(j, data)[j.rank];
-      // 공무원: 2026 봉급표(기본급) × 12 (기획서 7-3-2, v0.10)
-      if (r.grade && S.civilPay) {
-        const h = LifeSim.civilHobong(state, data);
-        const won = S.civilPay.rows[h - 1][r.grade - 1];
-        return { gross: Math.round(won * 12 / 10000), hobong: h, source: S.civilPay.source, year: S.civilPay.year, civilPay: true };
-      }
-      // 장교·부사관·경찰: 전체 근로자 나이대별 월평균 × 계급 배율(게임 값)
-      return { gross: Math.round(S.salary.allWorkers[band] * 12 * r.mult), source: S.salary.source, year: S.salary.year, publicPay: true };
+      // 공무원·군인·경찰: 2026 봉급표(기본급) × 12 (기획서 7-3-2, v0.10~v0.11)
+      const p = LifeSim.publicPayCell(state, data);
+      const h = LifeSim.publicHobong(state, data);
+      const won = p.table.rows[h - 1][p.col];
+      return { gross: Math.round(won * 12 / 10000), hobong: h, source: p.table.source, year: p.table.year, publicPay: true };
     }
     const monthly = S.salary.monthly[j.size][band];
     const rank = C.ranks[j.rank];
@@ -58,14 +54,20 @@
     };
   };
 
-  // 공무원 호봉: 1 + 근무 햇수 (병역을 마친 남성은 가산), 그 직급 봉급표의 마지막 호봉에서 멈춘다
-  LifeSim.civilHobong = function (state, data) {
+  // 공직 봉급표와 열: 갈래의 payTable, 계급의 pay(열 이름)
+  LifeSim.publicPayCell = function (state, data) {
     const j = state.job;
     const r = LifeSim.rankList(j, data)[j.rank];
-    const rows = data.stats.civilPay.rows;
-    const col = r.grade - 1;   // 봉급표 열: 1급이 0번
+    const table = data.stats[data.public.branches[j.branch].payTable];
+    return { table, col: table.cols.indexOf(r.pay) };
+  };
+
+  // 공직 호봉: 1 + 근무 햇수 (병역을 마친 남성은 가산), 그 계급 봉급표의 마지막 호봉에서 멈춘다
+  LifeSim.publicHobong = function (state, data) {
+    const j = state.job;
+    const { table, col } = LifeSim.publicPayCell(state, data);
     let max = 0;
-    rows.forEach((row, i) => { if (row[col] != null) max = i + 1; });
+    table.rows.forEach((row, i) => { if (row[col] != null) max = i + 1; });
     const mil = state.birth.gender === 'm' && state.flags.served ? data.public.militaryHobong : 0;
     return Math.min(max, 1 + (j.years || 0) + mil);
   };

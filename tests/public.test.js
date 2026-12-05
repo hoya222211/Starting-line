@@ -155,3 +155,23 @@ test('공무원 보수는 2026 봉급표: 9급 1호봉 2,133,000원 × 12, 근�
   LifeSim.startJob(g, { kind: 'public', branch: 'civil', rank: 4 }, D);
   assert.strictEqual(LifeSim.salaryOf(g, D).gross, Math.round(2896400 * 12 / 10000));
 });
+test('군인·경찰 보수도 2026 봉급표 (v0.11): 소위 1호봉, 하사 10호봉에서 멈춤, 경위, 장군은 준장 열', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = person(LifeSim, D, 'f', 95); s.age = 23;
+  LifeSim.startJob(s, { kind: 'public', branch: 'officer' }, D);
+  const a = LifeSim.salaryOf(s, D);
+  assert.strictEqual(a.gross, Math.round(2150400 * 12 / 10000));
+  assert.match(a.source, /군인의 봉급표/);
+  s.job.years = 10;   // 소위 표는 3호봉까지
+  assert.strictEqual(LifeSim.salaryOf(s, D).hobong, 3);
+  s.job.rank = 6;     // 장군 → 준장 열 (11호봉에서 멈춤)
+  assert.strictEqual(LifeSim.salaryOf(s, D).gross, Math.round(7248700 * 12 / 10000));
+  const n = person(LifeSim, D, 'm', 60); n.age = 22;
+  LifeSim.startJob(n, { kind: 'public', branch: 'nco' }, D);
+  n.job.years = 30;
+  assert.strictEqual(LifeSim.salaryOf(n, D).gross, Math.round(2372700 * 12 / 10000));
+  const c = person(LifeSim, D, 'f', 95); c.age = 23;
+  LifeSim.startJob(c, { kind: 'public', branch: 'police' }, D);
+  assert.strictEqual(LifeSim.salaryOf(c, D).gross, Math.round(2507700 * 12 / 10000));
+  assert.match(LifeSim.salaryOf(c, D).source, /경찰공무원 봉급표/);
+});
