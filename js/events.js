@@ -238,6 +238,17 @@
       s.flags.gradAge = s.age + years + (s.birth.gender === 'm' ? M.militaryYears : 0);
     }
     if (o.milestone) s.milestones.push({ age: s.age, icon: o.milestone.icon, text: o.milestone.text });
+    // 메달 병역 특례 (v0.11): 아직 복무하지 않은 남성은 예술·체육요원으로 면제, 복무 중이면 조기 전역
+    if (o.milExempt && s.birth.gender === 'm' && !s.flags.served) {
+      const MIL = data.career.military;
+      const during = !!s.flags.inService;
+      s.flags.inService = false;
+      s.flags.served = true;
+      s.flags.milExempt = true;
+      delete s.flags.serviceEnd;   // 복학·복직 이벤트는 나오지 않는다
+      s.milestones.push({ age: s.age, icon: '🎖️', text: during ? MIL.exemptEarly : MIL.exempt });
+      parts.push(during ? MIL.exemptEarly : MIL.exempt);
+    }
     return parts;
   }
 

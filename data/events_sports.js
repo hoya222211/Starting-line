@@ -22,7 +22,7 @@
     text: '드래프트 전날 밤, 그동안 받은 메달을 하나씩 닦았다.',
     choices: [
       { label: '드래프트에 나간다', check: { id: 'check_sp_draft',
-          onSuccess: { startPro: { field: 'sports', stage: 'rookie' }, effects: { mental: 5, fame: 3 } },
+          onSuccess: { startPro: { field: 'sports', stage: 'rookie' }, setFlag: { sportsPro: true }, effects: { mental: 5, fame: 3 } },
           onFail: { effects: { mental: -5 }, result: '유니폼을 개어 장롱 맨 아래 칸에 넣었다. 남은 몇 달은 수능 공부를 했다.' } } },
       { label: '대학 진학으로 방향을 튼다', effects: { study: 2, mental: -1 }, result: '감독님은 아쉬워했지만 등을 두드려 주었다.' }
     ] });
@@ -55,6 +55,48 @@
       { label: '결과를 기다린다', incFlag: { starTries: 1 }, setFlagAge: { starAt: 2 }, check: { id: 'check_sp_star',
           onSuccess: { proStage: 'star', effects: { fame: 30, mental: 6 } },
           onFail: { effects: { mental: -2 } } } }
+    ] });
+
+  // ── 병역: 상무 (v0.11) ──
+  // 남성 체육 선수는 일반 입영 대신 24세 전후에 이 이벤트로 입대한다 (메달로 면제되면 나오지 않는다)
+  const NORMAL = { enlist: true, incFlag: { proNext: 2, starAt: 2, retireAt: -1 }, effects: { mental: -2 } };
+  E.push({ id: 'mil_sangmu', title: '입영 통지서', ageMin: 24, ageMax: 27, route: [], forced: true, priority: 1, weight: 1, once: true,
+    condition: { gender: 'm', flags: { has: ['sportsPro'], not: ['served', 'inService'] } },
+    text: '시즌이 끝나자 입영 통지서가 나왔다. 국군체육부대(상무) 모집 공고도 함께 떠 있었다.',
+    choices: [
+      { label: '상무에 지원한다', showIf: { pro: { field: 'sports', stage: ATH } }, check: { id: 'check_sangmu',
+          onSuccess: { enlist: true, setFlag: { sangmu: true }, effects: { health: 3, fame: 2 },
+            milestone: { icon: '🪖', text: '국군체육부대(상무) 입대' }, result: '군복을 입고도 매일 공을 만졌다. 경기 감각은 끊기지 않았다.' },
+          onFail: Object.assign({ result: '상무 명단에 이름이 없었다. 일반 부대로 입대했다. 2년 동안 공 대신 총을 잡았다.' }, NORMAL) } },
+      Object.assign({ label: '일반 부대로 입대한다', result: '훈련소 앞에서 머리를 짧게 자르며, 2년 뒤의 몸을 걱정했다.' }, NORMAL)
+    ] });
+
+  // ── 아시안게임·올림픽 (v0.11): 메달 → 명성·포상금, 아시안게임 금·올림픽 메달이면 병역 특례 ──
+  // milExempt: 아직 복무하지 않은 남성은 예술·체육요원으로 병역 면제 (복무 중이면 조기 전역)
+  const GAMES_COND = { pro: { field: 'sports', stage: ['regular', 'star'] },
+    anyOf: [{ flags: { not: ['inService'] } }, { flags: { has: ['sangmu'] } }] };
+  E.push({ id: 'sp_asiad', title: '아시안게임', ageMin: 20, ageMax: 32, route: ['sports'], weight: 9, once: true,
+    condition: GAMES_COND,
+    text: '아시안게임 대표팀에 뽑혔다. 선수촌 방에 태극기가 걸려 있었다.',
+    choices: [
+      { label: '금메달을 노린다', check: { id: 'check_sp_medal', tiers: [
+          { minMargin: 4, milExempt: true, effects: { fame: 12, money: 3000, mental: 6 },
+            milestone: { icon: '🥇', text: '아시안게임 금메달' }, result: '시상대 맨 위에서 애국가를 들었다.' },
+          { minMargin: 0, effects: { fame: 6, money: 1000, mental: 2 },
+            milestone: { icon: '🥈', text: '아시안게임 메달' }, result: '목에 건 메달이 생각보다 무거웠다. 한 계단이 아쉬웠다.' },
+          { minMargin: -99, effects: { mental: -3 }, result: '메달 없이 돌아오는 비행기, 창밖만 오래 봤다.' }
+        ] } },
+      { label: '팀을 위해 뛴다', effects: { social: 2, fame: 3 }, result: '빛나진 않았지만 동료들이 내 이름을 먼저 불렀다.' }
+    ] });
+  E.push({ id: 'sp_olympics', title: '올림픽', ageMin: 21, ageMax: 32, route: ['sports'], weight: 7, once: true,
+    condition: GAMES_COND,
+    text: '올림픽 개막식. 수만 명의 함성 속에 입장하며 어릴 적 동네 운동장을 떠올렸다.',
+    choices: [
+      { label: '모든 것을 건다', check: { id: 'check_sp_olympic', tiers: [
+          { minMargin: 0, milExempt: true, effects: { fame: 18, money: 5000, mental: 8 },
+            milestone: { icon: '🏅', text: '올림픽 메달' }, result: '시상대에서 가족이 있는 관중석 쪽을 향해 손을 흔들었다.' },
+          { minMargin: -99, effects: { mental: -4, fame: 2 }, result: '4위. 기록지에 메달과 나 사이의 거리가 숫자로 적혀 있었다.' }
+        ] } }
     ] });
 
   // 선수 생활 이야기

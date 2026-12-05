@@ -136,3 +136,30 @@ test('게임: 아카데미(빠듯하면 잠김, 혼자 연습은 열림) → 준
   r2.age = 80; r2.stats.bond = 50; r2.stats.money = 20000;
   assert.strictEqual(LifeSim.judgeEnding(r2, D.endings).id, 'last_game');
 });
+test('상무와 메달 병역 특례 (v0.11): 체육 선수는 일반 입영 대신 상무 이벤트, 아시안게임 금메달이면 면제', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = kid(LifeSim, D, 'normal'); s.age = 18; s.stats.health = 100;
+  LifeSim.startJob(s, { kind: 'pro', field: 'sports', stage: 'rookie' }, D);
+  s.route = 'sports'; s.flags.sportsPro = true;
+  s.age = 21;
+  assert.ok(!LifeSim.isEligible(ev(D, 'mil_enlist'), s), '체육 선수는 일반 입영 통지가 오지 않는다');
+  assert.ok(!LifeSim.isEligible(ev(D, 'mil_sangmu'), s));
+  s.age = 24;
+  const m = ev(D, 'mil_sangmu');
+  assert.ok(LifeSim.isEligible(m, s));
+  const ok = until(LifeSim, D, s, m, '상무', r => r.flags.sangmu);
+  assert.ok(ok && ok.flags.inService);
+  // 아시안게임 금메달 → 면제 (복무 전)
+  const g = LifeSim.clone(s); g.age = 23; LifeSim.setProStage(g, 'regular', D);
+  const a = ev(D, 'sp_asiad');
+  assert.ok(LifeSim.isEligible(a, g));
+  const gold = until(LifeSim, D, g, a, '금메달', r => r.flags.milExempt);
+  assert.ok(gold, '금메달이면 면제');
+  assert.ok(gold.flags.served && !gold.flags.inService);
+  assert.ok(!LifeSim.isEligible(m, Object.assign(LifeSim.clone(gold), { age: 24 })), '면제되면 입영 이벤트가 없다');
+  // 여성 선수는 메달을 따도 병역 플래그가 생기지 않는다
+  const f = kid(LifeSim, D, 'normal', 'f'); f.age = 23; f.stats.health = 100;
+  LifeSim.startJob(f, { kind: 'pro', field: 'sports', stage: 'regular' }, D); f.route = 'sports';
+  const fg = until(LifeSim, D, f, a, '금메달', r => r.stats.fame >= 12);
+  assert.ok(fg && !fg.flags.milExempt);
+});

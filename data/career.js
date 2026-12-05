@@ -66,6 +66,8 @@ window.GAME_DATA.career = {
   military: {
     years: 2,
     enlisted: '입대',
+    exempt: '병역 특례 (예술·체육요원)',
+    exemptEarly: '병역 특례로 조기 전역 (예술·체육요원)',
     discharged: '전역',
     serving: '🎖️ 군 복무 중',
     dischargeLine: '🎖️ 전역했다. 위병소를 나서며 뒤를 한 번 돌아봤다.'

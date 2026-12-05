@@ -203,6 +203,25 @@ window.GAME_DATA.mentalPenalty = {
     successText: ['태극마크가 달린 유니폼을 받았다.', '올스타 투표 1위 기사가 떴다.'],
     failText: ['대표팀 명단 발표, 내 포지션에는 다른 이름이 있었다.', '좋은 시즌이었지만 한 끗이 모자랐다.']
   });
+  // v0.11: 상무 지원, 아시안게임·올림픽 메달 (목표치는 게임 값)
+  C.push({
+    id: 'check_sangmu', name: '상무 선발', base: 15, stat: 'health', talent: 'athletic',
+    planBonus: ['yo_train'], planLabel: '훈련에 매진',
+    successText: ['합격자 명단 맨 아래에서 내 이름을 찾았다.', '감독이 "군대에서도 몸 만들어 와라"며 웃었다.'],
+    failText: ['자리는 몇 개뿐이었고, 지원자는 많았다.', '지난 시즌 기록이 한 끗 모자랐다.']
+  });
+  C.push({
+    id: 'check_sp_medal', name: '메달 결정전', base: 17, stat: 'health', talent: 'athletic',
+    planBonus: ['yo_train', 'th_career'], planLabel: '훈련에 매진',
+    successText: ['마지막 순간, 몸이 먼저 움직였다.', '결승선을 지나고서야 숨을 쉬었다.'],
+    failText: ['상대가 한 뼘 더 빨랐다.', '경기 내내 몸이 무거웠다.']
+  });
+  C.push({
+    id: 'check_sp_olympic', name: '올림픽 메달 결정전', base: 19, stat: 'health', talent: 'athletic',
+    planBonus: ['yo_train', 'th_career'], planLabel: '훈련에 매진',
+    successText: ['세계 무대에서도 몸이 먼저 움직였다.', '전광판 순위표에 내 이름이 세 번째 안에 있었다.'],
+    failText: ['세계의 벽은 한 뼘 더 높았다.', '마지막 순간, 다리가 말을 듣지 않았다.']
+  });
   C.push({
     id: 'check_rehab', name: '재활', base: 12, stat: 'health', talent: 'athletic',
     successText: ['재활 센터 계단을 처음으로 뛰어 올라갔다.', '복귀전 첫 플레이에서 관중이 일어섰다.'],

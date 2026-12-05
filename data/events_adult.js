@@ -53,14 +53,14 @@
   // 진로가 정해진 뒤(진학·취업·연습생) 또는 수능을 보지 않은 경우, 20~25세에 반드시 한 번
   E.push({ id: 'mil_enlist', title: '입영 통지서', ageMin: 20, ageMax: 25, route: [], forced: true, weight: 1, once: true,
     // v0.9: 사관학교·경찰대·ROTC 는 따로 입대하지 않는다. 4년제 대학생은 ROTC 모집(uni_rotc)을 본 뒤에 입대한다.
-    condition: { gender: 'm', flags: { not: ['served', 'inService', 'retaking', 'academy', 'rotcPending', 'publicCareer'] },
+    condition: { gender: 'm', flags: { not: ['served', 'inService', 'retaking', 'academy', 'rotcPending', 'publicCareer', 'sportsPro'] },
       anyOf: [
         { flags: { has: ['uniDecided'], not: ['university'] } },          // 바로 일을 시작
         { flags: { has: ['university', 'rotcAsked'] } },                  // ROTC 모집을 이미 봄
         { flags: { has: ['university', 'medical'] } },                    // 의치한약수 (ROTC 없음)
         { flags: { has: ['university'] }, flagIs: { uniTier: 'college' } },
         { flags: { has: ['musicTrainee'] } },
-        { flags: { has: ['proField'] } },                                  // 선수·프로게이머·작가
+        { flags: { has: ['proField'] } },                                  // 프로게이머·작가 (체육 선수는 mil_sangmu)
         { flags: { not: ['suneungDone'] } },
         { ageMin: 23, flags: { has: ['uniDecided'] } }                     // 그래도 남은 경우
       ] },
