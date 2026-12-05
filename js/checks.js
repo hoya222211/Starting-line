@@ -7,7 +7,8 @@
     return t ? t.label : id;
   }
 
-  LifeSim.resolveCheck = function (check, state, rng, data) {
+  // extra: 선택지가 주는 보너스 [{label, value}] (예: 재수 학원 +2)
+  LifeSim.resolveCheck = function (check, state, rng, data, extra) {
     data = data || root.GAME_DATA;
     const roll = rng.int(1, 20);
 
@@ -24,6 +25,7 @@
     if (state.plan && plans.includes(state.plan)) {
       mods.push({ label: check.planLabel || '계획', value: 2 });
     }
+    for (const e of extra || []) mods.push({ label: e.label, value: e.value });
     if (check.majorBonus && state.flags.major && check.majorBonus[state.flags.major]) {
       mods.push({ label: '전공', value: check.majorBonus[state.flags.major] });
     }

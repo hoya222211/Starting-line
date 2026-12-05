@@ -448,31 +448,35 @@
     addLog(G.s.history[G.s.history.length - 1].text, true, true);
     dock.innerHTML = '';
     const card = el('div', 'card');
-    if (r.check) card.append(checkView(r.check));
-    else card.append(el('p', '', r.resultText));
+    if (r.check) {
+      card.append(checkView(r.check, !!ev.choices[index].check.tiers));
+      // 판정 뒤에 이어진 결과와 수치 변화도 보여준다 (1차 리뷰 minor #8)
+      const rest = r.resultText.replace(r.check.text, '').trim();
+      if (rest) card.append(el('p', 'small', rest));
+    } else card.append(el('p', '', r.resultText));
     card.append(button('계속', 'btn', resumeAfterEvent));
     card.lastChild.style.marginTop = '12px';
     dock.append(card);
     scrollToBottom();
   }
 
-  // 기획서 6-2 형식의 판정 카드
-  function checkView(c) {
+  // 기획서 6-2 형식의 판정 카드 (v0.6: 출발선의 불리함은 내 점수에서 빼서 보여준다)
+  function checkView(c, tiered) {
     const box = el('div', 'check');
     box.append(el('p', 'event-title', `🎲 ${c.name} 판정`));
-    const left = [`주사위 ${c.roll}`].concat(c.mods.map(m => `${m.label} ${m.value > 0 ? '+' : ''}${m.value}`)).join(' + ');
+    const minus = c.targetMods.reduce((a, m) => a + m.value, 0);
     const r1 = el('div', 'row');
-    r1.append(el('span', '', left), el('b', '', `= ${c.total}`));
-    const r2 = el('div', 'row');
-    const tgt = el('span', '', `목표치 ${c.base}`);
+    const left = el('span', '', [`주사위 ${c.roll}`].concat(c.mods.map(m => `${m.label} ${m.value > 0 ? '+' : ''}${m.value}`)).join(' + '));
     for (const m of c.targetMods) {
-      tgt.append(` +${m.value} `);
-      tgt.append(el('span', 'target-reason', `(${m.reason})`));
+      left.append(` − ${m.value} `);
+      left.append(el('span', 'target-reason', `(${m.reason})`));
     }
-    r2.append(tgt, el('b', '', `= ${c.target}`));
+    r1.append(left, el('b', '', `= ${c.total - minus}`));
+    const r2 = el('div', 'row');
+    r2.append(el('span', '', '목표치'), el('b', '', `${c.base}`));
     box.append(r1, r2);
-    const v = el('p', `verdict ${c.success ? 'ok' : 'no'}`, c.success ? `▸ 성공. ${c.text}` : `▸ 실패. ${c.text.replace(/^실패\.\s*/, '')}`);
-    box.append(v);
+    const verdict = tiered ? `▸ ${c.text}` : (c.success ? `▸ 성공. ${c.text}` : `▸ 실패. ${c.text.replace(/^실패\.\s*/, '')}`);
+    box.append(el('p', `verdict ${c.success ? 'ok' : 'no'}`, verdict));
     return box;
   }
 

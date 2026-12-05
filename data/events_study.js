@@ -28,23 +28,44 @@
       { label: '주말 알바를 늘린다', effects: { money: 300, study: -3, bond: 3 }, result: '번 돈을 봉투째 엄마에게 드렸다.' },
       { label: '공부로 갚겠다고 다짐한다', effects: { study: 3, mental: -5 }, result: '책상 앞 포스트잇에 날짜를 적었다.' }
     ] });
+  // 수능 결과 단계 (기획서 7-2, v0.6): 점수 차이 = 내 점수 - 목표치
+  const SUNEUNG_TIERS = [
+    { minMargin: 0, setFlag: { suneungTier: 'top' }, result: '서울의 4년제 대학에 갈 수 있는 점수였다.' },
+    { minMargin: -4, setFlag: { suneungTier: 'regional' }, result: '지방 4년제 대학에 갈 수 있는 점수였다.' },
+    { minMargin: -8, setFlag: { suneungTier: 'college' }, result: '전문대에 갈 수 있는 점수였다.' },
+    { minMargin: -999, setFlag: { suneungTier: 'none' }, result: '갈 수 있는 학교가 마땅치 않았다.' }
+  ];
   E.push({ id: 'hi_suneung', title: '수능', ageMin: 19, ageMax: 19, route: [], forced: true,
     condition: { flags: { not: ['musicTrainee'] } }, weight: 1, once: true,
     text: '수능 날 아침. 엄마가 싸 준 도시락이 가방 안에서 따뜻했다.',
     choices: [
-      { label: '시험장으로 간다', check: { id: 'check_suneung',
-          onSuccess: { changeRoute: 'study', setFlag: { university: true } },
-          onFail: { changeRoute: 'survival' } } }
+      { label: '시험장으로 간다', setFlag: { suneungDone: true }, incFlag: { suneungTries: 1 },
+        check: { id: 'check_suneung', tiers: SUNEUNG_TIERS } }
     ] });
-  E.push({ id: 'hi_retry', title: '다시 한 번?', ageMin: 20, ageMax: 22, route: [], forced: true,
-    condition: { flags: { has: ['canRetry_check_suneung'], not: ['university'] } }, weight: 1, once: false,
-    text: '친구들은 대학 새내기 사진을 올렸다. 당신 책상에는 작년 문제집이 그대로 있었다.',
+  // 수능 다음 해: 진학할지, 재수할지, 일을 시작할지 (재수는 최대 2번)
+  const RETAKE = { counters: { suneungTries: { max: 2 } } };
+  E.push({ id: 'hi_decision', title: '진로 결정', ageMin: 20, ageMax: 22, route: [], forced: true,
+    condition: { flags: { has: ['suneungDone'], not: ['uniDecided'] } }, weight: 1, once: false,
+    text: '성적표를 앞에 두고 식탁에 둘러앉았다. 이제 정해야 했다.',
     choices: [
-      { label: '재수한다', useRetry: 'check_suneung', effects: { mental: -5, money: -500 },
-        check: { id: 'check_suneung',
-          onSuccess: { changeRoute: 'study', setFlag: { university: true } },
-          onFail: { changeRoute: 'survival' } } },
-      { label: '일을 시작한다', setFlag: { canRetry_check_suneung: false }, changeRoute: 'survival', result: '문제집을 동생에게 물려주었다.' }
+      { label: '서울의 4년제 대학에 진학한다', showIf: { flagIs: { suneungTier: 'top' } },
+        setFlag: { university: true, uniTier: 'top', uniDecided: true }, changeRoute: 'study',
+        milestone: { icon: '🎓', text: '서울의 4년제 대학 입학' }, result: '입학식 날, 캠퍼스가 생각보다 넓었다.' },
+      { label: '지방 4년제 대학에 진학한다', showIf: { flagIs: { suneungTier: 'regional' } },
+        setFlag: { university: true, uniTier: 'regional', uniDecided: true }, changeRoute: 'study',
+        milestone: { icon: '🎓', text: '지방 4년제 대학 입학' }, result: '기숙사 창문 너머로 낯선 도시의 불빛이 보였다.' },
+      { label: '전문대에 진학한다', showIf: { flagIs: { suneungTier: 'college' } },
+        setFlag: { university: true, uniTier: 'college', uniDecided: true }, changeRoute: 'study',
+        milestone: { icon: '🎓', text: '전문대 입학' }, result: '실습실 기계 소리가 생각보다 마음에 들었다.' },
+      { label: '학원 재수를 한다', showIf: RETAKE, useRetry: 'check_suneung',
+        lockedIf: { noRetries: true }, lockedReason: '재수 학원비를 낼 형편이 아니었다',
+        effects: { money: -500, mental: -4 }, incFlag: { suneungTries: 1 },
+        check: { id: 'check_suneung', bonus: [{ label: '재수 학원', value: 2 }], tiers: SUNEUNG_TIERS } },
+      { label: '독학 재수를 한다', showIf: RETAKE,
+        effects: { mental: -8 }, incFlag: { suneungTries: 1 },
+        check: { id: 'check_suneung', tiers: SUNEUNG_TIERS } },
+      { label: '바로 일을 시작한다', setFlag: { uniDecided: true }, changeRoute: 'survival',
+        result: '문제집을 동생에게 물려주고 구직 사이트에 가입했다.' }
     ] });
 
   // ── 대학·취업 (route: study) ──

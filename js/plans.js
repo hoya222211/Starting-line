@@ -16,6 +16,8 @@
     if (cond.debt === true && debt) return true;
     if (cond.gender && cond.gender === b.gender) return true;
     if (cond.region && cond.region.includes(b.region)) return true;
+    if (cond.noRetries && state.retriesLeft <= 0) return true;
+    if (cond.flagIs && Object.entries(cond.flagIs).every(([k, v]) => state.flags && state.flags[k] === v)) return true;
     return false;
   };
 

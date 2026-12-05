@@ -24,6 +24,7 @@
     if (cond.route && !cond.route.includes(state.route)) return false;
     if (cond.ageMin != null && state.age < cond.ageMin) return false;
     if (cond.ageMax != null && state.age > cond.ageMax) return false;
+    if (cond.flagIs) for (const [k, v] of Object.entries(cond.flagIs)) if (state.flags[k] !== v) return false;
     if (cond.flags) {
       for (const f of cond.flags.has || []) if (!state.flags[f]) return false;
       for (const f of cond.flags.not || []) if (state.flags[f]) return false;
@@ -118,9 +119,16 @@
     let check = null;
     if (choice.check) {
       const def = data.checks.find(c => c.id === choice.check.id);
-      check = LifeSim.resolveCheck(def, s, rng, data);
+      check = LifeSim.resolveCheck(def, s, rng, data, choice.check.bonus);
       s = LifeSim.applyCheckRecord(s, check);
-      const branch = check.success ? choice.check.onSuccess : choice.check.onFail;
+      let branch;
+      if (choice.check.tiers) {
+        // 점수 차이(내 점수 - 목표치)가 minMargin 이상인 첫 단계
+        const margin = check.total - check.target;
+        branch = choice.check.tiers.find(t => margin >= t.minMargin) || choice.check.tiers[choice.check.tiers.length - 1];
+      } else {
+        branch = check.success ? choice.check.onSuccess : choice.check.onFail;
+      }
       parts = parts.concat(applyOutcome(s, branch, data));
       if (check.text) texts.push(check.text);
       if (branch && branch.result) texts.push(branch.result);

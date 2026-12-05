@@ -1,0 +1,90 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const { load } = require('./load');
+
+function student(LifeSim, GAME_DATA, wealth) {
+  const s = LifeSim.createCharacter({ gender: 'm', region: 'metro', wealth, debt: false, parent: 'warm',
+    talents: ['language', 'pitch'], rare: null }, 2, GAME_DATA);
+  s.age = 19; s.periodId = 'high'; s.plan = 'hi_self'; s.stats.study = 45;
+  return s;
+}
+const tierOf = (m) => m >= 0 ? 'top' : m >= -4 ? 'regional' : m >= -8 ? 'college' : 'none';
+
+test('판정에 선택지 보너스를 더할 수 있다', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const check = GAME_DATA.checks.find(c => c.id === 'check_suneung');
+  const s = student(LifeSim, GAME_DATA, 'rich');
+  const a = LifeSim.resolveCheck(check, s, LifeSim.createRng(4), GAME_DATA);
+  const b = LifeSim.resolveCheck(check, s, LifeSim.createRng(4), GAME_DATA, [{ label: '재수 학원', value: 2 }]);
+  assert.strictEqual(b.total, a.total + 2);
+  assert.ok(b.mods.some(m => m.label === '재수 학원'));
+});
+
+test('수능 결과는 점수 차이로 단계가 나뉜다 (서울 4년제·지방·전문대·진학 어려움)', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const ev = GAME_DATA.events.find(e => e.id === 'hi_suneung');
+  const seen = new Set();
+  for (let seed = 1; seed <= 300; seed++) {
+    const s = student(LifeSim, GAME_DATA, ['rich', 'normal', 'poor'][seed % 3]);
+    const r = LifeSim.applyChoice(s, ev, 0, GAME_DATA, LifeSim.createRng(seed));
+    const margin = r.check.total - r.check.target;
+    assert.strictEqual(r.state.flags.suneungTier, tierOf(margin), `margin ${margin}`);
+    assert.strictEqual(r.state.flags.suneungTries, 1);
+    seen.add(r.state.flags.suneungTier);
+  }
+  assert.strictEqual(seen.size, 4, [...seen].join(','));
+});
+
+test('진로 결정: 결과에 맞는 학교만 보이고, 빠듯한 집은 학원 재수가 잠기고 독학 재수는 열린다', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const ev = GAME_DATA.events.find(e => e.id === 'hi_decision');
+  const s = student(LifeSim, GAME_DATA, 'poor');
+  s.age = 20; s.flags.suneungDone = true; s.flags.suneungTier = 'regional'; s.flags.suneungTries = 1;
+  assert.ok(LifeSim.isEligible(ev, s));
+  const vis = LifeSim.visibleChoices(ev, s);
+  const labels = vis.map(v => v.choice.label);
+  assert.ok(labels.some(l => l.includes('지방')));
+  assert.ok(!labels.some(l => l.includes('서울')) && !labels.some(l => l.includes('전문대')));
+  const academy = vis.find(v => v.choice.label.includes('학원 재수'));
+  assert.ok(academy.locked);
+  assert.strictEqual(academy.reason, '재수 학원비를 낼 형편이 아니었다');
+  assert.ok(!vis.find(v => v.choice.label.includes('독학 재수')).locked);
+  // 지방 대학 진학 → 대학생, 공부 루트
+  const go = vis.find(v => v.choice.label.includes('지방'));
+  const r = LifeSim.applyChoice(s, ev, go.index, GAME_DATA, LifeSim.createRng(1)).state;
+  assert.ok(r.flags.university);
+  assert.strictEqual(r.flags.uniTier, 'regional');
+  assert.strictEqual(r.route, 'study');
+  assert.ok(!LifeSim.isEligible(ev, r), '결정 뒤에는 다시 나오지 않는다');
+});
+
+test('넉넉한 집은 학원 재수가 열리고, 재수는 최대 2번', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const ev = GAME_DATA.events.find(e => e.id === 'hi_decision');
+  const s = student(LifeSim, GAME_DATA, 'rich');
+  s.age = 20; s.flags.suneungDone = true; s.flags.suneungTier = 'none'; s.flags.suneungTries = 1;
+  assert.ok(!LifeSim.visibleChoices(ev, s).find(v => v.choice.label.includes('학원 재수')).locked);
+  const idx = LifeSim.visibleChoices(ev, s).find(v => v.choice.label.includes('학원 재수')).index;
+  const r = LifeSim.applyChoice(s, ev, idx, GAME_DATA, LifeSim.createRng(3));
+  assert.strictEqual(r.state.flags.suneungTries, 2);
+  assert.strictEqual(r.state.retriesLeft, 1);
+  assert.ok(r.check.mods.some(m => m.label === '재수 학원'));
+  const t = student(LifeSim, GAME_DATA, 'rich');
+  t.age = 22; t.flags.suneungDone = true; t.flags.suneungTier = 'none'; t.flags.suneungTries = 3;
+  const labels = LifeSim.visibleChoices(ev, t).map(v => v.choice.label);
+  assert.ok(!labels.some(l => l.includes('재수')));
+  assert.ok(labels.some(l => l.includes('일을 시작')));
+});
+
+test('출신 대학은 대기업 공채 판정에 보정으로 남는다', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const check = GAME_DATA.checks.find(c => c.id === 'check_job_large');
+  const s = student(LifeSim, GAME_DATA, 'rich');
+  s.age = 24;
+  s.flags.uniTier = 'regional';
+  assert.ok(LifeSim.resolveCheck(check, s, LifeSim.createRng(1), GAME_DATA).targetMods.some(m => m.value === 2));
+  s.flags.uniTier = 'college';
+  assert.ok(LifeSim.resolveCheck(check, s, LifeSim.createRng(1), GAME_DATA).targetMods.some(m => m.value === 4));
+  s.flags.uniTier = 'top';
+  assert.ok(!LifeSim.resolveCheck(check, s, LifeSim.createRng(1), GAME_DATA).targetMods.some(m => m.type === 'extra'));
+});

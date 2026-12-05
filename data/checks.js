@@ -15,6 +15,10 @@
     planBonus: ['yo_study'], planLabel: '취업 준비',
     wealthMod: { rich: 0, normal: 1, poor: 3 },
     wealthReason: { normal: '스터디 회비도 아껴 써야 했다', poor: '면접 정장을 빌려 입고 갔다' },
+    extraMods: [
+      { if: { flagIs: { uniTier: 'regional' } }, add: 2, reason: '지방대 출신이라 서류 통과가 어려웠다' },
+      { if: { flagIs: { uniTier: 'college' } }, add: 4, reason: '전문대 졸업장으로는 공채 문턱이 높았다' }
+    ],
     successText: ['최종 합격 메일 제목을 다섯 번 읽었다.', '사원증 사진을 몇 번이나 다시 찍었다.'],
     failText: ['"귀하의 뛰어난 역량에도 불구하고" 로 시작하는 메일이 왔다.', '최종 면접에서 마지막 질문에 말이 막혔다.']
   });
