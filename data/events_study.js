@@ -76,7 +76,7 @@
       { label: '독학 재수를 한다', showIf: RETAKE,
         effects: { mental: -8, study: 2 }, setFlag: { retaking: 'self' },
         result: '독서실 한 칸을 일 년치 끊었다. 인강 진도표를 벽에 붙였다.' },
-      { label: '바로 일을 시작한다', setFlag: { uniDecided: true }, changeRoute: 'survival',
+      { label: '바로 일을 시작한다', setFlag: { uniDecided: true }, next: 'hs_job',
         result: '문제집을 동생에게 물려주고 구직 사이트에 가입했다.' }
     ] });
 
@@ -127,15 +127,23 @@
       { label: '알바에 집중한다', effects: { money: 600, social: 1 }, result: '학점보다 통장 잔고가 먼저였다.' }
     ] });
   // 공채 시즌은 졸업하는 해에 (의치한약수는 공채 대신 면허 시험·수련으로 간다)
+  // 먼저 직무를 고르고(학과 가점이 그 직무에 붙는다), 이어서 job_apply 에서 회사에 지원한다.
+  const CR = window.GAME_DATA.career;
   E.push({ id: 'job_season', title: '공채 시즌', ageMin: 20, ageMax: 40, route: ['study'], forced: true,
     condition: { graduated: true, flags: { has: ['university'], not: ['employed', 'medical', 'jobTried'] } }, weight: 1, once: true,
-    text: '하반기 공채가 시작됐다. 자기소개서 첫 줄을 쓰는 데만 사흘이 걸렸다.',
+    text: '하반기 공채가 시작됐다. 자기소개서 첫 줄을 쓰는 데만 사흘이 걸렸다. 어느 직무로 지원할까?',
+    choices: CR.roles.map(r => ({
+      label: `${r.icon} ${r.name}`, setFlag: { jobTried: true, jobRole: r.id }, next: 'job_apply', result: r.pick
+    })) });
+  E.push({ id: 'job_apply', title: '지원서 제출', ageMin: 20, ageMax: 40, route: ['study'], chainOnly: true,
+    condition: { flags: { has: ['jobRole'], not: ['employed'] } }, weight: 1, once: false,
+    text: '마감 10분 전, 제출 버튼 위에서 손가락이 잠깐 멈췄다.',
     choices: [
-      { label: '대기업 공채에 지원한다', setFlag: { jobTried: true }, check: { id: 'check_job_large',
-          onSuccess: { changeRoute: 'company', setFlag: { employed: true, company: 'large' }, effects: { money: 1000 } },
+      { label: '대기업 공채에 지원한다', check: { id: 'check_job_large',
+          onSuccess: { getJob: { kind: 'company', size: 'large', role: 'fromFlag' } },
           onFail: { effects: { mental: -5 } } } },
-      { label: '중소기업에 지원한다', setFlag: { jobTried: true }, check: { id: 'check_job_small',
-          onSuccess: { changeRoute: 'company', setFlag: { employed: true, company: 'small' } },
+      { label: '중소기업에 지원한다', check: { id: 'check_job_small',
+          onSuccess: { getJob: { kind: 'company', size: 'small', role: 'fromFlag' } },
           onFail: { effects: { mental: -5 } } } }
     ] });
   E.push({ id: 'job_season2', title: '다시, 취업 준비', ageMin: 21, ageMax: 40, route: ['study'], forced: true,
@@ -143,13 +151,35 @@
     text: '졸업 유예를 한 학기 더 했다. 통장 잔고와 자신감이 같이 줄어들었다.',
     choices: [
       { label: '중소기업에 지원한다', check: { id: 'check_job_small',
-          onSuccess: { changeRoute: 'company', setFlag: { employed: true, company: 'small' } },
+          onSuccess: { getJob: { kind: 'company', size: 'small', role: 'fromFlag' } },
           onFail: { changeRoute: 'survival' } } },
       { label: '대기업에 한 번 더 도전한다', effects: { mental: -3 }, check: { id: 'check_job_large',
-          onSuccess: { changeRoute: 'company', setFlag: { employed: true, company: 'large' } },
+          onSuccess: { getJob: { kind: 'company', size: 'large', role: 'fromFlag' } },
           onFail: { changeRoute: 'survival', effects: { mental: -5 } } } },
       { label: '일단 아르바이트부터 한다', changeRoute: 'survival', effects: { money: 300 }, result: '편의점 조끼가 생각보다 잘 어울렸다.' }
     ] });
+  // 고졸 취업: 진로 결정에서 "바로 일을 시작한다"를 고르면 이어진다
+  E.push({ id: 'hs_job', title: '첫 일자리', ageMin: 20, ageMax: 30, route: [], chainOnly: true,
+    condition: { flags: { not: ['employed'] } }, weight: 1, once: true,
+    text: '구직 사이트에 "고졸 가능"을 체크하자 공고가 절반으로 줄었다. 그래도 몇 군데는 남아 있었다.',
+    choices: [
+      { label: '중소기업 생산직에 지원한다', setFlag: { jobRole: 'production' }, check: { id: 'check_job_small',
+          onSuccess: { getJob: { kind: 'company', size: 'small', role: 'production' } },
+          onFail: { changeRoute: 'survival', effects: { mental: -3 } } } },
+      { label: '아르바이트부터 시작한다', changeRoute: 'survival',
+        result: '편의점 조끼가 생각보다 잘 어울렸다.' }
+    ] });
+
+  // 의치한약수: 졸업하면 면허 시험 (떨어지면 다음 해에 다시)
+  E.push({ id: 'md_license', title: '면허 시험', ageMin: 22, ageMax: 45, route: [], forced: true,
+    condition: { graduated: true, flags: { has: ['medical'], not: ['licensed'] } }, weight: 1, once: false,
+    text: '시험 전날 밤, 6년 동안 쌓인 필기 노트를 한 권씩 다시 넘겼다.',
+    choices: [
+      { label: '시험장으로 간다', incFlag: { licenseTries: 1 }, check: { id: 'check_license',
+          onSuccess: { getJob: { kind: 'medical', profession: 'fromMajor' } },
+          onFail: { effects: { mental: -5 } } } }
+    ] });
+
   E.push({ id: 'first_salary', title: '첫 월급', ageMin: 24, ageMax: 29, route: ['company'], condition: {}, weight: 8, once: true,
     text: '첫 월급이 들어왔다. 액수를 확인하는 손가락이 조금 떨렸다.',
     choices: [

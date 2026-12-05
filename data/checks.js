@@ -12,7 +12,7 @@
 
   C.push({
     id: 'check_job_large', name: '대기업 공채', base: 16, stat: 'study', talent: 'speech',
-    planBonus: ['yo_study'], planLabel: '취업 준비',
+    planBonus: ['yo_study'], planLabel: '취업 준비', roleBonus: true,
     wealthMod: { rich: 0, normal: 1, poor: 3 },
     wealthReason: { normal: '스터디 회비도 아껴 써야 했다', poor: '면접 정장을 빌려 입고 갔다' },
     extraMods: [
@@ -25,11 +25,35 @@
 
   C.push({
     id: 'check_job_small', name: '중소기업 취업', base: 9, stat: 'social',
-    planBonus: ['yo_work', 'yo_study'], planLabel: '구직 활동',
+    planBonus: ['yo_work', 'yo_study'], planLabel: '구직 활동', roleBonus: true,
     wealthMod: { rich: 0, normal: 0, poor: 1 },
     wealthReason: { poor: '면접 보러 갈 교통비도 계산해야 했다' },
     successText: ['작은 회사였지만 첫 월급이 들어왔다.', '사장님이 직접 전화를 걸어 합격을 알려 주었다.'],
     failText: ['연락을 주겠다던 회사는 끝내 연락이 없었다.', '이력서를 서른 군데 넘게 냈다.']
+  });
+
+  // 승진 심사 (대리~부장). 집안 형편은 보지 않는다. 목표치는 게임 값.
+  C.push({
+    id: 'check_promotion', name: '승진 심사', base: 11, rankBase: true, stat: 'social', talent: 'speech',
+    planBonus: ['th_career', 'md_work'], planLabel: '일에 집중',
+    successText: ['인사 발표 게시판에서 내 이름을 세 번 확인했다.', '팀장이 어깨를 두드리며 "고생했다"고 했다.'],
+    failText: ['명단에 동기 이름은 있고 내 이름은 없었다.', '"이번엔 TO가 부족했다"는 말을 들었다.']
+  });
+
+  // 임원 심사. 성별 불리함은 이 판정에만 (기획서 6-1 예시, 2장 원칙 1: 정해진 실패가 아니다)
+  C.push({
+    id: 'check_promotion_exec', name: '임원 심사', base: 24, rankBase: true, stat: 'social', talent: 'speech',
+    planBonus: ['th_career', 'md_work'], planLabel: '일에 집중',
+    extraMods: [{ if: { gender: 'f' }, add: 2, reason: '임원 후보 명단에 여성 이름은 드물었다' }],
+    successText: ['임원실 문패에 내 이름이 걸렸다.', '축하 화분이 사무실 복도를 채웠다.'],
+    failText: ['인사 발표 날, 조용히 책상 정리를 시작한 선배들이 보였다.', '"다음에 한 번 더 보자"는 말이 마지막 위로였다.']
+  });
+
+  // 의치한약수 면허 시험 (대부분 붙는다, 게임 값)
+  C.push({
+    id: 'check_license', name: '면허 시험', base: 8, stat: 'study',
+    successText: ['합격자 명단을 확인하고 한참 동안 화면을 끄지 못했다.', '면허증 사진 속 얼굴이 낯설게 진지했다.'],
+    failText: ['한 과목이 발목을 잡았다. 일 년을 더 버텨야 했다.', '시험장에서 나오는 길, 하늘이 유난히 낮아 보였다.']
   });
 
   C.push({

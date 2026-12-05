@@ -1,0 +1,162 @@
+// 직장과 연봉: 입사, 승진, 정년, 전문직 수련, 생계 수입 (기획서 7-3, 8장)
+// s.job = null 또는
+//   { kind: 'company', size: 'large'|'small', company, role, rank, yearsInRank, years, execTries }
+//   { kind: 'medical', profession, training, years }
+//   { kind: 'survival', years }
+(function (root) {
+  const LifeSim = root.LifeSim;
+
+  // 통계 나이대 (20대·30대·40대·50대 이상)
+  LifeSim.ageBand = function (age) {
+    if (age < 30) return 20;
+    if (age < 40) return 30;
+    if (age < 50) return 40;
+    return 50;
+  };
+
+  // 지금 직업의 세전 연봉 (만원/년). 출처 표시에 필요한 정보도 함께 돌려준다.
+  LifeSim.salaryOf = function (state, data) {
+    const j = state.job;
+    const C = data.career;
+    const S = data.stats;
+    if (!j) return { gross: 0 };
+    if (j.kind === 'survival') return { gross: S.minimumWage.yearly, source: S.minimumWage.source, year: S.minimumWage.year };
+    if (j.kind === 'medical') {
+      const p = C.professions[j.profession];
+      if (j.training) return { gross: C.trainingPay, gameValue: true };
+      if (p.paySource === 'stats') return { gross: S.medicalPay[j.profession], source: S.medicalPay.source, year: S.medicalPay.year };
+      return { gross: p.pay, gameValue: true };
+    }
+    const band = LifeSim.ageBand(state.age);
+    const monthly = S.salary.monthly[j.size][band];
+    const rank = C.ranks[j.rank];
+    return {
+      gross: Math.round(monthly * 12 * rank.mult),
+      computed: (S.salary.computed[j.size] || []).includes(band),
+      source: S.salary.source, year: S.salary.year
+    };
+  };
+
+  // 새 직업을 갖는다 (상태를 직접 바꾼다: applyOutcome 안에서 쓴다)
+  LifeSim.startJob = function (s, spec, data) {
+    const C = data.career;
+    const T = C.text;
+    if (spec.kind === 'company') {
+      const large = spec.size === 'large';
+      // 회사 이름은 상태에서 정해지는 값으로 고른다 (같은 판을 다시 불러와도 같게)
+      const company = large ? C.companies[(s.seed + s.age) % C.companies.length].name : C.smallCompanyName;
+      s.job = { kind: 'company', size: spec.size, company, role: spec.role || 'planning', rank: 0, yearsInRank: 0, years: 0, rankTries: 0 };
+      s.flags.employed = true;
+      s.flags.company = spec.size;
+      s.route = 'company';
+      const role = C.roles.find(r => r.id === s.job.role);
+      s.milestones.push({ age: s.age, icon: '💼', text: T.hired.replace('{company}', company).replace('{role}', role ? role.name : '') });
+    } else if (spec.kind === 'medical') {
+      // 'fromMajor' 면 내 학과의 직업 (의대 → 의사 등)
+      let prof = spec.profession;
+      if (prof === 'fromMajor') {
+        const m = data.majors.list.find(x => x.id === s.flags.major);
+        prof = m && m.profession ? m.profession : 'doctor';
+      }
+      const p = C.professions[prof];
+      s.job = { kind: 'medical', profession: prof, training: p.trainingYears > 0, years: 0 };
+      s.flags.licensed = true;
+      s.route = 'medical';
+      s.milestones.push({ age: s.age, icon: p.icon, text: T.licensed.replace('{name}', p.name) });
+    } else if (spec.kind === 'survival') {
+      s.job = { kind: 'survival', years: 0 };
+    }
+  };
+
+  // 승진 (부장 → 임원 포함)
+  LifeSim.promoteJob = function (s, data) {
+    const C = data.career;
+    if (!s.job || s.job.kind !== 'company' || s.job.rank >= C.ranks.length - 1) return;
+    s.job.rank += 1;
+    s.job.yearsInRank = 0;
+    s.job.rankTries = 0;
+    const rank = C.ranks[s.job.rank];
+    s.milestones.push({ age: s.age, icon: rank.id === 'exec' ? '🏢' : '📈', text: C.text.promoted.replace('{rank}', rank.name) });
+    if (rank.id === 'exec') s.flags.executive = true;
+  };
+
+  // 승진 심사 탈락: 몇 년 뒤 다시 (과장 이상은 심사 횟수 제한)
+  LifeSim.promoteFail = function (s, data) {
+    const C = data.career;
+    if (!s.job || s.job.kind !== 'company') return;
+    const rank = C.ranks[s.job.rank];
+    s.job.yearsInRank = rank.years - C.promoRetryYears;
+    s.job.rankTries = (s.job.rankTries || 0) + 1;
+  };
+
+  // 승진 심사를 받을 때가 됐는지
+  LifeSim.promoDue = function (state, data) {
+    const C = data.career;
+    const j = state.job;
+    if (!j || j.kind !== 'company' || state.age >= C.retireAge) return false;
+    const rank = C.ranks[j.rank];
+    const next = C.ranks[j.rank + 1];
+    if (!next || j.yearsInRank < rank.years) return false;
+    if (rank.maxTries && (j.rankTries || 0) >= rank.maxTries) return false;
+    return true;
+  };
+
+  // 다음 직급 id (승진 심사 선택지를 고를 때)
+  LifeSim.nextRankId = function (state, data) {
+    const j = state.job;
+    if (!j || j.kind !== 'company') return null;
+    const next = data.career.ranks[j.rank + 1];
+    return next ? next.id : null;
+  };
+
+  // 한 해 일하기: 연차가 쌓이고, 수련이 끝나고, 생계 일은 나이가 차면 끝난다.
+  // 돌려주는 값: { gross, net, lines }. 돈은 game.js 에서 더한다.
+  LifeSim.careerYear = function (s, data) {
+    const C = data.career;
+    const lines = [];
+    // 옛 저장: 회사원 플래그만 있고 job 이 없으면 사원으로 채운다
+    if (!s.job && s.route === 'company' && s.flags.employed) {
+      s.job = { kind: 'company', size: s.flags.company || 'small', company: s.flags.company === 'large' ? C.companies[s.seed % C.companies.length].name : C.smallCompanyName,
+        role: s.flags.jobRole || 'planning', rank: 0, yearsInRank: 0, years: 0, rankTries: 0 };
+    }
+    if (!s.job && s.route === 'survival' && s.age < C.survivalUntil) s.job = { kind: 'survival', years: 0 };
+    const j = s.job;
+    if (!j) return { gross: 0, net: 0, lines };
+    if (j.kind === 'survival' && s.age >= C.survivalUntil) {
+      s.job = null;
+      s.milestones.push({ age: s.age, icon: '🧺', text: C.text.survivalEnd });
+      lines.push(C.text.survivalEnd);
+      return { gross: 0, net: 0, lines };
+    }
+    if (j.kind === 'medical' && j.training) {
+      const p = C.professions[j.profession];
+      if (j.years >= p.trainingYears) {
+        j.training = false;
+        const t = C.text.trainingDone.replace('{name}', p.trainingName || p.name);
+        s.milestones.push({ age: s.age, icon: p.icon, text: t });
+        lines.push(t);
+      }
+    }
+    const gross = LifeSim.salaryOf(s, data).gross;
+    j.years = (j.years || 0) + 1;
+    if (j.kind === 'company') j.yearsInRank = (j.yearsInRank || 0) + 1;
+    return { gross, net: Math.round(gross * C.takeHome), lines };
+  };
+
+  // 화면 위쪽 한 줄: "💼 한빛전자 · 개발 · 대리 · 연봉 4,037만원"
+  LifeSim.jobSummary = function (state, data) {
+    const C = data.career;
+    const j = state.job;
+    if (!j) return null;
+    const pay = LifeSim.salaryOf(state, data).gross.toLocaleString();
+    if (j.kind === 'company') {
+      const role = C.roles.find(r => r.id === j.role);
+      return `💼 ${j.company} · ${role ? role.name : ''} · ${C.ranks[j.rank].name} · ${C.text.salaryLine} ${pay}만원`;
+    }
+    if (j.kind === 'medical') {
+      const p = C.professions[j.profession];
+      return `${p.icon} ${j.training ? (p.trainingName || p.name) : p.name} · ${C.text.salaryLine} ${pay}만원`;
+    }
+    return `🧺 ${C.text.survivalJob} · ${C.text.salaryLine} ${pay}만원`;
+  };
+})(window);

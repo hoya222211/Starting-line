@@ -41,7 +41,11 @@
       const g = state.flags.gradAge != null ? state.flags.gradAge : 24;
       if ((state.age >= g) !== cond.graduated) return false;
     }
-    if (cond.anyOf &&!cond.anyOf.some(c => LifeSim.matchesCondition(c, state))) return false;
+    // 직장 (기획서 7-3): 승진 심사 때인지, 다음 직급, 직업 종류
+    if (cond.promoDue != null && LifeSim.promoDue(state, root.GAME_DATA) !== cond.promoDue) return false;
+    if (cond.nextRank && !cond.nextRank.includes(LifeSim.nextRankId(state, root.GAME_DATA))) return false;
+    if (cond.jobKind && !cond.jobKind.includes(state.job ? state.job.kind : 'none')) return false;
+    if (cond.anyOf && !cond.anyOf.some(c => LifeSim.matchesCondition(c, state))) return false;
     return true;
   };
 
@@ -69,7 +73,8 @@
   };
 
   LifeSim.pickEvent = function (state, data, rng) {
-    const pool = data.events.filter(e => LifeSim.isEligible(e, state));
+    // chainOnly 이벤트는 다른 선택지에서 이어질 때만 나온다
+    const pool = data.events.filter(e => !e.chainOnly && LifeSim.isEligible(e, state));
     if (!pool.length) return null;
     return rng.weighted(pool, e => e.weight || 1);
   };
@@ -86,7 +91,29 @@
     const parts = LifeSim.applyEffects(s, effects, data);
     if (o.setFlag) Object.assign(s.flags, o.setFlag);
     if (o.incFlag) for (const [k, v] of Object.entries(o.incFlag)) s.flags[k] = Number(s.flags[k] || 0) + v;
-    if (o.changeRoute) s.route = o.changeRoute;
+    // 퇴직: 퇴직금(연봉 ÷ 12 × 근속 연수)을 받고 직장을 그만둔다. 재취업(changeRoute)보다 먼저 처리한다.
+    if (o.retire && s.job) {
+      const wasCompany = s.job.kind === 'company';
+      if (wasCompany) {
+        const sev = Math.round(LifeSim.salaryOf(s, data).gross / 12 * (s.job.years || 0));
+        if (sev > 0) {
+          s.stats.money += sev;
+          parts.push(`${data.career.text.severance} +${sev.toLocaleString()}만원`);
+        }
+      }
+      s.job = null;
+      s.route = 'retired';
+      s.milestones.push({ age: s.age, icon: '🎊', text: wasCompany ? data.career.text.retired : data.career.text.retiredOther });
+    }
+    if (o.changeRoute) {
+      s.route = o.changeRoute;
+      // 생계 루트로 가면 최저임금 일을, 장사·음악으로 가면 다니던 직장을 그만둔다
+      if (o.changeRoute === 'survival' && (!s.job || s.job.kind !== 'survival')) LifeSim.startJob(s, { kind: 'survival' }, data);
+      if (o.changeRoute === 'business' || o.changeRoute === 'music') s.job = null;
+    }
+    if (o.getJob) LifeSim.startJob(s, o.getJob.role === 'fromFlag' ? Object.assign({}, o.getJob, { role: s.flags.jobRole }) : o.getJob, data);
+    if (o.promote) LifeSim.promoteJob(s, data);
+    if (o.promoteFail) LifeSim.promoteFail(s, data);
     if (o.revealTalent && s.birth.talents.includes(o.revealTalent) && !s.talentsKnown.includes(o.revealTalent)) {
       s.talentsKnown.push(o.revealTalent);
     }

@@ -164,10 +164,18 @@
       s.milestones.push({ age: 20, icon: '🏠', text: msg });
     }
     // 생활 설정 (운동·야식, 20세부터 생활비·돈 굴리기·기부)
+    // 직장: 연봉이 있으면 계획의 돈 성장 대신 실수령 연봉이 들어온다 (기획서 7-3, 8장)
+    let jobNet = 0;
+    if (data.career && s.age >= 20) {
+      const c = LifeSim.careerYear(s, data);
+      jobNet = c.net;
+      s.stats.money += jobNet;
+      for (const t of c.lines) line += ` ${t}`;
+    }
     if (data.life) {
       const plan = s.plan && data.plans.find(p => p.id === s.plan);
-      const income = (period.hasPlan && plan && s.age >= 20 && plan.growth.money > 0) ? plan.growth.money : 0;
-      const lr = LifeSim.applyLifeYear(s, data, rng, income);
+      const planIncome = (!s.job && !jobNet && period.hasPlan && plan && s.age >= 20 && plan.growth.money > 0) ? plan.growth.money : 0;
+      const lr = LifeSim.applyLifeYear(s, data, rng, planIncome + jobNet, Math.round(jobNet * (data.career ? data.career.incomeSpend : 0)));
       s = lr.state;
       s.lastFlow = lr.line ? { age: s.age, line: lr.line, flow: lr.flow } : null;
       out.moneyLine = lr.line;
@@ -182,7 +190,7 @@
     for (const t of out.familyLines) s.history.push({ age: s.age, text: `${s.age}세 ▸ ${t}` });
 
     // 4) 이벤트 — forced 이벤트(수능, 취업 시즌 등)는 확률·횟수 제한 없이 먼저 나온다
-    const forced = data.events.filter(e => e.forced && LifeSim.isEligible(e, s));
+    const forced = data.events.filter(e => e.forced && !e.chainOnly && LifeSim.isEligible(e, s));
     if (forced.length) {
       s.stopsThisPeriod += 1;
       out.event = rng.weighted(forced, e => e.weight || 1);

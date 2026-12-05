@@ -154,6 +154,9 @@
     const home = D.birth.wealthLabels[s.wealthNow] + (s.debtNow ? ' · 빚 있음' : '');
     const money = el('div', 'money', `💰 내 돈 ${s.stats.money.toLocaleString()}만원  🏠 ${home}`);
     stats.append(money);
+    // 직업·직급·연봉 (기획서 7-3)
+    const job = LifeSim.jobSummary(s, D);
+    if (job) stats.append(el('div', 'money', job));
     const t = el('div', 'talents');
     if (s.talentsKnown.length) {
       t.append('재능 ');
@@ -197,6 +200,14 @@
     const flow = el('div', 'flow');
     flow.append(el('div', 'life-label', '올해 돈의 흐름'));
     flow.append(el('div', 'small muted', G.s.lastFlow ? G.s.lastFlow.line : '20세부터 직접 돈을 관리합니다.'));
+    // 연봉 출처 (통계는 출처·연도, 게임 값·계산값은 그렇게 표시)
+    const sal = LifeSim.salaryOf(G.s, D);
+    if (sal.gross) {
+      const T = D.career.text;
+      let note = sal.source ? T.sourceNote.replace('{source}', sal.source).replace('{year}', sal.year) : `연봉: ${T.gameValue}`;
+      if (sal.computed) note += ` ${T.computedNote}.`;
+      flow.append(el('div', 'source', note));
+    }
     box.append(flow);
     return box;
   }

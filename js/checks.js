@@ -26,6 +26,12 @@
       mods.push({ label: check.planLabel || '계획', value: 2 });
     }
     for (const e of extra || []) mods.push({ label: e.label, value: e.value });
+    // 학과 가점: 지원한 직무에 내 학과가 주는 가점 (data/majors.js jobBonus)
+    if (check.roleBonus && state.flags.major && state.flags.jobRole && data.majors) {
+      const m = data.majors.list.find(x => x.id === state.flags.major);
+      const v = m && m.jobBonus && m.jobBonus[state.flags.jobRole];
+      if (v) mods.push({ label: `${m.name} 학과 가점`, value: v });
+    }
     if (check.majorBonus && state.flags.major && check.majorBonus[state.flags.major]) {
       mods.push({ label: '전공', value: check.majorBonus[state.flags.major] });
     }
@@ -44,13 +50,18 @@
 
     const cleanMods = mods.filter(m => m.value !== 0);
     const cleanTarget = targetMods.filter(m => m.value !== 0);
+    // 승진 심사는 지금 직급에 따라 목표치가 다르다 (data/career.js promoBase)
+    let base = check.base;
+    if (check.rankBase && state.job && state.job.kind === 'company' && data.career) {
+      base = data.career.ranks[state.job.rank].promoBase || base;
+    }
     const total = roll + cleanMods.reduce((a, m) => a + m.value, 0);
-    const target = check.base + cleanTarget.reduce((a, m) => a + m.value, 0);
+    const target = base + cleanTarget.reduce((a, m) => a + m.value, 0);
     const success = total >= target;
     const texts = success ? check.successText : check.failText;
     return {
       checkId: check.id, name: check.name, roll, mods: cleanMods, total,
-      base: check.base, target, targetMods: cleanTarget, success,
+      base, target, targetMods: cleanTarget, success,
       text: texts && texts.length ? rng.pick(texts) : ''
     };
   };

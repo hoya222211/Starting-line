@@ -121,7 +121,8 @@
 
     const effects = {};
     for (const [k, v] of Object.entries(plan.growth)) {
-      if (k === 'money') { effects[k] = v; continue; }     // 수입은 컨디션과 무관
+      // 수입은 컨디션과 무관. 직업이 있으면 연봉이 대신하므로 계획의 수입은 쓰지 않는다.
+      if (k === 'money') { if (!s.job || v < 0) effects[k] = v; continue; }
       let g = (v > 0 && talentBoosts(s, k, data)) ? Math.round(v * 1.5) : v;
       // 스탯이 70 이상이면 성장이 절반(올림)으로 줄어든다 (너무 일찍 100에 닿지 않게)
       if (g > 0 && s.stats[k] >= 70) g = Math.ceil(g / 2);

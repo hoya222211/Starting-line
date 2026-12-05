@@ -41,6 +41,43 @@
       { label: '괜찮겠지 한다', effects: { health: -3 }, result: '결과지는 서랍 속으로 들어갔다.' }
     ] });
 
+  // ── 회사 생활: 승진 심사와 정년 (기획서 7-3) ──
+  // 대리~부장 심사와 임원 심사는 판정이 다르다 (성별 불리함은 임원 심사에만)
+  const promoChoices = (checkId, ranks) => [
+    { label: '실적으로 승부한다', showIf: { nextRank: ranks }, check: { id: checkId,
+        onSuccess: { promote: true, effects: { mental: 3 } },
+        onFail: { promoteFail: true, effects: { mental: -3 } } } },
+    { label: '심사 전까지 야근으로 밀어붙인다', showIf: { nextRank: ranks }, effects: { health: -2, mental: -2 },
+      check: { id: checkId, bonus: [{ label: '야근', value: 2 }],
+        onSuccess: { promote: true },
+        onFail: { promoteFail: true, effects: { mental: -3 } } } }
+  ];
+  E.push({ id: 'co_promotion', title: '승진 심사', ageMin: 20, ageMax: 59, route: [], forced: true,
+    condition: { promoDue: true }, weight: 1, once: false,
+    text: '인사 시즌이 돌아왔다. 메신저 상태 메시지들이 하나같이 조용해졌다.',
+    choices: promoChoices('check_promotion', ['assoc', 'manager', 'deputy', 'director'])
+      .concat(promoChoices('check_promotion_exec', ['exec'])) });
+  E.push({ id: 'co_retire', title: '정년퇴직', ageMin: 60, ageMax: 70, route: [], forced: true,
+    condition: { jobKind: ['company'] }, weight: 1, once: true,
+    text: '마지막 출근 날, 책상 서랍에서 입사 때 받은 사원증이 나왔다. 사진 속 얼굴이 한참 어렸다.',
+    choices: [
+      { label: '퇴직금을 받고 쉰다', retire: true, effects: { mental: 4, bond: 2 },
+        result: '다음 날 아침, 알람 없이 눈을 떴다.' },
+      { label: '경비·계약직으로 다시 일한다', retire: true, changeRoute: 'survival', effects: { mental: -1 },
+        result: '새 근무지의 출입 카드는 이름 대신 번호가 적혀 있었다.' },
+      { label: '퇴직금으로 작은 가게를 연다', retire: true, check: { id: 'check_small_shop',
+          onSuccess: { changeRoute: 'business', effects: { money: 3000, mental: 5 } },
+          onFail: { effects: { money: -2000, mental: -5 } } } }
+    ] });
+  E.push({ id: 'md_retire', title: '진료실 정리', ageMin: 65, ageMax: 75, route: [], forced: true,
+    condition: { jobKind: ['medical'] }, weight: 1, once: true,
+    text: '오래 다닌 환자가 "선생님 그만두시면 저는 어디 가요" 하고 물었다.',
+    choices: [
+      { label: '은퇴한다', retire: true, effects: { mental: 3, bond: 2 }, result: '가운을 마지막으로 옷걸이에 걸었다.' },
+      { label: '몇 년 더 일한다', effects: { health: -2 }, setFlag: { lateWork: true },
+        result: '진료 시간을 오전으로만 줄였다.' }
+    ] });
+
   // ── 노년 ──
   E.push({ id: 'sn_grandkid', title: '어린 손님', ageMin: 60, ageMax: 85, route: [], condition: {}, weight: 6, once: true,
     text: '조카네 아이가 놀러 와서 당신 무릎에 앉았다. "옛날 얘기 해 주세요."',

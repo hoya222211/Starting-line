@@ -28,8 +28,9 @@
     return s;
   };
 
-  // 1년치 생활 설정 적용. income 은 올해 계획에서 들어온 수입(이미 money 에 더해짐)
-  LifeSim.applyLifeYear = function (state, data, rng, income) {
+  // 1년치 생활 설정 적용. income 은 올해 계획·직장에서 들어온 수입(이미 money 에 더해짐)
+  // extraSpend 는 수입이 늘어 함께 는 씀씀이 (직장 연봉의 일부, 게임 값)
+  LifeSim.applyLifeYear = function (state, data, rng, income, extraSpend) {
     const L = data.life;
     const s = LifeSim.clone(state);
     const flow = { income: income || 0, living: 0, invest: 0, donate: 0 };
@@ -47,7 +48,7 @@
     if (housing === 'parents' && fam && !fam.father.alive && !fam.mother.alive) housing = 'monthly';
     const H = L.housing[housing];
     const SP = L.spending[s.life.spending];
-    flow.living = Math.round((L.baseLiving + H.cost) * SP.mult);
+    flow.living = Math.round((L.baseLiving + H.cost + (extraSpend || 0)) * SP.mult);
     s.stats.money -= flow.living;
     LifeSim.applyEffects(s, H.effects, data);
     LifeSim.applyEffects(s, SP.effects, data);

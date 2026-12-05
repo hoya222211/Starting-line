@@ -31,11 +31,12 @@ window.GAME_DATA.life = {
     normal: { mult: 1, effects: {} },
     enjoy: { mult: 1.4, effects: { mental: 2 } }
   },
+  // 게임 안에는 물가 상승이 없어서, 수익률도 물가를 뺀 것처럼 낮게 잡는다 (게임 값)
   returns: {
-    deposit: { rate: 0.02 },
-    savings: { rate: 0.035 },
-    stock: { min: -0.2, max: 0.25 },
-    subscription: { rate: 0.03 }
+    deposit: { rate: 0.005 },
+    savings: { rate: 0.01 },
+    stock: { min: -0.2, max: 0.23 },
+    subscription: { rate: 0.01 }
   },
   donate: { rate: 0.01, fameAfterYears: 5 },
 

@@ -35,9 +35,9 @@ test('대학에 진학하면 바로 학과 고르기가 이어진다', () => {
   const r = LifeSim.applyChoice(s, dec, go.index, GAME_DATA, LifeSim.createRng(1)).state;
   assert.strictEqual(r.pendingEventId, 'uni_major');
   assert.ok(LifeSim.isEligible(ev(GAME_DATA, 'uni_major'), r));
-  // 바로 일을 시작하면 학과 고르기가 없다
+  // 바로 일을 시작하면 학과 대신 첫 일자리 고르기로 이어진다
   const work = LifeSim.visibleChoices(dec, s).find(v => v.choice.label.includes('일을 시작'));
-  assert.ok(!LifeSim.applyChoice(s, dec, work.index, GAME_DATA, LifeSim.createRng(1)).state.pendingEventId);
+  assert.strictEqual(LifeSim.applyChoice(s, dec, work.index, GAME_DATA, LifeSim.createRng(1)).state.pendingEventId, 'hs_job');
 });
 
 test('학과 목록은 문·이과에 맞게 나온다', () => {

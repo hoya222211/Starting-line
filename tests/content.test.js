@@ -52,6 +52,8 @@ test('모든 이벤트에 잠기지 않은 선택지가 최소 하나 있다 (�
     const s = LifeSim.createCharacter({ gender: 'm', region: 'rural', wealth, debt: true, parent: 'busy',
       talents: ['math', 'pitch'], rare: null }, 1, GAME_DATA);
     s.stats.money = -99999;
+    // 승진 심사처럼 직장이 있어야 보이는 선택지도 검사한다 (사원 → 대리 심사)
+    LifeSim.startJob(s, { kind: 'company', size: 'large', role: 'hr' }, GAME_DATA);
     for (const e of GAME_DATA.events) {
       s.flags = { canRetry_check_suneung: true, retaking: 'self' };   // 재수 중일 때만 보이는 선택지도 검사
       const open = LifeSim.visibleChoices(e, s).filter(c => !c.locked);

@@ -1,0 +1,72 @@
+// 회사 생활·전문직·생계 수입 (기획서 7-3, 8장). 연봉 통계는 data/stats.js.
+// 여기 있는 배율·연차·비율은 모두 게임 값이다 (통계라고 부르지 않는다).
+window.GAME_DATA.career = {
+  // 가상 대기업 (실존 기업을 연상시키는 이름 금지). 중소기업은 이름 없이 "중소기업".
+  companies: [
+    { name: '한빛전자', group: '한빛그룹', industry: '반도체·전자' },
+    { name: '대륙모터스', industry: '자동차' },
+    { name: '누리톡', industry: '플랫폼·IT' },
+    { name: '바로페이', industry: '플랫폼·IT' },
+    { name: '가람케미칼', industry: '화학·정유' },
+    { name: '온누리마트', industry: '유통' },
+    { name: '새벽금융', industry: '금융' }
+  ],
+  smallCompanyName: '중소기업',
+
+  // 직무 (학과 가점 키와 같다: data/majors.js jobBonus)
+  roles: [
+    { id: 'marketing',  name: '마케팅',    icon: '📣', pick: '자소서 첫 줄에 "트렌드"라는 단어를 세 번 썼다가 지웠다.' },
+    { id: 'hr',         name: '인사',      icon: '🗂️', pick: '"사람을 좋아한다"는 문장을 어떻게 증명할지 고민했다.' },
+    { id: 'finance',    name: '재무',      icon: '🧾', pick: '엑셀 단축키 목록을 모니터 옆에 붙였다.' },
+    { id: 'sales',      name: '영업',      icon: '🤝', pick: '면접 연습을 거울 앞에서 웃으며 했다.' },
+    { id: 'planning',   name: '기획',      icon: '🧭', pick: '"기획은 결국 설득"이라는 말을 노트 첫 장에 적었다.' },
+    { id: 'dev',        name: '개발',      icon: '💻', pick: '코딩 테스트 문제를 밤새 풀었다.' },
+    { id: 'research',   name: '연구',      icon: '🔬', pick: '졸업 논문 요약을 한 장으로 줄이느라 애먹었다.' },
+    { id: 'production', name: '생산·공정', icon: '🏭', pick: '공장 견학 사진을 포트폴리오 맨 앞에 넣었다.' }
+  ],
+
+  // 직급: mult = 연봉 배율(게임 값), years = 다음 승진 심사까지 연차(게임 값)
+  // maxTries = 다음 직급 심사를 볼 수 있는 횟수, promoBase = 다음 직급 심사 목표치 (게임 값)
+  ranks: [
+    { id: 'staff',    name: '사원', mult: 0.85, years: 4, promoBase: 9 },
+    { id: 'assoc',    name: '대리', mult: 0.95, years: 4, promoBase: 12 },
+    { id: 'manager',  name: '과장', mult: 1.05, years: 5, promoBase: 14, maxTries: 3 },
+    { id: 'deputy',   name: '차장', mult: 1.15, years: 5, promoBase: 17, maxTries: 3 },
+    { id: 'director', name: '부장', mult: 1.25, years: 6, promoBase: 24, maxTries: 2 },
+    { id: 'exec',     name: '임원', mult: 2.0 }
+  ],
+  promoRetryYears: 2,   // 승진에 떨어지면 몇 년 뒤 다시
+  retireAge: 60,        // 정년
+  survivalUntil: 70,    // 생계 루트 일은 이 나이까지 (그 뒤로는 수입 없음)
+
+  takeHome: 0.85,       // 실수령 비율 (세금·4대보험, 게임 값)
+  incomeSpend: 0.6,     // 수입이 늘면 씀씀이도 는다: 실수령의 이 비율이 생활비에 더해진다 (게임 값)
+
+  // 전문직 (의치한약수). paySource: 'stats' 면 data/stats.js medicalPay, 아니면 pay(게임 값)
+  professions: {
+    doctor:     { name: '의사',     icon: '🩺', trainingYears: 5, trainingName: '전공의', paySource: 'stats' },
+    dentist:    { name: '치과의사', icon: '🦷', trainingYears: 0, paySource: 'stats' },
+    kdoctor:    { name: '한의사',   icon: '🌿', trainingYears: 0, paySource: 'stats' },
+    pharmacist: { name: '약사',     icon: '💊', trainingYears: 0, paySource: 'stats' },
+    vet:        { name: '수의사',   icon: '🐾', trainingYears: 0, pay: 7000 }
+  },
+  trainingPay: 5000,    // 수련 기간 보수 (게임 값)
+
+  // 화면 문구
+  text: {
+    survivalJob: '아르바이트·계약직',
+    salaryLine: '연봉',
+    sourceNote: '연봉 기준: {source} ({year}). 직급 배율·실수령 비율은 게임 값.',
+    computedNote: '20대 대기업·중소기업 값은 계산값',
+    gameValue: '게임 값',
+    hired: '{company} {role} 사원으로 입사',
+    promoted: '{rank} 승진',
+    licensed: '{name} 면허 취득',
+    trainingDone: '{name} 수련을 마쳤다',
+    retired: '정년퇴직',
+    severance: '퇴직금',
+    retiredOther: '은퇴',
+    survivalEnd: '일을 그만두었다',
+    jobless: '무직'
+  }
+};
