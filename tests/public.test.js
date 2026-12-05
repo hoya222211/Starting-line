@@ -131,3 +131,27 @@ test('공직으로 20년 넘게 일하면 제복과 명패 엔딩', () => {
   s.age = 80; s.flags.publicYears = 25; s.stats.bond = 50; s.stats.money = 30000;
   assert.strictEqual(LifeSim.judgeEnding(s, D.endings).id, 'uniform');
 });
+
+test('공무원 보수는 2026 봉급표: 9급 1호봉 2,133,000원 × 12, 근무 햇수만큼 호봉이 오른다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = person(LifeSim, D, 'f', 70);
+  s.age = 26;
+  LifeSim.startJob(s, { kind: 'public', branch: 'civil', rank: 0 }, D);
+  const a = LifeSim.salaryOf(s, D);
+  assert.strictEqual(a.hobong, 1);
+  assert.strictEqual(a.gross, Math.round(2133000 * 12 / 10000));
+  assert.match(a.source, /봉급표/);
+  s.job.years = 4;
+  assert.strictEqual(LifeSim.salaryOf(s, D).hobong, 5);
+  assert.match(LifeSim.jobSummary(s, D), /9급 5호봉/);
+  // 병역을 마친 남성은 +2호봉, 마지막 호봉에서 멈춘다 (9급 31호봉)
+  const m = person(LifeSim, D, 'm', 70); m.age = 26; m.flags.served = true;
+  LifeSim.startJob(m, { kind: 'public', branch: 'civil', rank: 0 }, D);
+  assert.strictEqual(LifeSim.salaryOf(m, D).hobong, 3);
+  m.job.years = 60;
+  assert.strictEqual(LifeSim.salaryOf(m, D).hobong, 31);
+  // 5급 공채 1호봉
+  const g = person(LifeSim, D, 'f', 80); g.age = 28;
+  LifeSim.startJob(g, { kind: 'public', branch: 'civil', rank: 4 }, D);
+  assert.strictEqual(LifeSim.salaryOf(g, D).gross, Math.round(2896400 * 12 / 10000));
+});

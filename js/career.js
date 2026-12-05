@@ -38,8 +38,14 @@
     }
     const band = LifeSim.ageBand(state.age);
     if (j.kind === 'public') {
-      // 공직: 전체 근로자 나이대별 월평균 × 계급 배율(게임 값) (기획서 7-3-2)
       const r = LifeSim.rankList(j, data)[j.rank];
+      // 공무원: 2026 봉급표(기본급) × 12 (기획서 7-3-2, v0.10)
+      if (r.grade && S.civilPay) {
+        const h = LifeSim.civilHobong(state, data);
+        const won = S.civilPay.rows[h - 1][r.grade - 1];
+        return { gross: Math.round(won * 12 / 10000), hobong: h, source: S.civilPay.source, year: S.civilPay.year, civilPay: true };
+      }
+      // 장교·부사관·경찰: 전체 근로자 나이대별 월평균 × 계급 배율(게임 값)
       return { gross: Math.round(S.salary.allWorkers[band] * 12 * r.mult), source: S.salary.source, year: S.salary.year, publicPay: true };
     }
     const monthly = S.salary.monthly[j.size][band];
@@ -49,6 +55,18 @@
       computed: (S.salary.computed[j.size] || []).includes(band),
       source: S.salary.source, year: S.salary.year
     };
+  };
+
+  // 공무원 호봉: 1 + 근무 햇수 (병역을 마친 남성은 가산), 그 직급 봉급표의 마지막 호봉에서 멈춘다
+  LifeSim.civilHobong = function (state, data) {
+    const j = state.job;
+    const r = LifeSim.rankList(j, data)[j.rank];
+    const rows = data.stats.civilPay.rows;
+    const col = r.grade - 1;   // 봉급표 열: 1급이 0번
+    let max = 0;
+    rows.forEach((row, i) => { if (row[col] != null) max = i + 1; });
+    const mil = state.birth.gender === 'm' && state.flags.served ? data.public.militaryHobong : 0;
+    return Math.min(max, 1 + (j.years || 0) + mil);
   };
 
   // 장사의 그해 운: 시드와 나이로 정해지는 값 (같은 판을 다시 불러와도 같게). 0.6~1.4
@@ -357,7 +375,9 @@
     }
     if (j.kind === 'public') {
       const br = data.public.branches[j.branch];
-      return `${br.icon} ${br.name} · ${br.ranks[j.rank].name} · ${C.text.salaryLine} ${pay}만원`;
+      const sal = LifeSim.salaryOf(state, data);
+      const hb = sal.hobong ? ` ${data.public.text.hobong.replace('{n}', sal.hobong)}` : '';
+      return `${br.icon} ${br.name} · ${br.ranks[j.rank].name}${hb} · ${C.text.salaryLine} ${pay}만원`;
     }
     if (j.kind === 'music') {
       const st = data.music.stages[j.stage];
