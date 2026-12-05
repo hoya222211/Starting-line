@@ -1,0 +1,47 @@
+// 학과와 직무 가점 (기획서 7-2). 학과 추가 = 이 목록에 한 줄 추가.
+// jobBonus 는 직무 판정 가점(게임 값), minStudy 는 의치한약수 학업 기준(게임 값).
+window.GAME_DATA.majors = {
+  // 계열 (17세 문·이과 선택)
+  tracks: {
+    liberal: { name: '문과', icon: '📖' },
+    science: { name: '이과', icon: '🔬' }
+  },
+  // 수업 연한: 4년제·전문대, 의치한약수는 학과의 years 를 쓴다
+  yearsByTier: { top: 4, regional: 4, college: 2 },
+  militaryYears: 2,   // 남성 병역 (졸업 나이에 더함)
+  list: [
+    // ── 문과 ──
+    { id: 'business',   name: '경영학과',     icon: '📊', track: 'liberal', jobBonus: { marketing: 2, hr: 2, finance: 2 },
+      result: '첫 조별 과제에서 발표를 맡았다.' },
+    { id: 'economics',  name: '경제학과',     icon: '📈', track: 'liberal', jobBonus: { finance: 3, planning: 1 },
+      result: '첫 수업부터 그래프가 쏟아졌다.' },
+    { id: 'korean',     name: '국어국문학과', icon: '✒️', track: 'liberal', jobBonus: { marketing: 1, pr: 2 },
+      result: '과방 책장에 시집이 빼곡했다.' },
+    { id: 'history',    name: '사학과',       icon: '🏛️', track: 'liberal', jobBonus: { hr: 1, planning: 1, exam: 1 },
+      result: '답사 일정표에 절 이름이 줄줄이 적혀 있었다.' },
+    { id: 'philosophy', name: '철학과',       icon: '🤔', track: 'liberal', jobBonus: { hr: 1, planning: 1, exam: 1 },
+      result: '"그래서 철학 하면 뭐 먹고 사냐"는 질문을 처음 들었다.' },
+    // ── 이과 ──
+    { id: 'cs',         name: '컴퓨터공학과', icon: '💻', track: 'science', jobBonus: { dev: 3, planning: 1 },
+      result: '첫 과제에서 세미콜론 하나 때문에 밤을 새웠다.' },
+    { id: 'chem',       name: '화학공학과',   icon: '⚗️', track: 'science', jobBonus: { production: 3, research: 2 },
+      result: '실험복 소매에 얼룩이 하나둘 늘었다.' },
+    { id: 'mech',       name: '기계공학과',   icon: '⚙️', track: 'science', jobBonus: { production: 2, research: 2 },
+      result: '설계 과제로 기숙사 불이 꺼질 줄 몰랐다.' },
+    { id: 'ee',         name: '전자공학과',   icon: '🔌', track: 'science', jobBonus: { dev: 2, research: 2 },
+      result: '회로 기판 위 납땜 연기가 익숙해졌다.' },
+    { id: 'science',    name: '자연과학부',   icon: '🧪', track: 'science', jobBonus: { research: 3 },
+      result: '실험 결과가 교과서와 다르게 나와 하루 종일 붙잡고 있었다.' },
+    // ── 의치한약수: 이과 + 수능 '서울' 단계 + 학업 기준 ──
+    { id: 'medicine',   name: '의대',   icon: '🩺', track: 'science', medical: true, minStudy: 98, years: 6, profession: 'doctor',
+      result: '해부학 실습 첫날, 다들 말이 없었다.' },
+    { id: 'dentistry',  name: '치대',   icon: '🦷', track: 'science', medical: true, minStudy: 97, years: 6, profession: 'dentist',
+      result: '석고 모형을 손에 쥐고 밤늦게까지 깎았다.' },
+    { id: 'kmedicine',  name: '한의대', icon: '🌿', track: 'science', medical: true, minStudy: 95, years: 6, profession: 'kdoctor',
+      result: '본초학 책 냄새가 방 안에 배었다.' },
+    { id: 'pharmacy',   name: '약대',   icon: '💊', track: 'science', medical: true, minStudy: 95, years: 6, profession: 'pharmacist',
+      result: '외울 약 이름이 끝도 없이 이어졌다.' },
+    { id: 'vet',        name: '수의대', icon: '🐾', track: 'science', medical: true, minStudy: 92, years: 6, profession: 'vet',
+      result: '실습 농장에서 송아지가 손바닥을 핥았다.' }
+  ]
+};

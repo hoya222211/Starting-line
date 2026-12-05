@@ -36,7 +36,12 @@
         if (r.max != null && v > r.max) return false;
       }
     }
-    if (cond.anyOf && !cond.anyOf.some(c => LifeSim.matchesCondition(c, state))) return false;
+    // 졸업했는지 (졸업 나이가 없던 옛 저장은 24세로 본다)
+    if (cond.graduated != null) {
+      const g = state.flags.gradAge != null ? state.flags.gradAge : 24;
+      if ((state.age >= g) !== cond.graduated) return false;
+    }
+    if (cond.anyOf &&!cond.anyOf.some(c => LifeSim.matchesCondition(c, state))) return false;
     return true;
   };
 
@@ -98,6 +103,15 @@
       s.flags.childCount = Number(s.flags.childCount || 0) + 1;
       s.milestones.push({ age: s.age, icon: '👶', text: data.family.childText });
     }
+    // 학과 입학: 학과를 기록하고 졸업 나이를 정한다 (4년제 4년·전문대 2년·의치한약수 6년, 남성 병역 +2년)
+    if (o.major && data.majors) {
+      const M = data.majors;
+      const m = M.list.find(x => x.id === o.major);
+      s.flags.major = m.id;
+      if (m.medical) s.flags.medical = true;
+      const years = m.years || M.yearsByTier[s.flags.uniTier] || 4;
+      s.flags.gradAge = s.age + years + (s.birth.gender === 'm' ? M.militaryYears : 0);
+    }
     if (o.milestone) s.milestones.push({ age: s.age, icon: o.milestone.icon, text: o.milestone.text });
     return parts;
   }
@@ -137,6 +151,11 @@
 
     delete s.pendingEventId;
     if (!s.seenEvents.includes(event.id)) s.seenEvents.push(event.id);
+    // 바로 이어지는 이벤트 (예: 대학 진학 → 학과 선택). 화면은 '계속'을 누르면 이것을 보여준다.
+    if (choice.next) {
+      const nx = data.events.find(e => e.id === choice.next);
+      if (nx && LifeSim.isEligible(nx, s)) s.pendingEventId = nx.id;
+    }
     const resultText = [texts.join(' '), parts.join(', ')].filter(Boolean).join(' ');
     s.history.push({ age: s.age, text: `⚡ ${event.title} — ${resultText}` });
     return { state: s, resultText, check };

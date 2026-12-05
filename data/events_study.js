@@ -28,6 +28,17 @@
       { label: '주말 알바를 늘린다', effects: { money: 300, study: -3, bond: 3 }, result: '번 돈을 봉투째 엄마에게 드렸다.' },
       { label: '공부로 갚겠다고 다짐한다', effects: { study: 3, mental: -5 }, result: '책상 앞 포스트잇에 날짜를 적었다.' }
     ] });
+  // 고1 문·이과 선택 (기획서 7-2, v0.7)
+  E.push({ id: 'hi_track', title: '문·이과 선택', ageMin: 17, ageMax: 19, route: [], forced: true,
+    condition: { flags: { not: ['track'] } }, weight: 1, once: true,
+    text: '담임 선생님이 문·이과 희망 조사서를 나눠 주었다. 뒷자리에서 누군가 "이과가 취업 잘 된대" 하고 속삭였다.',
+    choices: [
+      { label: '문과를 고른다', setFlag: { track: 'liberal' }, effects: { social: 1 },
+        result: '사회탐구 문제집을 한 아름 샀다.' },
+      { label: '이과를 고른다', setFlag: { track: 'science' }, effects: { study: 1 },
+        result: '수학 시간이 두 배로 늘었다.' }
+    ] });
+
   // 수능 결과 단계 (기획서 7-2, v0.6): 점수 차이 = 내 점수 - 목표치
   const SUNEUNG_TIERS = [
     { minMargin: 0, setFlag: { suneungTier: 'top' }, result: '서울의 4년제 대학에 갈 수 있는 점수였다.' },
@@ -49,13 +60,13 @@
     text: '성적표를 앞에 두고 식탁에 둘러앉았다. 이제 정해야 했다.',
     choices: [
       { label: '서울의 4년제 대학에 진학한다', showIf: { flagIs: { suneungTier: 'top' } },
-        setFlag: { university: true, uniTier: 'top', uniDecided: true }, changeRoute: 'study',
+        setFlag: { university: true, uniTier: 'top', uniDecided: true }, changeRoute: 'study', next: 'uni_major',
         milestone: { icon: '🎓', text: '서울의 4년제 대학 입학' }, result: '입학식 날, 캠퍼스가 생각보다 넓었다.' },
       { label: '지방 4년제 대학에 진학한다', showIf: { flagIs: { suneungTier: 'regional' } },
-        setFlag: { university: true, uniTier: 'regional', uniDecided: true }, changeRoute: 'study',
+        setFlag: { university: true, uniTier: 'regional', uniDecided: true }, changeRoute: 'study', next: 'uni_major',
         milestone: { icon: '🎓', text: '지방 4년제 대학 입학' }, result: '기숙사 창문 너머로 낯선 도시의 불빛이 보였다.' },
       { label: '전문대에 진학한다', showIf: { flagIs: { suneungTier: 'college' } },
-        setFlag: { university: true, uniTier: 'college', uniDecided: true }, changeRoute: 'study',
+        setFlag: { university: true, uniTier: 'college', uniDecided: true }, changeRoute: 'study', next: 'uni_major',
         milestone: { icon: '🎓', text: '전문대 입학' }, result: '실습실 기계 소리가 생각보다 마음에 들었다.' },
       // 재수를 고르면 한 해 동안 공부하고, 수능은 다음 해 hi_resuneung 에서 본다
       { label: '학원 재수를 한다', showIf: RETAKE, useRetry: 'check_suneung',
@@ -82,6 +93,23 @@
         check: { id: 'check_suneung', bonus: [{ label: '독학 1년', value: 1 }], tiers: SUNEUNG_TIERS } }
     ] });
 
+  // 진학 직후 학과 고르기 (기획서 7-2, v0.7) — 선택지는 data/majors.js 에서 만든다
+  const M = window.GAME_DATA.majors;
+  E.push({ id: 'uni_major', title: '학과 선택', ageMin: 20, ageMax: 30, route: [], forced: true,
+    condition: { flags: { has: ['university'], not: ['major'] } }, weight: 1, once: true,
+    text: '원서 접수 마감 날, 학과 이름이 빼곡한 화면을 한참 내려다보았다.',
+    choices: M.list.map(m => ({
+      label: m.medical ? `${m.name} — ${m.years}년 과정` : m.name,
+      // 의치한약수: 이과 + 수능 '서울' 단계 + 학업 기준. 나머지는 계열만 맞으면 된다.
+      // (문·이과를 고르기 전의 옛 저장이면 일반 학과를 모두 보여준다)
+      showIf: m.medical
+        ? { flagIs: { track: m.track, uniTier: 'top' }, study: { min: m.minStudy } }
+        : { anyOf: [{ flagIs: { track: m.track } }, { flags: { not: ['track'] } }] },
+      major: m.id,
+      milestone: { icon: m.icon, text: `${m.name} 입학` },
+      result: m.result
+    })) });
+
   // ── 대학·취업 (route: study) ──
   E.push({ id: 'uni_deposit', title: '자취방 보증금', ageMin: 20, ageMax: 21, route: ['study'], condition: {}, weight: 7, once: true,
     text: '학교 근처 원룸 보증금이 생각보다 훨씬 비쌌다.',
@@ -98,19 +126,20 @@
       { label: '밴드 동아리에 들어간다', effects: { sense: 3, social: 2 }, revealTalent: 'pitch', result: '첫 공연 날 손이 덜덜 떨렸다.' },
       { label: '알바에 집중한다', effects: { money: 600, social: 1 }, result: '학점보다 통장 잔고가 먼저였다.' }
     ] });
-  E.push({ id: 'job_season', title: '공채 시즌', ageMin: 24, ageMax: 24, route: ['study'], forced: true,
-    condition: { flags: { has: ['university'], not: ['employed'] } }, weight: 1, once: true,
+  // 공채 시즌은 졸업하는 해에 (의치한약수는 공채 대신 면허 시험·수련으로 간다)
+  E.push({ id: 'job_season', title: '공채 시즌', ageMin: 20, ageMax: 40, route: ['study'], forced: true,
+    condition: { graduated: true, flags: { has: ['university'], not: ['employed', 'medical', 'jobTried'] } }, weight: 1, once: true,
     text: '하반기 공채가 시작됐다. 자기소개서 첫 줄을 쓰는 데만 사흘이 걸렸다.',
     choices: [
-      { label: '대기업 공채에 지원한다', check: { id: 'check_job_large',
+      { label: '대기업 공채에 지원한다', setFlag: { jobTried: true }, check: { id: 'check_job_large',
           onSuccess: { changeRoute: 'company', setFlag: { employed: true, company: 'large' }, effects: { money: 1000 } },
           onFail: { effects: { mental: -5 } } } },
-      { label: '중소기업에 지원한다', check: { id: 'check_job_small',
+      { label: '중소기업에 지원한다', setFlag: { jobTried: true }, check: { id: 'check_job_small',
           onSuccess: { changeRoute: 'company', setFlag: { employed: true, company: 'small' } },
           onFail: { effects: { mental: -5 } } } }
     ] });
-  E.push({ id: 'job_season2', title: '다시, 취업 준비', ageMin: 25, ageMax: 27, route: ['study'], forced: true,
-    condition: { flags: { has: ['university'], not: ['employed'] } }, weight: 1, once: true,
+  E.push({ id: 'job_season2', title: '다시, 취업 준비', ageMin: 21, ageMax: 40, route: ['study'], forced: true,
+    condition: { flags: { has: ['university', 'jobTried'], not: ['employed', 'medical'] } }, weight: 1, once: true,
     text: '졸업 유예를 한 학기 더 했다. 통장 잔고와 자신감이 같이 줄어들었다.',
     choices: [
       { label: '중소기업에 지원한다', check: { id: 'check_job_small',

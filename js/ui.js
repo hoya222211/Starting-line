@@ -372,6 +372,9 @@
 
   // 이벤트 결과를 본 뒤: 그해 남은 달을 이어서 재생 (이어하기로 뜬 이벤트면 다음 해부터)
   function resumeAfterEvent() {
+    // 선택 결과로 바로 이어지는 이벤트가 있으면 그것부터 (예: 진학 → 학과 선택)
+    const chained = G.s.pendingEventId && D.events.find(e => e.id === G.s.pendingEventId);
+    if (chained) return showEvent(chained);
     if (G.s.awaitingPlan) return showPlanPicker(false);
     renderControls();
     if (G.paused) return;
