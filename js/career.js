@@ -21,6 +21,12 @@
     const S = data.stats;
     if (!j) return { gross: 0 };
     if (j.kind === 'music') return { gross: data.music.stages[j.stage].pay, gameValue: true };
+    if (j.kind === 'business') {
+      // 장사·창업: 단계 이익 × 배율 × 그해 운 (모두 게임 값)
+      const B = data.business;
+      const luck = LifeSim.bizLuck(state, data);
+      return { gross: Math.round(B.stages[j.stage].profit * (j.mult || 1) * luck), luck, gameValue: true, business: true };
+    }
     if (j.kind === 'survival') return { gross: S.minimumWage.yearly, source: S.minimumWage.source, year: S.minimumWage.year };
     if (j.kind === 'medical') {
       const p = C.professions[j.profession];
@@ -43,6 +49,29 @@
       computed: (S.salary.computed[j.size] || []).includes(band),
       source: S.salary.source, year: S.salary.year
     };
+  };
+
+  // 장사의 그해 운: 시드와 나이로 정해지는 값 (같은 판을 다시 불러와도 같게). 0.6~1.4
+  LifeSim.bizLuck = function (state, data) {
+    const B = data.business;
+    const h = ((state.seed * 9301 + state.age * 49297 + 233) % 233280 + 233280) % 233280 / 233280;
+    return Math.round((B.luckMin + (B.luckMax - B.luckMin) * h) * 100) / 100;
+  };
+
+  // 장사: 단계를 바꾼다 (2호점, 프랜차이즈, 투자 유치, 상장)
+  LifeSim.setBizStage = function (s, stage, data) {
+    const B = data.business;
+    if (!s.job || s.job.kind !== 'business') return;
+    s.job.stage = stage;
+    const st = B.stages[stage];
+    s.milestones.push({ age: s.age, icon: st.icon, text: B.text.stage.replace('{name}', st.name) });
+  };
+
+  // 장사: 배율을 더하거나 뺀다 (이벤트 결과)
+  LifeSim.addBizMult = function (s, v, data) {
+    const B = data.business;
+    if (!s.job || s.job.kind !== 'business') return;
+    s.job.mult = Math.round(Math.min(B.multMax, Math.max(B.multMin, (s.job.mult || 1) + v)) * 100) / 100;
   };
 
   // 새 직업을 갖는다 (상태를 직접 바꾼다: applyOutcome 안에서 쓴다)
@@ -82,6 +111,14 @@
       s.flags.debutAt = Math.max(s.age + 1, MU.firstDebutAge);
       s.route = 'music';
       s.milestones.push({ age: s.age, icon: MU.stages.trainee.icon, text: MU.text.trainee });
+    } else if (spec.kind === 'business') {
+      // 장사·창업 (기획서 7-5, v0.9): 작은 가게 또는 스타트업으로 시작
+      const B = data.business;
+      const stage = spec.stage || 'shop';
+      s.job = { kind: 'business', stage, years: 0, mult: 1 };
+      s.flags.business = stage === 'startup' ? 'startup' : 'shop';
+      s.route = 'business';
+      s.milestones.push({ age: s.age, icon: B.stages[stage].icon, text: B.text.opened.replace('{name}', B.stages[stage].name) });
     } else if (spec.kind === 'public') {
       // 공직: 임관(장교·부사관·경찰) 또는 시험 합격(공무원) (기획서 7-3-2, v0.9)
       const P = data.public;
@@ -245,8 +282,31 @@
       s.job = { kind: 'music', stage: 'trainee', years: 0 };
       if (s.flags.debutAt == null) s.flags.debutAt = s.age + 1;
     }
+    // 옛 저장: 장사 루트인데 가게가 없으면 작은 가게로 채운다
+    if (!s.job && s.route === 'business' && data.business && s.age < data.business.endAge) {
+      s.job = { kind: 'business', stage: 'shop', years: 0, mult: 1 };
+    }
     const j = s.job;
     if (!j) return { gross: 0, net: 0, lines };
+    // 장사는 70세가 되면 접는다
+    if (j.kind === 'business' && s.age >= data.business.endAge) {
+      const t = data.business.text.ended;
+      s.job = null;
+      s.route = 'retired';
+      s.milestones.push({ age: s.age, icon: '🏪', text: t });
+      lines.push(t);
+      return { gross: 0, net: 0, lines };
+    }
+    if (j.kind === 'business') {
+      // 이익은 세금 등을 빼고 실수령 비율만큼 (게임 값). 손해는 그대로 뺀다.
+      const sal = LifeSim.salaryOf(s, data);
+      const B = data.business;
+      j.years = (j.years || 0) + 1;
+      s.flags.workYears = Number(s.flags.workYears || 0) + 1;
+      if (sal.luck >= 1.25) lines.push(B.text.goodYear);
+      else if (sal.luck <= 0.75) lines.push(B.text.badYear);
+      return { gross: sal.gross, net: sal.gross > 0 ? Math.round(sal.gross * C.takeHome) : sal.gross, lines };
+    }
     // 생계 일과 음악 일은 나이가 차면 그만둔다
     if ((j.kind === 'survival' || j.kind === 'music') && s.age >= C.survivalUntil) {
       const t = j.kind === 'music' ? data.music.text.musicEnd : C.text.survivalEnd;
@@ -290,6 +350,10 @@
     if (j.kind === 'medical') {
       const p = C.professions[j.profession];
       return `${p.icon} ${j.training ? (p.trainingName || p.name) : p.name} · ${C.text.salaryLine} ${pay}만원`;
+    }
+    if (j.kind === 'business') {
+      const st = data.business.stages[j.stage];
+      return `${st.icon} ${st.name} · ${data.business.text.profitLine} ${pay}만원`;
     }
     if (j.kind === 'public') {
       const br = data.public.branches[j.branch];

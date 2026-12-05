@@ -48,6 +48,19 @@
     // 공직: 갈래(장교·부사관·경찰·공무원), 계급 정년(진급 심사를 다 떨어짐)
     if (cond.branch && !(state.job && state.job.kind === 'public' && cond.branch.includes(state.job.branch))) return false;
     if (cond.promoStuck != null && LifeSim.promoStuck(state, root.GAME_DATA) !== cond.promoStuck) return false;
+    // 장사: 지금 단계, 이익 배율의 범위, 일한 햇수
+    if (cond.bizStage && !(state.job && state.job.kind === 'business' && cond.bizStage.includes(state.job.stage))) return false;
+    if (cond.bizMult) {
+      if (!state.job || state.job.kind !== 'business') return false;
+      const m = state.job.mult || 1;
+      if (cond.bizMult.min != null && m < cond.bizMult.min) return false;
+      if (cond.bizMult.max != null && m > cond.bizMult.max) return false;
+    }
+    if (cond.jobYears) {
+      const y = state.job ? state.job.years || 0 : 0;
+      if (cond.jobYears.min != null && y < cond.jobYears.min) return false;
+      if (cond.jobYears.max != null && y > cond.jobYears.max) return false;
+    }
     // 지금 계획 (예: '음악 활동' 계획이면 오디션 기회)
     if (cond.plan && !cond.plan.includes(state.plan)) return false;
     // 음악 루트: 지금 음악 일의 단계
@@ -131,6 +144,13 @@
     if (o.changeJob) LifeSim.changeJob(s, o.changeJob, data);
     if (o.delayPromo) LifeSim.delayPromo(s, o.delayPromo);
     if (o.ownClinic && s.job && s.job.kind === 'medical') { s.job.ownClinic = true; s.flags.ownClinic = true; }
+    // 폐업: 가게를 닫는다 (생계 루트 등 다음 길보다 먼저)
+    if (o.bizClose && s.job && s.job.kind === 'business') {
+      s.job = null;
+      s.route = 'retired';   // 다음 길(생계·재취업)은 changeRoute·getJob 이 정한다
+      s.flags.bizClosed = Number(s.flags.bizClosed || 0) + 1;
+      s.milestones.push({ age: s.age, icon: '🔒', text: data.business.text.closed });
+    }
     // 퇴직: 퇴직금(연봉 ÷ 12 × 근속 연수)을 받고 직장을 그만둔다. 재취업(changeRoute)보다 먼저 처리한다.
     // retire 가 문자열이면 타임라인 문구를 바꾼다 (예: 'layoff' → 희망퇴직)
     if (o.retire && s.job) {
@@ -154,6 +174,20 @@
       // 생계 루트로 가면 최저임금 일을, 장사·음악으로 가면 다니던 직장을 그만둔다
       if (o.changeRoute === 'survival' && (!s.job || s.job.kind !== 'survival')) LifeSim.startJob(s, { kind: 'survival' }, data);
       if (o.changeRoute === 'business' || o.changeRoute === 'music' || o.changeRoute === 'exam') s.job = null;
+      // 장사 루트로 가면 작은 가게를 연다 (스타트업은 getJob 으로 따로)
+      if (o.changeRoute === 'business' && data.business && !(o.getJob && o.getJob.kind === 'business')) LifeSim.startJob(s, { kind: 'business', stage: 'shop' }, data);
+    }
+    // 장사·창업 (기획서 7-5): 이익 배율, 단계, 매각
+    if (o.bizMult) LifeSim.addBizMult(s, o.bizMult, data);
+    if (o.bizStage) LifeSim.setBizStage(s, o.bizStage, data);
+    if (o.bizSell && s.job && s.job.kind === 'business') {
+      const B = data.business;
+      const n = Math.max(0, Math.round(LifeSim.salaryOf(s, data).gross * B.sellYears));
+      s.stats.money += n;
+      if (n > 0) parts.push(`${B.text.sold} +${n.toLocaleString()}만원`);
+      s.job = null;
+      s.route = 'retired';
+      s.milestones.push({ age: s.age, icon: '🤝', text: B.text.sold });
     }
     // 입대: 복무가 끝나는 나이를 적는다 (전역은 game.js 에서 해가 바뀔 때)
     if (o.enlist) {

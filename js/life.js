@@ -79,7 +79,8 @@
     } else {
       investText = T.nothingToInvest;
     }
-    if (flow.income) parts.push(`${T.income} +${flow.income}`);
+    // 스타트업 초기처럼 수입이 마이너스일 수도 있다
+    if (flow.income) parts.push(`${T.income} ${flow.income > 0 ? '+' : ''}${flow.income}`);
     parts.push(`${T.living} -${flow.living}`);
     if (flow.donate) parts.push(`${T.donate} -${flow.donate}`);
     parts.push(investText);

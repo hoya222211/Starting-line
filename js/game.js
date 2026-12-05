@@ -197,7 +197,7 @@
     if (data.life) {
       const plan = s.plan && data.plans.find(p => p.id === s.plan);
       const planIncome = (!s.job && !jobNet && !s.flags.inService && period.hasPlan && plan && s.age >= 20 && plan.growth.money > 0) ? plan.growth.money : 0;
-      const lr = LifeSim.applyLifeYear(s, data, rng, planIncome + jobNet + pension, Math.round(jobNet * (data.career ? data.career.incomeSpend : 0)));
+      const lr = LifeSim.applyLifeYear(s, data, rng, planIncome + jobNet + pension, Math.max(0, Math.round(jobNet * (data.career ? data.career.incomeSpend : 0))));
       s = lr.state;
       s.lastFlow = lr.line ? { age: s.age, line: lr.line, flow: lr.flow } : null;
       out.moneyLine = lr.line;

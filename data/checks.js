@@ -182,6 +182,46 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['영상 조회수는 가족과 친구 수를 넘지 못했다.', '알고리즘은 끝내 내 편이 아니었다.']
   });
 
+  // ── 장사·창업 (기획서 7-5, v0.9). 형편 보정은 작게(최대 +2), 목표치는 게임 값 ──
+  C.push({
+    id: 'check_marketing', name: '홍보', base: 12, stat: 'social', talent: 'business',
+    successText: ['짧은 영상 하나가 동네 커뮤니티에 퍼졌다.', '"인스타 보고 왔어요"라는 손님이 하루에 열 명을 넘었다.'],
+    failText: ['광고비만 나가고 손님은 그대로였다.', '공들여 찍은 사진에 좋아요가 세 개 달렸다.']
+  });
+  C.push({
+    id: 'check_negotiate', name: '협상', base: 12, stat: 'social', talent: 'speech',
+    successText: ['건물주가 한참 생각하더니 고개를 끄덕였다.', '상대가 먼저 "그럼 이렇게 하죠"라고 했다.'],
+    failText: ['"싫으면 나가시든가요"라는 말이 돌아왔다.', '협상은 십 분 만에 끝났다. 내 쪽이 졌다.']
+  });
+  C.push({
+    id: 'check_expand', name: '확장', base: 15, stat: 'social', talent: 'business', costly: true,
+    debtReason: '대출 한도가 이미 꽉 차 있었다',
+    wealthMod: { rich: 0, normal: 1, poor: 2 },
+    wealthReason: { normal: '좋은 자리는 보증금이 모자랐다', poor: '담보로 잡힐 것이 가게 하나뿐이었다' },
+    successText: ['새 가게 앞에도 금세 줄이 생겼다.', '두 가게를 오가느라 차 주행거리가 두 배가 되었다.'],
+    failText: ['새 자리는 생각보다 사람이 다니지 않았다.', '두 가게 모두 손이 모자라 맛이 흔들렸다.']
+  });
+  C.push({
+    id: 'check_franchise', name: '프랜차이즈', base: 18, stat: 'social', talent: 'business', costly: true,
+    debtReason: '가맹 사업 자금을 전부 빚으로 마련했다',
+    wealthMod: { rich: 0, normal: 1, poor: 2 },
+    wealthReason: { normal: '본사 사무실은 가게 2층 창고였다', poor: '가맹 설명회 대관료도 빠듯했다' },
+    successText: ['가맹 문의 전화가 하루 종일 울렸다.', '처음 보는 동네에서 내 가게 간판을 봤다.'],
+    failText: ['가맹점 몇 곳이 문을 닫자 소문이 빨랐다.', '가맹점주들과의 회의가 매번 언성으로 끝났다.']
+  });
+  C.push({
+    id: 'check_pitch', name: '투자 유치', base: 15, stat: 'social', talent: 'speech',
+    wealthMod: { rich: 0, normal: 1, poor: 2 },
+    wealthReason: { normal: '소개해 줄 선배가 한 명뿐이었다', poor: '투자자를 소개해 줄 사람이 없었다' },
+    successText: ['심사역이 발표 중간에 펜을 내려놓고 들었다.', '"다음 주에 계약서 보내 드릴게요."'],
+    failText: ['"아직은 이르다"는 답이 일곱 번째였다.', '발표 자료 3페이지에서 질문이 끝나지 않았다.']
+  });
+  C.push({
+    id: 'check_ipo', name: '상장 심사', base: 18, stat: 'social', talent: 'business',
+    successText: ['상장 첫날, 거래소 전광판에 회사 이름이 떴다.', '공모 청약 경쟁률이 기사 제목이 되었다.'],
+    failText: ['심사는 한 번 더 미뤄졌다. 실적이 조금 모자랐다.', '시장이 얼어붙어 상장을 접었다.']
+  });
+
   // ── 공직 루트 (기획서 7-3-2, v0.9). 목표치는 모두 게임 값 ──
   C.push({
     id: 'check_rotc', name: 'ROTC 선발', base: 11, stat: 'health', talent: 'athletic',

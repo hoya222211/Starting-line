@@ -207,6 +207,7 @@
       let note = sal.source ? T.sourceNote.replace('{source}', sal.source).replace('{year}', sal.year) : `연봉: ${T.gameValue}`;
       if (sal.computed) note += ` ${T.computedNote}.`;
       if (sal.publicPay && D.public) note += ` ${D.public.text.payNote}`;
+      if (sal.business && D.business) note = D.business.text.note;
       flow.append(el('div', 'source', note));
     }
     // 연금 출처 (받기 시작한 뒤에만)

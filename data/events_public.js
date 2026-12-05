@@ -67,7 +67,7 @@
     text: '행정반 게시판에 부사관 모집 공고가 붙었다. 분대장이 "너 군대 체질이야"라며 웃었다.',
     choices: [
       { label: '지원한다', check: { id: 'check_nco',
-          onSuccess: { getJob: { kind: 'public', branch: 'nco' }, effects: { mental: 2 }, milestone: { icon: '🪖', text: P.text.nco },
+          onSuccess: { getJob: { kind: 'public', branch: 'nco' }, effects: { mental: 2 },
             result: '전역 대신 하사 계급장을 달았다.' },
           onFail: { effects: { mental: -2 }, result: '전역일 달력에 다시 동그라미를 쳤다.' } } },
       { label: '전역 날짜를 센다', effects: { mental: 1 }, result: '관물대 안쪽에 전역까지 남은 날을 적어 두었다.' }

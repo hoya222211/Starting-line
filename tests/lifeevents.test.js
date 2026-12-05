@@ -56,9 +56,9 @@ test('경력 위기: 아이가 생긴 회사원 여성에게 반드시, 남성�
   assert.strictEqual(play(LifeSim, D, f, 'cr_return', '끝까지').state.job.yearsInRank, 1);
   // 판정이 있는 선택지가 둘 이상
   assert.ok(LifeSim.visibleChoices(e, f).filter(v => v.choice.check).length >= 2);
-  // 내 일을 시작하면 회사를 나와 장사 루트로
+  // 내 일을 시작하면 회사를 나와 장사 루트로 (v0.9: 작은 가게가 열린다)
   const own = play(LifeSim, D, f, 'cr_return', '오래 생각한').state;
-  assert.strictEqual(own.job, null);
+  assert.strictEqual(own.job.kind, 'business');
   assert.strictEqual(own.route, 'business');
 });
 
