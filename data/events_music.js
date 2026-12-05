@@ -12,6 +12,17 @@
       { label: '노래는 취미로 남긴다', effects: { mental: 1 }, result: '그날 밤 노래방에서 혼자 두 시간을 불렀다.' }
     ] });
 
+  // '음악 활동' 계획을 고른 청년에게는 오디션 기회가 반드시 한 번 온다
+  E.push({ id: 'mu_audition_plan', title: '공개 오디션', ageMin: 21, ageMax: 27, route: [], forced: true, weight: 1, once: true,
+    condition: { plan: ['yo_music'], jobKind: ['none', 'survival'], flags: { not: ['musicTrainee', 'musicPivot', 'inService'] } },
+    text: '합주실 사장님이 전단지 한 장을 건넸다. "이번 공개 오디션, 너 나가 봐."',
+    choices: [
+      { label: '오디션을 본다', check: { id: 'check_music_audition',
+          onSuccess: { startMusic: true, effects: { fame: 5 } },
+          onFail: { effects: { mental: -4 } } } },
+      { label: '아직 준비가 덜 됐다', effects: { sense: 1 }, result: '전단지를 합주실 벽에 붙여 두었다.' }
+    ] });
+
   // 데뷔 평가 (연습생, 평가 나이가 되면 반드시)
   E.push({ id: 'mu_debut', title: '데뷔 평가', ageMin: 19, ageMax: 40, route: [], forced: true, weight: 1, once: false,
     condition: { musicStage: ['trainee'], ageReached: 'debutAt', counters: { debutTries: { max: 2 } }, flags: { not: ['pivotNow', 'inService'] } },

@@ -143,6 +143,11 @@ button { font: inherit; cursor: pointer; }
 .life-bar i { display: block; height: 100%; background: var(--accent); }
 .milestones, .family, .record { list-style: none; padding: 0; margin: 8px 0 0; }
 .milestones li, .family li { padding: 4px 0; border-bottom: 1px dashed var(--line); }
+/* 인생 타임라인: 막대 위 사건 핀과 시기 머리말 */
+.pin-track { position: relative; padding-top: 20px; }
+.pin { position: absolute; top: 0; transform: translateX(-50%); font-size: 13px; line-height: 1; cursor: default; }
+.milestones .period-head { font-weight: 700; font-size: 12px; color: var(--ink-soft); border-bottom: none; padding-top: 10px; }
+.milestones { max-height: 360px; overflow: auto; }
 .sheet-back { position: fixed; inset: 0; background: rgba(40, 30, 20, .35); z-index: 20; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 78vh; overflow: auto; background: var(--paper); border-radius: 18px 18px 0 0; padding: 16px 16px 22px; z-index: 21; max-width: 480px; margin: 0 auto; animation: up .25s ease; }
 @keyframes up { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }

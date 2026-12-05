@@ -219,14 +219,36 @@
   function timelinePanel() {
     const box = el('div', 'panel');
     box.append(el('h3', 'panel-title', '📍 나의 인생'));
+    // 인생 막대 위에 큰 사건 핀을 꽂는다 (나이 위치). 같은 나이의 핀은 하나만.
+    const span = Math.max(90, G.s.age);
+    const track = el('div', 'pin-track');
     const bar = el('div', 'life-bar');
     const fill = el('i');
-    fill.style.width = `${Math.min(100, G.s.age / 90 * 100)}%`;
+    fill.style.width = `${Math.min(100, G.s.age / span * 100)}%`;
     bar.append(fill);
-    box.append(bar, el('div', 'small muted', `${G.s.age}세`));
+    track.append(bar);
+    const pinned = new Set();
+    for (const m of G.s.milestones) {
+      if (pinned.has(m.age)) continue;
+      pinned.add(m.age);
+      const pin = el('span', 'pin', m.icon);
+      pin.style.left = `${m.age / span * 100}%`;
+      pin.title = `${m.age}세 · ${m.text}`;
+      track.append(pin);
+    }
+    box.append(track, el('div', 'small muted', `${G.s.age}세`));
+    // 시기별로 묶은 전체 사건 목록
     const list = el('ul', 'milestones');
     if (!G.s.milestones.length) list.append(el('li', 'muted small', '아직 큰 사건이 없습니다.'));
-    for (const m of G.s.milestones.slice(-14)) list.append(el('li', '', `${m.icon} ${m.age}세 · ${m.text}`));
+    let lastPeriod = null;
+    for (const m of G.s.milestones) {
+      const p = LifeSim.periodOf(m.age);
+      if (p && p.id !== lastPeriod) {
+        lastPeriod = p.id;
+        list.append(el('li', 'period-head', p.label));
+      }
+      list.append(el('li', '', `${m.icon} ${m.age}세 · ${m.text}`));
+    }
     box.append(list);
     return box;
   }

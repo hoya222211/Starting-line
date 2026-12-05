@@ -45,6 +45,8 @@
     if (cond.promoDue != null && LifeSim.promoDue(state, root.GAME_DATA) !== cond.promoDue) return false;
     if (cond.nextRank && !cond.nextRank.includes(LifeSim.nextRankId(state, root.GAME_DATA))) return false;
     if (cond.jobKind && !cond.jobKind.includes(state.job ? state.job.kind : 'none')) return false;
+    // 지금 계획 (예: '음악 활동' 계획이면 오디션 기회)
+    if (cond.plan && !cond.plan.includes(state.plan)) return false;
     // 음악 루트: 지금 음악 일의 단계
     if (cond.musicStage && !(state.job && state.job.kind === 'music' && cond.musicStage.includes(state.job.stage))) return false;
     // 플래그에 적힌 나이가 됐는지 (예: 데뷔 평가 나이 debutAt). 플래그가 없으면 아니다.

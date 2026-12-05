@@ -86,10 +86,20 @@ test('전향: 그만두기를 고르면 전향 이벤트가 이어지고, 길마
   assert.ok(pick(LifeSim, pivot, r, '작곡가').choice.check);
 });
 
-test('성인 오디션은 직장이 없을 때만, 음악 일은 70세에 그만둔다', () => {
+test('성인 오디션은 직장이 없을 때만, 음악 활동 계획이면 반드시 한 번, 음악 일은 70세에 그만둔다', () => {
   const { LifeSim, GAME_DATA: D } = load();
   const s = person(LifeSim, D, { age: 22 });
   assert.ok(LifeSim.isEligible(ev(D, 'mu_audition_adult'), s));
+  assert.ok(!LifeSim.isEligible(ev(D, 'mu_audition_plan'), s), '음악 활동 계획이 아니면 반드시 나오지는 않는다');
+  s.plan = 'yo_music';
+  assert.ok(ev(D, 'mu_audition_plan').forced && LifeSim.isEligible(ev(D, 'mu_audition_plan'), s));
+  // 진로를 정하기 전에 연습생이 되면 진로 결정·다시 수능은 더 나오지 않는다
+  const r = Object.assign(person(LifeSim, D, { age: 21 }), {});
+  Object.assign(r.flags, { suneungDone: true, retaking: 'self' });
+  LifeSim.startJob(r, { kind: 'music', stage: 'trainee' }, D);
+  r.age = 22;
+  assert.ok(!LifeSim.isEligible(ev(D, 'hi_decision'), r));
+  assert.ok(!LifeSim.isEligible(ev(D, 'hi_resuneung'), r));
   LifeSim.startJob(s, { kind: 'company', size: 'small', role: 'dev' }, D);
   assert.ok(!LifeSim.isEligible(ev(D, 'mu_audition_adult'), s));
   const o = person(LifeSim, D, { age: 70 });
