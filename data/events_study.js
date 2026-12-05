@@ -44,8 +44,8 @@
     ] });
   // 수능 다음 해: 진학할지, 재수할지, 일을 시작할지 (재수는 최대 2번)
   const RETAKE = { counters: { suneungTries: { max: 2 } } };
-  E.push({ id: 'hi_decision', title: '진로 결정', ageMin: 20, ageMax: 22, route: [], forced: true,
-    condition: { flags: { has: ['suneungDone'], not: ['uniDecided'] } }, weight: 1, once: false,
+  E.push({ id: 'hi_decision', title: '진로 결정', ageMin: 20, ageMax: 24, route: [], forced: true,
+    condition: { flags: { has: ['suneungDone'], not: ['uniDecided', 'retaking'] } }, weight: 1, once: false,
     text: '성적표를 앞에 두고 식탁에 둘러앉았다. 이제 정해야 했다.',
     choices: [
       { label: '서울의 4년제 대학에 진학한다', showIf: { flagIs: { suneungTier: 'top' } },
@@ -57,15 +57,29 @@
       { label: '전문대에 진학한다', showIf: { flagIs: { suneungTier: 'college' } },
         setFlag: { university: true, uniTier: 'college', uniDecided: true }, changeRoute: 'study',
         milestone: { icon: '🎓', text: '전문대 입학' }, result: '실습실 기계 소리가 생각보다 마음에 들었다.' },
+      // 재수를 고르면 한 해 동안 공부하고, 수능은 다음 해 hi_resuneung 에서 본다
       { label: '학원 재수를 한다', showIf: RETAKE, useRetry: 'check_suneung',
         lockedIf: { noRetries: true }, lockedReason: '재수 학원비를 낼 형편이 아니었다',
-        effects: { money: -500, mental: -4 }, incFlag: { suneungTries: 1 },
-        check: { id: 'check_suneung', bonus: [{ label: '재수 학원', value: 2 }], tiers: SUNEUNG_TIERS } },
+        effects: { money: -500, mental: -4, study: 3 }, setFlag: { retaking: 'academy' },
+        result: '재수 종합반에 등록했다. 아침 7시 반 셔틀버스를 탔다.' },
       { label: '독학 재수를 한다', showIf: RETAKE,
-        effects: { mental: -8 }, incFlag: { suneungTries: 1 },
-        check: { id: 'check_suneung', tiers: SUNEUNG_TIERS } },
+        effects: { mental: -8, study: 2 }, setFlag: { retaking: 'self' },
+        result: '독서실 한 칸을 일 년치 끊었다. 인강 진도표를 벽에 붙였다.' },
       { label: '바로 일을 시작한다', setFlag: { uniDecided: true }, changeRoute: 'survival',
         result: '문제집을 동생에게 물려주고 구직 사이트에 가입했다.' }
+    ] });
+
+  // 재수한 해의 다음 해: 다시 수능
+  E.push({ id: 'hi_resuneung', title: '다시, 수능', ageMin: 21, ageMax: 23, route: [], forced: true,
+    condition: { flags: { has: ['retaking'] } }, weight: 1, once: false,
+    text: '일 년 만에 다시 수능장 앞에 섰다. 교문 앞 후배들의 응원 소리가 낯설었다.',
+    choices: [
+      { label: '시험장으로 간다', showIf: { flagIs: { retaking: 'academy' } },
+        setFlag: { retaking: false }, incFlag: { suneungTries: 1 },
+        check: { id: 'check_suneung', bonus: [{ label: '재수 학원', value: 2 }], tiers: SUNEUNG_TIERS } },
+      { label: '시험장으로 간다', showIf: { flagIs: { retaking: 'self' } },
+        setFlag: { retaking: false }, incFlag: { suneungTries: 1 },
+        check: { id: 'check_suneung', bonus: [{ label: '독학 1년', value: 1 }], tiers: SUNEUNG_TIERS } }
     ] });
 
   // ── 대학·취업 (route: study) ──

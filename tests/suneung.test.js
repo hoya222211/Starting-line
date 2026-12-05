@@ -66,9 +66,21 @@ test('넉넉한 집은 학원 재수가 열리고, 재수는 최대 2번', () =>
   assert.ok(!LifeSim.visibleChoices(ev, s).find(v => v.choice.label.includes('학원 재수')).locked);
   const idx = LifeSim.visibleChoices(ev, s).find(v => v.choice.label.includes('학원 재수')).index;
   const r = LifeSim.applyChoice(s, ev, idx, GAME_DATA, LifeSim.createRng(3));
-  assert.strictEqual(r.state.flags.suneungTries, 2);
+  // 재수를 고르면 그해에는 공부만 하고, 수능은 다음 해에 본다
+  assert.strictEqual(r.check, null);
+  assert.strictEqual(r.state.flags.retaking, 'academy');
   assert.strictEqual(r.state.retriesLeft, 1);
-  assert.ok(r.check.mods.some(m => m.label === '재수 학원'));
+  assert.ok(!LifeSim.isEligible(ev, Object.assign({}, r.state, { age: 21 })), '재수 중에는 진로 결정이 다시 나오지 않는다');
+  const again = GAME_DATA.events.find(e => e.id === 'hi_resuneung');
+  const next = Object.assign(JSON.parse(JSON.stringify(r.state)), { age: 21 });
+  assert.ok(LifeSim.isEligible(again, next));
+  const vis = LifeSim.visibleChoices(again, next);
+  assert.strictEqual(vis.length, 1);
+  const x = LifeSim.applyChoice(next, again, vis[0].index, GAME_DATA, LifeSim.createRng(3));
+  assert.ok(x.check.mods.some(m => m.label === '재수 학원'));
+  assert.strictEqual(x.state.flags.suneungTries, 2);
+  assert.ok(!x.state.flags.retaking);
+  assert.ok(LifeSim.isEligible(ev, Object.assign(JSON.parse(JSON.stringify(x.state)), { age: 22 })), '재수 수능 다음 해에 다시 진로 결정');
   const t = student(LifeSim, GAME_DATA, 'rich');
   t.age = 22; t.flags.suneungDone = true; t.flags.suneungTier = 'none'; t.flags.suneungTries = 3;
   const labels = LifeSim.visibleChoices(ev, t).map(v => v.choice.label);

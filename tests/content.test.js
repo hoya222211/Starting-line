@@ -53,7 +53,7 @@ test('모든 이벤트에 잠기지 않은 선택지가 최소 하나 있다 (�
       talents: ['math', 'pitch'], rare: null }, 1, GAME_DATA);
     s.stats.money = -99999;
     for (const e of GAME_DATA.events) {
-      s.flags = { canRetry_check_suneung: true };
+      s.flags = { canRetry_check_suneung: true, retaking: 'self' };   // 재수 중일 때만 보이는 선택지도 검사
       const open = LifeSim.visibleChoices(e, s).filter(c => !c.locked);
       assert.ok(open.length >= 1, `${wealth} ${e.id}`);
     }
