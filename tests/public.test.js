@@ -1,0 +1,133 @@
+// 공직 루트: 사관학교·경찰대, ROTC, 부사관, 진급 심사, 계급 정년, 공무원 시험 (기획서 7-3-2, v0.9)
+const test = require('node:test');
+const assert = require('node:assert');
+const { load } = require('./load');
+
+function person(LifeSim, D, gender, study) {
+  const s = LifeSim.createCharacter({ gender, region: 'metro', wealth: 'normal', debt: false, parent: 'warm',
+    talents: ['language', 'speech'], rare: null }, 7, D);
+  s.age = 20; s.periodId = 'youth'; s.stats.study = study;
+  s.flags.suneungDone = true; s.flags.suneungTier = 'top'; s.flags.track = 'humanities';
+  return s;
+}
+const ev = (D, id) => D.events.find(e => e.id === id);
+const pick = (LifeSim, e, s, label) => LifeSim.visibleChoices(e, s).find(c => c.choice.label.includes(label));
+
+test('사관학교·경찰대는 학업 90 이상일 때만, 문·이과 모두', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const e = ev(D, 'hi_decision');
+  for (const track of ['humanities', 'science']) {
+    const s = person(LifeSim, D, 'f', 92); s.flags.track = track;
+    assert.ok(pick(LifeSim, e, s, '사관학교'));
+    assert.ok(pick(LifeSim, e, s, '경찰대'));
+  }
+  assert.ok(!pick(LifeSim, e, person(LifeSim, D, 'm', 85), '사관학교'));
+});
+
+test('사관학교 4년 뒤 소위 임관, 따로 입대하지 않는다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  let s = person(LifeSim, D, 'm', 95);
+  const e = ev(D, 'hi_decision');
+  s = LifeSim.applyChoice(s, e, pick(LifeSim, e, s, '사관학교').index, D, LifeSim.createRng(1)).state;
+  assert.ok(!LifeSim.isEligible(ev(D, 'mil_enlist'), s), '생도는 입영 통지서를 받지 않는다');
+  s.age = 24;
+  const g = ev(D, 'pub_academy_grad');
+  assert.ok(LifeSim.isEligible(g, s));
+  s = LifeSim.applyChoice(s, g, pick(LifeSim, g, s, '소위').index, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(s.job.kind, 'public');
+  assert.strictEqual(s.job.branch, 'officer');
+  assert.ok(s.flags.served);
+  assert.match(LifeSim.jobSummary(s, D), /소위/);
+  assert.ok(LifeSim.salaryOf(s, D).gross > 0);
+});
+
+test('진급 심사: 제목에 계급과 심사 이름, 계급 정년', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = person(LifeSim, D, 'm', 95);
+  s.age = 30;
+  LifeSim.startJob(s, { kind: 'public', branch: 'officer', rank: 2 }, D);   // 대위
+  s.job.yearsInRank = 5;
+  const p = ev(D, 'pub_promotion');
+  assert.ok(LifeSim.isEligible(p, s));
+  assert.ok(!LifeSim.isEligible(ev(D, 'co_promotion'), s), '회사 승진 심사는 나오지 않는다');
+  assert.strictEqual(LifeSim.eventTitle(p, s, D), '소령 진급 심사');
+  // 두 번 떨어지면 계급 정년
+  LifeSim.promoteFail(s, D); LifeSim.promoteFail(s, D);
+  assert.ok(!LifeSim.promoDue(s, D));
+  assert.ok(LifeSim.isEligible(ev(D, 'pub_forced_out'), s));
+  // 경찰은 '승진 심사'
+  const c = person(LifeSim, D, 'f', 95); c.age = 30;
+  LifeSim.startJob(c, { kind: 'public', branch: 'police' }, D); c.job.yearsInRank = 6;
+  assert.strictEqual(LifeSim.eventTitle(p, c, D), '경감 승진 심사');
+});
+
+test('ROTC: 4년제 학생이 붙으면 입대하지 않고 졸업 뒤 임관, 남성은 졸업이 2년 빨라진다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  let s = person(LifeSim, D, 'm', 60);
+  s.flags.university = true; s.flags.uniTier = 'top'; s.flags.uniDecided = true; s.flags.major = 'business'; s.flags.gradAge = 26;
+  s.route = 'study';
+  assert.ok(!LifeSim.isEligible(ev(D, 'mil_enlist'), s), 'ROTC 모집 전에는 입영하지 않는다');
+  const r = ev(D, 'uni_rotc');
+  assert.ok(LifeSim.isEligible(r, s));
+  s.stats.health = 100;
+  let won = null;
+  for (let seed = 1; seed < 40 && !won; seed++) {
+    const t = LifeSim.applyChoice(s, r, pick(LifeSim, r, s, '지원').index, D, LifeSim.createRng(seed)).state;
+    if (t.flags.rotcPending) won = t;
+  }
+  assert.ok(won, '체력 100이면 언젠가 붙는다');
+  assert.strictEqual(won.flags.gradAge, 24);
+  assert.ok(!LifeSim.isEligible(ev(D, 'mil_enlist'), won));
+  won.age = 24;
+  assert.ok(!LifeSim.isEligible(ev(D, 'job_season'), won), '임관 대상자는 공채 시즌 대신 임관');
+  const c = ev(D, 'pub_rotc_commission');
+  assert.ok(LifeSim.isEligible(c, won));
+  const st = LifeSim.applyChoice(won, c, 0, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(st.job.term, 2);
+});
+
+test('부사관: 복무 중 지원해 붙으면 하사, 복무가 끝난다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = person(LifeSim, D, 'm', 40);
+  s.flags.inService = true; s.flags.serviceEnd = 22;
+  const e = ev(D, 'mil_nco');
+  assert.ok(LifeSim.isEligible(e, s));
+  const o = e.choices[0].check.onSuccess;
+  assert.strictEqual(o.getJob.branch, 'nco');
+  LifeSim.startJob(s, o.getJob, D);
+  assert.strictEqual(s.flags.inService, false);
+  assert.ok(s.flags.served);
+  assert.match(LifeSim.jobSummary(s, D), /하사/);
+});
+
+test('공무원 시험: 해마다 시험, 응시 횟수가 쌓이고 합격하면 9급', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  let s = person(LifeSim, D, 'f', 70);
+  s.age = 25; s.flags.university = true; s.flags.gradAge = 24; s.flags.uniDecided = true;
+  const st = ev(D, 'exam_start');
+  assert.ok(LifeSim.isEligible(st, s));
+  assert.ok(pick(LifeSim, st, s, '5급'), '학업 70이면 5급 공채도');
+  s = LifeSim.applyChoice(s, st, pick(LifeSim, st, s, '9급').index, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(s.route, 'exam');
+  const t = ev(D, 'exam_try');
+  assert.ok(!LifeSim.isEligible(t, s), '준비를 시작한 해에는 시험이 없다');
+  s.age = 26;
+  assert.ok(LifeSim.isEligible(t, s));
+  s.stats.study = 100;
+  let passed = null;
+  for (let seed = 1; seed < 40 && !passed; seed++) {
+    const r = LifeSim.applyChoice(s, t, pick(LifeSim, t, s, '9급').index, D, LifeSim.createRng(seed)).state;
+    assert.strictEqual(r.flags.examTries, 1);
+    if (r.job) passed = r;
+  }
+  assert.ok(passed);
+  assert.strictEqual(passed.job.branch, 'civil');
+  assert.strictEqual(passed.route, 'public');
+});
+
+test('공직으로 20년 넘게 일하면 제복과 명패 엔딩', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = person(LifeSim, D, 'f', 60);
+  s.age = 80; s.flags.publicYears = 25; s.stats.bond = 50; s.stats.money = 30000;
+  assert.strictEqual(LifeSim.judgeEnding(s, D.endings).id, 'uniform');
+});

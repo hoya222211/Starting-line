@@ -93,6 +93,17 @@
     ],
     summary: '가장 늦게까지 불을 켜 두던 사람.'
   });
+  // v0.9: 공직 (장교·부사관·경찰·공무원) — 최고 계급에 올랐거나 20년 넘게 일함
+  E.push({
+    id: 'uniform', order: 8.5, title: '🎖️ 제복과 명패',
+    condition: { anyOf: [{ flags: { has: ['publicTop'] } }, { counters: { publicYears: { min: 20 } } }] },
+    scene: [
+      '장례식장 입구에 옛 동료들이 보낸 화환이 줄지어 섰다.',
+      '서랍 속에는 첫 임용장과 마지막 근무 일지가 나란히 들어 있었다.',
+      '누군가 그 사람이 지켜 낸 하루들을 하나씩 꼽다가 말을 멈췄다.'
+    ],
+    summary: '이름 대신 직함으로 불리던 날들이 쌓여, 한 사람의 인생이 되었다.'
+  });
   E.push({
     id: 'white_coat', order: 9, title: '🩺 흰 가운',
     condition: { flags: { has: ['licensed'] } },

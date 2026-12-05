@@ -52,8 +52,17 @@
   // ── 남성 병역 (기획서 7-7, v0.8) ──
   // 진로가 정해진 뒤(진학·취업·연습생) 또는 수능을 보지 않은 경우, 20~25세에 반드시 한 번
   E.push({ id: 'mil_enlist', title: '입영 통지서', ageMin: 20, ageMax: 25, route: [], forced: true, weight: 1, once: true,
-    condition: { gender: 'm', flags: { not: ['served', 'inService', 'retaking'] },
-      anyOf: [{ flags: { has: ['uniDecided'] } }, { flags: { has: ['musicTrainee'] } }, { flags: { not: ['suneungDone'] } }] },
+    // v0.9: 사관학교·경찰대·ROTC 는 따로 입대하지 않는다. 4년제 대학생은 ROTC 모집(uni_rotc)을 본 뒤에 입대한다.
+    condition: { gender: 'm', flags: { not: ['served', 'inService', 'retaking', 'academy', 'rotcPending', 'publicCareer'] },
+      anyOf: [
+        { flags: { has: ['uniDecided'], not: ['university'] } },          // 바로 일을 시작
+        { flags: { has: ['university', 'rotcAsked'] } },                  // ROTC 모집을 이미 봄
+        { flags: { has: ['university', 'medical'] } },                    // 의치한약수 (ROTC 없음)
+        { flags: { has: ['university'] }, flagIs: { uniTier: 'college' } },
+        { flags: { has: ['musicTrainee'] } },
+        { flags: { not: ['suneungDone'] } },
+        { ageMin: 23, flags: { has: ['uniDecided'] } }                     // 그래도 남은 경우
+      ] },
     text: '우편함에 입영 통지서가 들어 있었다. 날짜는 생각보다 가까웠다.',
     choices: [
       { label: '덤덤하게 입대한다', enlist: true, effects: { mental: -2 }, result: '훈련소 앞에서 머리를 짧게 자르고 손을 흔들었다.' },
@@ -116,7 +125,7 @@
   ];
   // 제목의 {nextRank} 는 다음 직급 이름으로 바뀐다 (예: "과장 승진 심사")
   E.push({ id: 'co_promotion', title: '{nextRank} 승진 심사', ageMin: 20, ageMax: 59, route: [], forced: true,
-    condition: { promoDue: true }, weight: 1, once: false,
+    condition: { promoDue: true, jobKind: ['company'] }, weight: 1, once: false,
     text: '인사 시즌이 돌아왔다. 메신저 상태 메시지들이 하나같이 조용해졌다.',
     choices: promoChoices('check_promotion', ['assoc', 'manager', 'deputy', 'director'])
       .concat(promoChoices('check_promotion_exec', ['exec'])) });

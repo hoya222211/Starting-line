@@ -181,4 +181,46 @@ window.GAME_DATA.mentalPenalty = {
     successText: ['거리 공연 영상이 하룻밤에 수십만 번 재생됐다.', '구독자 수가 매일 아침 조금씩 늘어 있었다.'],
     failText: ['영상 조회수는 가족과 친구 수를 넘지 못했다.', '알고리즘은 끝내 내 편이 아니었다.']
   });
+
+  // ── 공직 루트 (기획서 7-3-2, v0.9). 목표치는 모두 게임 값 ──
+  C.push({
+    id: 'check_rotc', name: 'ROTC 선발', base: 11, stat: 'health', talent: 'athletic',
+    successText: ['체력 검정 마지막 바퀴에서 숨이 턱까지 찼지만 들어왔다.', '면접관이 "왜 장교가 되려고 하나"를 두 번 물었다.'],
+    failText: ['오래달리기 기록이 몇 초 모자랐다.', '선발 명단에 학번은 있는데 내 학번은 없었다.']
+  });
+  C.push({
+    id: 'check_nco', name: '부사관 선발', base: 11, stat: 'health', talent: 'athletic',
+    successText: ['중대장이 추천서에 직접 서명해 주었다.', '선발 통보를 받은 날, 생활관 동기들이 박수를 쳤다.'],
+    failText: ['면접에서 "왜 남으려 하나"는 질문에 말이 꼬였다.', '체력 검정 점수가 아슬아슬하게 모자랐다.']
+  });
+  C.push({
+    id: 'check_long_service', name: '장기 복무 선발', base: 12, stat: 'social', talent: 'speech',
+    planBonus: ['yo_job', 'th_career'], planLabel: '복무에 집중',
+    successText: ['장기 복무 선발 명단에 이름이 올랐다.', '대대장이 "계속 같이 가자"고 했다.'],
+    failText: ['장기 복무 정원은 생각보다 적었다.', '평정 점수가 몇 점 모자랐다.']
+  });
+  // 진급·승진 심사 (장교·부사관·경찰·공무원). 목표치는 지금 계급에 따라 (data/public.js promoBase)
+  C.push({
+    id: 'check_pub_promotion', name: '진급 심사', base: 10, rankBase: true, stat: 'social', talent: 'speech',
+    planBonus: ['yo_job', 'th_career', 'md_work'], planLabel: '일에 집중',
+    successText: ['진급 발표 날, 동기들이 축하 문자를 보내왔다.', '계급장을 새로 다는 손이 조금 떨렸다.'],
+    failText: ['명단에 내 이름은 없었다. "다음 기회에"라는 말이 무거웠다.', '평정 순위가 한 자리 차이로 갈렸다.']
+  });
+  // 공무원 시험. 형편 보정은 작게 (게임 값)
+  C.push({
+    id: 'check_exam9', name: '9급 공무원 시험', base: 15, stat: 'study', talent: 'language',
+    planBonus: ['yo_study'], planLabel: '시험 공부',
+    wealthMod: { rich: 0, normal: 1, poor: 2 },
+    wealthReason: { normal: '학원 대신 인강과 도서관으로 버텼다', poor: '알바를 하며 공부해야 했다' },
+    successText: ['합격자 명단을 캡처해서 부모님께 보냈다.', '수험번호를 몇 번이나 다시 맞춰 봤다.'],
+    failText: ['커트라인보다 1.5점이 모자랐다.', '마지막 과목에서 시간이 모자랐다.']
+  });
+  C.push({
+    id: 'check_exam5', name: '5급 공채', base: 21, stat: 'study', talent: 'language',
+    planBonus: ['yo_study'], planLabel: '시험 공부',
+    wealthMod: { rich: 0, normal: 2, poor: 4 },
+    wealthReason: { normal: '고시원 월세를 아끼느라 독서실을 옮겨 다녔다', poor: '생활비를 버느라 공부 시간이 절반이었다' },
+    successText: ['최종 합격자 발표 화면 앞에서 한참을 움직이지 못했다.', '면접장을 나서는데 다리가 풀렸다.'],
+    failText: ['2차 시험 답안지를 다 채우지 못했다.', '면접에서 마지막 질문에 답이 꼬였다.']
+  });
 })(window.GAME_DATA.checks);

@@ -68,6 +68,13 @@
       { label: '전문대에 진학한다', showIf: { flagIs: { suneungTier: 'college' } },
         setFlag: { university: true, uniTier: 'college', uniDecided: true }, changeRoute: 'study', next: 'uni_major',
         milestone: { icon: '🎓', text: '전문대 입학' }, result: '실습실 기계 소리가 생각보다 마음에 들었다.' },
+      // 사관학교·경찰대: 학업 90 이상이면 문·이과 모두 (기획서 7-3-2, v0.9). 4년 뒤 임관 (events_public.js)
+      { label: '사관학교에 진학한다', showIf: { study: { min: window.GAME_DATA.public.minStudyAcademy } },
+        setFlag: { academy: 'officer', uniDecided: true }, setFlagAge: { academyGrad: window.GAME_DATA.public.academyYears }, changeRoute: 'academy',
+        milestone: { icon: '🎖️', text: '사관학교 입학' }, result: '가입교 첫날, 머리를 짧게 자르고 거울 속 낯선 얼굴을 봤다.' },
+      { label: '경찰대에 진학한다', showIf: { study: { min: window.GAME_DATA.public.minStudyAcademy } },
+        setFlag: { academy: 'police', uniDecided: true }, setFlagAge: { academyGrad: window.GAME_DATA.public.academyYears }, changeRoute: 'academy',
+        milestone: { icon: '👮', text: '경찰대 입학' }, result: '입학식 날, 제복 단추를 끝까지 잠그는 손이 떨렸다.' },
       // 재수를 고르면 한 해 동안 공부하고, 수능은 다음 해 hi_resuneung 에서 본다
       { label: '학원 재수를 한다', showIf: RETAKE, useRetry: 'check_suneung',
         lockedIf: { noRetries: true }, lockedReason: '재수 학원비를 낼 형편이 아니었다',
@@ -131,7 +138,7 @@
   // 먼저 직무를 고르고(학과 가점이 그 직무에 붙는다), 이어서 job_apply 에서 회사에 지원한다.
   const CR = window.GAME_DATA.career;
   E.push({ id: 'job_season', title: '공채 시즌', ageMin: 20, ageMax: 40, route: ['study'], forced: true,
-    condition: { graduated: true, flags: { has: ['university'], not: ['employed', 'medical', 'jobTried'] } }, weight: 1, once: true,
+    condition: { graduated: true, flags: { has: ['university'], not: ['employed', 'medical', 'jobTried', 'rotcPending'] } }, weight: 1, once: true,
     text: '하반기 공채가 시작됐다. 자기소개서 첫 줄을 쓰는 데만 사흘이 걸렸다. 어느 직무로 지원할까?',
     choices: CR.roles.map(r => ({
       label: `${r.icon} ${r.name}`, setFlag: { jobTried: true, jobRole: r.id }, next: 'job_apply', result: r.pick
@@ -157,7 +164,10 @@
       { label: '대기업에 한 번 더 도전한다', effects: { mental: -3 }, check: { id: 'check_job_large',
           onSuccess: { getJob: { kind: 'company', size: 'large', role: 'fromFlag' } },
           onFail: { changeRoute: 'survival', effects: { mental: -5 } } } },
-      { label: '일단 아르바이트부터 한다', changeRoute: 'survival', effects: { money: 300 }, result: '편의점 조끼가 생각보다 잘 어울렸다.' }
+      { label: '일단 아르바이트부터 한다', changeRoute: 'survival', effects: { money: 300 }, result: '편의점 조끼가 생각보다 잘 어울렸다.' },
+      // 공무원 시험 (기획서 7-3-2, v0.9): 다음 해부터 해마다 시험 (events_public.js exam_try)
+      { label: '공무원 시험을 준비한다', setFlag: { examTrack: 'g9' }, setFlagAge: { examAt: 1 }, changeRoute: 'exam', effects: { mental: -2 },
+        result: '독서실 한 칸을 끊고 기출문제집을 샀다.' }
     ] });
   // 고졸 취업: 진로 결정에서 "바로 일을 시작한다"를 고르면 이어진다
   E.push({ id: 'hs_job', title: '첫 일자리', ageMin: 20, ageMax: 30, route: [], chainOnly: true,

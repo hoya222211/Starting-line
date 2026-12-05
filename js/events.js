@@ -45,6 +45,9 @@
     if (cond.promoDue != null && LifeSim.promoDue(state, root.GAME_DATA) !== cond.promoDue) return false;
     if (cond.nextRank && !cond.nextRank.includes(LifeSim.nextRankId(state, root.GAME_DATA))) return false;
     if (cond.jobKind && !cond.jobKind.includes(state.job ? state.job.kind : 'none')) return false;
+    // 공직: 갈래(장교·부사관·경찰·공무원), 계급 정년(진급 심사를 다 떨어짐)
+    if (cond.branch && !(state.job && state.job.kind === 'public' && cond.branch.includes(state.job.branch))) return false;
+    if (cond.promoStuck != null && LifeSim.promoStuck(state, root.GAME_DATA) !== cond.promoStuck) return false;
     // 지금 계획 (예: '음악 활동' 계획이면 오디션 기회)
     if (cond.plan && !cond.plan.includes(state.plan)) return false;
     // 음악 루트: 지금 음악 일의 단계
@@ -84,8 +87,14 @@
     let t = event.title;
     if (t.includes('{nextRank}')) {
       const id = LifeSim.nextRankId(state, data);
-      const r = id && data.career.ranks.find(x => x.id === id);
+      const ranks = LifeSim.rankList(state.job, data) || [];
+      const r = id && ranks.find(x => x.id === id);
       t = t.replace('{nextRank}', r ? r.name : '').trim();
+    }
+    // {promoWord}: 공직 갈래별 심사 이름 (진급 심사·승진 심사)
+    if (t.includes('{promoWord}')) {
+      const br = state.job && state.job.kind === 'public' && data.public ? data.public.branches[state.job.branch] : null;
+      t = t.replace('{promoWord}', br ? br.promoWord : '승진 심사');
     }
     return t;
   };
@@ -126,7 +135,8 @@
     // retire 가 문자열이면 타임라인 문구를 바꾼다 (예: 'layoff' → 희망퇴직)
     if (o.retire && s.job) {
       const wasCompany = s.job.kind === 'company';
-      if (wasCompany) {
+      // 퇴직금은 회사원과 공직자 (공직의 실제 퇴직급여는 다르지만 게임에서는 같은 계산)
+      if (wasCompany || s.job.kind === 'public') {
         const sev = Math.round(LifeSim.salaryOf(s, data).gross / 12 * (s.job.years || 0));
         if (sev > 0) {
           s.stats.money += sev;
@@ -136,13 +146,14 @@
       s.job = null;
       s.route = 'retired';
       const rt = typeof o.retire === 'string' ? data.career.text[o.retire] : (wasCompany ? data.career.text.retired : data.career.text.retiredOther);
-      s.milestones.push({ age: s.age, icon: typeof o.retire === 'string' ? '📦' : '🎊', text: rt });
+      const icon = o.retire === 'discharged' ? '🎖️' : typeof o.retire === 'string' ? '📦' : '🎊';
+      s.milestones.push({ age: s.age, icon, text: rt });
     }
     if (o.changeRoute) {
       s.route = o.changeRoute;
       // 생계 루트로 가면 최저임금 일을, 장사·음악으로 가면 다니던 직장을 그만둔다
       if (o.changeRoute === 'survival' && (!s.job || s.job.kind !== 'survival')) LifeSim.startJob(s, { kind: 'survival' }, data);
-      if (o.changeRoute === 'business' || o.changeRoute === 'music') s.job = null;
+      if (o.changeRoute === 'business' || o.changeRoute === 'music' || o.changeRoute === 'exam') s.job = null;
     }
     // 입대: 복무가 끝나는 나이를 적는다 (전역은 game.js 에서 해가 바뀔 때)
     if (o.enlist) {

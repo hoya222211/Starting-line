@@ -75,7 +75,7 @@
     talentHint: { talent: 'pitch', chance: 0.25, text: '합주실 사장님이 "너 귀가 좋다"며 녹음을 공짜로 해 줬다.' },
     yearText: ['합주실 예약표에 내 이름이 매주 있었다.', '작은 공연장 무대에 세 번 섰다.'] });
   // 직장 계획: 회사원·전문직일 때만 보인다 (취직하면 공부·그럭저럭 계획에서 자동으로 바뀐다)
-  add({ id: 'yo_job', periods: ['youth'], label: '직장 생활 적응', emoji: '🪪', showIf: { jobKind: ['company', 'medical'] },
+  add({ id: 'yo_job', periods: ['youth'], label: '직장 생활 적응', emoji: '🪪', showIf: { jobKind: ['company', 'medical', 'public'] },
     growth: { social: 2, study: 1, mental: -1 }, cost: 0,
     yearText: ['업무 메신저 알림음에 몸이 먼저 반응하게 되었다.', '처음 맡은 일을 끝까지 해냈다.', '선배가 알려 준 엑셀 단축키를 손이 먼저 기억했다.'] });
   add({ id: 'yo_default', periods: ['youth'], label: '그럭저럭 지낸다', emoji: '🙂', default: true,

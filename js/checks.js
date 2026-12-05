@@ -56,11 +56,10 @@
 
     const cleanMods = mods.filter(m => m.value !== 0);
     const cleanTarget = targetMods.filter(m => m.value !== 0);
-    // 승진 심사는 지금 직급에 따라 목표치가 다르다 (data/career.js promoBase)
+    // 승진·진급 심사는 지금 직급(계급)에 따라 목표치가 다르다 (data/career.js·data/public.js promoBase)
     let base = check.base;
-    if (check.rankBase && state.job && state.job.kind === 'company' && data.career) {
-      base = data.career.ranks[state.job.rank].promoBase || base;
-    }
+    const ranks = check.rankBase && LifeSim.rankList ? LifeSim.rankList(state.job, data) : null;
+    if (ranks) base = ranks[state.job.rank].promoBase || base;
     const total = roll + cleanMods.reduce((a, m) => a + m.value, 0);
     const target = base + cleanTarget.reduce((a, m) => a + m.value, 0);
     const success = total >= target;

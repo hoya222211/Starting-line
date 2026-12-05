@@ -89,6 +89,8 @@ window.GAME_DATA.career = {
     moved: '{company}(으)로 이직',
     layoff: '희망퇴직',
     ownPath: '회사를 나와 내 일을 시작',
+    discharged: '전역',                 // 공직 (ROTC 의무 복무 끝, 계급 정년)
+    examPath: '시험 준비를 위해 일을 그만둠',
     bonusPay: '성과급',
     consolation: '위로금',
     nationalPension: '국민연금',

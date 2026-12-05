@@ -1,5 +1,5 @@
 // 직장과 연봉: 입사, 승진, 정년, 전문직 수련, 생계 수입 (기획서 7-3, 8장)
-// s.job = null 또는
+// s.job = null 또는 (공직은 data/public.js 참고)
 //   { kind: 'company', size: 'large'|'small', company, role, rank, yearsInRank, years, execTries }
 //   { kind: 'medical', profession, training, years }
 //   { kind: 'survival', years }
@@ -31,6 +31,11 @@
       return { gross: Math.round(p.pay * mult), gameValue: true };
     }
     const band = LifeSim.ageBand(state.age);
+    if (j.kind === 'public') {
+      // 공직: 전체 근로자 나이대별 월평균 × 계급 배율(게임 값) (기획서 7-3-2)
+      const r = LifeSim.rankList(j, data)[j.rank];
+      return { gross: Math.round(S.salary.allWorkers[band] * 12 * r.mult), source: S.salary.source, year: S.salary.year, publicPay: true };
+    }
     const monthly = S.salary.monthly[j.size][band];
     const rank = C.ranks[j.rank];
     return {
@@ -77,8 +82,25 @@
       s.flags.debutAt = Math.max(s.age + 1, MU.firstDebutAge);
       s.route = 'music';
       s.milestones.push({ age: s.age, icon: MU.stages.trainee.icon, text: MU.text.trainee });
+    } else if (spec.kind === 'public') {
+      // 공직: 임관(장교·부사관·경찰) 또는 시험 합격(공무원) (기획서 7-3-2, v0.9)
+      const P = data.public;
+      const br = P.branches[spec.branch];
+      s.job = { kind: 'public', branch: spec.branch, rank: spec.rank || 0, yearsInRank: 0, years: 0, rankTries: 0 };
+      if (spec.term) s.job.term = spec.term;   // ROTC 의무 복무 햇수
+      s.flags.publicCareer = spec.branch;
+      s.flags.employed = true;
+      s.route = 'public';
+      // 군 간부가 되면 병역을 치른 것으로 본다 (복무 중 부사관 지원 포함)
+      if (spec.branch === 'officer' || spec.branch === 'nco') {
+        s.flags.inService = false;
+        s.flags.served = true;
+        delete s.flags.serviceEnd;
+      }
+      const word = spec.branch === 'civil' ? P.text.passed : P.text.commissioned;
+      s.milestones.push({ age: s.age, icon: br.icon, text: word.replace('{branch}', br.name).replace('{rank}', br.ranks[s.job.rank].name) });
     }
-    if (spec.kind === 'company' || spec.kind === 'medical') LifeSim.autoWorkPlan(s, data);
+    if (spec.kind === 'company' || spec.kind === 'medical' || spec.kind === 'public') LifeSim.autoWorkPlan(s, data);
   };
 
   // 취직하면 공부·그럭저럭 계획을 그 시기의 직장 계획으로 바꾼다 (기획서 7-3, v0.8)
@@ -140,23 +162,40 @@
     return { amount, parts };
   };
 
-  // 승진 (부장 → 임원 포함)
+  // 직급(계급) 목록: 회사는 career.ranks, 공직은 갈래(장교·부사관·경찰·공무원)별 계급
+  LifeSim.rankList = function (job, data) {
+    if (!job) return null;
+    if (job.kind === 'company') return data.career.ranks;
+    if (job.kind === 'public' && data.public) return data.public.branches[job.branch].ranks;
+    return null;
+  };
+
+  // 승진·진급 (회사: 부장 → 임원 포함, 공직: 계급)
   LifeSim.promoteJob = function (s, data) {
     const C = data.career;
-    if (!s.job || s.job.kind !== 'company' || s.job.rank >= C.ranks.length - 1) return;
+    const ranks = LifeSim.rankList(s.job, data);
+    if (!ranks || s.job.rank >= ranks.length - 1) return;
     s.job.rank += 1;
     s.job.yearsInRank = 0;
     s.job.rankTries = 0;
-    const rank = C.ranks[s.job.rank];
+    const rank = ranks[s.job.rank];
+    const top = s.job.rank === ranks.length - 1;
+    if (s.job.kind === 'public') {
+      const P = data.public;
+      s.milestones.push({ age: s.age, icon: top ? '⭐' : P.branches[s.job.branch].icon, text: P.text.promoted.replace('{rank}', rank.name) });
+      if (top) s.flags.publicTop = true;
+      return;
+    }
     s.milestones.push({ age: s.age, icon: rank.id === 'exec' ? '🏢' : '📈', text: C.text.promoted.replace('{rank}', rank.name) });
     if (rank.id === 'exec') s.flags.executive = true;
   };
 
-  // 승진 심사 탈락: 몇 년 뒤 다시 (과장 이상은 심사 횟수 제한)
+  // 승진 심사 탈락: 몇 년 뒤 다시 (높은 직급은 심사 횟수 제한)
   LifeSim.promoteFail = function (s, data) {
     const C = data.career;
-    if (!s.job || s.job.kind !== 'company') return;
-    const rank = C.ranks[s.job.rank];
+    const ranks = LifeSim.rankList(s.job, data);
+    if (!ranks) return;
+    const rank = ranks[s.job.rank];
     s.job.yearsInRank = rank.years - C.promoRetryYears;
     s.job.rankTries = (s.job.rankTries || 0) + 1;
   };
@@ -165,19 +204,28 @@
   LifeSim.promoDue = function (state, data) {
     const C = data.career;
     const j = state.job;
-    if (!j || j.kind !== 'company' || state.age >= C.retireAge) return false;
-    const rank = C.ranks[j.rank];
-    const next = C.ranks[j.rank + 1];
+    const ranks = LifeSim.rankList(j, data);
+    if (!ranks || state.age >= C.retireAge) return false;
+    const rank = ranks[j.rank];
+    const next = ranks[j.rank + 1];
     if (!next || j.yearsInRank < rank.years) return false;
     if (rank.maxTries && (j.rankTries || 0) >= rank.maxTries) return false;
     return true;
   };
 
+  // 공직: 진급 심사를 다 떨어져 계급 정년으로 전역할 때인지
+  LifeSim.promoStuck = function (state, data) {
+    const j = state.job;
+    if (!j || j.kind !== 'public') return false;
+    const rank = LifeSim.rankList(j, data)[j.rank];
+    return !!(rank.forcedOut && rank.maxTries && (j.rankTries || 0) >= rank.maxTries);
+  };
+
   // 다음 직급 id (승진 심사 선택지를 고를 때)
   LifeSim.nextRankId = function (state, data) {
-    const j = state.job;
-    if (!j || j.kind !== 'company') return null;
-    const next = data.career.ranks[j.rank + 1];
+    const ranks = LifeSim.rankList(state.job, data);
+    if (!ranks) return null;
+    const next = ranks[state.job.rank + 1];
     return next ? next.id : null;
   };
 
@@ -219,7 +267,12 @@
     const gross = LifeSim.salaryOf(s, data).gross;
     j.years = (j.years || 0) + 1;
     s.flags.workYears = Number(s.flags.workYears || 0) + 1;   // 국민연금 가입 햇수로 쓴다
-    if (j.kind === 'company') j.yearsInRank = (j.yearsInRank || 0) + 1;
+    if (j.kind === 'company' || j.kind === 'public') j.yearsInRank = (j.yearsInRank || 0) + 1;
+    if (j.kind === 'public') {
+      s.flags.publicYears = Number(s.flags.publicYears || 0) + 1;
+      // ROTC 의무 복무가 끝났다 → 장기 복무 지원 또는 전역 (pub_term_end)
+      if (j.term && j.years === j.term) s.flags.termDone = true;
+    }
     return { gross, net: Math.round(gross * C.takeHome), lines };
   };
 
@@ -237,6 +290,10 @@
     if (j.kind === 'medical') {
       const p = C.professions[j.profession];
       return `${p.icon} ${j.training ? (p.trainingName || p.name) : p.name} · ${C.text.salaryLine} ${pay}만원`;
+    }
+    if (j.kind === 'public') {
+      const br = data.public.branches[j.branch];
+      return `${br.icon} ${br.name} · ${br.ranks[j.rank].name} · ${C.text.salaryLine} ${pay}만원`;
     }
     if (j.kind === 'music') {
       const st = data.music.stages[j.stage];
