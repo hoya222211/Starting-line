@@ -29,7 +29,7 @@
       { label: '공부로 갚겠다고 다짐한다', effects: { study: 3, mental: -5 }, result: '책상 앞 포스트잇에 날짜를 적었다.' }
     ] });
   // 고1 문·이과 선택 (기획서 7-2, v0.7)
-  E.push({ id: 'hi_track', title: '문·이과 선택', ageMin: 17, ageMax: 19, route: [], forced: true,
+  E.push({ id: 'hi_track', title: '문·이과 선택', ageMin: 17, ageMax: 19, route: [], forced: true, priority: 1,
     condition: { flags: { not: ['track'] } }, weight: 1, once: true,
     text: '담임 선생님이 문·이과 희망 조사서를 나눠 주었다. 뒷자리에서 누군가 "이과가 취업 잘 된대" 하고 속삭였다.',
     choices: [
@@ -46,7 +46,7 @@
     { minMargin: -8, setFlag: { suneungTier: 'college' }, result: '전문대에 갈 수 있는 점수였다.' },
     { minMargin: -999, setFlag: { suneungTier: 'none' }, result: '갈 수 있는 학교가 마땅치 않았다.' }
   ];
-  E.push({ id: 'hi_suneung', title: '수능', ageMin: 19, ageMax: 19, route: [], forced: true,
+  E.push({ id: 'hi_suneung', title: '수능', ageMin: 19, ageMax: 19, route: [], forced: true, priority: 2,   // 19세 한 번뿐이라 가장 먼저
     condition: { flags: { not: ['musicTrainee', 'proField'] } }, weight: 1, once: true,
     text: '수능 날 아침. 엄마가 싸 준 도시락이 가방 안에서 따뜻했다.',
     choices: [

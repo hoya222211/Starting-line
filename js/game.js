@@ -212,8 +212,11 @@
     for (const t of out.familyLines) s.history.push({ age: s.age, text: `${s.age}세 ▸ ${t}` });
 
     // 4) 이벤트 — forced 이벤트(수능, 취업 시즌 등)는 확률·횟수 제한 없이 먼저 나온다
-    const forced = data.events.filter(e => e.forced && !e.chainOnly && LifeSim.isEligible(e, s));
+    // 한 해에 하나만 나오므로, 나이가 정해진 이벤트(수능 등)는 priority 가 높은 것부터 고른다
+    let forced = data.events.filter(e => e.forced && !e.chainOnly && LifeSim.isEligible(e, s));
     if (forced.length) {
+      const top = Math.max(...forced.map(e => e.priority || 0));
+      forced = forced.filter(e => (e.priority || 0) === top);
       s.stopsThisPeriod += 1;
       out.event = rng.weighted(forced, e => e.weight || 1);
     } else if (rng.next() < eventChance(s, period)) {

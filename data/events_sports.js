@@ -16,8 +16,8 @@
       return c;
     }).concat([{ label: '운동은 취미로 남긴다', effects: { social: 1 }, result: '주말 조기축구가 평생 취미가 되었다.' }]) });
 
-  // 고등학교 선수 생활 중 입단 테스트·드래프트 (18~19세, 반드시)
-  E.push({ id: 'sp_draft', title: '드래프트', ageMin: 18, ageMax: 19, route: [], forced: true, weight: 2, once: true,
+  // 고등학교 선수 생활 중 입단 테스트·드래프트 (18세, 반드시. 19세는 수능과 겹쳐 한 해에 하나만 나오므로 피한다)
+  E.push({ id: 'sp_draft', title: '드래프트', ageMin: 18, ageMax: 18, route: [], forced: true, priority: 1, weight: 2, once: true,
     condition: { plan: ['hi_athlete'], flags: { has: ['sport'], not: ['proField'] } },
     text: '드래프트 전날 밤, 그동안 받은 메달을 하나씩 닦았다.',
     choices: [

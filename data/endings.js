@@ -105,6 +105,16 @@
     summary: '말로 다 못 한 것들을, 색으로 남겼다.'
   });
   E.push({
+    id: 'last_game', order: 7.3, title: '🎮 마지막 한 판',
+    condition: { flags: { has: ['esportsStar'] } },
+    scene: [
+      '추모 방송 채팅창에 그 사람의 옛 닉네임이 끝없이 올라갔다.',
+      '결승 마지막 세트 영상이 다시 재생되었다. 조회수는 그날 밤 또 올랐다.',
+      '어느 PC방 구석 자리에서 누군가 그 사람의 플레이를 따라 하고 있었다.'
+    ],
+    summary: '가장 빛나던 몇 년을, 평생의 이야기로 삼았다.'
+  });
+  E.push({
     id: 'exec_room', order: 8, title: '🏢 임원실의 불빛',
     condition: { flags: { has: ['executive'] } },
     scene: [

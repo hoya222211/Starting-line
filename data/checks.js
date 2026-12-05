@@ -248,6 +248,26 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['도전 만화 조회수는 좀처럼 오르지 않았다.', '"그림은 좋은데 이야기가…"라는 답을 받았다.']
   });
 
+  // ── 게임(e스포츠) 루트 (기획서 7-4-2, v0.10) ──
+  C.push({
+    id: 'check_es_tryout', name: '준프로 입단 테스트', base: 14, stat: 'reflex', talent: 'reflex',
+    planBonus: ['mid_game', 'hi_game'], planLabel: '랭크 연습',
+    successText: ['테스트 마지막 판, 상대 에이스를 잡아냈다.', '코치가 헤드셋을 벗으며 "내일부터 나와"라고 했다.'],
+    failText: ['손이 떨려서 평소 하던 플레이가 나오지 않았다.', '"피지컬은 좋은데 판단이 아직"이라는 평을 들었다.']
+  });
+  C.push({
+    id: 'check_es_pro', name: '1군 데뷔', base: 15, stat: 'reflex', talent: 'reflex',
+    planBonus: ['yo_scrim', 'hi_game'], planLabel: '스크림에 매진',
+    successText: ['1군 로스터에 내 닉네임이 올라갔다.', '데뷔전 첫 킬에 중계진이 내 이름을 외쳤다.'],
+    failText: ['로스터 발표, 내 자리는 다른 선수에게 갔다.', '2군 리그 우승 트로피는 생각보다 가벼웠다.']
+  });
+  C.push({
+    id: 'check_es_star', name: '리그 우승', base: 19, stat: 'reflex', talent: 'reflex',
+    planBonus: ['yo_scrim'], planLabel: '스크림에 매진',
+    successText: ['결승 마지막 세트, 경기장이 함성으로 흔들렸다.', '우승 트로피에 비친 얼굴이 울고 있었다.'],
+    failText: ['결승에서 한 세트가 모자랐다.', '4강 탈락 뒤 숙소로 돌아오는 버스가 조용했다.']
+  });
+
   // ── 장사·창업 (기획서 7-5, v0.9). 형편 보정은 작게(최대 +2), 목표치는 게임 값 ──
   C.push({
     id: 'check_marketing', name: '홍보', base: 12, stat: 'social', talent: 'business',
