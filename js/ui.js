@@ -3,12 +3,22 @@
   const LifeSim = root.LifeSim;
   const D = root.GAME_DATA;
   const app = document.getElementById('app');
-  const AUTO_DELAY = 220;   // 자동 진행 한 해당 간격(ms)
+  // 1배속 한 달 = 2.5초 (1년 30초, 기획서 3-7). 주소에 ?speed=test 가 있으면 확인용으로 아주 빠르게.
+  const TEST_FAST = /[?&]speed=test\b/.test(root.location ? root.location.search : '');
+  const MONTH_MS = TEST_FAST ? 5 : 2500;
+  const SPEEDS = [1, 4, 8];
+  const SEASON = ['', '❄️', '❄️', '🌸', '🌸', '🌸', '☀️', '☀️', '☀️', '🍂', '🍂', '🍂', '❄️'];
 
-  const G = { s: null, rng: null, auto: false, busy: false, timer: null };
-  // 자동 진행을 멈춘다 (예약된 다음 해 진행도 취소해 두 배속으로 겹치지 않게)
+  function loadSpeed() {
+    try { const v = Number(root.localStorage.getItem('hanbeon.speed')); return SPEEDS.includes(v) ? v : 1; } catch (e) { return 1; }
+  }
+  function saveSpeed(v) { try { root.localStorage.setItem('hanbeon.speed', String(v)); } catch (e) { /* 저장 못 해도 괜찮다 */ } }
+
+  // year: 지금 재생 중인 한 해 { r: advanceYear 결과, plan: 올해 일정, month: 지난 달 수, eventDone }
+  const G = { s: null, rng: null, timer: null, paused: false, speed: loadSpeed(), year: null };
+
+  // 예약된 다음 달 진행을 취소한다 (이벤트·계획·엔딩·화면 전환 때, 두 배속 방지)
   function stopAuto() {
-    G.auto = false;
     if (G.timer) { clearTimeout(G.timer); G.timer = null; }
   }
 
@@ -43,7 +53,7 @@
 
     const saved = LifeSim.loadGame();
     if (saved && saved.alive) {
-      sc.append(button(`이어하기 (${saved.age}세)`, 'btn', () => { G.s = saved; G.rng = makeRng(saved); showMain(); }));
+      sc.append(button(`이어하기 (${saved.age}세)`, 'btn', () => { G.s = saved; G.rng = makeRng(saved); G.paused = true; showMain(); }));
     }
     sc.append(button('새로 태어나기', saved && saved.alive ? 'btn ghost' : 'btn', startNewLife));
     sc.append(button('엔딩 도감', 'btn ghost', showDex));
@@ -87,6 +97,7 @@
     const go = button('인생 시작하기', 'btn', () => {
       G.s.history.push({ age: 0, text: `0세 ▸ ${B.wealthLabels[b.wealth]}, ${label(B.regions, b.region)}에서 태어났다.` });
       save();
+      G.paused = false;
       showMain();
     });
     go.style.visibility = 'hidden';
@@ -115,10 +126,12 @@
     app.append(layout);
     for (const h of G.s.history.slice(-40)) addLog(h.text, false);
     renderTop();
+    // 이어하기: 진행 중이던 해의 일정은 저장하지 않으므로 다음 해부터 이어서 재생한다
+    G.year = null;
     const pending = G.s.pendingEventId && D.events.find(e => e.id === G.s.pendingEventId);
     if (G.s.awaitingPlan) showPlanPicker();
     else if (pending) showEvent(pending);
-    else showIdleDock();
+    else { renderControls(); if (!G.paused) startYear(); }
   }
 
   function renderTop() {
@@ -256,50 +269,114 @@
     if (!keepKind) sheetKind = null;
   }
 
-  function addLog(text, isNew = true, isEvent = false) {
-    const line = el('div', `log-line${isEvent || text.startsWith('⚡') ? ' event' : ''}${isNew ? ' new' : ''}`, text);
+  function addLog(text, isNew = true, isEvent = false, extra) {
+    const line = el('div', `log-line${isEvent || text.startsWith('⚡') ? ' event' : ''}${isNew ? ' new' : ''}${extra ? ' ' + extra : ''}`, text);
     log.append(line);
     if (isNew) scrollToBottom();
   }
 
-  function showIdleDock() {
+  // ── 실시간 재생 (기획서 3-7) ──
+  // 아래 영역: 진행 막대(1~12월) + 올해 알림 + 컨트롤(⏸/▶, 배속) + 계획 바꾸기
+  let progressEl;
+  function renderControls() {
     dock.innerHTML = '';
-    const row = el('div', 'btn-row');
-    row.append(button('다음 해 ▶', 'btn ghost', () => advance(false)));
-    row.append(button('일이 생길 때까지 ▶▶', 'btn', () => advance(true)));
-    dock.append(row);
+    const bar = el('div', 'year-bar');
+    progressEl = el('i');
+    const m = G.year ? G.year.month : 0;
+    progressEl.style.width = `${m / 12 * 100}%`;
+    bar.append(progressEl);
+    const monthLabel = el('div', 'month-label', m ? `${m}월 ${SEASON[m]}` : '');
+    const ctl = el('div', 'controls');
+    ctl.append(button(G.paused ? '▶ 계속' : '⏸ 멈춤', `btn ${G.paused ? '' : 'ghost'} play`, togglePause));
+    for (const v of SPEEDS) ctl.append(button(`${v}x`, `speed${G.speed === v ? ' on' : ''}`, () => setSpeed(v)));
+    dock.append(monthLabel, bar, ctl);
     const period = LifeSim.periodOf(G.s.age);
     if (period && period.hasPlan && G.s.plan) {
       const plan = D.plans.find(p => p.id === G.s.plan);
-      const change = button(`지금 계획: ${plan ? plan.emoji + ' ' + plan.label : '-'} · 바꾸기 (멘탈 -5)`, 'choice small', () => showPlanPicker(true));
-      dock.append(change);
+      dock.append(button(`지금 계획: ${plan ? plan.emoji + ' ' + plan.label : '-'} · 바꾸기 (멘탈 -5)`, 'choice small', () => showPlanPicker(true)));
     }
     scrollToBottom();
   }
 
-  // 한 해 진행. auto 면 멈출 일이 생길 때까지 계속 진행한다.
-  function advance(auto) {
-    if (G.busy) return;
-    G.busy = true;
+  function togglePause() {
+    G.paused = !G.paused;
+    if (G.paused) stopAuto();
+    renderControls();
+    if (!G.paused) { if (G.year) tick(); else startYear(); }
+  }
+
+  function setSpeed(v) {
+    G.speed = v;
+    saveSpeed(v);
+    renderControls();
+    // 멈춘 상태면 그대로 두고, 재생 중이면 새 배속으로 다음 달을 다시 예약한다
+    if (!G.paused && G.timer) { stopAuto(); tick(); }
+  }
+
+  function tick() {
+    stopAuto();
+    if (G.paused) return;
+    G.timer = setTimeout(() => { G.timer = null; stepMonth(); }, MONTH_MS / G.speed);
+  }
+
+  // 새 해를 시작한다: 나이 +1, 계획·사망 확인, 올해 일정 만들기
+  function startYear() {
+    stopAuto();
     const r = LifeSim.advanceYear(G.s, D, G.rng);
     G.s = r.state;
-    if (r.died) { G.busy = false; return finishLife(); }
-    if (r.needPlan) { G.busy = false; save(); renderTop(); return showPlanPicker(false); }
+    if (r.died) return finishLife();
+    if (r.needPlan) { G.year = null; save(); renderTop(); return showPlanPicker(false); }
+    const plan = LifeSim.planYear(G.s, D, G.rng, !!r.event);
+    G.year = { r, plan, month: 0, eventDone: !r.event };
+    save();
+    renderTop();
+    renderControls();
+    tick();
+  }
+
+  function stepMonth() {
+    const Y = G.year;
+    if (!Y) return;
+    Y.month += 1;
+    const m = Y.month;
+    // 알림
+    for (const n of Y.plan.notices.filter(x => x.month === m)) {
+      const a = LifeSim.applyNotice(G.s, n, D);
+      G.s = a.state;
+      addLog(`🔔 ${m}월 ${a.text}`, true, false, 'log-notice');
+      renderTop();
+    }
+    if (progressEl) progressEl.style.width = `${m / 12 * 100}%`;
+    renderControls();
+    // 이벤트 달이면 멈추고 이벤트
+    if (!Y.eventDone && m >= Y.plan.eventMonth) {
+      Y.eventDone = true;
+      save();
+      return showEvent(Y.r.event);
+    }
+    if (m >= 12) return endYear();
+    save();
+    tick();
+  }
+
+  // 연말: 그해 성장 한 줄과 가족 소식을 기록하고 다음 해로
+  function endYear() {
+    const r = G.year.r;
     if (r.line) addLog(r.line);
     for (const t of r.familyLines || []) addLog(`${G.s.age}세 ▸ ${t}`, true, true);
-    renderTop();
+    G.year = null;
+    renderSides();
     save();
-    if (r.event) { G.busy = false; return showEvent(r.event); }
-    G.busy = false;
-    if (auto) {
-      dock.innerHTML = '';
-      dock.append(button('⏸ 멈추기', 'btn ghost', () => { stopAuto(); showIdleDock(); }));
-      G.auto = true;
-      if (G.timer) clearTimeout(G.timer);
-      G.timer = setTimeout(() => { G.timer = null; if (G.auto) advance(true); }, AUTO_DELAY);
-    } else {
-      showIdleDock();
-    }
+    if (G.paused) renderControls(); else startYear();
+  }
+
+  // 이벤트 결과를 본 뒤: 그해 남은 달을 이어서 재생 (이어하기로 뜬 이벤트면 다음 해부터)
+  function resumeAfterEvent() {
+    if (G.s.awaitingPlan) return showPlanPicker(false);
+    renderControls();
+    if (G.paused) return;
+    if (G.year) { if (G.year.month >= 12) endYear(); else tick(); }
+    else startYear();
   }
 
   // ── 계획 고르기 ──
@@ -327,13 +404,13 @@
         addLog(`📌 계획: ${p.plan.emoji} ${p.plan.label}`, true, true);
         renderTop();
         save();
-        if (isChange) showIdleDock();
-        else advance(false);   // 고른 해의 나머지를 진행
+        if (isChange) { renderControls(); if (!G.paused && G.year) tick(); }
+        else startYear();   // 고른 해를 이어서 진행
       });
       list.append(b);
     }
     card.append(list);
-    if (isChange) card.append(button('취소', 'btn ghost', showIdleDock));
+    if (isChange) card.append(button('취소', 'btn ghost', () => { renderControls(); if (!G.paused && G.year) tick(); }));
     dock.append(card);
     scrollToBottom();
   }
@@ -373,9 +450,7 @@
     const card = el('div', 'card');
     if (r.check) card.append(checkView(r.check));
     else card.append(el('p', '', r.resultText));
-    card.append(button('계속', 'btn', () => {
-      if (G.s.awaitingPlan) showPlanPicker(false); else showIdleDock();
-    }));
+    card.append(button('계속', 'btn', resumeAfterEvent));
     card.lastChild.style.marginTop = '12px';
     dock.append(card);
     scrollToBottom();

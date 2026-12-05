@@ -146,3 +146,13 @@ button { font: inherit; cursor: pointer; }
 .sheet-back { position: fixed; inset: 0; background: rgba(40, 30, 20, .35); z-index: 20; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 78vh; overflow: auto; background: var(--paper); border-radius: 18px 18px 0 0; padding: 16px 16px 22px; z-index: 21; max-width: 480px; margin: 0 auto; animation: up .25s ease; }
 @keyframes up { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ── 실시간 재생 (v0.5) ── */
+.month-label { font-size: 13px; color: var(--ink-soft); text-align: right; min-height: 18px; }
+.year-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.year-bar i { display: block; height: 100%; background: var(--accent); transition: width .3s linear; }
+.controls { display: flex; gap: 6px; align-items: center; }
+.controls .play { flex: 1; padding: 10px; }
+.speed { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 700; }
+.speed.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.log-line.log-notice { font-size: 13px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
