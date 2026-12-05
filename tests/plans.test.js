@@ -26,7 +26,7 @@ test('모든 형편·성별·빚 조합에서 시기마다 잠기지 않은 계�
   for (const wealth of ['rich', 'normal', 'poor'])
     for (const gender of ['m', 'f'])
       for (const debt of [true, false])
-        for (const periodId of ['elementary', 'middle', 'high', 'youth', 'thirties', 'midlife', 'senior']) {
+        for (const periodId of ['elementary', 'middle', 'high', 'youth', 'thirties', 'midlife', 'senior', 'twilight']) {
           const s = makeState(LifeSim, GAME_DATA, { birth: { wealth, gender, debt }, periodId });
           const open = LifeSim.getPlans(s, GAME_DATA).filter(p => !p.locked);
           assert.ok(open.length >= 1, `${wealth}/${gender}/${debt}/${periodId}`);

@@ -10,7 +10,9 @@
     { id: 'youth', label: '청년', from: 20, to: 29, hasPlan: true, targetStops: 3 },
     { id: 'thirties', label: '30대', from: 30, to: 39, hasPlan: true, targetStops: 3 },
     { id: 'midlife', label: '중년', from: 40, to: 59, hasPlan: true, targetStops: 3 },
-    { id: 'senior', label: '노년', from: 60, to: 999, hasPlan: true, targetStops: 3 }
+    { id: 'senior', label: '노년', from: 60, to: 79, hasPlan: true, targetStops: 3 },
+    // v0.11: 80세 이후. 끝이 정해져 있지 않아 '남은 해'는 from + spanGuess 까지로 본다
+    { id: 'twilight', label: '황혼', from: 80, to: 999, hasPlan: true, targetStops: 4, maxStops: 6, spanGuess: 10 }
   ];
   const MAX_STOPS = 4;
   const MAX_AGE = 100;
@@ -62,10 +64,11 @@
 
   // 남은 해와 이미 멈춘 횟수로 이번 해 이벤트 확률을 정한다
   function eventChance(s, period) {
-    if (s.stopsThisPeriod >= MAX_STOPS) return 0;
+    if (s.stopsThisPeriod >= (period.maxStops || MAX_STOPS)) return 0;
     const want = period.targetStops - s.stopsThisPeriod;
     if (want <= 0) return 0.1;                  // 목표를 채운 뒤에도 가끔은 일이 생긴다
-    const remaining = Math.max(1, Math.min(period.to, 80) - s.age + 1);
+    const end = period.spanGuess ? period.from + period.spanGuess : period.to;
+    const remaining = Math.max(1, end - s.age + 1);
     return Math.min(1, want / remaining);
   }
 

@@ -134,7 +134,7 @@
     growth: { money: 1000 }, cost: 0,
     yearText: ['한 해가 눈 깜짝할 새 지나갔다.'] });
 
-  // ── 노년 (60~) ──
+  // ── 노년 (60~79) ──
   add({ id: 'sn_walk', periods: ['senior'], label: '매일 걷기', emoji: '🚶',
     growth: { health: 2, mental: 1 }, cost: 0,
     yearText: ['동네 공원을 한 바퀴씩 돌았다.'] });
@@ -147,4 +147,18 @@
   add({ id: 'sn_default', periods: ['senior'], label: '그럭저럭 지낸다', emoji: '🙂', default: true,
     growth: { mental: 1 }, cost: 0,
     yearText: ['창밖 계절이 바뀌는 걸 지켜보았다.'] });
+
+  // ── 황혼 (80~, v0.11) ──
+  add({ id: 'tw_family', periods: ['twilight'], label: '가족·이웃과 시간 보내기', emoji: '🫖',
+    growth: { bond: 3, mental: 1 }, cost: 0,
+    yearText: ['주말마다 누군가 반찬통을 들고 찾아왔다.', '경로당 문을 열면 "왔어?" 소리가 먼저 들렸다.'] });
+  add({ id: 'tw_body', periods: ['twilight'], label: '몸 돌보기', emoji: '🧘',
+    growth: { health: 2, mental: 1 }, cost: 50,
+    yearText: ['아침마다 맨손 체조를 했다.', '복지관 건강 체조 반에서 개근상을 받았다.'] });
+  add({ id: 'tw_memory', periods: ['twilight'], label: '기억 정리하기', emoji: '📔',
+    growth: { sense: 1, mental: 2 }, cost: 0,
+    yearText: ['옛 사진에 날짜와 이름을 적어 넣었다.', '공책에 하루 한 줄씩 적었다.'] });
+  add({ id: 'tw_default', periods: ['twilight'], label: '그럭저럭 지낸다', emoji: '🙂', default: true,
+    growth: { mental: 1 }, cost: 0,
+    yearText: ['햇볕 좋은 자리를 따라 의자를 옮겼다.'] });
 })(window.GAME_DATA.plans);

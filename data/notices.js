@@ -114,6 +114,18 @@
   add('sn_grandchild', '손주 사진이 휴대폰 배경 화면이 되었다.', C(senior, { counters: { childCount: { min: 1 } } }), { bond: 1 });
   add('sn_alone', '하루 종일 아무와도 말하지 않은 날이었다.', C(senior, { bond: { max: 30 } }), { mental: -1 });
   add('sn_friend_gone', '오랜 친구의 부고 문자를 받았다.', { ageMin: 70 }, { mental: -1 });
+  // 황혼 (80~, v0.11)
+  const tw = { ageMin: 80 };
+  add('tw_glasses', '돋보기를 써야 문자가 읽혔다.', tw);
+  add('tw_lunch', '복지관 점심 메뉴가 은근히 기다려졌다.', tw, { mental: 1 });
+  add('tw_janggi', '경로당에서 장기를 두다 한 판 이겼다.', tw, { mental: 1, social: 1 });
+  add('tw_calendar', '오늘이 무슨 요일인지 달력을 한 번 더 보았다.', tw);
+  add('tw_video', '손주가 보낸 영상을 몇 번이고 다시 보았다.', C(tw, { counters: { childCount: { min: 1 } } }), { bond: 1 });
+  add('tw_sun', '볕 좋은 날, 의자를 내놓고 햇볕을 쬐었다.', C(tw, { months: [3, 4, 5, 9, 10] }), { mental: 1 });
+  add('tw_name', '아는 얼굴인데 이름이 금방 떠오르지 않았다.', tw);
+  add('tw_radio', '라디오에서 젊은 날 듣던 노래가 나왔다.', tw, { mental: 1 });
+  add('tw_snow', '첫눈이 왔다. 미끄러질까 오늘은 집에 있었다.', C(tw, { months: [12, 1] }));
+  add('tw_call', '안부 전화가 왔다. "밥은 드셨어요?"', C(tw, { counters: { childCount: { min: 1 } } }), { bond: 1 });
 
   // ── 형편·돈 (나이 무관) ──
   add('mn_price', '장바구니 물가가 또 올랐다.', { ageMin: 20 });
