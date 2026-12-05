@@ -76,3 +76,30 @@ test('체육: 1군 승격을 세 번 떨어지면 방출 → 다음 길', () => 
   assert.ok(LifeSim.isEligible(ev(D, 'sp_released'), s));
   assert.ok(LifeSim.salaryOf(s, D).gameValue);
 });
+
+test('미술: 공모전 → 신진 작가 → 개인전 → 전업 작가 → 큰 상, 정년은 없고 전향할 수 있다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = kid(LifeSim, D, 'poor', 'f'); s.age = 24; s.periodId = 'youth'; s.plan = 'yo_art'; s.stats.sense = 100;
+  const c = ev(D, 'ar_contest_plan');
+  assert.ok(LifeSim.isEligible(c, s));
+  const a = until(LifeSim, D, s, c, '작품', r => r.job);
+  assert.ok(a);
+  assert.strictEqual(a.route, 'art');
+  assert.ok(!a.flags.retireAt, '미술은 은퇴 나이가 없다');
+  a.age = a.flags.proNext;
+  const b = until(LifeSim, D, a, ev(D, 'ar_solo'), '전시', r => r.job.stage === 'artist');
+  assert.ok(b);
+  b.age = b.flags.starAt;
+  const st = until(LifeSim, D, b, ev(D, 'ar_award'), '결과', r => r.job.stage === 'star');
+  assert.ok(st && st.flags.artStar);
+  st.age = 80; st.stats.bond = 50; st.stats.money = 20000;
+  assert.strictEqual(LifeSim.judgeEnding(st, D.endings).id, 'canvas_time');
+  // 35세 압박 → 전향
+  b.age = 36;
+  const ag = ev(D, 'ar_age');
+  assert.ok(LifeSim.isEligible(ag, b));
+  const p1 = LifeSim.applyChoice(b, ag, 1, D, LifeSim.createRng(1)).state;
+  const p2 = LifeSim.applyChoice(p1, ev(D, 'ar_pivot'), 0, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(p2.job.stage, 'illustrator');
+  assert.strictEqual(p2.flags.proPivot, 'art');
+});

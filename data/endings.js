@@ -95,6 +95,16 @@
     summary: '함성이 가장 컸던 날들을, 평생 조용히 간직했다.'
   });
   E.push({
+    id: 'canvas_time', order: 7.2, title: '🖼️ 벽에 걸린 시간',
+    condition: { flags: { has: ['artStar'] } },
+    scene: [
+      '미술관 전시실 한쪽 벽에 그 사람의 그림이 걸려 있었다.',
+      '관람객 하나가 그림 앞에서 오래 서 있다가 조용히 자리를 떴다.',
+      '작업실 바닥에는 마르지 않은 물감 자국이 그대로 남아 있었다.'
+    ],
+    summary: '말로 다 못 한 것들을, 색으로 남겼다.'
+  });
+  E.push({
     id: 'exec_room', order: 8, title: '🏢 임원실의 불빛',
     condition: { flags: { has: ['executive'] } },
     scene: [
