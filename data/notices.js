@@ -1,0 +1,121 @@
+// 한 해 중 랜덤 알림 (기획서 3-7). 대부분은 분위기 한 줄, 가끔 작은 변화(effects).
+// cond 는 이벤트 조건과 같은 형식 + months(해당 달에만). 수치는 게임 밸런스 값.
+(function (N) {
+  const add = (id, text, cond, effects, weight) => N.push({ id, text, cond: cond || {}, effects: effects || null, weight: weight || 1 });
+  const kid = { ageMin: 1, ageMax: 7 }, school = { ageMin: 8, ageMax: 13 }, teen = { ageMin: 14, ageMax: 19 };
+  const adult = { ageMin: 20 }, senior = { ageMin: 60 };
+  const C = (...objs) => Object.assign({}, ...objs);
+
+  // ── 계절 (모든 나이) ──
+  add('season_spring', '벚꽃이 피었다. 잠깐 걷기 좋은 날이었다.', { months: [3, 4] });
+  add('season_yellowdust', '미세먼지 "매우 나쁨". 마스크를 챙겼다.', { months: [3, 4, 5] }, { health: -1 });
+  add('season_rain', '장마. 신발이 마를 날이 없었다.', { months: [6, 7] }, { health: -1 });
+  add('season_heat', '열대야로 밤새 뒤척였다.', { months: [7, 8] }, { mental: -1 });
+  add('season_autumn', '하늘이 높아졌다. 괜히 기분이 좋았다.', { months: [9, 10] }, { mental: 1 });
+  add('season_snow', '첫눈이 왔다.', { months: [11, 12] });
+  add('season_cold', '한파 특보. 귀가 떨어질 것 같았다.', { months: [12, 1, 2] });
+  add('season_chuseok', '추석. 송편을 빚었다.', { months: [9, 10], parentsAlive: true }, { bond: 1 });
+  add('season_seollal', '설날. 떡국을 먹고 한 살을 더 먹었다.', { months: [1, 2] });
+
+  // ── 유년기 ──
+  add('kid_cartoon', '아침마다 만화 주제가를 따라 불렀다.', kid);
+  add('kid_playground', '놀이터에서 해 질 때까지 놀았다.', kid, { health: 1 });
+  add('kid_cold', '감기에 걸려 일주일 동안 콧물을 달고 살았다.', kid);
+  add('kid_question', '"하늘은 왜 파래?"라고 묻다가 혼자 잠들었다.', kid);
+  add('kid_veggie', '시금치를 몰래 밥그릇 밑에 숨겼다.', kid);
+  add('kid_grandma', '할머니 댁에 다녀왔다. 주머니가 사탕으로 가득했다.', C(kid, { parentsAlive: true }), { bond: 1 });
+  add('kid_busy_parents', '오늘도 어린이집에 마지막까지 남았다.', C(kid, { parent: ['busy'] }));
+  add('kid_rich_trip', '가족 해외여행 사진이 거실에 한 장 늘었다.', C(kid, { wealth: ['rich'] }), { bond: 1 });
+  add('kid_poor_toy', '친구가 가진 장난감을 한참 바라보다 집에 왔다.', C(kid, { wealth: ['poor'] }));
+
+  // ── 초등 ──
+  add('el_homework', '방학 숙제 일기를 개학 전날 몰아서 썼다.', C(school, { months: [8, 2] }));
+  add('el_newclass', '새 학년, 새 반. 짝이 바뀌었다.', C(school, { months: [3] }));
+  add('el_allowance', '세뱃돈을 받았다. 엄마가 "맡아 주겠다"고 했다.', C(school, { months: [1, 2] }));
+  add('el_pcroom', '친구들과 처음으로 PC방에 가 봤다.', C(school, { ageMin: 11 }), { reflex: 1 });
+  add('el_sports_day', '운동회 날, 청군이 이겼다.', C(school, { months: [5, 10] }), { social: 1 });
+  add('el_phone', '반에서 휴대폰 없는 사람이 몇 명 안 남았다.', C(school, { wealth: ['poor'] }));
+  add('el_academy_bus', '학원 버스가 동네를 세 바퀴 돌았다.', C(school, { wealth: ['rich', 'normal'] }));
+  add('el_lunch_free', '급식 시간이 하루 중 제일 기다려졌다.', school);
+  add('el_comic', '쉬는 시간마다 만화책을 돌려 봤다.', school, { sense: 1 });
+
+  // ── 중고등 ──
+  add('tn_midterm', '중간고사 기간. 독서실이 꽉 찼다.', C(teen, { months: [4, 5] }), { study: 1, mental: -1 });
+  add('tn_final', '기말고사가 끝나자 다 같이 노래방에 갔다.', C(teen, { months: [7, 12] }), { mental: 1 });
+  add('tn_crush', '좋아하는 사람이 생겼다. 아무에게도 말하지 않았다.', teen);
+  add('tn_idol', '좋아하는 가수의 신곡이 나왔다. 하루 종일 들었다.', teen, { mental: 1 });
+  add('tn_late_night', '새벽 두 시까지 휴대폰을 봤다.', teen, { health: -1 });
+  add('tn_uniform', '교복 바지가 짧아졌다. 키가 컸다.', C(teen, { ageMax: 17 }));
+  add('tn_mock', '모의고사 성적표가 나왔다.', C(teen, { ageMin: 17, months: [3, 6, 9] }));
+  add('tn_suneung_100', '수능 D-100. 교실 칠판 숫자가 하루씩 줄었다.', C(teen, { ageMin: 19, months: [8] }), { mental: -1 });
+  add('tn_parttime_pay', '알바비가 들어왔다. 엄마 생일 선물을 샀다.', C(teen, { ageMin: 16, wealth: ['poor'] }), { bond: 1 });
+  add('tn_academy_fee', '학원비 고지서를 보는 엄마의 표정이 굳었다.', C(teen, { wealth: ['normal'] }));
+  add('tn_tutor', '과외 선생님이 한 명 더 왔다.', C(teen, { wealth: ['rich'] }), { study: 1 });
+
+  // ── 대학·청년 ──
+  add('yo_tuition', '등록금 고지서가 나왔다.', C(adult, { ageMax: 25, route: ['study'], months: [2, 8] }));
+  add('yo_scholarship_poor', '국가장학금이 들어왔다. 한숨 돌렸다.', C(adult, { ageMax: 25, route: ['study'], wealth: ['poor'], months: [3, 9] }), { money: 150, mental: 1 });
+  add('yo_mt', 'MT에서 밤새 이야기했다.', C(adult, { ageMax: 24, route: ['study'], months: [3, 4] }), { social: 1 });
+  add('yo_library', '시험 기간, 중앙도서관 자리 전쟁에서 졌다.', C(adult, { ageMax: 26, route: ['study'], months: [4, 6, 10, 12] }));
+  add('yo_spec', '동기들이 하나둘 인턴에 붙었다.', C(adult, { ageMin: 22, ageMax: 27, route: ['study'] }), { mental: -1 });
+  add('yo_rent_up', '원룸 월세가 또 올랐다.', C(adult, { ageMax: 35 }), { money: -20 });
+  add('yo_convenience', '편의점 도시락으로 저녁을 해결했다.', C(adult, { ageMax: 35, money: { max: 2000 } }));
+  add('yo_friend_wedding', '친구 결혼식 축의금으로 10만원이 나갔다.', C(adult, { ageMin: 26, ageMax: 40 }), { money: -10, social: 1 });
+  add('yo_alone', '혼자 먹는 밥이 익숙해졌다.', C(adult, { ageMax: 40, flags: { not: ['married'] } }));
+  add('yo_debt_call', '모르는 번호로 전화가 왔다. 받지 않았다.', C(adult, { money: { max: -3000 } }), { mental: -1 });
+  add('yo_savings', '통장 잔고를 확인하고 조용히 웃었다.', C(adult, { money: { min: 10000 } }), { mental: 1 });
+  add('yo_parents_money', '부모님이 "필요하면 말해라"라고 하셨다.', C(adult, { ageMax: 32, wealth: ['rich'], parentsAlive: true }));
+  add('yo_send_money', '이번 달도 부모님께 생활비를 조금 보냈다.', C(adult, { wealth: ['poor'], parentsAlive: true }), { money: -30, bond: 1 });
+
+  // ── 회사 ──
+  add('co_monday', '월요일 아침 회의가 두 시간을 넘겼다.', { route: ['company'] }, { mental: -1 });
+  add('co_bonus', '성과급이 들어왔다.', { route: ['company'], months: [1, 2], flags: { has: ['employed'] } }, { money: 200, mental: 1 });
+  add('co_dinner', '회식이 2차, 3차까지 이어졌다.', { route: ['company'] }, { health: -1, social: 1 });
+  add('co_overtime', '이번 주는 매일 야근이었다.', { route: ['company'] }, { health: -1 });
+  add('co_vacation', '연차를 내고 바다에 다녀왔다.', { route: ['company'], months: [7, 8] }, { mental: 2 });
+  add('co_junior', '신입 후배가 들어왔다. 내가 벌써 선배라니.', { route: ['company'], ageMin: 27 });
+  add('co_restructure', '회사에 구조조정 소문이 돌았다.', { route: ['company'], ageMin: 40 }, { mental: -1 });
+  add('co_payday', '월급날. 통장을 스쳐 지나갔다.', { route: ['company'] });
+
+  // ── 생계·장사 ──
+  add('sv_shift', '새벽 근무가 끝나고 첫차를 탔다.', { route: ['survival'] }, { health: -1 });
+  add('sv_rain_delivery', '비 오는 날 배달 콜이 몰렸다.', { route: ['survival'], months: [6, 7, 8] }, { money: 30, health: -1 });
+  add('sv_minimum_wage', '최저임금이 올랐다는 뉴스를 봤다.', { route: ['survival'], months: [1] });
+  add('sv_regular', '단골손님이 "오늘도 수고해요"라고 했다.', { route: ['survival', 'business'] }, { mental: 1 });
+  add('sv_contract', '계약서의 "계약 기간" 칸을 오래 들여다봤다.', { route: ['survival'] });
+  add('bz_rent', '가게 월세 날이 돌아왔다.', { route: ['business'] }, { money: -50 });
+  add('bz_review', '가게에 좋은 리뷰가 달렸다.', { route: ['business'] }, { mental: 1, fame: 1 });
+  add('mu_practice', '연습실 불을 마지막으로 껐다.', { route: ['music'] }, { sense: 1 });
+  add('mu_busking', '거리에서 노래를 불렀다. 세 명이 멈춰 섰다.', { route: ['music'] }, { fame: 1 });
+
+  // ── 결혼·육아·가족 ──
+  add('fm_anniversary', '결혼기념일을 깜빡할 뻔했다.', { flags: { has: ['married'] } });
+  add('fm_spouse_cook', '배우자가 끓여 준 된장찌개가 맛있었다.', { flags: { has: ['married'] } }, { bond: 1 });
+  add('fm_fight', '사소한 일로 배우자와 다퉜다.', { flags: { has: ['married'] } }, { mental: -1 });
+  add('fm_kid_sick', '아이가 열이 나서 회사에 반차를 냈다.', { counters: { childCount: { min: 1 } }, ageMax: 50 });
+  add('fm_kid_drawing', '아이가 그린 그림이 냉장고에 붙었다.', { counters: { childCount: { min: 1 } }, ageMax: 50 }, { bond: 1 });
+  add('fm_kid_academy', '아이 학원비가 또 올랐다.', { counters: { childCount: { min: 1 } }, ageMin: 35, ageMax: 60 }, { money: -50 });
+  add('fm_parents_call', '어머니에게서 "밥은 먹었니" 전화가 왔다.', { ageMin: 20, parentsAlive: true }, { bond: 1 });
+  add('fm_parents_old', '부모님 뒷모습이 많이 작아 보였다.', { ageMin: 35, parentsAlive: true });
+  add('fm_grave', '부모님 산소에 다녀왔다.', { ageMin: 30, parentsAlive: false, months: [4, 9, 10] }, { bond: 1 });
+
+  // ── 중년·노년 ──
+  add('md_back', '허리가 예전 같지 않다.', { ageMin: 40 }, { health: -1 });
+  add('md_glasses', '돋보기를 맞췄다. 글씨가 커졌다.', { ageMin: 45, ageMax: 60 });
+  add('md_reunion', '동창회에서 다들 건강 이야기만 했다.', { ageMin: 45, ageMax: 65 });
+  add('md_mortgage', '대출 이자 알림 문자가 왔다.', { ageMin: 33, ageMax: 60, money: { max: 20000 } });
+  add('sn_park', '공원 벤치에 앉아 비둘기를 셌다.', senior, { mental: 1 });
+  add('sn_hospital', '병원 가는 날이 달력에 늘었다.', senior, { health: -1 });
+  add('sn_pension', '연금이 들어왔다.', C(senior, { months: [1, 4, 7, 10] }), { money: 50 });
+  add('sn_pension_low', '연금만으로는 한 달이 빠듯했다.', C(senior, { money: { max: 3000 } }));
+  add('sn_tv', '오래된 드라마 재방송을 봤다.', senior);
+  add('sn_grandchild', '손주 사진이 휴대폰 배경 화면이 되었다.', C(senior, { counters: { childCount: { min: 1 } } }), { bond: 1 });
+  add('sn_alone', '하루 종일 아무와도 말하지 않은 날이었다.', C(senior, { bond: { max: 30 } }), { mental: -1 });
+  add('sn_friend_gone', '오랜 친구의 부고 문자를 받았다.', { ageMin: 70 }, { mental: -1 });
+
+  // ── 형편·돈 (나이 무관) ──
+  add('mn_price', '장바구니 물가가 또 올랐다.', { ageMin: 20 });
+  add('mn_lotto', '로또를 샀다. 역시나였다.', { ageMin: 20 }, { money: -1 });
+  add('mn_rich_gift', '가족 모임에서 비싼 선물이 오갔다.', { wealth: ['rich'] });
+  add('mn_poor_bill', '관리비 고지서를 두 번 확인했다.', { wealth: ['poor'], ageMin: 20 });
+})(window.GAME_DATA.notices = []);
