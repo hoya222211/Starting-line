@@ -18,11 +18,11 @@
   add('season_seollal', '설날. 떡국을 먹고 한 살을 더 먹었다.', { months: [1, 2] });
 
   // ── 유년기 ──
-  add('kid_cartoon', '아침마다 만화 주제가를 따라 불렀다.', kid);
-  add('kid_playground', '놀이터에서 해 질 때까지 놀았다.', kid, { health: 1 });
+  add('kid_cartoon', '아침마다 만화 주제가를 따라 불렀다.', C(kid, { ageMin: 2 }));
+  add('kid_playground', '놀이터에서 해 질 때까지 놀았다.', C(kid, { ageMin: 3 }), { health: 1 });
   add('kid_cold', '감기에 걸려 일주일 동안 콧물을 달고 살았다.', kid);
-  add('kid_question', '"하늘은 왜 파래?"라고 묻다가 혼자 잠들었다.', kid);
-  add('kid_veggie', '시금치를 몰래 밥그릇 밑에 숨겼다.', kid);
+  add('kid_question', '"하늘은 왜 파래?"라고 묻다가 혼자 잠들었다.', C(kid, { ageMin: 3 }));
+  add('kid_veggie', '시금치를 몰래 밥그릇 밑에 숨겼다.', C(kid, { ageMin: 2 }));
   add('kid_grandma', '할머니 댁에 다녀왔다. 주머니가 사탕으로 가득했다.', C(kid, { parentsAlive: true }), { bond: 1 });
   add('kid_busy_parents', '오늘도 어린이집에 마지막까지 남았다.', C(kid, { parent: ['busy'] }));
   add('kid_rich_trip', '가족 해외여행 사진이 거실에 한 장 늘었다.', C(kid, { wealth: ['rich'] }), { bond: 1 });
@@ -58,10 +58,12 @@
   add('yo_mt', 'MT에서 밤새 이야기했다.', C(adult, { ageMax: 24, route: ['study'], months: [3, 4] }), { social: 1 });
   add('yo_library', '시험 기간, 중앙도서관 자리 전쟁에서 졌다.', C(adult, { ageMax: 26, route: ['study'], months: [4, 6, 10, 12] }));
   add('yo_spec', '동기들이 하나둘 인턴에 붙었다.', C(adult, { ageMin: 22, ageMax: 27, route: ['study'] }), { mental: -1 });
-  add('yo_rent_up', '원룸 월세가 또 올랐다.', C(adult, { ageMax: 35 }), { money: -20 });
+  add('yo_rent_up', '원룸 월세가 또 올랐다.', C(adult, { ageMax: 45, housing: ['monthly'] }), { money: -20 });
+  add('yo_parents_nag', '부모님이 "언제 독립할 거냐"고 물었다.', C(adult, { ageMin: 26, ageMax: 45, housing: ['parents'], parentsAlive: true }));
+  add('yo_jeonse_renew', '전세 계약 갱신 날짜가 다가왔다.', C(adult, { housing: ['jeonse'] }));
   add('yo_convenience', '편의점 도시락으로 저녁을 해결했다.', C(adult, { ageMax: 35, money: { max: 2000 } }));
   add('yo_friend_wedding', '친구 결혼식 축의금으로 10만원이 나갔다.', C(adult, { ageMin: 26, ageMax: 40 }), { money: -10, social: 1 });
-  add('yo_alone', '혼자 먹는 밥이 익숙해졌다.', C(adult, { ageMax: 40, flags: { not: ['married'] } }));
+  add('yo_alone', '혼자 먹는 밥이 익숙해졌다.', C(adult, { ageMax: 45, housing: ['monthly', 'jeonse'], flags: { not: ['married'] } }));
   add('yo_debt_call', '모르는 번호로 전화가 왔다. 받지 않았다.', C(adult, { money: { max: -3000 } }), { mental: -1 });
   add('yo_savings', '통장 잔고를 확인하고 조용히 웃었다.', C(adult, { money: { min: 10000 } }), { mental: 1 });
   add('yo_parents_money', '부모님이 "필요하면 말해라"라고 하셨다.', C(adult, { ageMax: 32, wealth: ['rich'], parentsAlive: true }));

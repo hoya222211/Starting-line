@@ -138,11 +138,14 @@
     }
     // 20세 미만의 계획 비용은 부모님이 낸다 (형편은 잠긴 계획으로 이미 드러난다)
     if (plan.cost && s.age >= 20) effects.money = (effects.money || 0) - plan.cost;
-    const parts = LifeSim.applyEffects(s, effects, data);
+    let parts = LifeSim.applyEffects(s, effects, data);
+    // 성인의 수입·지출은 '올해 돈의 흐름'에서 보여주므로 성장 줄에는 적지 않는다
+    if (s.age >= 20) parts = parts.filter(p => !p.startsWith(data.statLabels.money));
 
+    const A = s.age >= 20 && data.moods.adultLines && data.moods.adultLines[mood] && data.moods.adultLines[mood][main];
     const pool = mood === 'normal'
-      ? (plan.yearText || []).concat(data.moods.lines.normal[main] || [])
-      : (data.moods.lines[mood][main] || data.moods.lines[mood].mental);
+      ? (plan.yearText || []).concat(A || data.moods.lines.normal[main] || [])
+      : (A || data.moods.lines[mood][main] || data.moods.lines[mood].mental);
     let text = LifeSim.pickFresh(s, pool, rng);
 
     // 재능 발견 (의욕·평범한 해에만)

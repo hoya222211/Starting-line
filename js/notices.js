@@ -8,6 +8,7 @@
   LifeSim.noticeFits = function (n, state, month) {
     const c = n.cond || {};
     if (c.months && !c.months.includes(month)) return false;
+    if (c.housing && !(state.age >= 20 && state.life && c.housing.includes(state.life.housing))) return false;
     // parentsAlive: false → 두 분 모두 돌아가신 뒤에만
     if (c.parentsAlive === false) {
       const f = state.family;
@@ -15,6 +16,7 @@
     }
     const rest = Object.assign({}, c);
     delete rest.months;
+    delete rest.housing;
     if (rest.parentsAlive === false) delete rest.parentsAlive;
     return LifeSim.matchesCondition(rest, state);
   };
@@ -34,7 +36,8 @@
     const notices = [];
     for (const month of months) {
       if (notices.length >= want) break;
-      const cands = pool.filter(n => !used.has(n.id) && !recent.includes(n.id) && LifeSim.noticeFits(n, state, month));
+      const seasonUsed = [...used].some(id => id.startsWith('season_'));   // 계절 알림은 1년에 1개
+      const cands = pool.filter(n => !used.has(n.id) && !recent.includes(n.id) && !(seasonUsed && n.id.startsWith('season_')) && LifeSim.noticeFits(n, state, month));
       const n = rng.weighted(cands, x => x.weight || 1);
       if (!n) continue;
       used.add(n.id);
