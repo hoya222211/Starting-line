@@ -20,10 +20,16 @@
       { label: '휴가를 낸다', effects: { mental: 10 }, result: '일주일 동안 휴대폰을 꺼 두었다.' },
       { label: '그냥 버틴다', effects: { mental: 2, health: -3 }, result: '커피가 하루 세 잔에서 다섯 잔이 되었다.' }
     ] });
-  E.push({ id: 'ad_job_offer', title: '이직 제안', ageMin: 30, ageMax: 50, route: ['company'], condition: {}, weight: 6, once: true,
+  // 이직 (v0.8): 중소기업 → 대기업 경력직 판정, 대기업 → 다른 대기업
+  E.push({ id: 'ad_job_offer', title: '이직 제안', ageMin: 28, ageMax: 50, route: ['company'], condition: { jobKind: ['company'] }, weight: 7, once: true,
     text: '헤드헌터에게서 연락이 왔다. 연봉은 조금 더, 안정성은 조금 덜.',
     choices: [
-      { label: '옮긴다', effects: { money: 1500, mental: -2, social: 2 }, result: '새 명함이 어색했다.' },
+      { label: '대기업 경력직에 지원한다', showIf: { flagIs: { company: 'small' } }, effects: { mental: -2 },
+        check: { id: 'check_job_move',
+          onSuccess: { changeJob: { size: 'large' }, effects: { mental: 4, social: 2 }, result: '새 사원증의 회사 로고가 낯설었다.' },
+          onFail: { effects: { mental: -2 }, result: '다음 날도 같은 자리로 출근했다.' } } },
+      { label: '조건이 더 좋은 곳으로 옮긴다', showIf: { flagIs: { company: 'large' } },
+        changeJob: { size: 'large' }, effects: { money: 500, mental: -2, social: 2 }, result: '새 명함이 어색했다. 이직 축하금이 들어왔다.' },
       { label: '남는다', effects: { bond: 1, mental: 1 }, result: '익숙한 자리가 주는 편안함이 있었다.' }
     ] });
   E.push({ id: 'ad_house', title: '내 집 마련', ageMin: 33, ageMax: 50, route: [], condition: {}, weight: 6, once: true,
@@ -52,7 +58,8 @@
         onSuccess: { promote: true },
         onFail: { promoteFail: true, effects: { mental: -3 } } } }
   ];
-  E.push({ id: 'co_promotion', title: '승진 심사', ageMin: 20, ageMax: 59, route: [], forced: true,
+  // 제목의 {nextRank} 는 다음 직급 이름으로 바뀐다 (예: "과장 승진 심사")
+  E.push({ id: 'co_promotion', title: '{nextRank} 승진 심사', ageMin: 20, ageMax: 59, route: [], forced: true,
     condition: { promoDue: true }, weight: 1, once: false,
     text: '인사 시즌이 돌아왔다. 메신저 상태 메시지들이 하나같이 조용해졌다.',
     choices: promoChoices('check_promotion', ['assoc', 'manager', 'deputy', 'director'])
@@ -69,6 +76,71 @@
           onSuccess: { changeRoute: 'business', effects: { money: 3000, mental: 5 } },
           onFail: { effects: { money: -2000, mental: -5 } } } }
     ] });
+  // ── 회사 생활 더하기 (v0.8): 성과급 시즌, 계열사 발령, 구조조정 ──
+  // salaryBonus: 지금 연봉 × 비율이 들어온다 (게임 값)
+  E.push({ id: 'co_bonus_season', title: '성과급 시즌', ageMin: 25, ageMax: 59, route: ['company'], weight: 6, once: true,
+    condition: { jobKind: ['company'], flagIs: { company: 'large' } },
+    text: '성과급 공지가 올라오자 사내 게시판이 하루 종일 시끄러웠다. 올해는 꽤 나왔다.',
+    choices: [
+      { label: '전부 저축한다', salaryBonus: 0.15, effects: { mental: 1 }, result: '통장 이름을 "언젠가 2"로 바꿨다.' },
+      { label: '가족과 여행을 간다', salaryBonus: 0.15, effects: { money: -400, bond: 4, mental: 3 }, result: '바닷가 숙소에서 오랜만에 늦잠을 잤다.' },
+      { label: '부모님께 일부를 드린다', salaryBonus: 0.15, effects: { money: -200, bond: 5 }, result: '전화기 너머 목소리가 한참 동안 밝았다.' }
+    ] });
+  E.push({ id: 'co_transfer', title: '계열사 발령', ageMin: 30, ageMax: 55, route: ['company'], weight: 5, once: true,
+    condition: { jobKind: ['company'], flagIs: { company: 'large' } },
+    text: '인사팀 면담에서 계열사로 옮겨 달라는 이야기가 나왔다. "길게 보면 좋은 기회"라고 했다.',
+    choices: [
+      { label: '받아들인다', changeJob: { size: 'large' }, effects: { mental: -3, social: 2 }, result: '새 사무실 창밖 풍경이 낯설었다.' },
+      { label: '정중히 거절한다', delayPromo: 1, effects: { mental: -1 }, result: '그해 인사 고과 면담은 유난히 짧았다.' }
+    ] });
+  E.push({ id: 'co_restructure', title: '구조조정', ageMin: 40, ageMax: 58, route: ['company'], weight: 7, once: true,
+    condition: { jobKind: ['company'] },
+    text: '희망퇴직 신청을 받는다는 공지가 떴다. 점심시간 엘리베이터 안이 조용했다.',
+    choices: [
+      { label: '희망퇴직을 신청한다', retire: 'layoff', salaryBonus: 1, next: 'co_after_layoff', effects: { mental: -2 },
+        result: '위로금이 든 봉투가 생각보다 가벼웠다.' },
+      { label: '버틴다', check: { id: 'check_restructure',
+          onSuccess: { effects: { mental: 2 } },
+          onFail: { delayPromo: 2, effects: { mental: -5 } } } }
+    ] });
+  E.push({ id: 'co_after_layoff', title: '회사 밖에서', ageMin: 40, ageMax: 60, route: [], chainOnly: true, weight: 1, once: true,
+    condition: {},
+    text: '평일 낮의 동네는 처음 보는 풍경 같았다. 이제 뭘 하지?',
+    choices: [
+      { label: '중소기업에 다시 들어간다', check: { id: 'check_job_small',
+          onSuccess: { getJob: { kind: 'company', size: 'small', role: 'fromFlag' }, result: '명함의 회사 이름이 짧아졌다.' },
+          onFail: { changeRoute: 'survival', result: '결국 계약직 일을 찾았다.' } } },
+      { label: '위로금으로 작은 가게를 연다', check: { id: 'check_small_shop',
+          onSuccess: { changeRoute: 'business', effects: { money: 2000, mental: 4 }, result: '개업 첫날, 전 직장 동료들이 화분을 보냈다.' },
+          onFail: { effects: { money: -3000, mental: -5 }, result: '가게는 일 년을 넘기지 못했다.' } } },
+      { label: '경비·계약직으로 일한다', changeRoute: 'survival', effects: { mental: -1 }, result: '출입 카드에 이름 대신 번호가 적혀 있었다.' }
+    ] });
+
+  // ── 전문직 (v0.8) ──
+  E.push({ id: 'md_night_duty', title: '당직', ageMin: 26, ageMax: 50, route: ['medical'], weight: 6, once: true,
+    condition: { jobKind: ['medical'] },
+    text: '새벽 세 시, 응급 호출이 연달아 울렸다.',
+    choices: [
+      { label: '끝까지 자리를 지킨다', effects: { health: -3, fame: 2, mental: -2 }, result: '아침에 환자 보호자가 고개를 깊이 숙였다.' },
+      { label: '동료와 나눠서 본다', effects: { social: 2, mental: 1 }, result: '라면 하나를 둘이 나눠 먹었다.' }
+    ] });
+  E.push({ id: 'md_patient', title: '오래된 환자', ageMin: 30, ageMax: 70, route: ['medical'], weight: 5, once: true,
+    condition: { jobKind: ['medical'] },
+    text: '십 년째 오는 환자가 손으로 쓴 편지를 놓고 갔다.',
+    choices: [
+      { label: '진료실 서랍에 넣어 둔다', effects: { mental: 4, bond: 2 }, result: '힘든 날이면 그 편지를 다시 꺼내 읽었다.' },
+      { label: '답장을 쓴다', effects: { mental: 2, bond: 3, social: 1 }, result: '다음 진료 날, 환자가 활짝 웃었다.' }
+    ] });
+  E.push({ id: 'md_open_clinic', title: '개원', ageMin: 33, ageMax: 55, route: ['medical'], weight: 6, once: true,
+    condition: { jobKind: ['medical'], flags: { not: ['ownClinic'] } },
+    text: '선배가 좋은 자리가 났다며 개원을 권했다. 인테리어 견적서만 봐도 숨이 막혔다.',
+    choices: [
+      { label: '대출을 받아 개원한다', effects: { money: -5000 }, check: { id: 'check_clinic',
+          onSuccess: { ownClinic: true, effects: { fame: 5, mental: 3 }, milestone: { icon: '🏥', text: '내 이름을 건 병원을 열었다' } },
+          onFail: { effects: { money: -5000, mental: -6 }, result: '2년 만에 다시 봉직의로 돌아갔다.' } } },
+      { label: '지금 자리에 남는다', effects: { mental: 1 }, result: '월급날이 정해진 삶도 나쁘지 않았다.' }
+    ] });
+
   E.push({ id: 'md_retire', title: '진료실 정리', ageMin: 65, ageMax: 75, route: [], forced: true,
     condition: { jobKind: ['medical'] }, weight: 1, once: true,
     text: '오래 다닌 환자가 "선생님 그만두시면 저는 어디 가요" 하고 물었다.',

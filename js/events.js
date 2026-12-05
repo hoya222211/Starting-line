@@ -72,6 +72,18 @@
     return out;
   };
 
+  // 화면에 보일 이벤트 제목. {nextRank} 는 다음 직급 이름으로 바꾼다.
+  LifeSim.eventTitle = function (event, state, data) {
+    data = data || root.GAME_DATA;
+    let t = event.title;
+    if (t.includes('{nextRank}')) {
+      const id = LifeSim.nextRankId(state, data);
+      const r = id && data.career.ranks.find(x => x.id === id);
+      t = t.replace('{nextRank}', r ? r.name : '').trim();
+    }
+    return t;
+  };
+
   LifeSim.pickEvent = function (state, data, rng) {
     // chainOnly 이벤트는 다른 선택지에서 이어질 때만 나온다
     const pool = data.events.filter(e => !e.chainOnly && LifeSim.isEligible(e, state));
@@ -91,7 +103,19 @@
     const parts = LifeSim.applyEffects(s, effects, data);
     if (o.setFlag) Object.assign(s.flags, o.setFlag);
     if (o.incFlag) for (const [k, v] of Object.entries(o.incFlag)) s.flags[k] = Number(s.flags[k] || 0) + v;
+    // 성과급·위로금: 지금 연봉 × 비율 (퇴직보다 먼저 계산한다)
+    if (o.salaryBonus && s.job) {
+      const n = Math.round(LifeSim.salaryOf(s, data).gross * o.salaryBonus);
+      if (n > 0) {
+        s.stats.money += n;
+        parts.push(`${o.retire ? data.career.text.consolation : data.career.text.bonusPay} +${n.toLocaleString()}만원`);
+      }
+    }
+    if (o.changeJob) LifeSim.changeJob(s, o.changeJob, data);
+    if (o.delayPromo) LifeSim.delayPromo(s, o.delayPromo);
+    if (o.ownClinic && s.job && s.job.kind === 'medical') { s.job.ownClinic = true; s.flags.ownClinic = true; }
     // 퇴직: 퇴직금(연봉 ÷ 12 × 근속 연수)을 받고 직장을 그만둔다. 재취업(changeRoute)보다 먼저 처리한다.
+    // retire 가 문자열이면 타임라인 문구를 바꾼다 (예: 'layoff' → 희망퇴직)
     if (o.retire && s.job) {
       const wasCompany = s.job.kind === 'company';
       if (wasCompany) {
@@ -103,7 +127,8 @@
       }
       s.job = null;
       s.route = 'retired';
-      s.milestones.push({ age: s.age, icon: '🎊', text: wasCompany ? data.career.text.retired : data.career.text.retiredOther });
+      const rt = typeof o.retire === 'string' ? data.career.text[o.retire] : (wasCompany ? data.career.text.retired : data.career.text.retiredOther);
+      s.milestones.push({ age: s.age, icon: typeof o.retire === 'string' ? '📦' : '🎊', text: rt });
     }
     if (o.changeRoute) {
       s.route = o.changeRoute;
@@ -144,6 +169,7 @@
   }
 
   LifeSim.applyChoice = function (state, event, choiceIndex, data, rng) {
+    const title = LifeSim.eventTitle(event, state, data);   // 승진 전 직급으로 제목을 정한다
     let s = LifeSim.clone(state);
     const choice = event.choices[choiceIndex];
     const texts = [];
@@ -184,7 +210,7 @@
       if (nx && LifeSim.isEligible(nx, s)) s.pendingEventId = nx.id;
     }
     const resultText = [texts.join(' '), parts.join(', ')].filter(Boolean).join(' ');
-    s.history.push({ age: s.age, text: `⚡ ${event.title} — ${resultText}` });
+    s.history.push({ age: s.age, text: `⚡ ${title} — ${resultText}` });
     return { state: s, resultText, check };
   };
 })(window);

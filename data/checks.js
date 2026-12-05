@@ -35,7 +35,7 @@
   // 승진 심사 (대리~부장). 집안 형편은 보지 않는다. 목표치는 게임 값.
   C.push({
     id: 'check_promotion', name: '승진 심사', base: 11, rankBase: true, stat: 'social', talent: 'speech',
-    planBonus: ['th_career', 'md_work'], planLabel: '일에 집중',
+    planBonus: ['yo_job', 'th_career', 'md_work'], planLabel: '일에 집중',
     successText: ['인사 발표 게시판에서 내 이름을 세 번 확인했다.', '팀장이 어깨를 두드리며 "고생했다"고 했다.'],
     failText: ['명단에 동기 이름은 있고 내 이름은 없었다.', '"이번엔 TO가 부족했다"는 말을 들었다.']
   });
@@ -47,6 +47,46 @@
     extraMods: [{ if: { gender: 'f' }, add: 2, reason: '임원 후보 명단에 여성 이름은 드물었다' }],
     successText: ['임원실 문패에 내 이름이 걸렸다.', '축하 화분이 사무실 복도를 채웠다.'],
     failText: ['인사 발표 날, 조용히 책상 정리를 시작한 선배들이 보였다.', '"다음에 한 번 더 보자"는 말이 마지막 위로였다.']
+  });
+
+  // 경력직 이직 (중소기업 → 대기업, v0.8). 출신 대학 보정이 남는다.
+  C.push({
+    id: 'check_job_move', name: '경력직 이직', base: 14, stat: 'social', talent: 'speech',
+    planBonus: ['yo_job', 'th_career', 'md_work'], planLabel: '일에 집중', roleBonus: true,
+    extraMods: [
+      { if: { flagIs: { uniTier: 'regional' } }, add: 1, reason: '경력보다 출신 학교를 먼저 묻는 면접관이 있었다' },
+      { if: { flagIs: { uniTier: 'college' } }, add: 2, reason: '이력서 학력란에서 서류가 멈췄다' }
+    ],
+    successText: ['경력직 최종 합격 전화가 퇴근길 지하철에서 왔다.', '레퍼런스 체크 전화가 무사히 지나갔다.'],
+    failText: ['"좋은 분이지만 이번 포지션과는…"이라는 답이 왔다.', '마지막 면접에서 연봉 이야기가 나오자 분위기가 식었다.']
+  });
+
+  // 고졸 대기업 생산직 공채 (v0.8)
+  C.push({
+    id: 'check_job_hs_large', name: '대기업 생산직 공채', base: 15, stat: 'health',
+    planBonus: ['yo_work'], planLabel: '구직 활동',
+    wealthMod: { rich: 0, normal: 0, poor: 1 },
+    wealthReason: { poor: '자격증 학원비를 아끼느라 준비가 늦었다' },
+    successText: ['합격 문자를 받고 공장 정문 사진을 찍었다.', '작업복 치수를 적어 내는 손이 떨렸다.'],
+    failText: ['경쟁률이 수십 대 일이었다.', '체력 검사는 통과했지만 면접에서 떨어졌다.']
+  });
+
+  // 구조조정 버티기 (v0.8). 형편은 보지 않는다.
+  C.push({
+    id: 'check_restructure', name: '구조조정 버티기', base: 12, stat: 'social', talent: 'speech',
+    planBonus: ['th_career', 'md_work'], planLabel: '일에 집중',
+    successText: ['명단이 발표되던 날, 내 이름은 없었다.', '팀은 반으로 줄었지만 자리는 지켰다.'],
+    failText: ['창문 없는 층의 새 부서로 발령이 났다.', '맡던 일이 하나둘 다른 사람에게 넘어갔다.']
+  });
+
+  // 개원 (v0.8). 빚이 있으면 더 어렵다.
+  C.push({
+    id: 'check_clinic', name: '개원', base: 13, stat: 'social', talent: 'business',
+    costly: true, debtReason: '이미 진 빚 때문에 대출 한도가 모자랐다',
+    wealthMod: { rich: 0, normal: 1, poor: 2 },
+    wealthReason: { normal: '부모님 도움 없이 대출로만 시작했다', poor: '보증 서 줄 사람이 없었다' },
+    successText: ['개원 석 달 만에 예약이 꽉 찼다.', '동네에 "그 병원 잘 본다"는 소문이 났다.'],
+    failText: ['길 건너에 더 큰 병원이 들어섰다.', '대출 이자가 매달 진료 수입을 앞질렀다.']
   });
 
   // 의치한약수 면허 시험 (대부분 붙는다, 게임 값)

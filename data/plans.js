@@ -70,6 +70,10 @@
     growth: { social: 3, bond: 2 }, cost: 300,
     talentHint: { talent: 'speech', chance: 0.2, text: '모임에서 당신이 말할 때마다 다들 웃었다.' },
     yearText: ['주말 약속이 빈 적이 없었다.'] });
+  // 직장 계획: 회사원·전문직일 때만 보인다 (취직하면 공부·그럭저럭 계획에서 자동으로 바뀐다)
+  add({ id: 'yo_job', periods: ['youth'], label: '직장 생활 적응', emoji: '🪪', showIf: { jobKind: ['company', 'medical'] },
+    growth: { social: 2, study: 1, mental: -1 }, cost: 0,
+    yearText: ['업무 메신저 알림음에 몸이 먼저 반응하게 되었다.', '처음 맡은 일을 끝까지 해냈다.', '선배가 알려 준 엑셀 단축키를 손이 먼저 기억했다.'] });
   add({ id: 'yo_default', periods: ['youth'], label: '그럭저럭 지낸다', emoji: '🙂', default: true,
     growth: { mental: 2, money: 600 }, cost: 0,
     yearText: ['아르바이트와 휴식 사이를 오갔다.'] });

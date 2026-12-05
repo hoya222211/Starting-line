@@ -166,6 +166,9 @@
       { label: '중소기업 생산직에 지원한다', setFlag: { jobRole: 'production' }, check: { id: 'check_job_small',
           onSuccess: { getJob: { kind: 'company', size: 'small', role: 'production' } },
           onFail: { changeRoute: 'survival', effects: { mental: -3 } } } },
+      { label: '대기업 생산직 공채에 지원한다', setFlag: { jobRole: 'production' }, check: { id: 'check_job_hs_large',
+          onSuccess: { getJob: { kind: 'company', size: 'large', role: 'production' } },
+          onFail: { changeRoute: 'survival', effects: { mental: -3 }, result: '결국 아르바이트부터 시작했다.' } } },
       { label: '아르바이트부터 시작한다', changeRoute: 'survival',
         result: '편의점 조끼가 생각보다 잘 어울렸다.' }
     ] });

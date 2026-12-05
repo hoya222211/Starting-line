@@ -172,10 +172,24 @@
       s.stats.money += jobNet;
       for (const t of c.lines) line += ` ${t}`;
     }
+    // 노후 수입: 65세부터 국민연금·기초연금 (기획서 7-3-1). 생활비가 함께 늘지는 않는다.
+    let pension = 0;
+    if (data.career && data.stats.pension) {
+      const p = LifeSim.pensionYear(s, data);
+      pension = p.amount;
+      if (pension) {
+        s.stats.money += pension;
+        if (!s.flags.pensionStarted) {
+          s.flags.pensionStarted = true;
+          line += ` ${data.career.text.pensionLine.replace('{kinds}', p.parts.join('·')).replace('{n}', pension.toLocaleString())}`;
+          s.milestones.push({ age: s.age, icon: '🧓', text: `${p.parts.join('·')} 수령 시작` });
+        }
+      }
+    }
     if (data.life) {
       const plan = s.plan && data.plans.find(p => p.id === s.plan);
       const planIncome = (!s.job && !jobNet && period.hasPlan && plan && s.age >= 20 && plan.growth.money > 0) ? plan.growth.money : 0;
-      const lr = LifeSim.applyLifeYear(s, data, rng, planIncome + jobNet, Math.round(jobNet * (data.career ? data.career.incomeSpend : 0)));
+      const lr = LifeSim.applyLifeYear(s, data, rng, planIncome + jobNet + pension, Math.round(jobNet * (data.career ? data.career.incomeSpend : 0)));
       s = lr.state;
       s.lastFlow = lr.line ? { age: s.age, line: lr.line, flow: lr.flow } : null;
       out.moneyLine = lr.line;

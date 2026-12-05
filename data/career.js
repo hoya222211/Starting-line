@@ -39,7 +39,15 @@ window.GAME_DATA.career = {
   retireAge: 60,        // 정년
   survivalUntil: 70,    // 생계 루트 일은 이 나이까지 (그 뒤로는 수입 없음)
 
-  takeHome: 0.85,       // 실수령 비율 (세금·4대보험, 게임 값)
+  // 취직하면 이 계획들은 그 시기의 직장 계획으로 바뀐다 (v0.8)
+  replaceOnHire: ['yo_study', 'yo_work', 'yo_default', 'th_default', 'th_selfdev', 'md_default'],
+  workPlans: { youth: 'yo_job', thirties: 'th_career', midlife: 'md_work' },
+
+  // 노후 수입 (v0.8). 연금 금액은 data/stats.js pension (통계). 아래 두 값은 게임 단순화 값.
+  pensionAge: 65,                 // 국민연금·기초연금을 받기 시작하는 나이
+  basicPensionAssetLimit: 20000,  // 기초연금: 자산이 이보다 적으면 받는다 (실제는 소득인정액 기준)
+
+  takeHome: 0.85,      // 실수령 비율 (세금·4대보험, 게임 값)
   incomeSpend: 0.6,     // 수입이 늘면 씀씀이도 는다: 실수령의 이 비율이 생활비에 더해진다 (게임 값)
 
   // 전문직 (의치한약수). paySource: 'stats' 면 data/stats.js medicalPay, 아니면 pay(게임 값)
@@ -51,6 +59,7 @@ window.GAME_DATA.career = {
     vet:        { name: '수의사',   icon: '🐾', trainingYears: 0, pay: 7000 }
   },
   trainingPay: 5000,    // 수련 기간 보수 (게임 값)
+  clinicMult: 1.3,      // 개원에 성공하면 보수 배율 (게임 값)
 
   // 화면 문구
   text: {
@@ -67,6 +76,14 @@ window.GAME_DATA.career = {
     severance: '퇴직금',
     retiredOther: '은퇴',
     survivalEnd: '일을 그만두었다',
+    moved: '{company}(으)로 이직',
+    layoff: '희망퇴직',
+    bonusPay: '성과급',
+    consolation: '위로금',
+    nationalPension: '국민연금',
+    basicPension: '기초연금',
+    pensionLine: '🧓 연금이 들어왔다 ({kinds}) +{n}만원',
+    pensionSource: '연금 기준: {source} ({year}). 받는 나이·기초연금 자산 기준은 게임 단순화 값.',
     jobless: '무직'
   }
 };

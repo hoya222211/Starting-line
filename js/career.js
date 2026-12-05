@@ -24,8 +24,10 @@
     if (j.kind === 'medical') {
       const p = C.professions[j.profession];
       if (j.training) return { gross: C.trainingPay, gameValue: true };
-      if (p.paySource === 'stats') return { gross: S.medicalPay[j.profession], source: S.medicalPay.source, year: S.medicalPay.year };
-      return { gross: p.pay, gameValue: true };
+      // 개원에 성공하면 보수 배율 (게임 값)
+      const mult = j.ownClinic ? C.clinicMult : 1;
+      if (p.paySource === 'stats') return { gross: Math.round(S.medicalPay[j.profession] * mult), source: S.medicalPay.source, year: S.medicalPay.year, gameValue: j.ownClinic };
+      return { gross: Math.round(p.pay * mult), gameValue: true };
     }
     const band = LifeSim.ageBand(state.age);
     const monthly = S.salary.monthly[j.size][band];
@@ -66,6 +68,55 @@
     } else if (spec.kind === 'survival') {
       s.job = { kind: 'survival', years: 0 };
     }
+    if (spec.kind === 'company' || spec.kind === 'medical') LifeSim.autoWorkPlan(s, data);
+  };
+
+  // 취직하면 공부·그럭저럭 계획을 그 시기의 직장 계획으로 바꾼다 (기획서 7-3, v0.8)
+  LifeSim.autoWorkPlan = function (s, data) {
+    const C = data.career;
+    const next = C.workPlans && C.workPlans[s.periodId];
+    if (next && (C.replaceOnHire || []).includes(s.plan)) s.plan = next;
+  };
+
+  // 회사를 옮긴다: 직급·직무·연차는 그대로, 회사(와 규모)만 바뀐다
+  LifeSim.changeJob = function (s, spec, data) {
+    const C = data.career;
+    const j = s.job;
+    if (!j || j.kind !== 'company') return;
+    const size = spec.size || j.size;
+    let company = C.smallCompanyName;
+    if (size === 'large') {
+      // 지금 회사와 다른 대기업을 고른다
+      const names = C.companies.map(c => c.name).filter(n => n !== j.company);
+      company = names[(s.seed + s.age) % names.length];
+    }
+    j.size = size;
+    j.company = company;
+    s.flags.company = size;
+    s.milestones.push({ age: s.age, icon: '🔀', text: C.text.moved.replace('{company}', company) });
+  };
+
+  // 승진이 늦어진다 (육아휴직, 계열사 발령 거절, 구조조정 뒤 한직)
+  LifeSim.delayPromo = function (s, years) {
+    if (s.job && s.job.kind === 'company') s.job.yearsInRank = (s.job.yearsInRank || 0) - years;
+  };
+
+  // 노후 수입: 65세부터 국민연금(일한 햇수에 따라)과 기초연금(자산이 적으면) (기획서 7-3-1, v0.8)
+  // 돌려주는 값: { amount, parts } (만원/년)
+  LifeSim.pensionYear = function (s, data) {
+    const P = data.stats.pension;
+    const C = data.career;
+    if (!P || s.age < C.pensionAge) return { amount: 0, parts: [] };
+    const parts = [];
+    let amount = 0;
+    const w = Number(s.flags.workYears || 0);
+    const nat = w >= 20 ? P.national.over20 : w >= 10 ? P.national.over10 : 0;
+    if (nat) { amount += Math.round(nat * 12); parts.push(C.text.nationalPension); }
+    if (s.stats.money < C.basicPensionAssetLimit) {
+      amount += Math.round(P.basic.monthly * 12);
+      parts.push(C.text.basicPension);
+    }
+    return { amount, parts };
   };
 
   // 승진 (부장 → 임원 포함)
@@ -139,6 +190,7 @@
     }
     const gross = LifeSim.salaryOf(s, data).gross;
     j.years = (j.years || 0) + 1;
+    s.flags.workYears = Number(s.flags.workYears || 0) + 1;   // 국민연금 가입 햇수로 쓴다
     if (j.kind === 'company') j.yearsInRank = (j.yearsInRank || 0) + 1;
     return { gross, net: Math.round(gross * C.takeHome), lines };
   };

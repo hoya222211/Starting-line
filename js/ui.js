@@ -208,6 +208,10 @@
       if (sal.computed) note += ` ${T.computedNote}.`;
       flow.append(el('div', 'source', note));
     }
+    // 연금 출처 (받기 시작한 뒤에만)
+    if (G.s.flags.pensionStarted && D.stats.pension) {
+      flow.append(el('div', 'source', D.career.text.pensionSource.replace('{source}', D.stats.pension.source).replace('{year}', D.stats.pension.year)));
+    }
     box.append(flow);
     return box;
   }
@@ -434,7 +438,7 @@
     stopAuto();
     dock.innerHTML = '';
     const card = el('div', 'card');
-    card.append(el('p', 'event-title', `⚡ ${ev.title}`), el('p', '', ev.text));
+    card.append(el('p', 'event-title', `⚡ ${LifeSim.eventTitle(ev, G.s, D)}`), el('p', '', ev.text));
     const list = el('div', '');
     list.style.display = 'grid';
     list.style.gap = '8px';

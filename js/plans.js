@@ -24,6 +24,8 @@
   LifeSim.getPlans = function (state, data) {
     return data.plans
       .filter(p => p.periods.includes(state.periodId))
+      // showIf: 조건이 맞을 때만 보이는 계획 (예: 직장 계획은 직업이 있을 때만)
+      .filter(p => !p.showIf || !LifeSim.matchesCondition || LifeSim.matchesCondition(p.showIf, state))
       .map(plan => {
         const locked = !plan.default && LifeSim.matchesLock(plan.lockedIf, state);
         return { plan, locked, lockedReason: locked ? plan.lockedReason || null : null };
