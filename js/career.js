@@ -226,8 +226,9 @@
   LifeSim.jobSummary = function (state, data) {
     const C = data.career;
     const j = state.job;
+    if (state.flags && state.flags.inService) return C.military.serving;
     if (!j) return null;
-    const pay = LifeSim.salaryOf(state, data).gross.toLocaleString();
+    const pay =LifeSim.salaryOf(state, data).gross.toLocaleString();
     if (j.kind === 'company') {
       const role = C.roles.find(r => r.id === j.role);
       return `💼 ${j.company} · ${role ? role.name : ''} · ${C.ranks[j.rank].name} · ${C.text.salaryLine} ${pay}만원`;

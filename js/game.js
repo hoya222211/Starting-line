@@ -165,8 +165,16 @@
     }
     // 생활 설정 (운동·야식, 20세부터 생활비·돈 굴리기·기부)
     // 직장: 연봉이 있으면 계획의 돈 성장 대신 실수령 연봉이 들어온다 (기획서 7-3, 8장)
+    // 남성 병역: 복무가 끝나는 해에 전역 (기획서 7-7). 복무 중엔 직장 수입·연차가 멈춘다.
+    if (s.flags.inService && s.age >= s.flags.serviceEnd) {
+      const MIL = data.career.military;
+      s.flags.inService = false;
+      s.flags.served = true;
+      line += ` ${MIL.dischargeLine}`;
+      s.milestones.push({ age: s.age, icon: '🎖️', text: MIL.discharged });
+    }
     let jobNet = 0;
-    if (data.career && s.age >= 20) {
+    if (data.career && s.age >= 20 && !s.flags.inService) {
       const c = LifeSim.careerYear(s, data);
       jobNet = c.net;
       s.stats.money += jobNet;
@@ -188,7 +196,7 @@
     }
     if (data.life) {
       const plan = s.plan && data.plans.find(p => p.id === s.plan);
-      const planIncome = (!s.job && !jobNet && period.hasPlan && plan && s.age >= 20 && plan.growth.money > 0) ? plan.growth.money : 0;
+      const planIncome = (!s.job && !jobNet && !s.flags.inService && period.hasPlan && plan && s.age >= 20 && plan.growth.money > 0) ? plan.growth.money : 0;
       const lr = LifeSim.applyLifeYear(s, data, rng, planIncome + jobNet + pension, Math.round(jobNet * (data.career ? data.career.incomeSpend : 0)));
       s = lr.state;
       s.lastFlow = lr.line ? { age: s.age, line: lr.line, flow: lr.flow } : null;

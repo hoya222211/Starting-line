@@ -142,6 +142,13 @@
       if (o.changeRoute === 'survival' && (!s.job || s.job.kind !== 'survival')) LifeSim.startJob(s, { kind: 'survival' }, data);
       if (o.changeRoute === 'business' || o.changeRoute === 'music') s.job = null;
     }
+    // 입대: 복무가 끝나는 나이를 적는다 (전역은 game.js 에서 해가 바뀔 때)
+    if (o.enlist) {
+      const MIL = data.career.military;
+      s.flags.inService = true;
+      s.flags.serviceEnd = s.age + MIL.years;
+      s.milestones.push({ age: s.age, icon: '🎖️', text: MIL.enlisted });
+    }
     // 음악 루트: 연습생이 되거나 음악 일의 단계가 바뀐다
     if (o.startMusic) LifeSim.startJob(s, { kind: 'music', stage: 'trainee' }, data);
     if (o.musicStage) LifeSim.setMusicStage(s, o.musicStage, data);

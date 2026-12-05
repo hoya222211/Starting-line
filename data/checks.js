@@ -124,6 +124,25 @@
       '대기실에서 들은 다른 참가자의 노래가 자꾸 귀에 맴돌았다.']
   });
 
+  // 육아 분담 (경력 위기, v0.8). 관계가 판정 스탯이다.
+  C.push({
+    id: 'check_share_care', name: '육아 분담', base: 11, stat: 'bond', talent: 'speech',
+    successText: ['냉장고에 붙은 육아 당번표가 생각보다 잘 지켜졌다.', '배우자가 먼저 단축 근무를 신청했다.'],
+    failText: ['당번표는 일주일 만에 떨어졌다.', '"이번 달만 좀 봐줘"가 석 달째 이어졌다.']
+  });
+
+  // 아동 보호 (v0.8): 신고 뒤 확인이 빨랐는지, 아이가 마음을 열었는지. 형편과 무관하다.
+  C.push({
+    id: 'check_child_report', name: '신고', base: 9, stat: 'social',
+    successText: ['그날 저녁, 경찰과 상담원이 바로 그 집을 찾아갔다.', '상담원이 "알려 주셔서 다행"이라고 했다.'],
+    failText: ['확인은 몇 주 뒤에야 이뤄졌다.', '처음엔 "별일 아니다"라는 답이 돌아왔다. 두 번째 신고 뒤에야 움직였다.']
+  });
+  C.push({
+    id: 'check_child_talk', name: '말 걸기', base: 12, stat: 'social', talent: 'speech',
+    successText: ['아이가 아주 작게 고개를 끄덕였다.', '아이가 처음으로 눈을 맞추고 이름을 말해 주었다.'],
+    failText: ['아이는 대답 없이 뛰어가 버렸다.', '아이는 "괜찮아요"라는 말만 반복했다.']
+  });
+
   // ── 음악 루트 (v0.8). 기획사가 비용을 대므로 형편 보정은 작게. ──
   C.push({
     id: 'check_music_debut', name: '데뷔 평가', base: 14, stat: 'sense', talent: 'pitch',

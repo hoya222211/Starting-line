@@ -47,6 +47,60 @@
       { label: '괜찮겠지 한다', effects: { health: -3 }, result: '결과지는 서랍 속으로 들어갔다.' }
     ] });
 
+  // ── 남성 병역 (기획서 7-7, v0.8) ──
+  // 진로가 정해진 뒤(진학·취업·연습생) 또는 수능을 보지 않은 경우, 20~25세에 반드시 한 번
+  E.push({ id: 'mil_enlist', title: '입영 통지서', ageMin: 20, ageMax: 25, route: [], forced: true, weight: 1, once: true,
+    condition: { gender: 'm', flags: { not: ['served', 'inService', 'retaking'] },
+      anyOf: [{ flags: { has: ['uniDecided'] } }, { flags: { has: ['musicTrainee'] } }, { flags: { not: ['suneungDone'] } }] },
+    text: '우편함에 입영 통지서가 들어 있었다. 날짜는 생각보다 가까웠다.',
+    choices: [
+      { label: '덤덤하게 입대한다', enlist: true, effects: { mental: -2 }, result: '훈련소 앞에서 머리를 짧게 자르고 손을 흔들었다.' },
+      { label: '가족과 마지막 저녁을 먹고 간다', enlist: true, effects: { bond: 3, mental: -1 }, result: '엄마는 훈련소 정문이 닫힐 때까지 그 자리에 서 있었다.' }
+    ] });
+  E.push({ id: 'mil_life', title: '복무 중', ageMin: 20, ageMax: 28, route: [], weight: 12, once: true,
+    condition: { flags: { has: ['inService'] } },
+    text: '일과가 끝난 생활관. 누군가는 편지를 쓰고, 누군가는 문제집을 폈다.',
+    choices: [
+      { label: '체력 단련에 매달린다', effects: { health: 5, mental: 1 }, result: '전역할 때쯤엔 턱걸이를 스무 개 했다.' },
+      { label: '자격증 공부를 한다', effects: { study: 3, mental: -1 }, result: '불침번 사이사이 문제집을 넘겼다.' },
+      { label: '동기들과 잘 지낸다', effects: { social: 3, bond: 2 }, result: '전역 뒤에도 단톡방이 오래 이어졌다.' }
+    ] });
+  E.push({ id: 'mil_return', title: '복학·복직', ageMin: 21, ageMax: 30, route: [], forced: true, weight: 1, once: true,
+    condition: { flags: { has: ['served'] }, ageReached: 'serviceEnd' },
+    text: '2년 만에 돌아온 자리. 모르는 얼굴이 많았고, 다들 조금씩 앞서 있는 것 같았다.',
+    choices: [
+      { label: '처음부터 다시 적응한다', effects: { study: 2, mental: -2 }, result: '첫 주에는 존댓말과 반말 사이에서 자주 헷갈렸다.' },
+      { label: '군대에서 배운 끈기로 밀어붙인다', effects: { health: 1, social: 1, mental: 1 }, result: '아침 6시에 눈이 떠지는 습관만은 남았다.' }
+    ] });
+
+  // ── 경력 위기: 출산 후 복직 (기획서 7-7, v0.8). 정해진 실패가 아니다. ──
+  // 여성은 아이가 생긴 뒤 반드시, 남성은 가끔 이 갈림길에 선다 (격차는 '얼마나 자주'로).
+  const SHARE = { label: '배우자와 육아를 나눈다', check: { id: 'check_share_care',
+      onSuccess: { effects: { bond: 4, mental: 3 } },
+      onFail: { delayPromo: 1, effects: { mental: -4, bond: -2 } } } };
+  E.push({ id: 'cr_return', title: '복직을 앞두고', ageMin: 24, ageMax: 46, route: [], forced: true, weight: 1, once: true,
+    condition: { gender: 'f', jobKind: ['company'], counters: { childCount: { min: 1 } } },
+    text: '출산휴가가 끝나 갈 무렵, 복직하면 팀이 바뀐다는 연락을 받았다. 전화를 끊고 아기 얼굴을 한참 내려다봤다.',
+    choices: [
+      { label: '육아휴직을 끝까지 쓰고 복직한다', delayPromo: 2, effects: { bond: 6, mental: 1 },
+        result: '아이의 첫걸음을 직접 봤다. 복직한 자리에는 후배가 팀장으로 앉아 있었다.' },
+      SHARE,
+      { label: '이직 준비를 시작한다', check: { id: 'check_job_move',
+          onSuccess: { changeJob: {}, effects: { mental: 3 }, result: '유연근무가 되는 회사로 옮겼다.' },
+          onFail: { effects: { mental: -3 }, result: '면접 일정과 어린이집 하원 시간이 자꾸 겹쳤다.' } } },
+      { label: '이참에 오래 생각한 일을 시작한다', retire: 'ownPath', changeRoute: 'business', check: { id: 'check_small_shop',
+          onSuccess: { effects: { money: 2000, mental: 5 }, result: '아이를 업고 가게 문을 열었다.' },
+          onFail: { effects: { money: -2000, mental: -4 }, result: '첫 해는 버티는 것만으로 벅찼다.' } } }
+    ] });
+  E.push({ id: 'cr_leave_m', title: '육아휴직', ageMin: 24, ageMax: 46, route: ['company'], weight: 4, once: true,
+    condition: { gender: 'm', jobKind: ['company'], counters: { childCount: { min: 1 } } },
+    text: '육아휴직 신청서를 출력해 책상 서랍에 일주일째 넣어 두었다. 팀장은 "남자가?"라는 표정을 숨기지 않았다.',
+    choices: [
+      { label: '육아휴직을 쓴다', delayPromo: 1, effects: { bond: 7, mental: 2 }, result: '놀이터 벤치의 다른 아빠들과 금방 친해졌다.' },
+      SHARE,
+      { label: '일에 집중한다', effects: { bond: -3, mental: -1 }, result: '퇴근하면 아이는 늘 자고 있었다.' }
+    ] });
+
   // ── 회사 생활: 승진 심사와 정년 (기획서 7-3) ──
   // 대리~부장 심사와 임원 심사는 판정이 다르다 (성별 불리함은 임원 심사에만)
   const promoChoices = (checkId, ranks) => [

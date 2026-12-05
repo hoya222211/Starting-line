@@ -61,6 +61,16 @@ window.GAME_DATA.career = {
   trainingPay: 5000,    // 수련 기간 보수 (게임 값)
   clinicMult: 1.3,      // 개원에 성공하면 보수 배율 (게임 값)
 
+  // 남성 병역 (기획서 7-7, v0.8). 약 18개월을 게임에서는 달력 해 2년으로 본다 (게임 단순화).
+  // 복무 중엔 직장 수입·연차가 멈추고 생활비가 들지 않는다.
+  military: {
+    years: 2,
+    enlisted: '입대',
+    discharged: '전역',
+    serving: '🎖️ 군 복무 중',
+    dischargeLine: '🎖️ 전역했다. 위병소를 나서며 뒤를 한 번 돌아봤다.'
+  },
+
   // 화면 문구
   text: {
     survivalJob: '아르바이트·계약직',
@@ -78,6 +88,7 @@ window.GAME_DATA.career = {
     survivalEnd: '일을 그만두었다',
     moved: '{company}(으)로 이직',
     layoff: '희망퇴직',
+    ownPath: '회사를 나와 내 일을 시작',
     bonusPay: '성과급',
     consolation: '위로금',
     nationalPension: '국민연금',

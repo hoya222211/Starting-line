@@ -1,4 +1,4 @@
-// 음악 루트 이벤트 (기획서 7-4, v0.8): 오디션 → 연습생 → 데뷔 평가 → 활동(컴백·히트) → 나이 압박 → 전향
+﻿// 음악 루트 이벤트 (기획서 7-4, v0.8): 오디션 → 연습생 → 데뷔 평가 → 활동(컴백·히트) → 나이 압박 → 전향
 // startMusic: 연습생이 된다, musicStage: 음악 일의 단계가 바뀐다, setFlagAge: { 플래그: n } → 지금 나이 + n
 (function (E) {
   // 성인 오디션 (20~26세, 아직 직장이 없을 때)
@@ -14,7 +14,7 @@
 
   // 데뷔 평가 (연습생, 평가 나이가 되면 반드시)
   E.push({ id: 'mu_debut', title: '데뷔 평가', ageMin: 19, ageMax: 40, route: [], forced: true, weight: 1, once: false,
-    condition: { musicStage: ['trainee'], ageReached: 'debutAt', counters: { debutTries: { max: 2 } }, flags: { not: ['pivotNow'] } },
+    condition: { musicStage: ['trainee'], ageReached: 'debutAt', counters: { debutTries: { max: 2 } }, flags: { not: ['pivotNow', 'inService'] } },
     text: '월말 평가 날. 연습실 거울 앞에 선 동기들의 얼굴이 하얗게 질려 있었다.',
     choices: [
       { label: '평가 무대에 선다', incFlag: { debutTries: 1 }, check: { id: 'check_music_debut',
@@ -26,7 +26,7 @@
 
   // 컴백 (데뷔한 가수, 2년마다)
   E.push({ id: 'mu_comeback', title: '컴백', ageMin: 20, ageMax: 50, route: [], forced: true, weight: 1, once: false,
-    condition: { musicStage: ['debut'], ageReached: 'comebackAt', flags: { not: ['pivotNow'] } },
+    condition: { musicStage: ['debut'], ageReached: 'comebackAt', flags: { not: ['pivotNow', 'inService'] } },
     text: '새 앨범 녹음이 끝났다. 회사는 타이틀곡을 두고 회의를 세 번 했다.',
     choices: [
       { label: '내가 쓴 곡으로 승부를 건다', setFlagAge: { comebackAt: 2 }, check: { id: 'check_music_hit',

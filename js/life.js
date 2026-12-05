@@ -49,6 +49,7 @@
     const H = L.housing[housing];
     const SP = L.spending[s.life.spending];
     flow.living = Math.round((L.baseLiving + H.cost + (extraSpend || 0)) * SP.mult);
+    if (s.flags.inService) flow.living = 0;   // 복무 중엔 생활비가 들지 않는다 (게임 단순화)
     s.stats.money -= flow.living;
     LifeSim.applyEffects(s, H.effects, data);
     LifeSim.applyEffects(s, SP.effects, data);
