@@ -102,7 +102,7 @@
       ['가정 형편', B.wealthLabels[b.wealth], b.wealth === 'poor' ? 'tag-poor' : b.wealth === 'rich' ? 'tag-rich' : ''],
       ['부모님', label(B.parents, b.parent)],
       ['빚', b.debt ? '있음' : '없음', b.debt ? 'tag-poor' : ''],
-      ['재능', '숨겨진 재능 2개 (아직 모름)'],
+      ['재능', B.talentUnknown],
       ['특성', b.rare ? label(B.rares, b.rare) : '—']
     ];
     const lines = rows.map(([k, v, cls]) => {
@@ -183,8 +183,8 @@
       t.append('재능 ');
       s.talentsKnown.forEach(id => t.append(el('span', 'chip', label(D.birth.talents, id))));
     }
-    const hidden = 2 - s.talentsKnown.length;
-    if (hidden > 0) t.append(`숨겨진 재능 ${hidden}개`);
+    // 재능이 몇 개인지는 알려 주지 않는다 (0개일 수도 있다)
+    if (s.talentsKnown.length < D.birth.talents.length) t.append(D.birth.talentMaybe);
     const tabs = el('div', 'tabs');
     tabs.append(button('⚙️ 생활', 'tab', () => openSheet('life')));
     tabs.append(button('📍 인생', 'tab', () => openSheet('timeline')));

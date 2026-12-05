@@ -19,10 +19,11 @@
     const debt = rng.next() < b.debtChance[wealth];
     const parent = rng.weighted(b.parents, p => p.weight).id;
 
-    // 서로 다른 재능 2개
+    // 서로 다른 재능 0~4개. 개수는 data/birth.js talentCount 의 가중치(게임 값)로 뽑는다 (v0.10)
     const pool = b.talents.map(t => t.id);
-    const first = pool.splice(rng.int(0, pool.length - 1), 1)[0];
-    const second = pool[rng.int(0, pool.length - 1)];
+    const count = b.talentCount ? rng.weighted(b.talentCount, c => c.weight).n : 2;
+    const talents = [];
+    for (let i = 0; i < count && pool.length; i++) talents.push(pool.splice(rng.int(0, pool.length - 1), 1)[0]);
 
     // 희귀 특성: 해당 형편에서 나올 수 있는 것 중 하나만, 각자 확률로
     let rare = null;
@@ -31,7 +32,7 @@
       if (rng.next() < t.chance) { rare = t.id; break; }
     }
 
-    return { gender, region, wealth, debt, parent, talents: [first, second], rare };
+    return { gender, region, wealth, debt, parent, talents, rare };
   };
 
   LifeSim.createCharacter = function (birth, seed, data) {

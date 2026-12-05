@@ -41,7 +41,18 @@ window.GAME_DATA.birth = {
     { id: 'warm', label: '다정한 부모', weight: 1, childGrowth: { bond: 2, mental: 1 } }
   ],
 
-  // 숨겨진 재능 (2개 뽑음). stat 은 재능이 성장 1.5배를 주는 스탯
+  // 숨겨진 재능 개수 (게임 값, v0.10): 없을 수도, 여러 개일 수도 있다. 플레이어는 몇 개인지 모른다.
+  talentCount: [
+    { n: 0, weight: 15 },
+    { n: 1, weight: 30 },
+    { n: 2, weight: 30 },
+    { n: 3, weight: 18 },
+    { n: 4, weight: 7 }
+  ],
+  talentUnknown: '숨겨진 재능 (몇 개인지 아직 모름)',
+  talentMaybe: '아직 모르는 재능이 있을지도',
+
+  // 숨겨진 재능 목록. stat 은 재능이 성장 1.5배를 주는 스탯
   talents: [
     { id: 'math', label: '수리', stat: 'study' },
     { id: 'language', label: '언어', stat: 'study' },

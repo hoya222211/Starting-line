@@ -14,15 +14,22 @@ test('형편 비율이 통계값과 ±0.02 이내', () => {
   }
 });
 
-test('재능은 서로 다른 2개, 목록 안의 id', () => {
+test('재능은 0~4개, 서로 다르고 목록 안의 id, 개수 비율은 talentCount 가중치에 가깝다', () => {
   const { LifeSim, GAME_DATA } = load();
   const ids = GAME_DATA.birth.talents.map(t => t.id);
-  for (let seed = 1; seed <= 300; seed++) {
+  const N = 5000;
+  const cnt = [0, 0, 0, 0, 0];
+  for (let seed = 1; seed <= N; seed++) {
     const b = LifeSim.rollBirth(LifeSim.createRng(seed), GAME_DATA);
-    assert.strictEqual(b.talents.length, 2);
-    assert.notStrictEqual(b.talents[0], b.talents[1]);
-    assert.ok(ids.includes(b.talents[0]) && ids.includes(b.talents[1]));
+    assert.ok(b.talents.length >= 0 && b.talents.length <= 4);
+    assert.strictEqual(new Set(b.talents).size, b.talents.length);
+    for (const t of b.talents) assert.ok(ids.includes(t));
+    cnt[b.talents.length]++;
     if (b.rare === 'gold_spoon') assert.strictEqual(b.wealth, 'rich');
+  }
+  const total = GAME_DATA.birth.talentCount.reduce((a, c) => a + c.weight, 0);
+  for (const c of GAME_DATA.birth.talentCount) {
+    assert.ok(Math.abs(cnt[c.n] / N - c.weight / total) <= 0.03, `${c.n}개: ${cnt[c.n] / N}`);
   }
 });
 
