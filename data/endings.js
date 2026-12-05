@@ -83,6 +83,17 @@
     ],
     summary: '한 곡의 노래로 많은 사람의 하루에 남았다.'
   });
+  // v0.10: 체육·미술·게임 루트
+  E.push({
+    id: 'arena_name', order: 7.1, title: '🏟️ 함성 속의 이름',
+    condition: { flags: { has: ['sportsStar'] } },
+    scene: [
+      '경기장 전광판에 그 사람의 옛 등번호가 잠시 떠올랐다.',
+      '관중석 어딘가에서 누군가 그 시절 응원가를 낮게 불렀다.',
+      '유소년 팀 아이들이 그 사람의 사진 앞에서 모자를 벗었다.'
+    ],
+    summary: '함성이 가장 컸던 날들을, 평생 조용히 간직했다.'
+  });
   E.push({
     id: 'exec_room', order: 8, title: '🏢 임원실의 불빛',
     condition: { flags: { has: ['executive'] } },

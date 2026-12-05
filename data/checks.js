@@ -1,4 +1,4 @@
-﻿// 주사위 판정 정의 (기획서 6장). 목표치·보정은 게임 밸런스 값.
+// 주사위 판정 정의 (기획서 6장). 목표치·보정은 게임 밸런스 값.
 
 // 멘탈이 낮으면 모든 판정에서 내 점수가 깎인다 (기획서 7-3-3, v0.9, 게임 값).
 // 위에서부터 처음 맞는 단계 하나만 쓴다. 판정에 noMental: true 가 있으면 빼지 않는다.
@@ -180,6 +180,43 @@ window.GAME_DATA.mentalPenalty = {
     id: 'check_creator', name: '구독자 모으기', base: 13, stat: 'social', talent: 'speech',
     successText: ['거리 공연 영상이 하룻밤에 수십만 번 재생됐다.', '구독자 수가 매일 아침 조금씩 늘어 있었다.'],
     failText: ['영상 조회수는 가족과 친구 수를 넘지 못했다.', '알고리즘은 끝내 내 편이 아니었다.']
+  });
+
+  // ── 체육 루트 (기획서 7-4-2, v0.10). 목표치는 게임 값 ──
+  C.push({
+    id: 'check_sp_draft', name: '입단 테스트·드래프트', base: 15, stat: 'health', talent: 'athletic',
+    planBonus: ['hi_athlete'], planLabel: '선수 생활',
+    wealthMod: { rich: 0, normal: 1, poor: 3 },
+    wealthReason: { normal: '개인 트레이닝은 방학 때만 받았다', poor: '전지훈련에 따라갈 형편이 아니었다' },
+    successText: ['드래프트장에서 내 이름이 불렸다. 엄마가 먼저 일어섰다.', '테스트가 끝나고 스카우트가 명함을 건넸다.'],
+    failText: ['마지막 라운드까지 이름은 불리지 않았다.', '"조금만 더 컸으면"이라는 말이 돌아왔다.']
+  });
+  C.push({
+    id: 'check_sp_regular', name: '1군 승격', base: 15, stat: 'health', talent: 'athletic',
+    planBonus: ['yo_train', 'th_career'], planLabel: '훈련에 매진',
+    successText: ['1군 명단에 내 등번호가 올라갔다.', '데뷔전에서 첫 기록을 남겼다.'],
+    failText: ['2군 경기장 관중석은 오늘도 비어 있었다.', '1군 콜업 전화는 다른 선수에게 갔다.']
+  });
+  C.push({
+    id: 'check_sp_star', name: '국가대표 선발', base: 19, stat: 'health', talent: 'athletic',
+    planBonus: ['yo_train', 'th_career'], planLabel: '훈련에 매진',
+    successText: ['태극마크가 달린 유니폼을 받았다.', '올스타 투표 1위 기사가 떴다.'],
+    failText: ['대표팀 명단 발표, 내 포지션에는 다른 이름이 있었다.', '좋은 시즌이었지만 한 끗이 모자랐다.']
+  });
+  C.push({
+    id: 'check_rehab', name: '재활', base: 12, stat: 'health', talent: 'athletic',
+    successText: ['재활 센터 계단을 처음으로 뛰어 올라갔다.', '복귀전 첫 플레이에서 관중이 일어섰다.'],
+    failText: ['통증은 끝내 완전히 사라지지 않았다.', '의사가 조심스럽게 은퇴 이야기를 꺼냈다.']
+  });
+  C.push({
+    id: 'check_caster', name: '해설 오디션', base: 14, stat: 'social', talent: 'speech',
+    successText: ['첫 중계 다음 날, "해설 귀에 쏙쏙 들어온다"는 댓글이 달렸다.', '마이크 앞에서 목소리가 떨리지 않았다.'],
+    failText: ['카메라 빨간 불이 켜지자 머리가 하얘졌다.', '"아직은 선수 같은 말투"라는 평을 들었다.']
+  });
+  C.push({
+    id: 'check_manager', name: '감독 선임', base: 16, stat: 'social', talent: 'speech',
+    successText: ['구단 사무실에서 감독 계약서에 서명했다.', '선수단 앞에서 첫 인사를 했다. 다들 나를 보고 있었다.'],
+    failText: ['감독 자리는 다른 사람에게 돌아갔다.', '"한 시즌만 더 코치로"라는 말을 들었다.']
   });
 
   // ── 장사·창업 (기획서 7-5, v0.9). 형편 보정은 작게(최대 +2), 목표치는 게임 값 ──

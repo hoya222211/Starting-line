@@ -55,6 +55,19 @@
     growth: { social: 2, study: 1, money: 300 }, cost: 0,
     talentHint: { talent: 'business', chance: 0.15, text: '사장님이 "너 장사 감각 있다"며 웃었다.' },
     yearText: ['주말마다 편의점 계산대에 섰다.', '번 돈의 절반은 집에 보탰다.'] });
+  // 재능 루트 (기획서 7-4-2, v0.10)
+  add({ id: 'hi_athlete', periods: ['high'], label: '선수 생활', emoji: '🏅', showIf: { flags: { has: ['sport'] } },
+    growth: { health: 5, study: -1 }, cost: 0,
+    talentHint: { talent: 'athletic', chance: 0.25, text: '감독이 "저 녀석 몸이 다르다"고 스카우트에게 말하는 걸 들었다.' },
+    yearText: ['새벽 훈련과 야간 훈련 사이에 수업을 들었다.', '전국대회 원정 버스에서 잠들었다.', '유니폼 등번호가 한 자리 숫자로 바뀌었다.'] });
+  add({ id: 'hi_art', periods: ['high'], label: '입시 미술', emoji: '🎨',
+    growth: { sense: 5, study: -1 }, cost: 600, lockedIf: { wealth: ['poor'] }, lockedReason: '입시 미술 학원비를 낼 형편이 아니었다',
+    talentHint: { talent: 'aesthetic', chance: 0.25, text: '입시 선생님이 내 그림 앞에서 한참 서 있었다.' },
+    yearText: ['석고상 앞에서 연필을 깎는 소리로 하루가 시작됐다.', '물감 냄새가 교복에 배었다.'] });
+  add({ id: 'hi_game', periods: ['high'], label: '랭커 도전', emoji: '🎮',
+    growth: { reflex: 5, study: -2, health: -1 }, cost: 0,
+    talentHint: { talent: 'reflex', chance: 0.25, text: '랭킹 게시판 상위권에 내 닉네임이 올라갔다.' },
+    yearText: ['새벽 3시까지 랭크 게임을 돌렸다.', '티어가 오를 때마다 손목 보호대가 하나씩 늘었다.'] });
   add({ id: 'hi_default', periods: ['high'], label: '그럭저럭 지낸다', emoji: '🙂', default: true,
     growth: { study: 2, social: 1 }, cost: 0,
     yearText: ['수업은 들었고, 나머지는 흘러갔다.'] });
@@ -74,6 +87,17 @@
     growth: { sense: 3, social: 1 }, cost: 200,
     talentHint: { talent: 'pitch', chance: 0.25, text: '합주실 사장님이 "너 귀가 좋다"며 녹음을 공짜로 해 줬다.' },
     yearText: ['합주실 예약표에 내 이름이 매주 있었다.', '작은 공연장 무대에 세 번 섰다.'] });
+  add({ id: 'yo_art', periods: ['youth'], label: '작업에 몰두', emoji: '🎨',
+    growth: { sense: 3, mental: 1 }, cost: 200,
+    talentHint: { talent: 'aesthetic', chance: 0.25, text: '작업실 옆자리 작가가 "색을 쓰는 게 다르다"고 했다.' },
+    yearText: ['작업실 형광등 아래서 밤을 새웠다.', '캔버스가 방 한쪽 벽을 다 채웠다.'] });
+  // 재능 루트 직업 계획: 선수·프로게이머일 때만 보인다
+  add({ id: 'yo_train', periods: ['youth'], label: '훈련에 매진', emoji: '🏋️', showIf: { pro: { field: 'sports' } },
+    growth: { health: 4, mental: -1 }, cost: 0,
+    yearText: ['전지훈련지에서 한 해의 절반을 보냈다.', '경기 영상을 돌려 보며 밤을 보냈다.'] });
+  add({ id: 'yo_scrim', periods: ['youth'], label: '스크림에 매진', emoji: '🖱️', showIf: { pro: { field: 'esports' } },
+    growth: { reflex: 4, health: -1 }, cost: 0,
+    yearText: ['하루 열두 시간 연습 경기를 돌렸다.', '숙소 모니터 불빛이 새벽까지 꺼지지 않았다.'] });
   // 직장 계획: 회사원·전문직일 때만 보인다 (취직하면 공부·그럭저럭 계획에서 자동으로 바뀐다)
   add({ id: 'yo_job', periods: ['youth'], label: '직장 생활 적응', emoji: '🪪', showIf: { jobKind: ['company', 'medical', 'public'] },
     growth: { social: 2, study: 1, mental: -1 }, cost: 0,

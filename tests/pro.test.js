@@ -1,0 +1,78 @@
+// 재능 루트: 체육·미술·게임 (기획서 7-4-2, v0.10)
+const test = require('node:test');
+const assert = require('node:assert');
+const { load } = require('./load');
+
+function kid(LifeSim, D, wealth, gender) {
+  const s = LifeSim.createCharacter({ gender: gender || 'm', region: 'metro', wealth, debt: false, parent: 'warm',
+    talents: ['athletic', 'reflex', 'aesthetic'], rare: null }, 3, D);
+  return s;
+}
+const ev = (D, id) => D.events.find(e => e.id === id);
+const pick = (LifeSim, e, s, label) => LifeSim.visibleChoices(e, s).find(c => c.choice.label.includes(label));
+// 판정이 붙을 때까지 시드를 바꿔 본다
+function until(LifeSim, D, s, e, label, ok) {
+  for (let seed = 1; seed < 80; seed++) {
+    const r = LifeSim.applyChoice(s, e, pick(LifeSim, e, s, label).index, D, LifeSim.createRng(seed)).state;
+    if (ok(r)) return r;
+  }
+  return null;
+}
+
+test('체육: 운동부 종목 선택(야구는 빠듯하면 잠김) → 선수 생활 → 드래프트', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = kid(LifeSim, D, 'poor'); s.age = 14; s.periodId = 'middle'; s.plan = 'mid_sports';
+  const p = ev(D, 'sp_pick');
+  assert.ok(LifeSim.isEligible(p, s));
+  assert.ok(pick(LifeSim, p, s, '야구').locked);
+  assert.ok(!pick(LifeSim, p, s, '축구').locked);
+  let t = LifeSim.applyChoice(s, p, pick(LifeSim, p, s, '축구').index, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(t.flags.sport, 'soccer');
+  t.age = 18; t.periodId = 'high';
+  assert.ok(LifeSim.getPlans(t, D).some(x => x.plan.id === 'hi_athlete'));
+  t.plan = 'hi_athlete'; t.stats.health = 100;
+  const d = ev(D, 'sp_draft');
+  assert.ok(LifeSim.isEligible(d, t));
+  const pro = until(LifeSim, D, t, d, '드래프트', r => r.job);
+  assert.ok(pro);
+  assert.strictEqual(pro.job.kind, 'pro');
+  assert.strictEqual(pro.route, 'sports');
+  assert.match(LifeSim.jobSummary(pro, D), /축구 신인/);
+  assert.ok(!LifeSim.isEligible(ev(D, 'hi_suneung'), Object.assign(pro, { age: 19 })), '선수는 수능을 건너뛴다');
+});
+
+test('체육: 1군 → 스타 → 은퇴 → 코치 → 감독, 스타면 함성 속의 이름 엔딩', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = kid(LifeSim, D, 'normal'); s.age = 20; s.periodId = 'youth'; s.flags.sport = 'basketball'; s.flags.served = true;
+  LifeSim.startJob(s, { kind: 'pro', field: 'sports', stage: 'rookie' }, D);
+  assert.strictEqual(s.flags.retireAt, D.pro.fields.sports.retireAge);
+  s.age = 22; s.stats.health = 100;
+  const r1 = until(LifeSim, D, s, ev(D, 'sp_regular'), '내 플레이', r => r.job.stage === 'regular');
+  assert.ok(r1);
+  r1.age = r1.flags.starAt;
+  const r2 = until(LifeSim, D, r1, ev(D, 'sp_star'), '결과', r => r.job.stage === 'star');
+  assert.ok(r2 && r2.flags.sportsStar);
+  r2.age = 34;
+  const ret = ev(D, 'sp_retire');
+  assert.ok(LifeSim.isEligible(ret, r2));
+  const r3 = LifeSim.applyChoice(r2, ret, 0, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(r3.pendingEventId, 'sp_pivot');
+  const r4 = LifeSim.applyChoice(r3, ev(D, 'sp_pivot'), 0, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(r4.job.stage, 'coach');
+  assert.strictEqual(r4.flags.proPivot, 'sports');
+  r4.age = r4.flags.managerAt; r4.stats.social = 100;
+  const r5 = until(LifeSim, D, r4, ev(D, 'sp_manager'), '감독', r => r.job.stage === 'manager');
+  assert.ok(r5);
+  r5.age = 80; r5.stats.bond = 50; r5.stats.money = 20000;
+  assert.strictEqual(LifeSim.judgeEnding(r5, D.endings).id, 'arena_name');
+});
+
+test('체육: 1군 승격을 세 번 떨어지면 방출 → 다음 길', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = kid(LifeSim, D, 'normal'); s.age = 20; s.periodId = 'youth';
+  LifeSim.startJob(s, { kind: 'pro', field: 'sports', stage: 'rookie' }, D);
+  s.flags.proTries = 3; s.age = 26;
+  assert.ok(!LifeSim.isEligible(ev(D, 'sp_regular'), s));
+  assert.ok(LifeSim.isEligible(ev(D, 'sp_released'), s));
+  assert.ok(LifeSim.salaryOf(s, D).gameValue);
+});

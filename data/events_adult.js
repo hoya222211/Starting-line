@@ -1,4 +1,4 @@
-﻿// 30대 이후 공통 이벤트와 노년 이벤트
+// 30대 이후 공통 이벤트와 노년 이벤트
 (function (E) {
   E.push({ id: 'ad_reunion', title: '동창회', ageMin: 30, ageMax: 45, route: [], condition: {}, weight: 6, once: true,
     text: '고등학교 동창회 단톡방이 오랜만에 시끄러웠다.',
@@ -60,6 +60,7 @@
         { flags: { has: ['university', 'medical'] } },                    // 의치한약수 (ROTC 없음)
         { flags: { has: ['university'] }, flagIs: { uniTier: 'college' } },
         { flags: { has: ['musicTrainee'] } },
+        { flags: { has: ['proField'] } },                                  // 선수·프로게이머·작가
         { flags: { not: ['suneungDone'] } },
         { ageMin: 23, flags: { has: ['uniDecided'] } }                     // 그래도 남은 경우
       ] },

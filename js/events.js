@@ -48,6 +48,13 @@
     // 공직: 갈래(장교·부사관·경찰·공무원), 계급 정년(진급 심사를 다 떨어짐)
     if (cond.branch && !(state.job && state.job.kind === 'public' && cond.branch.includes(state.job.branch))) return false;
     if (cond.promoStuck != null && LifeSim.promoStuck(state, root.GAME_DATA) !== cond.promoStuck) return false;
+    // 재능 루트 (체육·미술·게임): { field, stage: [...] } — 둘 다 생략 가능
+    if (cond.pro) {
+      const j = state.job;
+      if (!j || j.kind !== 'pro') return false;
+      if (cond.pro.field && cond.pro.field !== j.field) return false;
+      if (cond.pro.stage && !cond.pro.stage.includes(j.stage)) return false;
+    }
     // 장사: 지금 단계, 이익 배율의 범위, 일한 햇수
     if (cond.bizStage && !(state.job && state.job.kind === 'business' && cond.bizStage.includes(state.job.stage))) return false;
     if (cond.bizMult) {
@@ -199,6 +206,9 @@
     // 음악 루트: 연습생이 되거나 음악 일의 단계가 바뀐다
     if (o.startMusic) LifeSim.startJob(s, { kind: 'music', stage: 'trainee' }, data);
     if (o.musicStage) LifeSim.setMusicStage(s, o.musicStage, data);
+    // 재능 루트: 선수·작가·프로게이머가 되거나 단계가 바뀐다
+    if (o.startPro) LifeSim.startJob(s, Object.assign({ kind: 'pro' }, o.startPro), data);
+    if (o.proStage) LifeSim.setProStage(s, o.proStage, data);
     if (o.getJob) LifeSim.startJob(s, o.getJob.role === 'fromFlag' ? Object.assign({}, o.getJob, { role: s.flags.jobRole }) : o.getJob, data);
     if (o.promote) LifeSim.promoteJob(s, data);
     if (o.promoteFail) LifeSim.promoteFail(s, data);

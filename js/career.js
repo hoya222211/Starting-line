@@ -21,6 +21,7 @@
     const S = data.stats;
     if (!j) return { gross: 0 };
     if (j.kind === 'music') return { gross: data.music.stages[j.stage].pay, gameValue: true };
+    if (j.kind === 'pro') return { gross: data.pro.fields[j.field].stages[j.stage].pay, gameValue: true, proPay: true };
     if (j.kind === 'business') {
       // 장사·창업: 단계 이익 × 배율 × 그해 운 (모두 게임 값)
       const B = data.business;
@@ -76,6 +77,23 @@
     return Math.round((B.luckMin + (B.luckMax - B.luckMin) * h) * 100) / 100;
   };
 
+  // 재능 루트: 단계를 바꾼다 (1군·스타·은퇴 뒤 코치 등). 선수 단계에서 다른 길로 가면 '전향' 문구
+  LifeSim.setProStage = function (s, stage, data) {
+    const PR = data.pro;
+    if (!s.job || s.job.kind !== 'pro') return;
+    const F = PR.fields[s.job.field];
+    const wasAthlete = F.athleteStages.includes(s.job.stage);
+    s.job.stage = stage;
+    const st = F.stages[stage];
+    const pivot = wasAthlete && !F.athleteStages.includes(stage);
+    if (pivot) s.flags.proPivot = s.job.field;
+    s.milestones.push({ age: s.age, icon: st.icon, text: (pivot ? PR.text.pivot : PR.text.stage).replace('{stage}', st.name) });
+    if (st.star) s.flags[F.starFlag] = true;
+    // 주전·작가가 되면 몇 년 뒤 스타 판정, 다음 승격 판정 나이를 다시 잡는다
+    s.flags.proNext = s.age + PR.promoGap;
+    s.flags.starAt = s.age + PR.starGap;
+  };
+
   // 장사: 단계를 바꾼다 (2호점, 프랜차이즈, 투자 유치, 상장)
   LifeSim.setBizStage = function (s, stage, data) {
     const B = data.business;
@@ -129,6 +147,21 @@
       s.flags.debutAt = Math.max(s.age + 1, MU.firstDebutAge);
       s.route = 'music';
       s.milestones.push({ age: s.age, icon: MU.stages.trainee.icon, text: MU.text.trainee });
+    } else if (spec.kind === 'pro') {
+      // 재능 루트 (체육·미술·게임, 기획서 7-4-2): 선수·작가·프로게이머가 된다
+      const PR = data.pro;
+      const F = PR.fields[spec.field];
+      s.job = { kind: 'pro', field: spec.field, stage: spec.stage, years: 0 };
+      s.flags.proField = spec.field;
+      s.flags.retaking = false;   // 재수 중이었다면 그만둔다
+      s.route = spec.field;
+      s.flags.proNext = s.age + PR.promoGap;
+      if (F.retireAge) s.flags.retireAt = Math.max(s.age + 2, F.retireAge);
+      const st = F.stages[spec.stage];
+      const sp = spec.field === 'sports' && s.flags.sport ? PR.sports.find(x => x.id === s.flags.sport) : null;
+      s.milestones.push({ age: s.age, icon: sp ? sp.icon : st.icon, text: PR.text.start.replace('{field}', sp ? sp.name : F.name).replace('{stage}', st.name) });
+      if (st.star) s.flags[F.starFlag] = true;
+      LifeSim.autoWorkPlan(s, data);
     } else if (spec.kind === 'business') {
       // 장사·창업 (기획서 7-5, v0.9): 작은 가게 또는 스타트업으로 시작
       const B = data.business;
@@ -161,7 +194,9 @@
   // 취직하면 공부·그럭저럭 계획을 그 시기의 직장 계획으로 바꾼다 (기획서 7-3, v0.8)
   LifeSim.autoWorkPlan = function (s, data) {
     const C = data.career;
-    const next = C.workPlans && C.workPlans[s.periodId];
+    // 재능 루트는 분야별 계획 (예: 청년 '훈련에 매진')
+    const proPlans = s.job && s.job.kind === 'pro' && data.pro.workPlans ? data.pro.workPlans[s.job.field] : null;
+    const next = proPlans ? proPlans[s.periodId] : C.workPlans && C.workPlans[s.periodId];
     if (next && (C.replaceOnHire || []).includes(s.plan)) s.plan = next;
   };
 
@@ -326,10 +361,10 @@
       return { gross: sal.gross, net: sal.gross > 0 ? Math.round(sal.gross * C.takeHome) : sal.gross, lines };
     }
     // 생계 일과 음악 일은 나이가 차면 그만둔다
-    if ((j.kind === 'survival' || j.kind === 'music') && s.age >= C.survivalUntil) {
-      const t = j.kind === 'music' ? data.music.text.musicEnd : C.text.survivalEnd;
+    if ((j.kind === 'survival' || j.kind === 'music' || j.kind === 'pro') && s.age >= C.survivalUntil) {
+      const t = j.kind === 'music' ? data.music.text.musicEnd : j.kind === 'pro' ? data.pro.text.end : C.text.survivalEnd;
       s.job = null;
-      s.milestones.push({ age: s.age, icon: j.kind === 'music' ? '🎵' : '🧺', text: t });
+      s.milestones.push({ age: s.age, icon: j.kind === 'music' ? '🎵' : j.kind === 'pro' ? '🏁' : '🧺', text: t });
       lines.push(t);
       return { gross: 0, net: 0, lines };
     }
@@ -368,6 +403,11 @@
     if (j.kind === 'medical') {
       const p = C.professions[j.profession];
       return `${p.icon} ${j.training ? (p.trainingName || p.name) : p.name} · ${C.text.salaryLine} ${pay}만원`;
+    }
+    if (j.kind === 'pro') {
+      const st = data.pro.fields[j.field].stages[j.stage];
+      const sp = j.field === 'sports' && state.flags.sport ? data.pro.sports.find(x => x.id === state.flags.sport) : null;
+      return `${st.icon} ${sp ? sp.name + ' ' : ''}${st.name} · ${C.text.salaryLine} ${pay}만원`;
     }
     if (j.kind === 'business') {
       const st = data.business.stages[j.stage];

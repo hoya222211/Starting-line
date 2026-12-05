@@ -1,4 +1,4 @@
-﻿// 고등(17~19)·대학·취업 이벤트
+// 고등(17~19)·대학·취업 이벤트
 (function (E) {
   E.push({ id: 'hi_mock_exam', title: '모의고사 성적표', ageMin: 17, ageMax: 18, route: [], condition: { study: { max: 50 } }, weight: 8, once: true,
     text: '모의고사 성적표를 받아 든 손이 떨렸다. 엄마는 아무 말 없이 학원 전단지를 식탁에 올려두었다.',
@@ -47,7 +47,7 @@
     { minMargin: -999, setFlag: { suneungTier: 'none' }, result: '갈 수 있는 학교가 마땅치 않았다.' }
   ];
   E.push({ id: 'hi_suneung', title: '수능', ageMin: 19, ageMax: 19, route: [], forced: true,
-    condition: { flags: { not: ['musicTrainee'] } }, weight: 1, once: true,
+    condition: { flags: { not: ['musicTrainee', 'proField'] } }, weight: 1, once: true,
     text: '수능 날 아침. 엄마가 싸 준 도시락이 가방 안에서 따뜻했다.',
     choices: [
       { label: '시험장으로 간다', setFlag: { suneungDone: true }, incFlag: { suneungTries: 1 },
@@ -56,7 +56,7 @@
   // 수능 다음 해: 진학할지, 재수할지, 일을 시작할지 (재수는 최대 2번)
   const RETAKE = { counters: { suneungTries: { max: 2 } } };
   E.push({ id: 'hi_decision', title: '진로 결정', ageMin: 20, ageMax: 30, route: [], forced: true,
-    condition: { flags: { has: ['suneungDone'], not: ['uniDecided', 'retaking', 'musicTrainee'] } }, weight: 1, once: false,
+    condition: { flags: { has: ['suneungDone'], not: ['uniDecided', 'retaking', 'musicTrainee', 'proField'] } }, weight: 1, once: false,
     text: '성적표를 앞에 두고 식탁에 둘러앉았다. 이제 정해야 했다.',
     choices: [
       { label: '서울의 4년제 대학에 진학한다', showIf: { flagIs: { suneungTier: 'top' } },
@@ -90,7 +90,7 @@
   // 재수한 해의 다음 해: 다시 수능
   // 다른 필수 이벤트와 겹쳐 한 해씩 밀릴 수 있어서 나이 범위를 넉넉히 둔다
   E.push({ id: 'hi_resuneung', title: '다시, 수능', ageMin: 21, ageMax: 30, route: [], forced: true,
-    condition: { flags: { has: ['retaking'], not: ['musicTrainee'] } }, weight: 1, once: false,
+    condition: { flags: { has: ['retaking'], not: ['musicTrainee', 'proField'] } }, weight: 1, once: false,
     text: '일 년 만에 다시 수능장 앞에 섰다. 교문 앞 후배들의 응원 소리가 낯설었다.',
     choices: [
       { label: '시험장으로 간다', showIf: { flagIs: { retaking: 'academy' } },

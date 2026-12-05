@@ -13,9 +13,9 @@ function dead(LifeSim, GAME_DATA, over = {}) {
   return s;
 }
 
-test('엔딩 데이터는 18종, 장면 3문장', () => {
+test('엔딩 데이터는 19종, 장면 3문장', () => {
   const { GAME_DATA } = load();
-  assert.strictEqual(GAME_DATA.endings.length, 18);
+  assert.strictEqual(GAME_DATA.endings.length, 19);
   for (const e of GAME_DATA.endings) assert.strictEqual(e.scene.length, 3, e.id);
 });
 
