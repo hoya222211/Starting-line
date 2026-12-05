@@ -1,4 +1,4 @@
-const test = require('node:test');
+﻿const test = require('node:test');
 const assert = require('node:assert');
 const { load } = require('./load');
 
@@ -13,9 +13,9 @@ function dead(LifeSim, GAME_DATA, over = {}) {
   return s;
 }
 
-test('엔딩 데이터는 10종, 장면 3문장', () => {
+test('엔딩 데이터는 17종, 장면 3문장', () => {
   const { GAME_DATA } = load();
-  assert.strictEqual(GAME_DATA.endings.length, 10);
+  assert.strictEqual(GAME_DATA.endings.length, 17);
   for (const e of GAME_DATA.endings) assert.strictEqual(e.scene.length, 3, e.id);
 });
 
@@ -36,7 +36,15 @@ test('엔딩 우선순위', () => {
   assert.strictEqual(j({ stats: { money: 10000, bond: 80 } }), 'ordinary_happy');
   assert.strictEqual(j({ stats: { fame: 75, bond: 20 } }), 'lonely_success');
   assert.strictEqual(j({ route: 'survival', stats: { bond: 10 } }), 'unknown_end');
-  assert.strictEqual(j({}), 'default');
+  assert.strictEqual(j({ stats: { money: 20000 } }), 'default');
+  // v0.8 직업·가족 엔딩
+  assert.strictEqual(j({ flags: { star: true, musicPivot: true } }), 'stage_star');
+  assert.strictEqual(j({ flags: { executive: true, licensed: true } }), 'exec_room');
+  assert.strictEqual(j({ flags: { licensed: true } }), 'white_coat');
+  assert.strictEqual(j({ flags: { musicPivot: true } }), 'song_goes_on');
+  assert.strictEqual(j({ flags: { childCount: 2 }, stats: { bond: 65, money: 40000 } }), 'warm_family');
+  assert.strictEqual(j({ route: 'survival', stats: { bond: 40, money: 20000 } }), 'endured');
+  assert.strictEqual(j({ stats: { money: 90000 } }), 'quiet_wealth');
 });
 
 test('출발선 기록 3줄과 숫자', () => {

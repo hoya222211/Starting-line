@@ -1,4 +1,4 @@
-// 엔딩 (기획서 9장). order 가 작은 것부터 검사해 처음 맞는 엔딩을 쓴다.
+﻿// 엔딩 (기획서 9장). order 가 작은 것부터 검사해 처음 맞는 엔딩을 쓴다.
 // quiet: true 인 엔딩은 "다음 생에는…" 문구를 붙이지 않는다.
 (function (E) {
   E.push({
@@ -71,9 +71,50 @@
     ],
     summary: '모든 것을 가졌지만, 함께할 사람이 없었다.'
   });
+  // ── 직업 엔딩 (v0.8) ──
   E.push({
-    id: 'ordinary_happy', order: 7, title: '🏡 평범해서 다행이었다',
-    condition: { money: { min: 0, max: 30000 }, bond: { min: 70 } },
+    id: 'stage_star', order: 7, title: '🎤 무대 위의 별',
+    condition: { flags: { has: ['star'] } },
+    scene: [
+      '추모 공연장 객석은 그의 노래를 따라 부르는 사람들로 가득 찼다.',
+      '무명 시절 연습실 벽에 적어 둔 가사가 전시장 한쪽에 걸렸다.',
+      '라디오에서는 하루 종일 그 노래가 흘러나왔다.'
+    ],
+    summary: '한 곡의 노래로 많은 사람의 하루에 남았다.'
+  });
+  E.push({
+    id: 'exec_room', order: 8, title: '🏢 임원실의 불빛',
+    condition: { flags: { has: ['executive'] } },
+    scene: [
+      '사원증 사진 속 스물몇 살의 얼굴이 액자 안에서 웃고 있었다.',
+      '임원실 창밖으로는 그가 처음 출근하던 날과 같은 다리가 보였다.',
+      '부하 직원 몇이 장례식장에서 그가 했던 회의 습관을 이야기하며 웃었다.'
+    ],
+    summary: '가장 늦게까지 불을 켜 두던 사람.'
+  });
+  E.push({
+    id: 'white_coat', order: 9, title: '🩺 흰 가운',
+    condition: { flags: { has: ['licensed'] } },
+    scene: [
+      '진료실 옷걸이에는 오래 입어 소매가 해진 가운이 걸려 있었다.',
+      '그에게 진료받던 동네 사람들이 하나둘 국화를 들고 왔다.',
+      '마지막 진료 기록에는 "다음 주에 다시 보자"고 적혀 있었다.'
+    ],
+    summary: '수많은 사람의 아픈 날 곁에 있었다.'
+  });
+  E.push({
+    id: 'song_goes_on', order: 10, title: '🎶 노래는 계속됐다',
+    condition: { flags: { has: ['musicPivot'] } },
+    scene: [
+      '큰 무대에는 끝내 서지 못했다.',
+      '대신 그에게 노래를 배운 아이들이 여기저기서 노래하고 있었다.',
+      '낡은 기타 케이스 안에는 끝내 발표하지 않은 악보가 들어 있었다.'
+    ],
+    summary: '꿈은 모양을 바꿨고, 노래는 멈추지 않았다.'
+  });
+  E.push({
+    id: 'ordinary_happy', order: 12, title: '🏡 평범해서 다행이었다',
+    condition: { money: { min: 0, max: 50000 }, bond: { min: 65 } },
     scene: [
       '특별한 일은 별로 없었다.',
       '대신 주말마다 북적이는 식탁이 있었다.',
@@ -82,7 +123,17 @@
     summary: '크게 이룬 건 없지만, 외롭지 않았던 삶.'
   });
   E.push({
-    id: 'unknown_end', order: 8, title: '🌙 아무도 모르는 마지막',
+    id: 'warm_family', order: 11, title: '👨‍👩‍👧 식탁의 온기',
+    condition: { counters: { childCount: { min: 1 } }, bond: { min: 60 } },
+    scene: [
+      '아이들은 명절마다 그가 끓이던 국을 흉내 내 보았지만 그 맛이 나지 않았다.',
+      '냉장고 문에는 손주가 그린 그림이 여러 겹으로 붙어 있었다.',
+      '가족사진 속 그는 늘 가장 끝자리에서 웃고 있었다.'
+    ],
+    summary: '대단한 이름 대신, 따뜻한 식탁을 남겼다.'
+  });
+  E.push({
+    id: 'unknown_end', order: 13, title: '🌙 아무도 모르는 마지막',
     condition: { route: ['survival'], bond: { max: 19 } },
     scene: [
       '작은 방의 우편함에는 고지서가 쌓여 있었다.',
@@ -92,7 +143,27 @@
     summary: '조용히 버텼고, 조용히 떠났다.'
   });
   E.push({
-    id: 'default', order: 9, title: '🕯️ 그럭저럭 살았다',
+    id: 'endured', order: 14, title: '🧺 끝까지 버틴 사람',
+    condition: { route: ['survival'], money: { max: 25000 } },
+    scene: [
+      '그의 작업 조끼 주머니에는 늘 사탕 몇 개가 들어 있었다.',
+      '함께 일하던 사람들은 그가 한 번도 지각한 적이 없다고 기억했다.',
+      '마지막 월급 명세서는 깔끔하게 접혀 서랍에 들어 있었다.'
+    ],
+    summary: '쉽지 않은 날들을, 하루도 빠짐없이 살아냈다.'
+  });
+  E.push({
+    id: 'quiet_wealth', order: 15, title: '🌾 넉넉한 노년',
+    condition: { money: { min: 80000 } },
+    scene: [
+      '마지막 몇 해는 돈 걱정 없이 계절을 따라 여행을 다녔다.',
+      '통장에 남은 숫자보다 여행 사진첩이 더 두꺼웠다.',
+      '유언장에는 조카들의 등록금 이야기가 적혀 있었다.'
+    ],
+    summary: '열심히 모았고, 마지막엔 잘 썼다.'
+  });
+  E.push({
+    id: 'default', order: 99, title: '🕯️ 그럭저럭 살았다',
     condition: {},
     scene: [
       '좋은 날도 있었고, 힘든 날도 있었다.',

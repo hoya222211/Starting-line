@@ -20,6 +20,7 @@
     const C = data.career;
     const S = data.stats;
     if (!j) return { gross: 0 };
+    if (j.kind === 'music') return { gross: data.music.stages[j.stage].pay, gameValue: true };
     if (j.kind === 'survival') return { gross: S.minimumWage.yearly, source: S.minimumWage.source, year: S.minimumWage.year };
     if (j.kind === 'medical') {
       const p = C.professions[j.profession];
@@ -67,6 +68,14 @@
       s.milestones.push({ age: s.age, icon: p.icon, text: T.licensed.replace('{name}', p.name) });
     } else if (spec.kind === 'survival') {
       s.job = { kind: 'survival', years: 0 };
+    } else if (spec.kind === 'music') {
+      // 연습생 계약: 데뷔 평가 나이를 정한다 (기획서 7-4, v0.8)
+      const MU = data.music;
+      s.job = { kind: 'music', stage: spec.stage || 'trainee', years: 0 };
+      s.flags.musicTrainee = true;
+      s.flags.debutAt = Math.max(s.age + 1, MU.firstDebutAge);
+      s.route = 'music';
+      s.milestones.push({ age: s.age, icon: MU.stages.trainee.icon, text: MU.text.trainee });
     }
     if (spec.kind === 'company' || spec.kind === 'medical') LifeSim.autoWorkPlan(s, data);
   };
@@ -76,6 +85,17 @@
     const C = data.career;
     const next = C.workPlans && C.workPlans[s.periodId];
     if (next && (C.replaceOnHire || []).includes(s.plan)) s.plan = next;
+  };
+
+  // 음악 일의 단계를 바꾼다 (데뷔, 스타, 전향)
+  LifeSim.setMusicStage = function (s, stage, data) {
+    const MU = data.music;
+    if (!s.job || s.job.kind !== 'music') s.job = { kind: 'music', stage, years: 0 };
+    s.job.stage = stage;
+    s.route = 'music';
+    const st = MU.stages[stage];
+    const text = stage === 'debut' ? MU.text.debut : stage === 'star' ? MU.text.star : MU.text.pivot.replace('{stage}', st.name);
+    s.milestones.push({ age: s.age, icon: st.icon, text });
   };
 
   // 회사를 옮긴다: 직급·직무·연차는 그대로, 회사(와 규모)만 바뀐다
@@ -171,12 +191,19 @@
         role: s.flags.jobRole || 'planning', rank: 0, yearsInRank: 0, years: 0, rankTries: 0 };
     }
     if (!s.job && s.route === 'survival' && s.age < C.survivalUntil) s.job = { kind: 'survival', years: 0 };
+    // 옛 저장: 연습생 플래그만 있고 음악 일이 없으면 연습생으로 채운다
+    if (!s.job && s.route === 'music' && s.flags.musicTrainee && data.music) {
+      s.job = { kind: 'music', stage: 'trainee', years: 0 };
+      if (s.flags.debutAt == null) s.flags.debutAt = s.age + 1;
+    }
     const j = s.job;
     if (!j) return { gross: 0, net: 0, lines };
-    if (j.kind === 'survival' && s.age >= C.survivalUntil) {
+    // 생계 일과 음악 일은 나이가 차면 그만둔다
+    if ((j.kind === 'survival' || j.kind === 'music') && s.age >= C.survivalUntil) {
+      const t = j.kind === 'music' ? data.music.text.musicEnd : C.text.survivalEnd;
       s.job = null;
-      s.milestones.push({ age: s.age, icon: '🧺', text: C.text.survivalEnd });
-      lines.push(C.text.survivalEnd);
+      s.milestones.push({ age: s.age, icon: j.kind === 'music' ? '🎵' : '🧺', text: t });
+      lines.push(t);
       return { gross: 0, net: 0, lines };
     }
     if (j.kind === 'medical' && j.training) {
@@ -208,6 +235,10 @@
     if (j.kind === 'medical') {
       const p = C.professions[j.profession];
       return `${p.icon} ${j.training ? (p.trainingName || p.name) : p.name} · ${C.text.salaryLine} ${pay}만원`;
+    }
+    if (j.kind === 'music') {
+      const st = data.music.stages[j.stage];
+      return `${st.icon} ${st.name} · ${C.text.salaryLine} ${pay}만원`;
     }
     return `🧺 ${C.text.survivalJob} · ${C.text.salaryLine} ${pay}만원`;
   };

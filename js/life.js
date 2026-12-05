@@ -52,6 +52,11 @@
     s.stats.money -= flow.living;
     LifeSim.applyEffects(s, H.effects, data);
     LifeSim.applyEffects(s, SP.effects, data);
+    // 관계는 챙기지 않으면 멀어진다 (게임 값)
+    if (L.bondFade) {
+      const fam = s.flags.married || Number(s.flags.childCount || 0) > 0;
+      LifeSim.applyEffects(s, { bond: -(fam ? L.bondFade.family : L.bondFade.alone) }, data);
+    }
 
     if (s.life.donate && flow.income > 0) {
       flow.donate = Math.max(1, Math.round(flow.income * L.donate.rate));

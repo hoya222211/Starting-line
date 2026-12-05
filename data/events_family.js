@@ -79,6 +79,24 @@
       { label: '결혼한다', marry: true, effects: { bond: 10, money: -1000, mental: 3 }, result: '작은 결혼식이었지만 모두가 웃었다.' },
       { label: '아직은 아니라고 한다', setFlag: { dating: false }, effects: { bond: -3, mental: -2 }, result: '그 뒤로 연락이 조금씩 뜸해졌다.' }
     ] });
+  // 누구에게나 한 번은 오는 인연의 기회 (v0.8: 결혼이 너무 드물어서). 거절해도 된다.
+  E.push({ id: 'fam_blind_date', title: '소개팅', ageMin: 29, ageMax: 34, route: [], forced: true, weight: 1, once: true,
+    condition: { flags: { not: ['dating', 'married'] } },
+    text: '"진짜 괜찮은 사람이야, 한 번만 만나 봐." 친구가 세 번째로 같은 말을 했다.',
+    choices: [
+      { label: '만나 본다', check: { id: 'check_marriage',
+          onSuccess: { setFlag: { dating: true }, effects: { mental: 3 } },
+          onFail: { effects: { mental: -2 } } } },
+      { label: '정중히 거절한다', effects: { mental: 1 }, result: '혼자 보는 영화도 괜찮았다.' }
+    ] });
+  // 결혼하고 처음 한 번은 아이 이야기를 꼭 나눈다 (v0.8). 둘째는 아래 fam_child.
+  E.push({ id: 'fam_first_child', title: '아이 이야기', ageMin: 28, ageMax: 42, route: [], forced: true, weight: 1, once: true,
+    condition: { flags: { has: ['married'] }, counters: { childCount: { max: 0 } } },
+    text: '신혼집 거실에서 배우자가 조카 사진을 한참 들여다보았다. "우리도… 생각해 볼까?"',
+    choices: [
+      { label: '아이를 갖는다', haveChild: true, effects: { bond: 6, mental: -1 }, result: '아기 침대를 조립하느라 주말 하루가 다 갔다.' },
+      { label: '둘이서 지내기로 한다', effects: { mental: 1, bond: 1 }, result: '둘이서 떠나는 여행 계획을 세웠다.' }
+    ] });
   E.push({ id: 'fam_child', title: '아이', ageMin: 28, ageMax: 44, route: [], weight: 14, once: false,
     condition: { flags: { has: ['married'] }, counters: { childCount: { max: 1 } } },
     text: '저녁 식탁에서 배우자가 아이 이야기를 꺼냈다.',

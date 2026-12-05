@@ -1,0 +1,99 @@
+// 음악 루트 (기획서 7-4, v0.8)
+const test = require('node:test');
+const assert = require('node:assert');
+const { load } = require('./load');
+
+function person(LifeSim, D, o = {}) {
+  const s = LifeSim.createCharacter({ gender: o.gender || 'f', region: 'metro', wealth: 'normal', debt: false, parent: 'warm',
+    talents: ['pitch', 'speech'], rare: null }, 5, D);
+  s.age = o.age || 18; s.periodId = LifeSim.periodOf(s.age).id; s.stats.sense = 70; s.stats.social = 60;
+  return s;
+}
+const ev = (D, id) => D.events.find(e => e.id === id);
+const pick = (LifeSim, e, s, text) => LifeSim.visibleChoices(e, s).find(v => v.choice.label.includes(text));
+// 판정이 원하는 결과가 나올 때까지 시드를 바꿔 본다
+function until(LifeSim, D, s, e, text, want) {
+  for (let seed = 1; seed < 200; seed++) {
+    const r = LifeSim.applyChoice(s, e, pick(LifeSim, e, s, text).index, D, LifeSim.createRng(seed));
+    if (r.check.success === want) return r.state;
+  }
+  throw new Error(`${e.id} ${want} 결과가 나오지 않았다`);
+}
+
+test('고등학생 오디션에 붙으면 연습생이 되고, 수능을 건너뛰며, 19세부터 데뷔 평가를 받는다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = until(LifeSim, D, person(LifeSim, D, { age: 17 }), ev(D, 'hi_audition_offer'), '오디션', true);
+  assert.strictEqual(s.route, 'music');
+  assert.strictEqual(s.job.kind, 'music');
+  assert.strictEqual(s.job.stage, 'trainee');
+  assert.strictEqual(s.flags.debutAt, 19);
+  s.age = 19;
+  assert.ok(!LifeSim.isEligible(ev(D, 'hi_suneung'), s));
+  assert.ok(LifeSim.isEligible(ev(D, 'mu_debut'), s));
+  s.age = 18;
+  assert.ok(!LifeSim.isEligible(ev(D, 'mu_debut'), s), '평가 나이 전에는 안 나온다');
+});
+
+test('데뷔 평가: 붙으면 가수(수입 게임 값), 떨어지면 2년 뒤, 세 번 떨어지면 전향', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const base = person(LifeSim, D, { age: 20 });
+  LifeSim.startJob(base, { kind: 'music', stage: 'trainee' }, D);
+  const debut = ev(D, 'mu_debut');
+  const ok = until(LifeSim, D, base, debut, '평가', true);
+  assert.strictEqual(ok.job.stage, 'debut');
+  const sal = LifeSim.salaryOf(ok, D);
+  assert.strictEqual(sal.gross, D.music.stages.debut.pay);
+  assert.ok(sal.gameValue);
+  assert.strictEqual(ok.flags.comebackAt, 22);
+  let s = until(LifeSim, D, base, debut, '평가', false);
+  assert.strictEqual(s.flags.debutAt, 22);
+  assert.ok(!LifeSim.isEligible(debut, s));
+  s.flags.debutTries = 3; s.age = 26;
+  assert.ok(!LifeSim.isEligible(debut, s));
+  assert.ok(LifeSim.isEligible(ev(D, 'mu_pivot'), s), '세 번 떨어지면 전향 이벤트');
+});
+
+test('컴백에서 히트하면 스타, 30세 넘도록 히트가 없으면 나이 압박', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = person(LifeSim, D, { age: 24 });
+  LifeSim.startJob(s, { kind: 'music', stage: 'trainee' }, D);
+  LifeSim.setMusicStage(s, 'debut', D);
+  s.flags.comebackAt = 24;
+  const star = until(LifeSim, D, s, ev(D, 'mu_comeback'), '내가 쓴 곡', true);
+  assert.strictEqual(star.job.stage, 'star');
+  assert.ok(star.flags.star);
+  assert.strictEqual(LifeSim.judgeEnding(Object.assign(star, { age: 80 }), D.endings).id, 'stage_star');
+  s.age = 31;
+  assert.ok(LifeSim.isEligible(ev(D, 'mu_age_pressure'), s));
+});
+
+test('전향: 그만두기를 고르면 전향 이벤트가 이어지고, 길마다 다른 음악 일이 된다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = person(LifeSim, D, { age: 23 });
+  LifeSim.startJob(s, { kind: 'music', stage: 'trainee' }, D);
+  const debut = ev(D, 'mu_debut');
+  const r = LifeSim.applyChoice(s, debut, pick(LifeSim, debut, s, '그만둔다').index, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(r.pendingEventId, 'mu_pivot');
+  const pivot = ev(D, 'mu_pivot');
+  const t = LifeSim.applyChoice(r, pivot, pick(LifeSim, pivot, r, '보컬 트레이너').index, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(t.job.stage, 'trainer');
+  assert.ok(t.flags.musicPivot);
+  assert.ok(!t.flags.pivotNow);
+  const w = LifeSim.applyChoice(r, pivot, pick(LifeSim, pivot, r, '내려놓고').index, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(w.route, 'survival');
+  assert.strictEqual(w.job.kind, 'survival');
+  // 판정이 있는 길은 결과가 하나로 고정되지 않는다
+  assert.ok(pick(LifeSim, pivot, r, '작곡가').choice.check);
+});
+
+test('성인 오디션은 직장이 없을 때만, 음악 일은 70세에 그만둔다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = person(LifeSim, D, { age: 22 });
+  assert.ok(LifeSim.isEligible(ev(D, 'mu_audition_adult'), s));
+  LifeSim.startJob(s, { kind: 'company', size: 'small', role: 'dev' }, D);
+  assert.ok(!LifeSim.isEligible(ev(D, 'mu_audition_adult'), s));
+  const o = person(LifeSim, D, { age: 70 });
+  LifeSim.setMusicStage(o, 'teacher', D);
+  LifeSim.careerYear(o, D);
+  assert.strictEqual(o.job, null);
+});

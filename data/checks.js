@@ -115,12 +115,38 @@
 
   C.push({
     id: 'check_music_audition', name: '음악 오디션', base: 15, stat: 'sense', talent: 'pitch',
-    planBonus: ['music_lesson', 'hi_music'], planLabel: '연습',
+    planBonus: ['music_lesson', 'hi_music', 'yo_music'], planLabel: '연습',
     costly: true, debtReason: '빚 독촉 전화가 연습을 끊었다',
     wealthMod: { rich: 0, normal: 2, poor: 5 },
     wealthReason: { normal: '레슨은 주 1회가 한계였다', poor: '레슨을 받을 형편이 아니었다' },
     successText: ['심사위원 한 명이 펜을 내려놓고 박수를 쳤다.', '연습생 계약서를 받아 든 손이 떨렸다.'],
     failText: ['실패. 심사위원은 "가능성은 보인다"고 했다. 그 말을 들은 날 밤에도 편의점 야간 근무가 있었다.',
       '대기실에서 들은 다른 참가자의 노래가 자꾸 귀에 맴돌았다.']
+  });
+
+  // ── 음악 루트 (v0.8). 기획사가 비용을 대므로 형편 보정은 작게. ──
+  C.push({
+    id: 'check_music_debut', name: '데뷔 평가', base: 14, stat: 'sense', talent: 'pitch',
+    planBonus: ['yo_music'], planLabel: '연습',
+    wealthMod: { rich: 0, normal: 1, poor: 2 },
+    wealthReason: { normal: '따로 받는 보컬 레슨은 한 달에 두 번이 한계였다', poor: '숙소 밖 개인 레슨은 꿈도 못 꿨다' },
+    successText: ['데뷔조 명단 맨 아래에 내 이름이 있었다.', '대표님이 처음으로 내 이름을 불렀다.'],
+    failText: ['"조금만 더 다듬자"는 말을 또 들었다.', '데뷔조 명단에 같은 방 동기의 이름만 있었다.']
+  });
+  C.push({
+    id: 'check_music_hit', name: '음원 차트', base: 19, stat: 'sense', talent: 'pitch',
+    planBonus: ['yo_music'], planLabel: '연습',
+    successText: ['새벽 한 시, 실시간 차트 1위 알림이 떴다.', '거리 카페마다 내 노래가 흘러나왔다.'],
+    failText: ['차트 100위 안에 일주일 머물다 사라졌다.', '"노래는 좋은데"로 시작하는 댓글이 많았다.']
+  });
+  C.push({
+    id: 'check_composer', name: '작곡 의뢰', base: 14, stat: 'sense', talent: 'pitch',
+    successText: ['보낸 데모곡에 "이 곡으로 가죠"라는 답장이 왔다.', '크레딧에 처음으로 작곡가로 이름이 올랐다.'],
+    failText: ['데모곡 열 곡이 답장 없이 돌아왔다.', '"요즘 트렌드와는 조금…"이라는 답을 들었다.']
+  });
+  C.push({
+    id: 'check_creator', name: '구독자 모으기', base: 13, stat: 'social', talent: 'speech',
+    successText: ['거리 공연 영상이 하룻밤에 수십만 번 재생됐다.', '구독자 수가 매일 아침 조금씩 늘어 있었다.'],
+    failText: ['영상 조회수는 가족과 친구 수를 넘지 못했다.', '알고리즘은 끝내 내 편이 아니었다.']
   });
 })(window.GAME_DATA.checks);

@@ -70,6 +70,10 @@
     growth: { social: 3, bond: 2 }, cost: 300,
     talentHint: { talent: 'speech', chance: 0.2, text: '모임에서 당신이 말할 때마다 다들 웃었다.' },
     yearText: ['주말 약속이 빈 적이 없었다.'] });
+  add({ id: 'yo_music', periods: ['youth'], label: '음악 활동', emoji: '🎸',
+    growth: { sense: 3, social: 1 }, cost: 200,
+    talentHint: { talent: 'pitch', chance: 0.25, text: '합주실 사장님이 "너 귀가 좋다"며 녹음을 공짜로 해 줬다.' },
+    yearText: ['합주실 예약표에 내 이름이 매주 있었다.', '작은 공연장 무대에 세 번 섰다.'] });
   // 직장 계획: 회사원·전문직일 때만 보인다 (취직하면 공부·그럭저럭 계획에서 자동으로 바뀐다)
   add({ id: 'yo_job', periods: ['youth'], label: '직장 생활 적응', emoji: '🪪', showIf: { jobKind: ['company', 'medical'] },
     growth: { social: 2, study: 1, mental: -1 }, cost: 0,

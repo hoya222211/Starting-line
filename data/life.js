@@ -1,4 +1,4 @@
-// 생활 설정 (기획서 3-6). 모든 금액·비율은 게임 밸런스 값이며 실제 투자·생활비 정보가 아니다.
+﻿// 생활 설정 (기획서 3-6). 모든 금액·비율은 게임 밸런스 값이며 실제 투자·생활비 정보가 아니다.
 // 금액 단위: 만원/년
 window.GAME_DATA.life = {
   groups: [
@@ -39,6 +39,9 @@ window.GAME_DATA.life = {
     subscription: { rate: 0.01 }
   },
   donate: { rate: 0.01, fameAfterYears: 5 },
+
+  // 관계는 챙기지 않으면 조금씩 멀어진다 (20세부터 매년, 게임 값). 배우자·자녀가 있으면 덜 멀어진다.
+  bondFade: { alone: 2, family: 1 },
 
   // 올해 돈의 흐름 한 줄
   flowText: { income: '수입', living: '생활비', invest: '돈 굴리기', donate: '기부', nothingToInvest: '굴릴 돈이 없었다' }

@@ -18,7 +18,7 @@
     text: '기획사 공개 오디션 공고를 봤다. 마감은 다음 주였다.',
     choices: [
       { label: '오디션을 본다', check: { id: 'check_music_audition',
-          onSuccess: { changeRoute: 'music', setFlag: { musicTrainee: true }, effects: { fame: 10 } },
+          onSuccess: { startMusic: true, effects: { fame: 10 } },
           onFail: { effects: { mental: -5 } } } },
       { label: '공부에 집중한다', effects: { study: 2 }, result: '공고 사진을 휴대폰에 저장만 해 두었다.' }
     ] });

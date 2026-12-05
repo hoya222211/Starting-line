@@ -45,7 +45,11 @@
     if (cond.promoDue != null && LifeSim.promoDue(state, root.GAME_DATA) !== cond.promoDue) return false;
     if (cond.nextRank && !cond.nextRank.includes(LifeSim.nextRankId(state, root.GAME_DATA))) return false;
     if (cond.jobKind && !cond.jobKind.includes(state.job ? state.job.kind : 'none')) return false;
-    if (cond.anyOf && !cond.anyOf.some(c => LifeSim.matchesCondition(c, state))) return false;
+    // 음악 루트: 지금 음악 일의 단계
+    if (cond.musicStage && !(state.job && state.job.kind === 'music' && cond.musicStage.includes(state.job.stage))) return false;
+    // 플래그에 적힌 나이가 됐는지 (예: 데뷔 평가 나이 debutAt). 플래그가 없으면 아니다.
+    if (cond.ageReached && !(state.flags[cond.ageReached] != null && state.age >= state.flags[cond.ageReached])) return false;
+    if (cond.anyOf &&!cond.anyOf.some(c => LifeSim.matchesCondition(c, state))) return false;
     return true;
   };
 
@@ -103,6 +107,8 @@
     const parts = LifeSim.applyEffects(s, effects, data);
     if (o.setFlag) Object.assign(s.flags, o.setFlag);
     if (o.incFlag) for (const [k, v] of Object.entries(o.incFlag)) s.flags[k] = Number(s.flags[k] || 0) + v;
+    // setFlagAge: { 플래그: n } → 지금 나이 + n 을 적는다 (몇 년 뒤 이벤트용)
+    if (o.setFlagAge) for (const [k, v] of Object.entries(o.setFlagAge)) s.flags[k] = s.age + v;
     // 성과급·위로금: 지금 연봉 × 비율 (퇴직보다 먼저 계산한다)
     if (o.salaryBonus && s.job) {
       const n = Math.round(LifeSim.salaryOf(s, data).gross * o.salaryBonus);
@@ -136,6 +142,9 @@
       if (o.changeRoute === 'survival' && (!s.job || s.job.kind !== 'survival')) LifeSim.startJob(s, { kind: 'survival' }, data);
       if (o.changeRoute === 'business' || o.changeRoute === 'music') s.job = null;
     }
+    // 음악 루트: 연습생이 되거나 음악 일의 단계가 바뀐다
+    if (o.startMusic) LifeSim.startJob(s, { kind: 'music', stage: 'trainee' }, data);
+    if (o.musicStage) LifeSim.setMusicStage(s, o.musicStage, data);
     if (o.getJob) LifeSim.startJob(s, o.getJob.role === 'fromFlag' ? Object.assign({}, o.getJob, { role: s.flags.jobRole }) : o.getJob, data);
     if (o.promote) LifeSim.promoteJob(s, data);
     if (o.promoteFail) LifeSim.promoteFail(s, data);
