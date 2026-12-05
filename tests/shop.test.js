@@ -100,13 +100,13 @@ test('청약: 매달 넣으면 통장에 쌓이고, 2년 뒤부터 추첨, 당�
   assert.ok(won, '언젠가는 당첨된다');
   const ev = D.events.find(e => e.id === 'sub_win');
   assert.ok(LifeSim.isEligible(ev, s));
-  // 계약금(지방 28,000 × 20%)이 모자라면 계약이 잠긴다
+  // 계약금(지방 28,000 × 10%)이 모자라면 계약이 잠긴다
   s.stats.money = 0; s.sub.balance = 1000;
   assert.ok(LifeSim.visibleChoices(ev, s)[0].locked);
   s.stats.money = 6000;
   const r = LifeSim.applyChoice(s, ev, 0, D, LifeSim.createRng(1)).state;
   assert.strictEqual(r.owned.home.price, 28000);
-  assert.strictEqual(r.stats.money, 6000 + 1000 - 5600);
+  assert.strictEqual(r.stats.money, 6000 + 1000 - 2800);
   assert.strictEqual(r.sub.balance, 0);
   assert.ok(!r.flags.subWin);
   const f = LifeSim.applyChoice(s, ev, 1, D, LifeSim.createRng(1)).state;

@@ -20,6 +20,8 @@
     if (cond.region && !cond.region.includes(b.region)) return false;
     if (cond.debt != null && cond.debt !== (state.debtNow != null ? state.debtNow : b.debt)) return false;
     if (cond.parent && !cond.parent.includes(b.parent)) return false;
+    // 타고난 재능 (아직 드러나지 않았어도). 선생님·감독이 알아보는 이벤트용 (v0.12)
+    if (cond.hiddenTalent && !cond.hiddenTalent.some(t => (b.talents || []).includes(t))) return false;
     if (cond.parentsAlive && state.family && !state.family.father.alive && !state.family.mother.alive) return false;
     if (cond.route && !cond.route.includes(state.route)) return false;
     if (cond.ageMin != null && state.age < cond.ageMin) return false;

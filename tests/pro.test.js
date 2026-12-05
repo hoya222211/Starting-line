@@ -163,3 +163,28 @@ test('상무와 메달 병역 특례 (v0.11): 체육 선수는 일반 입영 대
   const fg = until(LifeSim, D, f, a, '금메달', r => r.stats.fame >= 12);
   assert.ok(fg && !fg.flags.milExempt);
 });
+test('선수가 되는 길 (v0.12): 체육 선생님 권유, 선수반 권유면 계획과 상관없이 드래프트, 대학 리그 드래프트', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = kid(LifeSim, D, 'normal'); s.age = 14; s.periodId = 'middle'; s.plan = 'mid_default';
+  const m = ev(D, 'sp_scout_mid');
+  assert.ok(LifeSim.isEligible(m, s), '운동신경 재능이 있으면 선생님이 알아본다');
+  const t = LifeSim.applyChoice(s, m, 0, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(t.plan, 'mid_sports');
+  assert.ok(t.talentsKnown.includes('athletic'));
+  // 재능도 없고 체력도 낮으면 나오지 않는다
+  const n = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth: 'normal', debt: false, parent: 'warm', talents: [], rare: null }, 3, D);
+  n.age = 14; n.plan = 'mid_default'; n.stats.health = 30;
+  assert.ok(!LifeSim.isEligible(m, n));
+  // 선수반 → 18세 드래프트 (고등학교 계획이 달라도)
+  const h = LifeSim.clone(t); h.age = 16; h.flags.sport = 'soccer';
+  const hs = ev(D, 'sp_scout_high');
+  const ht = LifeSim.applyChoice(h, hs, 0, D, LifeSim.createRng(1)).state;
+  ht.age = 18; ht.plan = 'hi_default';
+  assert.ok(LifeSim.isEligible(ev(D, 'sp_draft'), ht));
+  // 대학 리그 드래프트
+  const u = LifeSim.clone(t); u.age = 22; u.flags.sport = 'soccer'; u.flags.university = true; u.stats.health = 100;
+  const cd = ev(D, 'sp_college_draft');
+  assert.ok(LifeSim.isEligible(cd, u));
+  const pro = until(LifeSim, D, u, cd, '드래프트', r => r.job && r.job.kind === 'pro');
+  assert.ok(pro && pro.flags.sportsPro);
+});

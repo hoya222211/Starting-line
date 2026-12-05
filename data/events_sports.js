@@ -18,13 +18,55 @@
 
   // 고등학교 선수 생활 중 입단 테스트·드래프트 (18세, 반드시. 19세는 수능과 겹쳐 한 해에 하나만 나오므로 피한다)
   E.push({ id: 'sp_draft', title: '드래프트', ageMin: 18, ageMax: 18, route: [], forced: true, priority: 1, weight: 2, once: true,
-    condition: { plan: ['hi_athlete'], flags: { has: ['sport'], not: ['proField'] } },
+    condition: { flags: { has: ['sport'], not: ['proField'] }, anyOf: [{ plan: ['hi_athlete'] }, { flags: { has: ['athleteTrack'] } }] },
     text: '드래프트 전날 밤, 그동안 받은 메달을 하나씩 닦았다.',
     choices: [
       { label: '드래프트에 나간다', check: { id: 'check_sp_draft',
           onSuccess: { startPro: { field: 'sports', stage: 'rookie' }, setFlag: { sportsPro: true }, effects: { mental: 5, fame: 3 } },
           onFail: { effects: { mental: -5 }, result: '유니폼을 개어 장롱 맨 아래 칸에 넣었다. 남은 몇 달은 수능 공부를 했다.' } } },
       { label: '대학 진학으로 방향을 튼다', effects: { study: 2, mental: -1 }, result: '감독님은 아쉬워했지만 등을 두드려 주었다.' }
+    ] });
+
+  // ── v0.12: 선수가 되는 길을 더 연다 (실제로도 대학 리그·실업팀을 거쳐 프로가 되는 선수가 많다) ──
+  // 중학교 체육 선생님의 권유 (기획서 3-4 예시). 몸이 좋거나 운동신경 재능이 있으면 가끔
+  E.push({ id: 'sp_scout_mid', title: '체육 선생님의 권유', ageMin: 14, ageMax: 15, route: [], weight: 10, once: true,
+    condition: { plan: ['mid_academy', 'mid_game', 'mid_default'], flags: { not: ['sport'] },
+      anyOf: [{ health: { min: 55 } }, { hiddenTalent: ['athletic'] }] },
+    text: '체육 시간이 끝나자 선생님이 불러 세웠다. "너, 운동부 해 볼 생각 없니?"',
+    choices: [
+      { label: '해 본다', setPlan: 'mid_sports', revealTalent: 'athletic', effects: { health: 2, study: -1 },
+        result: '다음 날부터 방과 후 운동장에 남았다.' },
+      { label: '공부에 집중한다', effects: { study: 1 }, result: '선생님은 "생각 바뀌면 와라"며 웃었다.' }
+    ] });
+  // 중학교 마지막 해: 운동부였던 아이에게 고등학교 감독이 선수반을 권한다 (받아들이면 계획과 상관없이 18세 드래프트에 나갈 수 있다)
+  E.push({ id: 'sp_scout_high', title: '감독의 전화', ageMin: 16, ageMax: 17, route: [], forced: true, weight: 1, once: true,
+    condition: { flags: { has: ['sport'], not: ['proField', 'athleteTrack'] } },
+    text: '고등학교 운동부 감독에게서 전화가 왔다. "선수반 자리가 하나 남았다. 올래?"',
+    choices: [
+      { label: '선수반에 들어간다', setFlag: { athleteTrack: true }, effects: { health: 2, study: -2 },
+        result: '운동화 끈을 다시 바짝 묶었다. 고등학교에서도 공을 놓지 않기로 했다.' },
+      { label: '운동은 여기까지', effects: { study: 1 }, result: '전화를 끊고 한참 운동장을 내려다보았다.' }
+    ] });
+  const DRAFTED = { startPro: { field: 'sports', stage: 'rookie' }, setFlag: { sportsPro: true }, effects: { mental: 5, fame: 3 } };
+  // 대학 리그 → 대졸 드래프트
+  E.push({ id: 'sp_college_draft', title: '대학 리그 드래프트', ageMin: 21, ageMax: 25, route: [], forced: true, weight: 1, once: true,
+    condition: { flags: { has: ['sport', 'university'], not: ['proField', 'inService'] } },
+    text: '대학 리그 결승이 끝나고 프로 구단 스카우트가 명함을 내밀었다. 드래프트 신청 마감이 다음 주였다.',
+    choices: [
+      { label: '드래프트에 나간다', check: { id: 'check_sp_draft', bonus: [{ label: '대학 리그 경험', value: 1 }],
+          onSuccess: DRAFTED,
+          onFail: { effects: { mental: -4 }, result: '이름은 끝내 불리지 않았다. 졸업 준비를 시작했다.' } } },
+      { label: '졸업하고 취업한다', effects: { study: 1 }, result: '운동은 동호회에서 이어 갔다.' }
+    ] });
+  // 대학에 가지 않았다면: 실업팀·독립 구단 테스트
+  E.push({ id: 'sp_tryout_adult', title: '실업팀 테스트', ageMin: 19, ageMax: 22, route: [], weight: 9, once: true,
+    condition: { flags: { has: ['sport'], not: ['proField', 'university', 'inService'] }, jobKind: ['none', 'survival', 'company'], health: { min: 45 } },
+    text: '실업팀 공개 테스트 공고를 봤다. 몸은 아직 기억하고 있을까.',
+    choices: [
+      { label: '테스트를 본다', check: { id: 'check_sp_draft',
+          onSuccess: Object.assign({ retire: 'ownPath' }, DRAFTED),
+          onFail: { effects: { mental: -3 }, result: '숨이 턱까지 찼다. 그래도 끝까지 뛰었다.' } } },
+      { label: '지금 일에 집중한다', effects: { mental: 1 }, result: '공고 사진을 지우지는 않았다.' }
     ] });
 
   // 신인 → 1군 승격 (2년마다, 3번까지). 다 떨어지면 방출

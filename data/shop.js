@@ -41,7 +41,8 @@ window.GAME_DATA.shop = {
     { id: 'apt_local', icon: '🏠', name: '지방 아파트', price: 30000 },
     { id: 'apt_capital', icon: '🏙️', name: '수도권 아파트', price: 70000 }
   ],
-  loan: { downRatio: 0.3, subDownRatio: 0.2, years: 25, rate: 0.03 },
+  // 청약은 계약금 10%(실제 분양 계약금과 비슷), 나머지는 중도금·잔금 대출로 본다 (게임 단순화)
+  loan: { downRatio: 0.3, subDownRatio: 0.1, years: 25, rate: 0.03 },
 
   // 반려동물: 입양 방법별 값, 매년 돌봄비·효과, 수명(년)
   maxPets: 2,
@@ -59,7 +60,8 @@ window.GAME_DATA.shop = {
   // 청약 통장: 매달 넣는 돈(만원). 2년 넘게 넣으면 해마다 당첨 추첨 (확률은 게임 값)
   subscription: {
     minMonths: 24,
-    chance: { base: 0.015, perYear: 0.004, maxYears: 0.04, married: 0.02, perChild: 0.015, maxChild: 0.03 },
+    // v0.12: 꾸준히 넣는 사람의 40% 안팎이 평생 한 번 당첨되도록 낮춤 (게임 값)
+    chance: { base: 0.005, perYear: 0.0012, maxYears: 0.018, married: 0.008, perChild: 0.006, maxChild: 0.012 },
     // 분양가: 수도권에서 태어났으면 수도권, 아니면 지방 (게임 단순화)
     price: { capital_school: 50000, capital: 50000, metro: 28000, rural: 25000 },
     names: { capital_school: '수도권 새 아파트', capital: '수도권 새 아파트', metro: '지방 새 아파트', rural: '지방 새 아파트' }

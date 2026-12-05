@@ -232,7 +232,7 @@
   // ── 청약 당첨 (v0.11): 청약 통장 추첨은 js/shop.js, 당첨되면 subWin 플래그 → 이 이벤트 ──
   E.push({ id: 'sub_win', title: '청약 당첨', ageMin: 20, ageMax: 100, route: [], forced: true, weight: 1, once: false,
     condition: { flags: { has: ['subWin'] } },
-    text: '"축하합니다. 청약에 당첨되셨습니다." 문자를 두 번 읽고 나서야 손이 떨렸다. 계약금은 분양가의 20%, 나머지는 대출이다.',
+    text: '"축하합니다. 청약에 당첨되셨습니다." 문자를 두 번 읽고 나서야 손이 떨렸다. 계약금은 분양가의 10%, 나머지는 중도금·잔금 대출이다.',
     choices: [
       { label: '계약한다', lockedIf: { cantAfford: 'sub' }, lockedReason: '통장 잔액과 내 돈을 합쳐도 계약금이 모자랐다',
         buyHome: 'sub', setFlag: { subWin: false }, effects: { mental: 6 },

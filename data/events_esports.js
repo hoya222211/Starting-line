@@ -15,6 +15,17 @@
         result: '프로 경기 영상을 보며 혼자 따라 했다.' },
       { label: '게임은 취미로 남긴다', setFlag: { esTried: 'no' }, effects: { study: 1 }, result: '로그아웃 버튼을 누르는 손이 잠깐 머뭇거렸다.' }
     ] });
+  // v0.12: PC방에서 눈에 띈다 (반응이 높거나 반응속도 재능). 받아들이면 '게임 랭크 올리기' 계획으로 → 아카데미 쪽지
+  E.push({ id: 'es_scout', title: 'PC방의 소문', ageMin: 14, ageMax: 15, route: [], weight: 9, once: true,
+    condition: { plan: ['mid_academy', 'mid_sports', 'mid_default'], flags: { not: ['esTried', 'proField'] },
+      anyOf: [{ reflex: { min: 50 } }, { hiddenTalent: ['reflex'] }] },
+    text: '친구들과 간 PC방에서 옆자리 형이 내 화면을 보더니 물었다. "너 랭크 몇이야? 손이 엄청 빠르네."',
+    choices: [
+      { label: '랭크를 제대로 올려 본다', setPlan: 'mid_game', revealTalent: 'reflex', effects: { reflex: 3, study: -1 },
+        result: '그날 밤 처음으로 랭크 게임 버튼을 눌렀다.' },
+      { label: '그냥 친구들이랑 노는 걸로', effects: { social: 1, bond: 1 }, result: '컵라면을 나눠 먹으며 한 판 더 했다.' }
+    ] });
+
   // 준프로 입단 테스트 (아카데미·혼자 연습 다음 해, 2번까지, 18세까지)
   const TRY = { onSuccess: { startPro: { field: 'esports', stage: 'semi' }, effects: { mental: 5, fame: 2 } },
     onFail: { setFlagAge: { tryoutAt: 1 }, effects: { mental: -3 } } };

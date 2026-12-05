@@ -198,7 +198,7 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['2군 경기장 관중석은 오늘도 비어 있었다.', '1군 콜업 전화는 다른 선수에게 갔다.']
   });
   C.push({
-    id: 'check_sp_star', name: '국가대표 선발', base: 19, stat: 'health', talent: 'athletic',
+    id: 'check_sp_star', name: '국가대표 선발', base: 20, stat: 'health', talent: 'athletic',
     planBonus: ['yo_train', 'th_career'], planLabel: '훈련에 매진',
     successText: ['태극마크가 달린 유니폼을 받았다.', '올스타 투표 1위 기사가 떴다.'],
     failText: ['대표팀 명단 발표, 내 포지션에는 다른 이름이 있었다.', '좋은 시즌이었지만 한 끗이 모자랐다.']
@@ -256,7 +256,7 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['방명록에는 가족과 친구 이름뿐이었다.', '그림은 한 점도 팔리지 않았다.']
   });
   C.push({
-    id: 'check_art_award', name: '큰 미술상', base: 19, stat: 'sense', talent: 'aesthetic',
+    id: 'check_art_award', name: '큰 미술상', base: 20, stat: 'sense', talent: 'aesthetic',
     planBonus: ['yo_art'], planLabel: '작업에 몰두',
     successText: ['시상식 무대에서 이름이 불렸다. 손에 아직 물감이 묻어 있었다.', '미술관이 내 그림을 소장하겠다고 연락해 왔다.'],
     failText: ['최종 후보까지 갔다. 거기까지였다.', '"다음엔 꼭"이라는 심사위원의 말이 위로가 되지 않았다.']
@@ -281,7 +281,7 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['로스터 발표, 내 자리는 다른 선수에게 갔다.', '2군 리그 우승 트로피는 생각보다 가벼웠다.']
   });
   C.push({
-    id: 'check_es_star', name: '리그 우승', base: 19, stat: 'reflex', talent: 'reflex',
+    id: 'check_es_star', name: '리그 우승', base: 20, stat: 'reflex', talent: 'reflex',
     planBonus: ['yo_scrim'], planLabel: '스크림에 매진',
     successText: ['결승 마지막 세트, 경기장이 함성으로 흔들렸다.', '우승 트로피에 비친 얼굴이 울고 있었다.'],
     failText: ['결승에서 한 세트가 모자랐다.', '4강 탈락 뒤 숙소로 돌아오는 버스가 조용했다.']

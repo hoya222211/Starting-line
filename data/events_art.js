@@ -21,6 +21,23 @@
       { label: '아직 보여 줄 때가 아니다', effects: { sense: 1 }, result: '그림 뒷면에 날짜만 적어 두었다.' }
     ] });
 
+  // v0.12: 미술 선생님이 알아본다 (감성이 높거나 미적 감각 재능). 받아들이면 청년기에 첫 공모전이 반드시 온다
+  E.push({ id: 'ar_scout', title: '미술 선생님의 말', ageMin: 15, ageMax: 18, route: [], weight: 9, once: true,
+    condition: { flags: { not: ['artTrack', 'proField'] }, anyOf: [{ sense: { min: 50 } }, { hiddenTalent: ['aesthetic'] }] },
+    text: '미술 시간, 선생님이 내 스케치북을 한참 넘겨 보았다. "너, 그림 계속 그려 볼 생각 없니?"',
+    choices: [
+      { label: '그려 본다', setFlag: { artTrack: true }, revealTalent: 'aesthetic', effects: { sense: 3, mental: 2 },
+        result: '그날부터 가방에 작은 스케치북이 늘 들어 있었다.' },
+      { label: '취미로만 둔다', effects: { mental: 1 }, result: '스케치북은 책상 서랍 맨 아래 칸에 들어갔다.' }
+    ] });
+  E.push({ id: 'ar_contest_track', title: '첫 공모전', ageMin: 20, ageMax: 30, route: [], forced: true, weight: 1, once: true,
+    condition: Object.assign({}, PRE, { flags: { has: ['artTrack'], not: ['proField', 'inService', 'musicTrainee', 'academy'] } }),
+    text: '고등학교 때 미술 선생님에게서 문자가 왔다. "신진 작가 공모전 공고 봤니? 너 생각이 나더라."',
+    choices: [
+      { label: '작품을 낸다', check: { id: 'check_art_contest', onSuccess: START, onFail: { effects: { mental: -3 } } } },
+      { label: '지금은 다른 일을 한다', effects: { mental: -1 }, result: '답장으로 "언젠가는요"라고 적었다.' }
+    ] });
+
   // 신진 작가 → 개인전 (2년마다, 3번까지). 다 실패하면 다른 길을 찾는다
   E.push({ id: 'ar_solo', title: '첫 개인전', ageMin: 21, ageMax: 60, route: ['art'], forced: true, weight: 1, once: false,
     condition: { pro: { field: 'art', stage: ['emerging'] }, ageReached: 'proNext', counters: { proTries: { max: 2 } }, flags: { not: ['inService', 'proPivotNow'] } },
