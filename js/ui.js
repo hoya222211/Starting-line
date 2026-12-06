@@ -76,13 +76,24 @@
     }
     sc.append(button('새로 태어나기', saved && saved.alive ? 'btn ghost' : 'btn', startNewLife));
     sc.append(button('엔딩 도감', 'btn ghost', showDex));
+    // PC 에서는 왼쪽(소개·통계·내 기록) / 가운데 / 오른쪽(온라인) 3칸.
+    // 휴대폰에서는 칸이 display:contents 로 풀리고, order 로 예전 한 줄 순서를 지킨다.
+    const page = el('div', 'title-page');
+    const left = el('div', 'title-col title-left'), right = el('div', 'title-col title-right');
+    const main = el('div', 'title-col title-main');
+    let n = 0;
+    const put = (col, node) => { node.style.order = ++n; col.append(node); };
+    [...sc.childNodes].forEach(node => put(main, node));
     if (D.intro) {
-      sc.append(whyCard());
-      if (LifeSim.onlineEnabled()) { LifeSim.onlineJoin(); sc.append(onlineCard()); }
-      sc.append(peekCard(), mineCard(), oddsCard());
+      put(left, whyCard());
+      if (LifeSim.onlineEnabled()) { LifeSim.onlineJoin(); put(right, onlineCard()); }
+      put(main, peekCard()); put(left, mineCard()); put(left, oddsCard());
     }
     const dn = D.donate && donateBox(D.donate.banner, false);
-    if (dn) sc.append(dn);
+    if (dn) put(main, dn);
+    page.append(left, main, right);
+    sc.append(page);
+    app.classList.add('wide');
     app.append(sc);
   }
 

@@ -168,6 +168,17 @@ button { font: inherit; cursor: pointer; }
 .donate-link { display: inline-block; padding: 6px 14px; border-radius: 16px; background: var(--accent-soft); color: var(--accent); font-weight: 700; text-decoration: none; }
 .donate-link:hover { text-decoration: underline; }
 .title-screen .donate { margin-top: 24px; }
+/* 첫 화면 칸 나누기: 휴대폰은 한 줄(칸을 풀고 order 순서), PC 는 3칸 */
+.title-page { display: flex; flex-direction: column; gap: 22px; }
+.title-col { display: contents; }
+@media (min-width: 1000px) {
+  .title-page { display: grid; grid-template-columns: 290px minmax(0, 480px) 290px; gap: 22px; justify-content: center; align-items: start; }
+  .title-col { display: flex; flex-direction: column; gap: 14px; }
+  .title-main { gap: 22px; }
+  .title-left { grid-column: 1; grid-row: 1; padding-top: 24px; }
+  .title-main { grid-column: 2; grid-row: 1; }
+  .title-right { grid-column: 3; grid-row: 1; padding-top: 24px; }
+}
 
 /* 🛍️ 상점 (v0.11) */
 .shop-item { margin: 6px 0 0; padding: 6px 10px; font-size: 13px; }
