@@ -8,7 +8,7 @@
 
 ## 플레이
 
-- 배포 주소: (GitHub Pages 설정 후 여기에 적기)
+- 배포 주소: https://hoya222211.github.io/Starting-line/
 - 내 컴퓨터에서: `index.html` 파일을 더블클릭해 브라우저로 열면 바로 플레이할 수 있습니다.
 
 ## 통계 출처
