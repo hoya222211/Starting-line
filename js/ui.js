@@ -76,9 +76,76 @@
     }
     sc.append(button('새로 태어나기', saved && saved.alive ? 'btn ghost' : 'btn', startNewLife));
     sc.append(button('엔딩 도감', 'btn ghost', showDex));
+    if (D.intro) sc.append(whyCard(), peekCard(), mineCard(), oddsCard());
     const dn = D.donate && donateBox(D.donate.banner, false);
     if (dn) sc.append(dn);
     app.append(sc);
+  }
+
+  // ── 첫 화면 카드들 (기획서 3-9, v0.13) ──
+  // {key} 자리를 값으로 바꾼다
+  function fill(tpl, vals) { return tpl.replace(/\{(\w+)\}/g, (m, k) => (k in vals ? vals[k] : m)); }
+
+  function whyCard() {
+    const W = D.intro.why;
+    const box = el('details', 'card intro-card');
+    box.append(el('summary', 'event-title', W.title));
+    W.paras.forEach(p => box.append(el('p', '', p)));
+    return box;
+  }
+
+  function birthHead(b) {
+    return fill(D.intro.peek.head, { gender: label(D.birth.genders, b.gender), region: label(D.birth.regions, b.region), wealth: D.birth.wealthLabels[b.wealth] });
+  }
+
+  function peekCard() {
+    const P = D.intro.peek;
+    const box = el('div', 'card intro-card');
+    box.append(el('p', 'event-title', P.title));
+    const out = el('div', 'peek-out');
+    const btn = button(P.button, 'btn ghost', () => {
+      const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+      const { state: s, ending } = LifeSim.simulateLife(seed, D);
+      out.innerHTML = '';
+      out.append(el('p', 'muted small', birthHead(s.birth)));
+      out.append(el('p', 'ending-title', ending.title));
+      out.append(el('p', 'muted small', fill(P.died, { age: s.age })));
+      const ul = el('ul', 'record');
+      // 큰 사건은 최대 5개만 (너무 길면 엿보기가 아니다)
+      s.milestones.slice(-5).forEach(m => ul.append(el('li', '', `${m.age}세 ${m.icon} ${m.text}`)));
+      out.append(ul);
+      out.append(el('p', 'summary', `“${ending.summary}”`));
+      btn.textContent = P.again;
+    });
+    box.append(btn, out, el('p', 'source', P.note));
+    return box;
+  }
+
+  function mineCard() {
+    const M = D.intro.mine;
+    const L = LifeSim.loadLives();
+    const box = el('div', 'card intro-card');
+    box.append(el('p', 'event-title', M.title));
+    if (!L.total) { box.append(el('p', 'muted small', M.empty)); return box; }
+    box.append(el('p', 'muted small', fill(M.count, { n: L.total })));
+    const ul = el('ul', 'record');
+    L.lives.slice(0, 5).forEach(v => {
+      const li = el('li', '', `${birthHead(v.birth)} → ${fill(M.line, { age: v.age, ending: v.title })}`);
+      ul.append(li);
+    });
+    box.append(ul);
+    return box;
+  }
+
+  function oddsCard() {
+    const O = D.intro.odds;
+    const w = D.stats.wealth;
+    const pct = x => (x * 100).toFixed(1);
+    const box = el('div', 'card intro-card');
+    box.append(el('p', 'event-title', O.title));
+    box.append(el('p', '', fill(O.line, { poor: pct(w.poor), normal: pct(w.normal), rich: pct(w.rich) })));
+    box.append(el('p', 'source', `출처: ${w.source} (${w.year})`));
+    return box;
   }
 
   // ── 출생 ──
@@ -608,6 +675,8 @@
     const ending = LifeSim.judgeEnding(G.s, D.endings);
     G.s.ending = { id: ending.id, title: ending.title, scene: ending.scene, summary: ending.summary };
     LifeSim.recordEnding(ending.id, G.s.age);
+    const b = G.s.birth;
+    LifeSim.recordLife({ age: G.s.age, id: ending.id, title: ending.title, birth: { gender: b.gender, region: b.region, wealth: b.wealth } });
     LifeSim.clearSave();
     showEnding(ending);
   }

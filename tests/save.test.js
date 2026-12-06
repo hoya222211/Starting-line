@@ -64,3 +64,24 @@ test('clearSave 는 진행 중 저장만 지운다', () => {
   assert.strictEqual(LifeSim.loadGame(st), null);
   assert.strictEqual(LifeSim.loadCollection(st).icon.count, 1);
 });
+
+test('나의 지난 인생: 최근 20개만 남고 총 횟수는 계속 센다 (v0.13)', () => {
+  const { LifeSim } = load();
+  const st = memStorage();
+  assert.strictEqual(JSON.stringify(LifeSim.loadLives(st)), "{\"lives\":[],\"total\":0}");
+  for (let i = 0; i < 25; i++) LifeSim.recordLife({ age: i, id: 'default', title: 't', birth: {} }, st);
+  const L = LifeSim.loadLives(st);
+  assert.strictEqual(L.total, 25);
+  assert.strictEqual(L.lives.length, 20);
+  assert.strictEqual(L.lives[0].age, 24);   // 최근 순
+  assert.strictEqual(JSON.stringify(LifeSim.loadLives(broken)), "{\"lives\":[],\"total\":0}");
+});
+
+test('남의 인생 엿보기: 끝까지 살고 엔딩이 나온다 (v0.13)', () => {
+  const { LifeSim, GAME_DATA } = load();
+  for (let seed = 1; seed <= 30; seed++) {
+    const { state, ending } = LifeSim.simulateLife(seed, GAME_DATA);
+    assert.strictEqual(state.alive, false);
+    assert.ok(ending && ending.title);
+  }
+});

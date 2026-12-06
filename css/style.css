@@ -172,3 +172,10 @@ button { font: inherit; cursor: pointer; }
 /* 🛍️ 상점 (v0.11) */
 .shop-item { margin: 6px 0 0; padding: 6px 10px; font-size: 13px; }
 .shop-item + .small { margin: 0 0 2px 4px; font-size: 11px; }
+
+/* 첫 화면 카드 (v0.13) */
+.intro-card { text-align: left; }
+.intro-card summary { cursor: pointer; margin: 0; }
+.intro-card p { margin: 8px 0 0; }
+.intro-card .btn { margin-top: 4px; }
+.peek-out .ending-title { font-size: 18px; margin: 6px 0 0; }
