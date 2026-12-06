@@ -57,7 +57,7 @@ test('학과 목록은 문·이과에 맞게 나온다', () => {
 test('의치한약수는 이과 + 서울 단계 + 학업 기준을 넘어야 나온다', () => {
   const { LifeSim, GAME_DATA } = load();
   const e = ev(GAME_DATA, 'uni_major');
-  const cases = [['의대', 98], ['치대', 97], ['한의대', 95], ['약대', 95], ['수의대', 92]];
+  const cases = [['의대', 82], ['치대', 81], ['한의대', 79], ['약대', 79], ['수의대', 76]];   // v0.18
   for (const [name, min] of cases) {
     const s = student(LifeSim, GAME_DATA, { study: min });
     s.flags.university = true; s.flags.uniTier = 'top';

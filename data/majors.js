@@ -1,5 +1,5 @@
 // 학과와 직무 가점 (기획서 7-2). 학과 추가 = 이 목록에 한 줄 추가.
-// jobBonus 는 직무 판정 가점(게임 값), minStudy 는 의치한약수 학업 기준(게임 값).
+// jobBonus 는 직무 판정 가점(게임 값), minStudy 는 의치한약수 학업 기준(게임 값). v0.18: 98~92 는 거의 아무도 닿지 못해서(0%) 82~76 으로 낮춤
 window.GAME_DATA.majors = {
   // 계열 (17세 문·이과 선택)
   tracks: {
@@ -33,15 +33,15 @@ window.GAME_DATA.majors = {
     { id: 'science',    name: '자연과학부',   icon: '🧪', track: 'science', jobBonus: { research: 3 },
       result: '실험 결과가 교과서와 다르게 나와 하루 종일 붙잡고 있었다.' },
     // ── 의치한약수: 이과 + 수능 '서울' 단계 + 학업 기준 ──
-    { id: 'medicine',   name: '의대',   icon: '🩺', track: 'science', medical: true, minStudy: 98, years: 6, profession: 'doctor',
+    { id: 'medicine',   name: '의대',   icon: '🩺', track: 'science', medical: true, minStudy: 82, years: 6, profession: 'doctor',
       result: '해부학 실습 첫날, 다들 말이 없었다.' },
-    { id: 'dentistry',  name: '치대',   icon: '🦷', track: 'science', medical: true, minStudy: 97, years: 6, profession: 'dentist',
+    { id: 'dentistry',  name: '치대',   icon: '🦷', track: 'science', medical: true, minStudy: 81, years: 6, profession: 'dentist',
       result: '석고 모형을 손에 쥐고 밤늦게까지 깎았다.' },
-    { id: 'kmedicine',  name: '한의대', icon: '🌿', track: 'science', medical: true, minStudy: 95, years: 6, profession: 'kdoctor',
+    { id: 'kmedicine',  name: '한의대', icon: '🌿', track: 'science', medical: true, minStudy: 79, years: 6, profession: 'kdoctor',
       result: '본초학 책 냄새가 방 안에 배었다.' },
-    { id: 'pharmacy',   name: '약대',   icon: '💊', track: 'science', medical: true, minStudy: 95, years: 6, profession: 'pharmacist',
+    { id: 'pharmacy',   name: '약대',   icon: '💊', track: 'science', medical: true, minStudy: 79, years: 6, profession: 'pharmacist',
       result: '외울 약 이름이 끝도 없이 이어졌다.' },
-    { id: 'vet',        name: '수의대', icon: '🐾', track: 'science', medical: true, minStudy: 92, years: 6, profession: 'vet',
+    { id: 'vet',        name: '수의대', icon: '🐾', track: 'science', medical: true, minStudy: 76, years: 6, profession: 'vet',
       result: '실습 농장에서 송아지가 손바닥을 핥았다.' }
   ]
 };
