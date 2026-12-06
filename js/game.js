@@ -92,7 +92,7 @@
           if (s.debtNow) s.flags.inheritDebt = true;
           else {
             const n = F.inheritance[s.wealthNow] || 0;
-            if (n > 0) { s.stats.money += n; lines.push(F.inheritText.replace('{n}', n.toLocaleString())); }
+            if (n > 0) { s.stats.money += n; lines.push(F.inheritText.replace('{n}', LifeSim.won(n))); }
           }
         }
       }
@@ -155,14 +155,14 @@
     if (s.age >= 8 && s.age <= 19) {
       const a = B.allowance[s.wealthNow];
       s.stats.money += a;
-      if (a) line += `, 용돈 +${a}만원`;
+      if (a) line += `, 용돈 +${LifeSim.won(a)}`;
     }
     if (s.age === 20 && !s.flags.independent) {
       s.flags.independent = true;
       let support = B.independence[s.wealthNow];
       if (s.birth.rare === 'gold_spoon') support += B.goldSpoonBonus;
       s.stats.money += support;
-      const msg = support > 0 ? B.independenceText.some.replace('{n}', support.toLocaleString()) : B.independenceText.none;
+      const msg = support > 0 ? B.independenceText.some.replace('{n}', LifeSim.won(support)) : B.independenceText.none;
       line += ` 🏠 ${msg}`;
       s.milestones.push({ age: 20, icon: '🏠', text: msg });
     }
@@ -192,7 +192,7 @@
         s.stats.money += pension;
         if (!s.flags.pensionStarted) {
           s.flags.pensionStarted = true;
-          line += ` ${data.career.text.pensionLine.replace('{kinds}', p.parts.join('·')).replace('{n}', pension.toLocaleString())}`;
+          line += ` ${data.career.text.pensionLine.replace('{kinds}', p.parts.join('·')).replace('{n}', LifeSim.won(pension))}`;
           s.milestones.push({ age: s.age, icon: '🧓', text: `${p.parts.join('·')} 수령 시작` });
         }
       }

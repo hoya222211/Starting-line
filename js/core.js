@@ -7,6 +7,17 @@
     return Math.min(max, Math.max(min, n));
   };
 
+  // 만원 단위 금액을 읽기 쉽게: 149789 → "14억 9,789만원", 30000 → "3억원", -1200 → "-1,200만원"
+  LifeSim.won = function (n) {
+    n = Math.round(Number(n) || 0);
+    const sign = n < 0 ? '-' : '';
+    n = Math.abs(n);
+    const eok = Math.floor(n / 10000), man = n % 10000;
+    const f = v => v.toLocaleString('ko-KR');
+    if (!eok) return `${sign}${f(man)}만원`;
+    return `${sign}${f(eok)}억${man ? ' ' + f(man) + '만' : ''}원`;
+  };
+
   // 저장 형식 버전. 상태 구조가 바뀌면 올린다 (예전 저장본은 이어하기 없이 새로 시작)
   LifeSim.SAVE_VERSION = 2;
 

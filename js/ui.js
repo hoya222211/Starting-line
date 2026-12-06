@@ -162,7 +162,7 @@
     body.append(el('p', 'muted small', O.loading));
     box.append(now, body, el('p', 'source', O.privacy));
     const endingTitle = id => (D.endings.find(e => e.id === id) || {}).title;
-    const money = n => n.toLocaleString();
+    const money = LifeSim.won;
     Promise.all([LifeSim.onlineCount(), LifeSim.onlineRecent(5), LifeSim.onlineTop(3)]).then(([n, recent, top]) => {
       now.textContent = fill(O.now, { n: Math.max(1, n) });
       body.innerHTML = '';
@@ -288,14 +288,14 @@
       stats.append(st);
     }
     const home = D.birth.wealthLabels[s.wealthNow] + (s.debtNow ? ' · 빚 있음' : '');
-    const money = el('div', 'money', `💰 내 돈 ${s.stats.money.toLocaleString()}만원  🏠 ${home}`);
+    const money = el('div', 'money', `💰 내 돈 ${LifeSim.won(s.stats.money)}  🏠 ${home}`);
     stats.append(money);
     // 내 집·대출·청약 통장 (v0.11)
     const o = s.owned;
     const assets = [];
     if (o && o.home) assets.push(`${o.home.icon} ${o.home.name}`);
-    if (o && o.loan) assets.push(`대출 ${o.loan.left.toLocaleString()}만원`);
-    if (s.sub && s.sub.balance) assets.push(`청약 통장 ${s.sub.balance.toLocaleString()}만원`);
+    if (o && o.loan) assets.push(`대출 ${LifeSim.won(o.loan.left)}`);
+    if (s.sub && s.sub.balance) assets.push(`청약 통장 ${LifeSim.won(s.sub.balance)}`);
     if (assets.length) stats.append(el('div', 'money', assets.join(' · ')));
     // 직업·직급·연봉 (기획서 7-3)
     const job = LifeSim.jobSummary(s, D);
@@ -339,7 +339,7 @@
         const lockedOne = g.options.find(o => o.locked && o.reason);
         if (lockedOne) row.append(el('div', 'why', `🔒 ${lockedOne.label}: ${lockedOne.reason}`));
         if (g.key === 'subscription' && G.s.sub && G.s.sub.months && D.shop) {
-          row.append(el('div', 'small muted', D.shop.text.subStatus.replace('{n}', G.s.sub.balance.toLocaleString()).replace('{m}', G.s.sub.months)));
+          row.append(el('div', 'small muted', D.shop.text.subStatus.replace('{n}', LifeSim.won(G.s.sub.balance)).replace('{m}', G.s.sub.months)));
         }
       }
       box.append(row);
@@ -448,7 +448,7 @@
       const row = el('div', 'life-row');
       row.append(el('div', 'life-label', T.sections[key]));
       for (const x of list[key]) {
-        const b = button(`${x.locked ? '🔒 ' : ''}${x.icon} ${x.name} · ${x.price.toLocaleString()}만`, `choice small shop-item${x.locked ? ' locked' : ''}`, () => buyItem(x.id));
+        const b = button(`${x.locked ? '🔒 ' : ''}${x.icon} ${x.name} · ${LifeSim.won(x.price)}`, `choice small shop-item${x.locked ? ' locked' : ''}`, () => buyItem(x.id));
         if (x.locked) b.disabled = true;
         b.title = x.reason || x.desc || '';
         row.append(b);
@@ -633,7 +633,7 @@
       const txt = el('span', '');
       txt.append(el('span', '', p.plan.label));
       if (p.locked) txt.append(el('span', 'why', p.lockedReason));
-      else if (p.plan.cost) txt.append(el('span', 'why', `연 ${p.plan.cost}만원`));
+      else if (p.plan.cost) txt.append(el('span', 'why', `연 ${LifeSim.won(p.plan.cost)}`));
       b.append(txt);
       if (p.locked) b.disabled = true;
       else b.addEventListener('click', () => {

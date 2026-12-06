@@ -61,8 +61,8 @@
       let reason = null;
       if (young) reason = ageReason;
       else if (s.owned.home) reason = T.hasHome;
-      else if (s.stats.money < down) reason = fill(T.noDown, { n: down.toLocaleString() });
-      out.home.push({ id: h.id, icon: h.icon, name: h.name, price: h.price, desc: `계약금 ${down.toLocaleString()}만원`, locked: !!reason, reason });
+      else if (s.stats.money < down) reason = fill(T.noDown, { n: LifeSim.won(down) });
+      out.home.push({ id: h.id, icon: h.icon, name: h.name, price: h.price, desc: `계약금 ${LifeSim.won(down)}`, locked: !!reason, reason });
     }
     for (const p of S.pets) {
       for (const a of S.adopt) {
@@ -96,11 +96,11 @@
           if (old) { s.owned.items = s.owned.items.filter(x => x !== old); lines.push(T.replaced); }
         }
         s.owned.items.push({ id: item.id, age: s.age });
-        lines.unshift(fill(T.bought, { icon: item.icon, name: item.name, price: item.price.toLocaleString() }));
+        lines.unshift(fill(T.bought, { icon: item.icon, name: item.name, price: LifeSim.won(item.price) }));
       } else {
         s.owned.exp[item.id] = s.age;
         const parts = LifeSim.applyEffects(s, item.effects, data);
-        lines.push([fill(T.did, { icon: item.icon, name: item.name, price: item.price.toLocaleString() })].concat(parts).join(' '));
+        lines.push([fill(T.did, { icon: item.icon, name: item.name, price: LifeSim.won(item.price) })].concat(parts).join(' '));
       }
     } else if (S.homes.some(h => h.id === id)) {
       lines.push(LifeSim.buyHome(s, id, data));
@@ -115,7 +115,7 @@
       const name = rng.pick(P.names.filter(n => !s.owned.pets.some(x => x.name === n)));
       const life = rng.int(P.life[0], P.life[1]);
       s.owned.pets.push({ type, name, age: 0, life, from: s.age });
-      lines.push(fill(T.adopted, { icon: P.icon, how: A.label, kind: P.name, name, price: price.toLocaleString() }));
+      lines.push(fill(T.adopted, { icon: P.icon, how: A.label, kind: P.name, name, price: LifeSim.won(price) }));
       s.milestones.push({ age: s.age, icon: P.icon, text: fill(T.adoptedMilestone, { kind: P.name, name }) });
     }
     const text = `${s.age}세 ▸ ${lines.join(' · ')}`;
@@ -146,7 +146,7 @@
     s.owned.loan = loan > 0 ? { left: loan, principal: loan } : null;
     s.life.housing = 'own';
     s.milestones.push({ age: s.age, icon: home.icon, text: fill(T.homeMilestone, { name: home.name }) });
-    return fill(T.homeBought, { name: home.name, price: home.price.toLocaleString(), down: down.toLocaleString(), loan: loan.toLocaleString() });
+    return fill(T.homeBought, { name: home.name, price: LifeSim.won(home.price), down: LifeSim.won(down), loan: LifeSim.won(loan) });
   };
 
   // 청약 당첨 포기: 가입 기간이 처음부터 (게임 단순화, 실제 재당첨 제한을 흉내)
@@ -174,7 +174,7 @@
         s.stats.money -= n;
         s.sub.balance += n;
         s.sub.months += 12;
-        costs.push(`${T.flowSub} -${n}`);
+        costs.push(`${T.flowSub} -${LifeSim.won(n)}`);
       } else {
         costs.push(T.subNoMoney);
       }
@@ -193,7 +193,7 @@
     let upkeep = 0;
     for (const o of s.owned.items) { const d = S.items.find(i => i.id === o.id); if (d && d.upkeep) upkeep += d.upkeep; }
     for (const p of s.owned.pets) upkeep += S.pets.find(x => x.id === p.type).upkeep;
-    if (upkeep && !s.flags.inService) { s.stats.money -= upkeep; costs.push(`${T.flowUpkeep} -${upkeep}`); }
+    if (upkeep && !s.flags.inService) { s.stats.money -= upkeep; costs.push(`${T.flowUpkeep} -${LifeSim.won(upkeep)}`); }
 
     // 대출 상환: 원금 ÷ 기간 + 남은 원금의 이자 (게임 값)
     if (s.owned.loan) {
@@ -202,7 +202,7 @@
       const interest = Math.round(s.owned.loan.left * L.rate);
       s.stats.money -= part + interest;
       s.owned.loan.left -= part;
-      costs.push(`${T.flowLoan} -${part + interest}`);
+      costs.push(`${T.flowLoan} -${LifeSim.won(part + interest)}`);
       if (s.owned.loan.left <= 0) { s.owned.loan = null; lines.push(T.loanDone); s.milestones.push({ age: s.age, icon: '🎉', text: '대출 상환 완료' }); }
     }
 

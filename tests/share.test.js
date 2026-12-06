@@ -20,3 +20,12 @@ test('엔딩 공유 카드: 출생·나이·엔딩·출발선 기록이 들어�
   assert.ok(info.text.includes('42세') && !info.text.includes('{'));
   assert.ok(info.url.startsWith('https://'));
 });
+
+test('금액 표시: 억 단위로 끊어 읽기 쉽게', () => {
+  const { LifeSim } = load();
+  assert.strictEqual(LifeSim.won(149789), '14억 9,789만원');
+  assert.strictEqual(LifeSim.won(30000), '3억원');
+  assert.strictEqual(LifeSim.won(500), '500만원');
+  assert.strictEqual(LifeSim.won(-25000), '-2억 5,000만원');
+  assert.strictEqual(LifeSim.won(0), '0만원');
+});

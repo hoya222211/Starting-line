@@ -147,7 +147,7 @@
       const n = Math.round(LifeSim.salaryOf(s, data).gross * o.salaryBonus);
       if (n > 0) {
         s.stats.money += n;
-        parts.push(`${o.retire ? data.career.text.consolation : data.career.text.bonusPay} +${n.toLocaleString()}만원`);
+        parts.push(`${o.retire ? data.career.text.consolation : data.career.text.bonusPay} +${LifeSim.won(n)}`);
       }
     }
     if (o.changeJob) LifeSim.changeJob(s, o.changeJob, data);
@@ -169,7 +169,7 @@
         const sev = Math.round(LifeSim.salaryOf(s, data).gross / 12 * (s.job.years || 0));
         if (sev > 0) {
           s.stats.money += sev;
-          parts.push(`${data.career.text.severance} +${sev.toLocaleString()}만원`);
+          parts.push(`${data.career.text.severance} +${LifeSim.won(sev)}`);
         }
       }
       s.job = null;
@@ -193,7 +193,7 @@
       const B = data.business;
       const n = Math.max(0, Math.round(LifeSim.salaryOf(s, data).gross * B.sellYears));
       s.stats.money += n;
-      if (n > 0) parts.push(`${B.text.sold} +${n.toLocaleString()}만원`);
+      if (n > 0) parts.push(`${B.text.sold} +${LifeSim.won(n)}`);
       s.job = null;
       s.route = 'retired';
       s.milestones.push({ age: s.age, icon: '🤝', text: B.text.sold });

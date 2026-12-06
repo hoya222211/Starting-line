@@ -31,8 +31,8 @@ window.GAME_DATA.intro = {
     recentEmpty: '아직 끝난 인생이 없습니다. 첫 번째가 되어 보세요.',
     topTitle: '🏆 출발선별 재산 탑3',
     topEmpty: '아직 기록이 없다',
-    line: '{head} → {age}세 · {ending} · 재산 {money}만원',
-    topLine: '{rank}. {money}만원 · {age}세 · {ending}',
+    line: '{head} → {age}세 · {ending} · 재산 {money}',
+    topLine: '{rank}. {money} · {age}세 · {ending}',
     privacy: '끝낸 인생의 요약(성별·지역·형편·나이·엔딩·재산)이 이름 없이 공유됩니다.'
   },
   privacyLink: '개인정보처리방침',

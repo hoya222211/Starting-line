@@ -73,20 +73,20 @@ window.GAME_DATA.shop = {
     note: '값·효과는 게임 값입니다.',
     lockedAge: '{n}세부터 직접 살 수 있다',
     noMoney: '돈이 모자란다',
-    noDown: '계약금 {n}만원이 모자란다',
+    noDown: '계약금 {n}이 모자란다',
     owned: '가지고 있다',
     usedThisYear: '올해는 이미 했다',
     hasHome: '이미 내 집이 있다',
     maxPets: '반려동물은 {n}마리까지',
-    bought: '🛍️ {icon} {name} 구입 (-{price}만원)',
-    did: '🛍️ {icon} {name} (-{price}만원)',
+    bought: '🛍️ {icon} {name} 구입 (-{price})',
+    did: '🛍️ {icon} {name} (-{price})',
     replaced: '타던 차는 중고로 넘겼다',
-    adopted: '{icon} 새 가족 — {kind} "{name}" ({how}, -{price}만원)',
+    adopted: '{icon} 새 가족 — {kind} "{name}" ({how}, -{price})',
     adoptedMilestone: '{kind} "{name}" 입양',
     petGone: '🕯️ {icon} {name}, {years}년을 함께한 가족이 곁을 떠났다. 한동안 산책 시간이면 현관을 바라보았다.',
     petMilestone: '반려동물 "{name}" 떠남',
     itemGone: '{icon} 오래 쓴 {name}, 이제 보내 줄 때가 됐다.',
-    homeBought: '🏠 {name} 계약 (집값 {price}만원 · 계약금 {down}만원 · 대출 {loan}만원)',
+    homeBought: '🏠 {name} 계약 (집값 {price} · 계약금 {down} · 대출 {loan})',
     homeMilestone: '내 집 마련 ({name})',
     loanDone: '🎉 주택담보대출을 다 갚았다.',
     sections: { goods: '오래 쓰는 물건', exp: '경험 (해마다 한 번)', home: '집 (계약금 30% + 대출)', pets: '반려동물' },
@@ -98,6 +98,6 @@ window.GAME_DATA.shop = {
     subWinLine: '📩 청약 당첨 문자가 왔다!',
     subNoMoney: '청약에 넣을 돈이 없었다',
     subForfeit: '청약 당첨을 포기했다. 통장 가입 기간이 처음부터 다시 시작된다.',
-    subStatus: '청약 통장 {n}만원 · {m}개월째'
+    subStatus: '청약 통장 {n} · {m}개월째'
   }
 };

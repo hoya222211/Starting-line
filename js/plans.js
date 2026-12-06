@@ -74,7 +74,7 @@
         state.stats[k] = LifeSim.clamp(state.stats[k] + v, 0, 100);
       }
       const label = data.statLabels[k] || k;
-      parts.push(k === 'money' ? `${label} ${v > 0 ? '+' : ''}${v}만원` : `${label} ${v > 0 ? '+' : ''}${v}`);
+      parts.push(k === 'money' ? `${label} ${v > 0 ? '+' : ''}${LifeSim.won(v)}` : `${label} ${v > 0 ? '+' : ''}${v}`);
     }
     return parts;
   };

@@ -97,7 +97,7 @@ window.GAME_DATA.career = {
     consolation: '위로금',
     nationalPension: '국민연금',
     basicPension: '기초연금',
-    pensionLine: '🧓 연금이 들어왔다 ({kinds}) +{n}만원',
+    pensionLine: '🧓 연금이 들어왔다 ({kinds}) +{n}',
     pensionSource: '연금 기준: {source} ({year}). 받는 나이·기초연금 자산 기준은 게임 단순화 값.',
     jobless: '무직'
   }

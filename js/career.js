@@ -397,34 +397,34 @@
     const j = state.job;
     if (state.flags && state.flags.inService) return C.military.serving;
     if (!j) return null;
-    const pay =LifeSim.salaryOf(state, data).gross.toLocaleString();
+    const pay =LifeSim.salaryOf(state, data).gross;
     if (j.kind === 'company') {
       const role = C.roles.find(r => r.id === j.role);
-      return `💼 ${j.company} · ${role ? role.name : ''} · ${C.ranks[j.rank].name} · ${C.text.salaryLine} ${pay}만원`;
+      return `💼 ${j.company} · ${role ? role.name : ''} · ${C.ranks[j.rank].name} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
     }
     if (j.kind === 'medical') {
       const p = C.professions[j.profession];
-      return `${p.icon} ${j.training ? (p.trainingName || p.name) : p.name} · ${C.text.salaryLine} ${pay}만원`;
+      return `${p.icon} ${j.training ? (p.trainingName || p.name) : p.name} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
     }
     if (j.kind === 'pro') {
       const st = data.pro.fields[j.field].stages[j.stage];
       const sp = j.field === 'sports' && state.flags.sport ? data.pro.sports.find(x => x.id === state.flags.sport) : null;
-      return `${st.icon} ${sp ? sp.name + ' ' : ''}${st.name} · ${C.text.salaryLine} ${pay}만원`;
+      return `${st.icon} ${sp ? sp.name + ' ' : ''}${st.name} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
     }
     if (j.kind === 'business') {
       const st = data.business.stages[j.stage];
-      return `${st.icon} ${st.name} · ${data.business.text.profitLine} ${pay}만원`;
+      return `${st.icon} ${st.name} · ${data.business.text.profitLine} ${LifeSim.won(pay)}`;
     }
     if (j.kind === 'public') {
       const br = data.public.branches[j.branch];
       const sal = LifeSim.salaryOf(state, data);
       const hb = sal.hobong ? ` ${data.public.text.hobong.replace('{n}', sal.hobong)}` : '';
-      return `${br.icon} ${br.name} · ${br.ranks[j.rank].name}${hb} · ${C.text.salaryLine} ${pay}만원`;
+      return `${br.icon} ${br.name} · ${br.ranks[j.rank].name}${hb} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
     }
     if (j.kind === 'music') {
       const st = data.music.stages[j.stage];
-      return `${st.icon} ${st.name} · ${C.text.salaryLine} ${pay}만원`;
+      return `${st.icon} ${st.name} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
     }
-    return `🧺 ${C.text.survivalJob} · ${C.text.salaryLine} ${pay}만원`;
+    return `🧺 ${C.text.survivalJob} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
   };
 })(window);

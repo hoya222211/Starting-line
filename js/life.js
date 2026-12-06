@@ -79,14 +79,14 @@
       const rate = R.rate != null ? R.rate : R.min + rng.next() * (R.max - R.min);
       flow.invest = Math.round(s.stats.money * rate);
       s.stats.money += flow.invest;
-      investText = `${T.invest} ${rate >= 0 ? '+' : ''}${(rate * 100).toFixed(1)}% (${flow.invest >= 0 ? '+' : ''}${flow.invest})`;
+      investText = `${T.invest} ${rate >= 0 ? '+' : ''}${(rate * 100).toFixed(1)}% (${flow.invest >= 0 ? '+' : ''}${LifeSim.won(flow.invest)})`;
     } else {
       investText = T.nothingToInvest;
     }
     // 스타트업 초기처럼 수입이 마이너스일 수도 있다
-    if (flow.income) parts.push(`${T.income} ${flow.income > 0 ? '+' : ''}${flow.income}`);
-    parts.push(`${T.living} -${flow.living}`);
-    if (flow.donate) parts.push(`${T.donate} -${flow.donate}`);
+    if (flow.income) parts.push(`${T.income} ${flow.income > 0 ? '+' : ''}${LifeSim.won(flow.income)}`);
+    parts.push(`${T.living} -${LifeSim.won(flow.living)}`);
+    if (flow.donate) parts.push(`${T.donate} -${LifeSim.won(flow.donate)}`);
     for (const c of ownCosts || []) parts.push(c);
     parts.push(investText);
     return { state: s, line: `💰 ${parts.join(' / ')}`, flow };
