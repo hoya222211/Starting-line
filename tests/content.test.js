@@ -62,7 +62,7 @@ test('모든 이벤트에 잠기지 않은 선택지가 최소 하나 있다 (�
   }
 });
 
-test('시드 200개 자동 플레이: 모두 엔딩 도달, 평균 멈춤 15~35회', () => {
+test('시드 200개 자동 플레이: 모두 엔딩 도달, 평균 멈춤 15~45회 (v0.16: 중년·노년 멈춤을 늘림)', () => {
   const { LifeSim, GAME_DATA } = load();
   let totalStops = 0;
   const N = 200;
@@ -90,7 +90,7 @@ test('시드 200개 자동 플레이: 모두 엔딩 도달, 평균 멈춤 15~35�
     if (s.age >= 20) totalStops += stops; else totalStops += 22; // 일찍 끝난 판은 평균에서 중립값
   }
   const avg = totalStops / N;
-  assert.ok(avg >= 15 && avg <= 35, `avg ${avg}`);
+  assert.ok(avg >= 15 && avg <= 45, `avg ${avg}`);
 });
 
 test('늦게 핀 꽃(lateSuccess) 플래그는 50세 이후에만 얻는다', () => {

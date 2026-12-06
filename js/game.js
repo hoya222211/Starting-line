@@ -9,8 +9,8 @@
     { id: 'high', label: '고등학생', from: 17, to: 19, hasPlan: true, targetStops: 3 },
     { id: 'youth', label: '청년', from: 20, to: 29, hasPlan: true, targetStops: 3 },
     { id: 'thirties', label: '30대', from: 30, to: 39, hasPlan: true, targetStops: 3 },
-    { id: 'midlife', label: '중년', from: 40, to: 59, hasPlan: true, targetStops: 3 },
-    { id: 'senior', label: '노년', from: 60, to: 79, hasPlan: true, targetStops: 3 },
+    { id: 'midlife', label: '중년', from: 40, to: 59, hasPlan: true, targetStops: 6, maxStops: 8 },   // v0.16: 20년에 3번이면 5~7년씩 아무 일이 없어서 늘림
+    { id: 'senior', label: '노년', from: 60, to: 79, hasPlan: true, targetStops: 5, maxStops: 7 },   // v0.16
     // v0.11: 80세 이후. 끝이 정해져 있지 않아 '남은 해'는 from + spanGuess 까지로 본다
     { id: 'twilight', label: '황혼', from: 80, to: 999, hasPlan: true, targetStops: 4, maxStops: 6, spanGuess: 10 }
   ];

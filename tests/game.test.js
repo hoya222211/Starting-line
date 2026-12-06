@@ -111,7 +111,7 @@ test('8·14·17·20·30·40·60·80세에 계획을 고르고, 유년기엔 고�
   assert.ok(expected.length >= 6);
 });
 
-test('이벤트가 충분하면 계획 있는 시기마다 멈춤 1~4회', () => {
+test('이벤트가 충분하면 계획 있는 시기마다 멈춤 1회 이상, 시기별 최대(maxStops) 이하', () => {
   const { LifeSim, GAME_DATA } = load();
   const data = noKidDeath(JSON.parse(JSON.stringify(GAME_DATA)));
   data.events = [];
@@ -124,9 +124,10 @@ test('이벤트가 충분하면 계획 있는 시기마다 멈춤 1~4회', () =>
     // 끝까지 살아낸 시기만 검사한다 (중간에 사망하면 그 시기는 제외)
     for (const p of LifeSim.PERIODS.filter(x => x.hasPlan && x.to < state.age)) {
       const n = log.stops[p.id] || 0;
-      assert.ok(n >= 1 && n <= 4, `seed ${seed} ${p.id}: ${n}`);
+      assert.ok(n >= 1 && n <= (p.maxStops || 4), `seed ${seed} ${p.id}: ${n}`);
     }
-    if (state.age >= 62) assert.ok((log.stops.senior || 0) <= 4);
+    // v0.16: 20년짜리 중년·노년은 더 자주 멈춘다
+    if (state.age >= 60) assert.ok((log.stops.midlife || 0) >= 4, `midlife ${log.stops.midlife}`);
   }
 });
 
