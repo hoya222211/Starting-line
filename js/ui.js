@@ -91,6 +91,7 @@
     }
     const dn = D.donate && donateBox(D.donate.banner, false);
     if (dn) put(main, dn);
+    if (D.intro) { const a = el('a', 'source privacy-link', D.intro.privacyLink); a.href = 'privacy.html'; put(main, a); }
     page.append(left, main, right);
     sc.append(page);
     app.classList.add('wide');

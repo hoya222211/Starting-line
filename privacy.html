@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>개인정보처리방침 — 출발선</title>
+  <meta name="description" content="웹게임 「출발선」의 개인정보처리방침">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* 이 페이지만 쓰는 문서 모양 */
+    .doc { padding: 24px 18px 40px; }
+    .doc h1 { font-size: 24px; margin: 0 0 6px; }
+    .doc h2 { font-size: 17px; margin: 26px 0 8px; }
+    .doc p, .doc li { font-size: 15px; }
+    .doc ul { padding-left: 20px; margin: 6px 0; }
+    .doc a { color: var(--accent); }
+  </style>
+</head>
+<body>
+<main id="app" class="doc">
+  <h1>개인정보처리방침</h1>
+  <p class="muted small">시행일: 2026년 12월 7일</p>
+
+  <p>「출발선 — 대한민국에서 태어난다는 것」(이하 "이 게임")은 회원가입이 없고, 이름·이메일·전화번호처럼 개인을 알아볼 수 있는 정보를 받지 않습니다. 이 문서는 게임이 무엇을 어디에 저장하고, 무엇을 서버로 보내는지 설명합니다.</p>
+
+  <h2>1. 내 기기에만 저장되는 것</h2>
+  <p>다음 내용은 브라우저의 저장 공간(localStorage)에만 저장되고, 서버로 보내지 않습니다.</p>
+  <ul>
+    <li>진행 중인 인생 (이어하기)</li>
+    <li>끝낸 인생의 최근 기록 (최대 20개)과 태어난 횟수</li>
+    <li>엔딩 도감</li>
+    <li>배속 설정</li>
+  </ul>
+  <p>브라우저의 사이트 데이터 삭제 기능으로 언제든 지울 수 있습니다.</p>
+
+  <h2>2. 서버로 보내는 것 (익명)</h2>
+  <p>온라인 기능을 위해 Google의 Firebase 실시간 데이터베이스를 씁니다.</p>
+  <ul>
+    <li><b>지금 플레이 중인 사람 수</b>: 페이지를 여는 동안 무작위 번호 하나를 서버에 두고, 창을 닫으면 지웁니다.</li>
+    <li><b>끝낸 인생의 요약</b>: 한 판이 끝나면 성별·태어난 지역·태어난 형편·사망 나이·엔딩·최종 재산(게임 속 금액)과 올린 시각을 올립니다. 이 요약은 첫 화면의 "다른 사람들의 인생"과 "출발선별 재산 탑3"에 보입니다.</li>
+  </ul>
+  <p>이 요약에는 이름이나 닉네임, 직접 쓴 글이 들어가지 않아 누구의 기록인지 알 수 없습니다. 그래서 특정 기록을 찾아 고치거나 지워 드릴 수 없습니다.</p>
+
+  <h2>3. 외부 서비스</h2>
+  <p>다음 서비스를 쓰는 동안, 그 서비스가 일반적인 웹 접속 정보(IP 주소, 브라우저 종류 등)를 받을 수 있습니다. 각 서비스의 개인정보 처리는 그 회사의 방침을 따릅니다.</p>
+  <ul>
+    <li>GitHub Pages — 사이트 호스팅</li>
+    <li>Google Firebase — 위 2번의 온라인 기능</li>
+    <li>jsDelivr — 글꼴(Pretendard) 전송</li>
+  </ul>
+
+  <h2>4. 광고와 쿠키</h2>
+  <p>이 게임은 운영을 위해 광고(예: Google 애드센스, 카카오 애드핏)를 게재할 수 있습니다. 광고를 게재하는 경우:</p>
+  <ul>
+    <li>Google을 포함한 제3자 광고 업체가 쿠키를 사용해 이 사이트나 다른 사이트 방문 기록을 바탕으로 광고를 보여줄 수 있습니다.</li>
+    <li><a href="https://adssettings.google.com" rel="noopener">Google 광고 설정</a>에서 맞춤 광고를 끌 수 있습니다.</li>
+    <li>Google이 광고 데이터를 어떻게 쓰는지는 <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">이 페이지</a>에서 볼 수 있습니다.</li>
+  </ul>
+  <p>게임 자체는 광고 업체에 게임 기록을 넘기지 않습니다.</p>
+
+  <h2>5. 문의와 변경</h2>
+  <p>문의는 <a href="https://github.com/hoya222211/Starting-line/issues" rel="noopener">GitHub 저장소의 Issues</a>로 남겨 주세요. 이 방침이 바뀌면 이 페이지에 시행일과 함께 알립니다.</p>
+
+  <p style="margin-top:32px"><a href="./">← 게임으로 돌아가기</a></p>
+</main>
+</body>
+</html>

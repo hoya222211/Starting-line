@@ -35,6 +35,7 @@ window.GAME_DATA.intro = {
     topLine: '{rank}. {money}만원 · {age}세 · {ending}',
     privacy: '끝낸 인생의 요약(성별·지역·형편·나이·엔딩·재산)이 이름 없이 공유됩니다.'
   },
+  privacyLink: '개인정보처리방침',
   odds: {
     title: '📊 오늘 태어난다면',
     line: '빠듯한 집 {poor}% · 평범한 집 {normal}% · 넉넉한 집 {rich}%'
