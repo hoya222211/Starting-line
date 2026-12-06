@@ -84,6 +84,10 @@ test('남의 인생 엿보기: 끝까지 살고 엔딩이 나온다 (v0.13)', ()
     assert.strictEqual(state.alive, false);
     assert.ok(ending && ending.title);
   }
+  // 이어지는 이벤트(진학 → 학과 선택)까지 따라가야 회사원이 나온다
+  let chained = 0;
+  for (let seed = 1; seed <= 60; seed++) if (LifeSim.simulateLife(seed, GAME_DATA).state.seenEvents.includes('uni_major')) chained++;
+  assert.ok(chained > 0, 'uni_major 가 한 번도 안 나옴');
 });
 
 test('온라인 요약: 익명 값만, 재산은 정수 순자산 (v0.14)', () => {
