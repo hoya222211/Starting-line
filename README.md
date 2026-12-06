@@ -24,6 +24,5 @@
 ## 개발
 
 - 빌드 도구 없음: 순수 HTML / CSS / JavaScript
-- 기획서: `CLAUDE.md`
 - 이벤트·엔딩·계획·판정은 `data/` 폴더의 `.js` 파일만 고치면 추가할 수 있습니다.
 - 테스트(개발용, Node.js 필요): `npm test`
