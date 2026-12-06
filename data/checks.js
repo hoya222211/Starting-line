@@ -2,6 +2,11 @@
 
 // 멘탈이 낮으면 모든 판정에서 내 점수가 깎인다 (기획서 7-3-3, v0.9, 게임 값).
 // 위에서부터 처음 맞는 단계 하나만 쓴다. 판정에 noMental: true 가 있으면 빼지 않는다.
+// 실력 기준 (v0.15, 게임 값): 판정에 minStat 이 있으면 그 스탯이 모자랄 때 주사위로도 넘지 못한다.
+// 입시·선발·실력 승부에만 둔다 (결혼·승진·신고 같은 생활 판정에는 두지 않는다).
+// 수능처럼 단계가 있는 판정은 단계마다 minStat (data/events_study.js SUNEUNG_TIERS).
+window.GAME_DATA.minStatText = '{label} {need} 이상이어야 노려볼 수 있는 자리였다. (지금 {have})';
+
 window.GAME_DATA.mentalPenalty = {
   checks: [
     { max: 10, add: 4, reason: '몸도 마음도 바닥이었다' },
@@ -23,7 +28,7 @@ window.GAME_DATA.mentalPenalty = {
   });
 
   C.push({
-    id: 'check_job_large', name: '대기업 공채', base: 16, stat: 'study', talent: 'speech',
+    id: 'check_job_large', name: '대기업 공채', base: 16, stat: 'study', minStat: 40, talent: 'speech',
     planBonus: ['yo_study'], planLabel: '취업 준비', roleBonus: true,
     wealthMod: { rich: 0, normal: 1, poor: 3 },
     wealthReason: { normal: '스터디 회비도 아껴 써야 했다', poor: '면접 정장을 빌려 입고 갔다' },
@@ -127,7 +132,7 @@ window.GAME_DATA.mentalPenalty = {
   });
 
   C.push({
-    id: 'check_music_audition', name: '음악 오디션', base: 15, stat: 'sense', talent: 'pitch',
+    id: 'check_music_audition', name: '음악 오디션', base: 15, stat: 'sense', minStat: 40, talent: 'pitch',
     planBonus: ['music_lesson', 'hi_music', 'yo_music'], planLabel: '연습',
     costly: true, debtReason: '빚 독촉 전화가 연습을 끊었다',
     wealthMod: { rich: 0, normal: 2, poor: 5 },
@@ -158,7 +163,7 @@ window.GAME_DATA.mentalPenalty = {
 
   // ── 음악 루트 (v0.8). 기획사가 비용을 대므로 형편 보정은 작게. ──
   C.push({
-    id: 'check_music_debut', name: '데뷔 평가', base: 14, stat: 'sense', talent: 'pitch',
+    id: 'check_music_debut', name: '데뷔 평가', base: 14, stat: 'sense', minStat: 45, talent: 'pitch',
     planBonus: ['yo_music'], planLabel: '연습',
     wealthMod: { rich: 0, normal: 1, poor: 2 },
     wealthReason: { normal: '따로 받는 보컬 레슨은 한 달에 두 번이 한계였다', poor: '숙소 밖 개인 레슨은 꿈도 못 꿨다' },
@@ -166,13 +171,13 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['"조금만 더 다듬자"는 말을 또 들었다.', '데뷔조 명단에 같은 방 동기의 이름만 있었다.']
   });
   C.push({
-    id: 'check_music_hit', name: '음원 차트', base: 19, stat: 'sense', talent: 'pitch',
+    id: 'check_music_hit', name: '음원 차트', base: 19, stat: 'sense', minStat: 55, talent: 'pitch',
     planBonus: ['yo_music'], planLabel: '연습',
     successText: ['새벽 한 시, 실시간 차트 1위 알림이 떴다.', '거리 카페마다 내 노래가 흘러나왔다.'],
     failText: ['차트 100위 안에 일주일 머물다 사라졌다.', '"노래는 좋은데"로 시작하는 댓글이 많았다.']
   });
   C.push({
-    id: 'check_composer', name: '작곡 의뢰', base: 14, stat: 'sense', talent: 'pitch',
+    id: 'check_composer', name: '작곡 의뢰', base: 14, stat: 'sense', minStat: 50, talent: 'pitch',
     successText: ['보낸 데모곡에 "이 곡으로 가죠"라는 답장이 왔다.', '크레딧에 처음으로 작곡가로 이름이 올랐다.'],
     failText: ['데모곡 열 곡이 답장 없이 돌아왔다.', '"요즘 트렌드와는 조금…"이라는 답을 들었다.']
   });
@@ -184,7 +189,7 @@ window.GAME_DATA.mentalPenalty = {
 
   // ── 체육 루트 (기획서 7-4-2, v0.10). 목표치는 게임 값 ──
   C.push({
-    id: 'check_sp_draft', name: '입단 테스트·드래프트', base: 15, stat: 'health', talent: 'athletic',
+    id: 'check_sp_draft', name: '입단 테스트·드래프트', base: 15, stat: 'health', minStat: 40, talent: 'athletic',
     planBonus: ['hi_athlete'], planLabel: '선수 생활',
     wealthMod: { rich: 0, normal: 1, poor: 3 },
     wealthReason: { normal: '개인 트레이닝은 방학 때만 받았다', poor: '전지훈련에 따라갈 형편이 아니었다' },
@@ -192,32 +197,32 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['마지막 라운드까지 이름은 불리지 않았다.', '"조금만 더 컸으면"이라는 말이 돌아왔다.']
   });
   C.push({
-    id: 'check_sp_regular', name: '1군 승격', base: 15, stat: 'health', talent: 'athletic',
+    id: 'check_sp_regular', name: '1군 승격', base: 15, stat: 'health', minStat: 45, talent: 'athletic',
     planBonus: ['yo_train', 'th_career'], planLabel: '훈련에 매진',
     successText: ['1군 명단에 내 등번호가 올라갔다.', '데뷔전에서 첫 기록을 남겼다.'],
     failText: ['2군 경기장 관중석은 오늘도 비어 있었다.', '1군 콜업 전화는 다른 선수에게 갔다.']
   });
   C.push({
-    id: 'check_sp_star', name: '국가대표 선발', base: 20, stat: 'health', talent: 'athletic',
+    id: 'check_sp_star', name: '국가대표 선발', base: 20, stat: 'health', minStat: 55, talent: 'athletic',
     planBonus: ['yo_train', 'th_career'], planLabel: '훈련에 매진',
     successText: ['태극마크가 달린 유니폼을 받았다.', '올스타 투표 1위 기사가 떴다.'],
     failText: ['대표팀 명단 발표, 내 포지션에는 다른 이름이 있었다.', '좋은 시즌이었지만 한 끗이 모자랐다.']
   });
   // v0.11: 상무 지원, 아시안게임·올림픽 메달 (목표치는 게임 값)
   C.push({
-    id: 'check_sangmu', name: '상무 선발', base: 15, stat: 'health', talent: 'athletic',
+    id: 'check_sangmu', name: '상무 선발', base: 15, stat: 'health', minStat: 45, talent: 'athletic',
     planBonus: ['yo_train'], planLabel: '훈련에 매진',
     successText: ['합격자 명단 맨 아래에서 내 이름을 찾았다.', '감독이 "군대에서도 몸 만들어 와라"며 웃었다.'],
     failText: ['자리는 몇 개뿐이었고, 지원자는 많았다.', '지난 시즌 기록이 한 끗 모자랐다.']
   });
   C.push({
-    id: 'check_sp_medal', name: '메달 결정전', base: 17, stat: 'health', talent: 'athletic',
+    id: 'check_sp_medal', name: '메달 결정전', base: 17, stat: 'health', minStat: 55, talent: 'athletic',
     planBonus: ['yo_train', 'th_career'], planLabel: '훈련에 매진',
     successText: ['마지막 순간, 몸이 먼저 움직였다.', '결승선을 지나고서야 숨을 쉬었다.'],
     failText: ['상대가 한 뼘 더 빨랐다.', '경기 내내 몸이 무거웠다.']
   });
   C.push({
-    id: 'check_sp_olympic', name: '올림픽 메달 결정전', base: 19, stat: 'health', talent: 'athletic',
+    id: 'check_sp_olympic', name: '올림픽 메달 결정전', base: 19, stat: 'health', minStat: 60, talent: 'athletic',
     planBonus: ['yo_train', 'th_career'], planLabel: '훈련에 매진',
     successText: ['세계 무대에서도 몸이 먼저 움직였다.', '전광판 순위표에 내 이름이 세 번째 안에 있었다.'],
     failText: ['세계의 벽은 한 뼘 더 높았다.', '마지막 순간, 다리가 말을 듣지 않았다.']
@@ -240,7 +245,7 @@ window.GAME_DATA.mentalPenalty = {
 
   // ── 미술 루트 (기획서 7-4-2, v0.10) ──
   C.push({
-    id: 'check_art_contest', name: '미술 공모전', base: 14, stat: 'sense', talent: 'aesthetic',
+    id: 'check_art_contest', name: '미술 공모전', base: 14, stat: 'sense', minStat: 40, talent: 'aesthetic',
     planBonus: ['yo_art'], planLabel: '작업에 몰두',
     wealthMod: { rich: 0, normal: 1, poor: 2 },
     wealthReason: { normal: '좋은 물감은 아껴 가며 썼다', poor: '재료비를 아끼느라 작은 캔버스만 썼다' },
@@ -248,7 +253,7 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['입선 명단에도 이름은 없었다.', '돌려받은 그림을 버스에 싣는데 모서리가 찌그러졌다.']
   });
   C.push({
-    id: 'check_art_solo', name: '개인전', base: 15, stat: 'sense', talent: 'aesthetic',
+    id: 'check_art_solo', name: '개인전', base: 15, stat: 'sense', minStat: 50, talent: 'aesthetic',
     planBonus: ['yo_art'], planLabel: '작업에 몰두',
     wealthMod: { rich: 0, normal: 1, poor: 2 },
     wealthReason: { normal: '갤러리 대관료를 반만 낼 수 있었다', poor: '대관료가 없어 카페 벽에 그림을 걸었다' },
@@ -256,32 +261,32 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['방명록에는 가족과 친구 이름뿐이었다.', '그림은 한 점도 팔리지 않았다.']
   });
   C.push({
-    id: 'check_art_award', name: '큰 미술상', base: 20, stat: 'sense', talent: 'aesthetic',
+    id: 'check_art_award', name: '큰 미술상', base: 20, stat: 'sense', minStat: 60, talent: 'aesthetic',
     planBonus: ['yo_art'], planLabel: '작업에 몰두',
     successText: ['시상식 무대에서 이름이 불렸다. 손에 아직 물감이 묻어 있었다.', '미술관이 내 그림을 소장하겠다고 연락해 왔다.'],
     failText: ['최종 후보까지 갔다. 거기까지였다.', '"다음엔 꼭"이라는 심사위원의 말이 위로가 되지 않았다.']
   });
   C.push({
-    id: 'check_webtoon', name: '웹툰 연재', base: 14, stat: 'sense', talent: 'aesthetic',
+    id: 'check_webtoon', name: '웹툰 연재', base: 14, stat: 'sense', minStat: 50, talent: 'aesthetic',
     successText: ['첫 화 댓글이 천 개를 넘었다.', '플랫폼 담당자가 정식 연재 계약서를 보냈다.'],
     failText: ['도전 만화 조회수는 좀처럼 오르지 않았다.', '"그림은 좋은데 이야기가…"라는 답을 받았다.']
   });
 
   // ── 게임(e스포츠) 루트 (기획서 7-4-2, v0.10) ──
   C.push({
-    id: 'check_es_tryout', name: '준프로 입단 테스트', base: 14, stat: 'reflex', talent: 'reflex',
+    id: 'check_es_tryout', name: '준프로 입단 테스트', base: 14, stat: 'reflex', minStat: 40, talent: 'reflex',
     planBonus: ['mid_game', 'hi_game'], planLabel: '랭크 연습',
     successText: ['테스트 마지막 판, 상대 에이스를 잡아냈다.', '코치가 헤드셋을 벗으며 "내일부터 나와"라고 했다.'],
     failText: ['손이 떨려서 평소 하던 플레이가 나오지 않았다.', '"피지컬은 좋은데 판단이 아직"이라는 평을 들었다.']
   });
   C.push({
-    id: 'check_es_pro', name: '1군 데뷔', base: 15, stat: 'reflex', talent: 'reflex',
+    id: 'check_es_pro', name: '1군 데뷔', base: 15, stat: 'reflex', minStat: 45, talent: 'reflex',
     planBonus: ['yo_scrim', 'hi_game'], planLabel: '스크림에 매진',
     successText: ['1군 로스터에 내 닉네임이 올라갔다.', '데뷔전 첫 킬에 중계진이 내 이름을 외쳤다.'],
     failText: ['로스터 발표, 내 자리는 다른 선수에게 갔다.', '2군 리그 우승 트로피는 생각보다 가벼웠다.']
   });
   C.push({
-    id: 'check_es_star', name: '리그 우승', base: 20, stat: 'reflex', talent: 'reflex',
+    id: 'check_es_star', name: '리그 우승', base: 20, stat: 'reflex', minStat: 55, talent: 'reflex',
     planBonus: ['yo_scrim'], planLabel: '스크림에 매진',
     successText: ['결승 마지막 세트, 경기장이 함성으로 흔들렸다.', '우승 트로피에 비친 얼굴이 울고 있었다.'],
     failText: ['결승에서 한 세트가 모자랐다.', '4강 탈락 뒤 숙소로 돌아오는 버스가 조용했다.']
@@ -329,12 +334,12 @@ window.GAME_DATA.mentalPenalty = {
 
   // ── 공직 루트 (기획서 7-3-2, v0.9). 목표치는 모두 게임 값 ──
   C.push({
-    id: 'check_rotc', name: 'ROTC 선발', base: 11, stat: 'health', talent: 'athletic',
+    id: 'check_rotc', name: 'ROTC 선발', base: 11, stat: 'health', minStat: 30, talent: 'athletic',
     successText: ['체력 검정 마지막 바퀴에서 숨이 턱까지 찼지만 들어왔다.', '면접관이 "왜 장교가 되려고 하나"를 두 번 물었다.'],
     failText: ['오래달리기 기록이 몇 초 모자랐다.', '선발 명단에 학번은 있는데 내 학번은 없었다.']
   });
   C.push({
-    id: 'check_nco', name: '부사관 선발', base: 11, stat: 'health', talent: 'athletic',
+    id: 'check_nco', name: '부사관 선발', base: 11, stat: 'health', minStat: 30, talent: 'athletic',
     successText: ['중대장이 추천서에 직접 서명해 주었다.', '선발 통보를 받은 날, 생활관 동기들이 박수를 쳤다.'],
     failText: ['면접에서 "왜 남으려 하나"는 질문에 말이 꼬였다.', '체력 검정 점수가 아슬아슬하게 모자랐다.']
   });
@@ -353,7 +358,7 @@ window.GAME_DATA.mentalPenalty = {
   });
   // 공무원 시험. 형편 보정은 작게 (게임 값)
   C.push({
-    id: 'check_exam9', name: '9급 공무원 시험', base: 15, stat: 'study', talent: 'language',
+    id: 'check_exam9', name: '9급 공무원 시험', base: 15, stat: 'study', minStat: 45, talent: 'language',
     planBonus: ['yo_study'], planLabel: '시험 공부',
     wealthMod: { rich: 0, normal: 1, poor: 2 },
     wealthReason: { normal: '학원 대신 인강과 도서관으로 버텼다', poor: '알바를 하며 공부해야 했다' },
@@ -361,7 +366,7 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['커트라인보다 1.5점이 모자랐다.', '마지막 과목에서 시간이 모자랐다.']
   });
   C.push({
-    id: 'check_exam5', name: '5급 공채', base: 21, stat: 'study', talent: 'language',
+    id: 'check_exam5', name: '5급 공채', base: 21, stat: 'study', minStat: 70, talent: 'language',
     planBonus: ['yo_study'], planLabel: '시험 공부',
     wealthMod: { rich: 0, normal: 2, poor: 4 },
     wealthReason: { normal: '고시원 월세를 아끼느라 독서실을 옮겨 다녔다', poor: '생활비를 버느라 공부 시간이 절반이었다' },

@@ -281,7 +281,14 @@
       if (choice.check.tiers) {
         // 점수 차이(내 점수 - 목표치)가 minMargin 이상인 첫 단계
         const margin = check.total - check.target;
-        branch = choice.check.tiers.find(t => margin >= t.minMargin) || choice.check.tiers[choice.check.tiers.length - 1];
+        const tiers = choice.check.tiers, last = tiers[tiers.length - 1];
+        const reach = tiers.find(t => margin >= t.minMargin) || last;
+        // 실력 기준(minStat)이 모자란 단계는 건너뛴다 (v0.15)
+        branch = tiers.find(t => margin >= t.minMargin && !(t.minStat && check.statValue < t.minStat)) || last;
+        if (branch !== reach) {
+          check.short = { label: check.statLabel, need: reach.minStat, have: check.statValue };
+          check.success = false;
+        }
       } else {
         branch = check.success ? choice.check.onSuccess : choice.check.onFail;
       }

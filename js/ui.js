@@ -702,6 +702,7 @@
     box.append(r1, r2);
     const verdict = tiered ? `▸ ${c.text}` : (c.success ? `▸ 성공. ${c.text}` : `▸ 실패. ${c.text.replace(/^실패\.\s*/, '')}`);
     box.append(el('p', `verdict ${c.success ? 'ok' : 'no'}`, verdict));
+    if (c.short && D.minStatText) box.append(el('p', 'muted small', fill(D.minStatText, c.short)));
     return box;
   }
 

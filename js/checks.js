@@ -62,11 +62,15 @@
     if (ranks) base = ranks[state.job.rank].promoBase || base;
     const total = roll + cleanMods.reduce((a, m) => a + m.value, 0);
     const target = base + cleanTarget.reduce((a, m) => a + m.value, 0);
-    const success = total >= target;
+    // 실력 기준 (v0.15): 스탯이 minStat 아래면 주사위가 아무리 높아도 붙지 못한다 (운만으로는 넘을 수 없는 자리)
+    const statValue = check.stat ? (state.stats[check.stat] || 0) : null;
+    const statLabel = check.stat ? (data.statLabels[check.stat] || check.stat) : null;
+    const short = check.minStat && statValue < check.minStat ? { label: statLabel, need: check.minStat, have: statValue } : null;
+    const success = total >= target && !short;
     const texts = success ? check.successText : check.failText;
     return {
       checkId: check.id, name: check.name, roll, mods: cleanMods, total,
-      base, target, targetMods: cleanTarget, success,
+      base, target, targetMods: cleanTarget, success, statValue, statLabel, short,
       text: texts && texts.length ? rng.pick(texts) : ''
     };
   };

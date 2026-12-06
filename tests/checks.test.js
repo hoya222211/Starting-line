@@ -30,7 +30,8 @@ test('기획서 6-2 예시: 빠듯한 집 음악 오디션 18 대 20 실패', ()
 
 test('같은 조건 넉넉한 집은 목표치 15로 성공', () => {
   const { LifeSim, GAME_DATA } = load();
-  const check = GAME_DATA.checks.find(c => c.id === 'check_music_audition');
+  // 형편에 따른 목표치만 보는 예시라 실력 기준(minStat, v0.15)은 뺀다
+  const check = Object.assign({}, GAME_DATA.checks.find(c => c.id === 'check_music_audition'), { minStat: 0 });
   const r = LifeSim.resolveCheck(check, musicState(LifeSim, GAME_DATA, 'rich'), LifeSim.createRng(seedForRoll(LifeSim, 13)));
   assert.strictEqual(r.target, 15);
   assert.strictEqual(r.success, true);

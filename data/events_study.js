@@ -40,10 +40,11 @@
     ] });
 
   // 수능 결과 단계 (기획서 7-2, v0.6): 점수 차이 = 내 점수 - 목표치
+  // minStat (v0.15, 게임 값): 학업이 모자라면 주사위가 높아도 그 단계에 닿지 못한다
   const SUNEUNG_TIERS = [
-    { minMargin: 0, setFlag: { suneungTier: 'top' }, result: '서울의 4년제 대학에 갈 수 있는 점수였다.' },
-    { minMargin: -4, setFlag: { suneungTier: 'regional' }, result: '지방 4년제 대학에 갈 수 있는 점수였다.' },
-    { minMargin: -8, setFlag: { suneungTier: 'college' }, result: '전문대에 갈 수 있는 점수였다.' },
+    { minMargin: 0, minStat: 55, setFlag: { suneungTier: 'top' }, result: '서울의 4년제 대학에 갈 수 있는 점수였다.' },
+    { minMargin: -4, minStat: 35, setFlag: { suneungTier: 'regional' }, result: '지방 4년제 대학에 갈 수 있는 점수였다.' },
+    { minMargin: -8, minStat: 20, setFlag: { suneungTier: 'college' }, result: '전문대에 갈 수 있는 점수였다.' },
     { minMargin: -999, setFlag: { suneungTier: 'none' }, result: '갈 수 있는 학교가 마땅치 않았다.' }
   ];
   E.push({ id: 'hi_suneung', title: '수능', ageMin: 19, ageMax: 19, route: [], forced: true, priority: 2,   // 19세 한 번뿐이라 가장 먼저

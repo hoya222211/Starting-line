@@ -26,6 +26,7 @@ test('수능 결과는 점수 차이로 단계가 나뉜다 (서울 4년제·지
   const seen = new Set();
   for (let seed = 1; seed <= 300; seed++) {
     const s = student(LifeSim, GAME_DATA, ['rich', 'normal', 'poor'][seed % 3]);
+    s.stats.study = 60;   // 서울 4년제 실력 기준(55)을 넘긴 학생
     const r = LifeSim.applyChoice(s, ev, 0, GAME_DATA, LifeSim.createRng(seed));
     const margin = r.check.total - r.check.target;
     assert.strictEqual(r.state.flags.suneungTier, tierOf(margin), `margin ${margin}`);
@@ -99,4 +100,35 @@ test('출신 대학은 대기업 공채 판정에 보정으로 남는다', () =>
   assert.ok(LifeSim.resolveCheck(check, s, LifeSim.createRng(1), GAME_DATA).targetMods.some(m => m.value === 4));
   s.flags.uniTier = 'top';
   assert.ok(!LifeSim.resolveCheck(check, s, LifeSim.createRng(1), GAME_DATA).targetMods.some(m => m.type === 'extra'));
+});
+
+// 주사위가 늘 20 이 나오는 난수
+const lucky = (LifeSim) => Object.assign(LifeSim.createRng(1), { int: (a, b) => b });
+
+test('실력 기준: 학업 37 이면 주사위 20 이 나와도 서울 4년제는 못 가고 지방 4년제까지 (v0.15)', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const ev = GAME_DATA.events.find(e => e.id === 'hi_suneung');
+  const s = student(LifeSim, GAME_DATA, 'rich'); s.stats.study = 37;
+  const r = LifeSim.applyChoice(s, ev, 0, GAME_DATA, lucky(LifeSim));
+  assert.ok(r.check.total >= r.check.target, '점수로는 서울 4년제');
+  assert.strictEqual(r.state.flags.suneungTier, 'regional');
+  assert.strictEqual(r.check.short.need, 55);
+  assert.strictEqual(r.check.short.have, 37);
+  s.stats.study = 10;
+  assert.strictEqual(LifeSim.applyChoice(s, ev, 0, GAME_DATA, lucky(LifeSim)).state.flags.suneungTier, 'none');
+  s.stats.study = 70;
+  const ok = LifeSim.applyChoice(s, ev, 0, GAME_DATA, lucky(LifeSim));
+  assert.strictEqual(ok.state.flags.suneungTier, 'top');
+  assert.strictEqual(ok.check.short, null);
+});
+
+test('실력 기준: 오디션은 감성이 모자라면 주사위 20 이어도 떨어진다 (v0.15)', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const check = GAME_DATA.checks.find(c => c.id === 'check_music_audition');
+  const s = student(LifeSim, GAME_DATA, 'rich'); s.stats.sense = check.minStat - 1;
+  const r = LifeSim.resolveCheck(check, s, lucky(LifeSim), GAME_DATA);
+  assert.strictEqual(r.success, false);
+  assert.ok(r.short);
+  s.stats.sense = check.minStat;
+  assert.strictEqual(LifeSim.resolveCheck(check, s, lucky(LifeSim), GAME_DATA).success, true);
 });
