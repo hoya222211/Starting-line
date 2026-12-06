@@ -740,6 +740,8 @@
     ending.scene.forEach(t => scene.append(el('p', '', t)));
     scene.append(el('p', 'summary', `“${ending.summary}”`));
     sc.append(scene);
+    // 엔딩 공유 카드 (v0.20). 영아·아동 사망 엔딩에는 두지 않는다.
+    if (D.share && !ending.quiet) sc.append(shareBox(s, ending));
 
     const rec = el('div', 'card');
     rec.append(el('p', 'event-title', '🏁 출발선 기록'));
@@ -764,6 +766,85 @@
       sc.append(donateBox(t, true));
     }
     app.append(sc);
+  }
+
+  // ── 엔딩 공유 카드 (v0.20) ──
+  function shareBox(s, ending) {
+    const S = D.share;
+    const box = el('div', 'share-box');
+    const make = button(S.button, 'btn ghost', async () => {
+      make.disabled = true;
+      const info = LifeSim.shareCardInfo(s, ending, D);
+      const canvas = await drawShareCard(info);
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+      const file = new File([blob], S.file, { type: 'image/png' });
+      const img = el('img', 'share-img');
+      img.src = URL.createObjectURL(blob);
+      img.alt = `${info.title} — ${info.died}`;
+      const row = el('div', 'btn-row');
+      row.append(button(S.save, 'btn ghost', () => {
+        const a = document.createElement('a');
+        a.href = img.src; a.download = S.file; a.click();
+      }));
+      // 휴대폰처럼 파일 공유가 되는 브라우저에서만 공유 버튼
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        row.append(button(S.send, 'btn', () => {
+          navigator.share({ files: [file], text: `${info.text}\n${info.url}` }).catch(() => {});
+        }));
+      }
+      box.innerHTML = '';
+      box.append(img, row);
+    });
+    box.append(make);
+    return box;
+  }
+
+  // 1080×1350 (인스타 세로 비율) 카드를 그린다
+  async function drawShareCard(info) {
+    const W = 1080, H = 1350, P = 90;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const css = getComputedStyle(document.documentElement);
+    const col = (v) => css.getPropertyValue(v).trim();
+    const FONT = "'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif";
+    try { await document.fonts.load(`700 40px Pretendard`); } catch (e) { /* 글꼴을 못 받아도 기본 글꼴로 그린다 */ }
+
+    g.fillStyle = col('--paper'); g.fillRect(0, 0, W, H);
+    g.textBaseline = 'top';
+    let y = P;
+    // 한 줄에 안 들어가면 글자 단위로 줄바꿈하고, 다음 y 를 돌려준다
+    const write = (text, size, weight, color, gap = 16, maxLines = 3) => {
+      g.font = `${weight} ${size}px ${FONT}`; g.fillStyle = color;
+      const lines = []; let line = '';
+      for (const ch of text) {
+        if (g.measureText(line + ch).width > W - P * 2) { lines.push(line); line = ch; } else line += ch;
+      }
+      lines.push(line);
+      lines.slice(0, maxLines).forEach((l, i) => {
+        const last = i === maxLines - 1 && lines.length > maxLines;
+        g.fillText(last ? l.slice(0, -1) + '…' : l, P, y);
+        y += size * 1.35;
+      });
+      y += gap;
+    };
+
+    write('출발선', 64, 800, col('--ink'), 8);
+    g.fillStyle = col('--accent'); g.fillRect(P, y, 150, 8); y += 50;
+    write(info.born, 36, 500, col('--ink-soft'), 6);
+    write(info.died, 36, 500, col('--ink-soft'), 40);
+    write(info.title, 76, 800, col('--ink'), 24, 2);
+    write(`“${info.summary}”`, 42, 500, col('--ink'), 50, 3);
+    info.events.forEach(t => write(t, 32, 400, col('--ink'), 4, 1));
+    y += 26;
+    write(info.record, 30, 400, col('--ink-soft'), 0, 2);
+
+    // 아래쪽: 질문과 주소
+    g.fillStyle = col('--line'); g.fillRect(P, H - P - 130, W - P * 2, 2);
+    y = H - P - 100;
+    write(info.ask, 40, 700, col('--accent'), 4, 1);
+    write(info.url, 28, 400, col('--ink-soft'), 0, 1);
+    return c;
   }
 
   // ── 엔딩 도감 ──

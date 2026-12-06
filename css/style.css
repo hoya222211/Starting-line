@@ -190,3 +190,6 @@ button { font: inherit; cursor: pointer; }
 .intro-card p { margin: 8px 0 0; }
 .intro-card .btn { margin-top: 4px; }
 .peek-out .ending-title { font-size: 18px; margin: 6px 0 0; }
+/* 엔딩 공유 카드 (v0.20) */
+.share-box { display: flex; flex-direction: column; gap: 10px; }
+.share-img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); }

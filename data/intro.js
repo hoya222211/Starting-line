@@ -40,3 +40,16 @@ window.GAME_DATA.intro = {
     line: '빠듯한 집 {poor}% · 평범한 집 {normal}% · 넉넉한 집 {rich}%'
   }
 };
+
+// 엔딩 공유 카드 문구 (v0.20). 영아·아동 사망(quiet) 엔딩에는 카드를 만들지 않는다.
+window.GAME_DATA.share = {
+  button: '🖼️ 엔딩 카드 만들기',
+  save: '이미지로 저장',
+  send: '공유하기',
+  died: '{age}세에 생을 마쳤습니다',
+  record: '잠겨 있던 계획 {locked}개 · 형편 때문에 오른 목표치 +{penalty}',
+  ask: '당신은 어떤 출발선에서 태어날까요?',
+  url: 'https://hoya222211.github.io/Starting-line/',
+  text: '{born} → {age}세 · {title}. 당신은?',
+  file: '출발선-엔딩.png'
+};
