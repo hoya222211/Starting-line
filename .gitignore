@@ -4,3 +4,6 @@ node_modules/
 Thumbs.db
 .claude/
 *.bundle
+CLAUDE.md
+HANDOFF.md
+docs/
