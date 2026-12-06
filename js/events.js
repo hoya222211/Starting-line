@@ -288,6 +288,7 @@
         if (branch !== reach) {
           check.short = { label: check.statLabel, need: reach.minStat, have: check.statValue };
           check.success = false;
+          if (def.failText && def.failText.length) check.text = rng.pick(def.failText);   // 성공 문장이 남지 않게
         }
       } else {
         branch = check.success ? choice.check.onSuccess : choice.check.onFail;

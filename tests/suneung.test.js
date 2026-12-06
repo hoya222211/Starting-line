@@ -114,6 +114,8 @@ test('실력 기준: 학업 37 이면 주사위 20 이 나와도 서울 4년제�
   assert.strictEqual(r.state.flags.suneungTier, 'regional');
   assert.strictEqual(r.check.short.need, 55);
   assert.strictEqual(r.check.short.have, 37);
+  const def = GAME_DATA.checks.find(c => c.id === 'check_suneung');
+  assert.ok(def.failText.includes(r.check.text), '단계가 내려가면 실패 쪽 문장');
   s.stats.study = 10;
   assert.strictEqual(LifeSim.applyChoice(s, ev, 0, GAME_DATA, lucky(LifeSim)).state.flags.suneungTier, 'none');
   s.stats.study = 70;
