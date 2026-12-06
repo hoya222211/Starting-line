@@ -23,6 +23,18 @@ window.GAME_DATA.intro = {
     empty: '아직 끝까지 살아 본 인생이 없습니다.',
     line: '{age}세 · {ending}'
   },
+  // 온라인 (v0.14): 실제 플레이어의 기록. 서버에 연결될 때만 보인다.
+  online: {
+    now: '🟢 지금 {n}명이 인생을 살고 있습니다',
+    loading: '다른 사람들의 기록을 불러오는 중…',
+    recentTitle: '👥 다른 사람들의 인생',
+    recentEmpty: '아직 끝난 인생이 없습니다. 첫 번째가 되어 보세요.',
+    topTitle: '🏆 출발선별 재산 탑3',
+    topEmpty: '아직 기록이 없다',
+    line: '{head} → {age}세 · {ending} · 재산 {money}만원',
+    topLine: '{rank}. {money}만원 · {age}세 · {ending}',
+    privacy: '끝낸 인생의 요약(성별·지역·형편·나이·엔딩·재산)이 이름 없이 공유됩니다.'
+  },
   odds: {
     title: '📊 오늘 태어난다면',
     line: '빠듯한 집 {poor}% · 평범한 집 {normal}% · 넉넉한 집 {rich}%'

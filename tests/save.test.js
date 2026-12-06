@@ -85,3 +85,21 @@ test('남의 인생 엿보기: 끝까지 살고 엔딩이 나온다 (v0.13)', ()
     assert.ok(ending && ending.title);
   }
 });
+
+test('온라인 요약: 익명 값만, 재산은 정수 순자산 (v0.14)', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const { state, ending } = LifeSim.simulateLife(3, GAME_DATA);
+  const sum = LifeSim.lifeSummary(state, ending.id);
+  assert.strictEqual(Object.keys(sum).sort().join(','), 'a,e,g,n,r,w');
+  assert.ok(Number.isInteger(sum.n));
+  assert.strictEqual(sum.n, Math.round(LifeSim.netWorth(state)));
+});
+
+test('보안 규칙의 엔딩·지역 목록이 게임 데이터와 같다 (v0.14)', () => {
+  const { GAME_DATA } = load();
+  const rules = require('fs').readFileSync(require('path').join(__dirname, '..', 'database.rules.json'), 'utf8');
+  const lives = JSON.parse(rules).rules.lives.$w.$id;
+  const ids = s => s.match(/\^\(([^)]*)\)\$/)[1].split('|').sort().join(',');
+  assert.strictEqual(ids(lives.e['.validate']), GAME_DATA.endings.map(e => e.id).sort().join(','));
+  assert.strictEqual(ids(lives.r['.validate']), GAME_DATA.birth.regions.map(r => r.id).sort().join(','));
+});

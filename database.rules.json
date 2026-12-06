@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "online": {
+      ".read": true,
+      "$id": {
+        ".write": true,
+        ".validate": "newData.val() === true"
+      }
+    },
+    "lives": {
+      "$w": {
+        ".read": "$w.matches(/^(rich|normal|poor)$/)",
+        ".indexOn": ["n", "t"],
+        "$id": {
+          ".write": "!data.exists() && $w.matches(/^(rich|normal|poor)$/)",
+          ".validate": "newData.hasChildren(['g', 'r', 'a', 'e', 'n', 't'])",
+          "g": { ".validate": "newData.val().matches(/^(m|f)$/)" },
+          "r": { ".validate": "newData.val().matches(/^(capital_school|capital|metro|rural)$/)" },
+          "a": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 120 && newData.val() % 1 === 0" },
+          "e": { ".validate": "newData.val().matches(/^(early_end|blaze|endless_exam|late_bloom|dragon|icon|lonely_success|stage_star|arena_name|canvas_time|last_game|exec_room|uniform|white_coat|song_goes_on|ordinary_happy|warm_family|unknown_end|endured|quiet_wealth|default)$/)" },
+          "n": { ".validate": "newData.isNumber() && newData.val() >= -1000000 && newData.val() <= 10000000 && newData.val() % 1 === 0" },
+          "t": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

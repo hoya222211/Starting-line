@@ -76,7 +76,11 @@
     }
     sc.append(button('새로 태어나기', saved && saved.alive ? 'btn ghost' : 'btn', startNewLife));
     sc.append(button('엔딩 도감', 'btn ghost', showDex));
-    if (D.intro) sc.append(whyCard(), peekCard(), mineCard(), oddsCard());
+    if (D.intro) {
+      sc.append(whyCard());
+      if (LifeSim.onlineEnabled()) { LifeSim.onlineJoin(); sc.append(onlineCard()); }
+      sc.append(peekCard(), mineCard(), oddsCard());
+    }
     const dn = D.donate && donateBox(D.donate.banner, false);
     if (dn) sc.append(dn);
     app.append(sc);
@@ -134,6 +138,38 @@
       ul.append(li);
     });
     box.append(ul);
+    return box;
+  }
+
+  // 온라인 카드 (v0.14): 서버가 대답하지 않으면 카드를 통째로 숨긴다 (지어낸 숫자를 보여주지 않는다)
+  function onlineCard() {
+    const O = D.intro.online;
+    const box = el('div', 'card intro-card');
+    const now = el('p', 'event-title', '');
+    const body = el('div', '', '');
+    body.append(el('p', 'muted small', O.loading));
+    box.append(now, body, el('p', 'source', O.privacy));
+    const endingTitle = id => (D.endings.find(e => e.id === id) || {}).title;
+    const money = n => n.toLocaleString();
+    Promise.all([LifeSim.onlineCount(), LifeSim.onlineRecent(5), LifeSim.onlineTop(3)]).then(([n, recent, top]) => {
+      now.textContent = fill(O.now, { n: Math.max(1, n) });
+      body.innerHTML = '';
+      body.append(el('p', 'event-title', O.recentTitle));
+      const ul = el('ul', 'record');
+      recent.filter(v => endingTitle(v.e)).forEach(v => ul.append(el('li', '', fill(O.line, {
+        head: birthHead({ gender: v.g, region: v.r, wealth: v.w }), age: v.a, ending: endingTitle(v.e), money: money(v.n)
+      }))));
+      body.append(ul.children.length ? ul : el('p', 'muted small', O.recentEmpty));
+      body.append(el('p', 'event-title', O.topTitle));
+      top.forEach(g => {
+        body.append(el('p', 'small', `· ${D.birth.wealthLabels[g.wealth]}`));
+        const ol = el('ul', 'record');
+        g.list.filter(v => endingTitle(v.e)).forEach((v, i) => ol.append(el('li', 'small', fill(O.topLine, {
+          rank: i + 1, money: money(v.n), age: v.a, ending: endingTitle(v.e)
+        }))));
+        body.append(ol.children.length ? ol : el('p', 'muted small', O.topEmpty));
+      });
+    }).catch(() => box.remove());
     return box;
   }
 
@@ -676,6 +712,7 @@
     G.s.ending = { id: ending.id, title: ending.title, scene: ending.scene, summary: ending.summary };
     LifeSim.recordEnding(ending.id, G.s.age);
     const b = G.s.birth;
+    if (LifeSim.onlineEnabled()) LifeSim.onlinePostLife(LifeSim.lifeSummary(G.s, ending.id)).catch(() => {});
     LifeSim.recordLife({ age: G.s.age, id: ending.id, title: ending.title, birth: { gender: b.gender, region: b.region, wealth: b.wealth } });
     LifeSim.clearSave();
     showEnding(ending);
