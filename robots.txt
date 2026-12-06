@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hoya222211.github.io/Starting-line/sitemap.xml
