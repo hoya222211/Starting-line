@@ -75,7 +75,7 @@
       sc.append(button(`이어하기 (${saved.age}세)`, 'btn', () => { G.s = saved; G.rng = makeRng(saved); G.paused = true; showMain(); }));
     }
     sc.append(button('새로 태어나기', saved && saved.alive ? 'btn ghost' : 'btn', startNewLife));
-    sc.append(button('엔딩 도감', 'btn ghost', showDex));
+    sc.append(button((D.dexText && D.dexText.title) || '엔딩 도감', 'btn ghost', showDex));
     // PC 에서는 왼쪽(소개·통계·내 기록) / 가운데 / 오른쪽(온라인) 3칸.
     // 휴대폰에서는 칸이 display:contents 로 풀리고, order 로 예전 한 줄 순서를 지킨다.
     const page = el('div', 'title-page');
@@ -786,8 +786,10 @@
     } else {
       sc.append(el('p', 'reborn', '다음 생에는 다르게 살아볼까요?'));
     }
+    const goal = !ending.quiet && nextGoalBox();
+    if (goal) sc.append(goal);
     sc.append(button('다시 태어나기', 'btn', startNewLife));
-    sc.append(button('엔딩 도감', 'btn ghost', showDex));
+    sc.append(button((D.dexText && D.dexText.title) || '엔딩 도감', 'btn ghost', showDex));
     // 후원 연결: 엔딩 카드 아래 (기획서 10장). 영아·아동 사망 엔딩에서는 보여주지 않는다 (조용한 톤 유지).
     if (D.donate && !ending.quiet) {
       const DN = D.donate;
@@ -879,10 +881,15 @@
   }
 
   // ── 엔딩 도감 ──
+  // ── 도감: 엔딩 + 칭호 (v0.24) ──
   function showDex() {
     clear();
+    const X = D.dexText || {};
     const sc = el('div', 'screen');
-    sc.append(el('h2', 'event-title', '📖 엔딩 도감'));
+    sc.append(el('h2', 'event-title', X.title || '📖 도감'));
+    const count = (seen, all) => (X.collected || '{seen} / {all} 수집').replace('{seen}', seen).replace('{all}', all);
+
+    // 엔딩: 못 본 엔딩은 힌트 한 줄 (영아·아동 사망 엔딩은 ??? 그대로)
     const col = LifeSim.loadCollection();
     const card = el('div', 'card');
     const sorted = D.endings.slice().sort((a, b) => a.order - b.order);
@@ -890,15 +897,51 @@
     for (const e of sorted) {
       const got = col[e.id];
       if (got) seen++;
+      const hint = !got && D.endingHints && D.endingHints[e.id];
       const row = el('div', `dex-item${got ? '' : ' unseen'}`);
-      row.append(el('span', '', got ? e.title : '❔ ???'));
+      row.append(el('span', '', got ? e.title : `❔ ${hint || '???'}`));
       row.append(el('span', 'small muted', got ? `${got.count}회 · 최고 ${got.bestAge}세` : ''));
       card.append(row);
     }
-    sc.append(el('p', 'muted small', `${seen} / ${sorted.length} 수집`));
+    if (X.endings) sc.append(el('p', 'life-label', X.endings));
+    sc.append(el('p', 'muted small', count(seen, sorted.length)));
     sc.append(card);
+
+    // 칭호: 등급 높은 순. 못 얻은 칭호는 조건(설명)만 보여 목표가 되게 한다.
+    if (D.titles) {
+      const got = LifeSim.loadTitles();
+      const list = D.titles.slice().sort((a, b) => b.rank - a.rank);
+      const tc = el('div', 'card');
+      let n = 0;
+      for (const t of list) {
+        const c = got[t.id];
+        if (c) n++;
+        const row = el('div', `dex-item${c ? '' : ' unseen'}`);
+        row.append(el('span', '', c ? t.name : `❔ ${t.desc}`));
+        row.append(el('span', 'small muted', c ? `${c}회 · ${D.titleText.rankNames[t.rank]}` : D.titleText.rankNames[t.rank]));
+        tc.append(row);
+      }
+      sc.append(el('p', 'life-label', X.titles));
+      sc.append(el('p', 'muted small', count(n, list.length)));
+      sc.append(tc);
+    }
     sc.append(button('처음으로', 'btn ghost', showTitle));
     app.append(sc);
+  }
+
+  // 엔딩 화면의 '다음 목표' (v0.24): 아직 못 본 엔딩 하나의 힌트
+  function nextGoalBox() {
+    const X = D.dexText, H = D.endingHints;
+    if (!X || !H) return null;
+    const col = LifeSim.loadCollection();
+    const left = D.endings.filter(e => !col[e.id] && H[e.id]);
+    if (!left.length) return null;
+    const pick = left[Math.floor(Math.random() * left.length)];
+    const box = el('div', 'card next-goal');
+    box.append(el('p', 'event-title', X.nextGoal));
+    box.append(el('p', '', `❔ ${H[pick.id]}`));
+    box.append(el('p', 'small muted', X.nextGoalNote.replace('{left}', left.length)));
+    return box;
   }
 
   showTitle();

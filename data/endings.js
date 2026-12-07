@@ -227,3 +227,36 @@ window.GAME_DATA.missed = {
   lockedTitle: '형편 때문에 잠겨 있던 길',
   lockedLine: '{age}세 🔒 {name} — {reason}'
 };
+
+// 도감·다음 목표 힌트 (v0.24): 아직 못 본 엔딩에 한 줄로 보여 준다. 영아·아동 사망 엔딩(early_end)은 목표로 내세우지 않는다.
+window.GAME_DATA.endingHints = {
+  blaze: '회사를 상장까지 키웠는데, 마지막엔 빈손이라면…',
+  endless_exam: '공무원 시험이나 고시를 열 번 넘게 본다면…',
+  late_bloom: '쉰이 넘어서야 꽃이 핀다면…',
+  dragon: '빠듯한 집에서 태어나 크게 성공한다면…',
+  icon: '모두가 아는 이름이 되고, 곁에 사람도 많이 남는다면…',
+  lonely_success: '크게 성공했지만 곁에 아무도 없다면…',
+  stage_star: '무대 위에서 스타가 된다면…',
+  arena_name: '경기장에서 스타가 된다면…',
+  canvas_time: '그림으로 이름을 알린다면…',
+  last_game: '프로게이머로 정상에 선다면…',
+  exec_room: '회사에서 임원까지 오른다면…',
+  uniform: '제복을 입고 오래, 또는 가장 높이 간다면…',
+  white_coat: '흰 가운을 입게 된다면…',
+  song_goes_on: '음악을 하다 다른 길로 가도, 노래를 놓지 않는다면…',
+  ordinary_happy: '큰돈은 없어도 사람들과 가깝게 산다면…',
+  warm_family: '아이를 키우며 가족과 가깝게 산다면…',
+  unknown_end: '고된 일을 하며 혼자 오래 지낸다면…',
+  endured: '생계를 위해 끝까지 일한다면…',
+  quiet_wealth: '노년에 넉넉한 재산이 남는다면…',
+  default: '어디에도 속하지 않는, 그럭저럭의 삶이라면…'
+};
+window.GAME_DATA.dexText = {
+  title: '📖 도감',
+  endings: '엔딩',
+  titles: '🏷️ 칭호',
+  collected: '{seen} / {all} 수집',
+  unseenTitle: '❔ 아직 얻지 못한 칭호',
+  nextGoal: '🎯 다음 목표',
+  nextGoalNote: '아직 보지 못한 엔딩 {left}개'
+};

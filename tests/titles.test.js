@@ -22,3 +22,12 @@ test('칭호 데이터: id 유일, 등급 1~5, 이름·설명 있음, 조건 없
   for (const t of D.titles) assert.ok(t.name && t.desc && t.rank >= 1 && t.rank <= 5 && t.condition, t.id);
   assert.ok(D.titles.some(t => Object.keys(t.condition).length === 0));
 });
+
+test('도감 힌트: 영아·아동 사망 엔딩을 뺀 모든 엔딩에 다음 목표 힌트가 있다', () => {
+  const { GAME_DATA: D } = load();
+  for (const e of D.endings) {
+    if (e.id === 'early_end') assert.ok(!D.endingHints[e.id]);
+    else assert.ok(D.endingHints[e.id], `힌트 없음: ${e.id}`);
+  }
+  for (const k of ['title', 'titles', 'collected', 'nextGoal', 'nextGoalNote']) assert.ok(D.dexText[k], k);
+});
