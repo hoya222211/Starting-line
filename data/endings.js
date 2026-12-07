@@ -216,3 +216,14 @@
     summary: '그럭저럭, 하지만 끝까지 살아낸 삶.'
   });
 })(window.GAME_DATA.endings);
+
+// 엔딩의 '끝내 몰랐던 것' 문구 (v0.22). 영아·아동 사망 엔딩에는 보여주지 않는다.
+window.GAME_DATA.missed = {
+  title: '🔍 끝내 몰랐던 것',
+  talent: '당신에게는 {talent} 재능이 있었습니다. 끝내 알지 못했습니다.',
+  talentLocked: '당신에게는 {talent} 재능이 있었습니다. 그 재능을 알아봐 줄 수 있던 {plans}의 문은 형편 때문에 닫혀 있었습니다.',
+  noTalent: '숨겨진 재능은 없었습니다. 가진 것만으로 끝까지 살아낸 인생이었습니다.',
+  allFound: '숨겨진 재능을 모두 찾아냈습니다.',
+  lockedTitle: '형편 때문에 잠겨 있던 길',
+  lockedLine: '{age}세 🔒 {name} — {reason}'
+};

@@ -742,6 +742,20 @@
     scene.append(el('p', 'summary', `“${ending.summary}”`));
     sc.append(scene);
     // 엔딩 공유 카드 (v0.20). 영아·아동 사망 엔딩에는 두지 않는다.
+    // 끝내 몰랐던 것 (v0.22): 발견하지 못한 재능, 형편 때문에 잠겨 있던 길. 영아·아동 사망 엔딩에는 두지 않는다.
+    if (D.missed && !ending.quiet) {
+      const M = LifeSim.missedThings(s, D);
+      const box = el('div', 'card missed');
+      box.append(el('p', 'event-title', D.missed.title));
+      M.talentLines.forEach(t => box.append(el('p', '', t)));
+      if (M.lockedLines.length) {
+        box.append(el('p', 'life-label', D.missed.lockedTitle));
+        const ul = el('ul', 'record');
+        M.lockedLines.forEach(t => ul.append(el('li', '', t)));
+        box.append(ul);
+      }
+      sc.append(box);
+    }
     if (D.share && !ending.quiet) sc.append(shareBox(s, ending));
 
     const rec = el('div', 'card');

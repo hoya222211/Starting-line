@@ -128,7 +128,12 @@
         if (period.hasPlan) {
           s.awaitingPlan = true;
           s.plan = null;
-          s.record.lockedPlanCount += LifeSim.getPlans(s, data).filter(p => p.locked).length;
+          const lockedNow = LifeSim.getPlans(s, data).filter(p => p.locked);
+          s.record.lockedPlanCount += lockedNow.length;
+          // 엔딩의 '끝내 몰랐던 것'용: 형편(가난·빚) 때문에 잠긴 계획만 따로 남긴다 (v0.22)
+          s.record.wealthLocked = s.record.wealthLocked || [];
+          lockedNow.filter(p => p.plan.lockedIf && (p.plan.lockedIf.wealth || p.plan.lockedIf.debt))
+            .forEach(p => { if (!s.record.wealthLocked.some(x => x.id === p.plan.id)) s.record.wealthLocked.push({ id: p.plan.id, age: s.age }); });
           out.needPlan = true;
           return out;
         }

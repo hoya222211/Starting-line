@@ -31,4 +31,26 @@
       ].concat(changes)
     };
   };
+
+  // 끝내 몰랐던 것 (v0.22): 발견하지 못한 재능과, 형편 때문에 잠겨 있던 계획
+  LifeSim.missedThings = function (state, data) {
+    const M = data.missed;
+    const fill = (tpl, v) => tpl.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+    const planOf = id => data.plans.find(p => p.id === id);
+    const locked = (state.record.wealthLocked || []).map(x => ({ ...x, plan: planOf(x.id) })).filter(x => x.plan);
+    const talents = state.birth.talents || [];
+    const hidden = talents.filter(t => !state.talentsKnown.includes(t));
+    const lines = hidden.map(t => {
+      const name = (data.birth.talents.find(x => x.id === t) || {}).label || t;
+      // 이 재능을 알아볼 수 있던 계획 중 형편 때문에 잠겼던 것
+      const doors = locked.filter(x => x.plan.talentHint && x.plan.talentHint.talent === t).map(x => `${x.plan.emoji || ''} ${x.plan.label}`.trim());
+      return doors.length ? fill(M.talentLocked, { talent: name, plans: doors.join(', ') }) : fill(M.talent, { talent: name });
+    });
+    if (!talents.length) lines.push(M.noTalent);
+    else if (!hidden.length) lines.push(M.allFound);
+    return {
+      talentLines: lines,
+      lockedLines: locked.map(x => fill(M.lockedLine, { age: x.age, name: `${x.plan.emoji || ''} ${x.plan.label}`.trim(), reason: x.plan.lockedReason || '' }))
+    };
+  };
 })(window);
