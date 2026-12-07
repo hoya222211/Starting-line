@@ -21,6 +21,12 @@ window.GAME_DATA.life = {
   lockedAgeReason: '{n}세부터 정할 수 있다',
 
   exerciseHealth: { none: 0, some: 1, often: 2 },
+  // 나이 들며 해마다 빠지는 체력 (게임 값, v0.28: 예전 30세 −1·50세 −2 는 59세에 대부분 체력 0 이 되어서 늦춤). 큰 나이부터 적는다.
+  aging: {
+    steps: [{ from: 70, loss: 2 }, { from: 45, loss: 1 }],
+    lowHealth: 20,
+    lowHealthLine: '⚠️ 계단 몇 층에도 숨이 찼다. 몸을 챙길 때가 된 것 같다. (생활 설정의 🏃 운동)'
+  },
   lateSnack: { mental: 1, health: -1 },
 
   baseLiving: 600,

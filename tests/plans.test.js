@@ -158,3 +158,20 @@ test('나이·상황에 맞는 문장 (v0.27): 복무 중에는 복무 문장, 5
     assert.ok(D.moods.seniorLines[mood].health.includes(r.text), `${mood}: ${r.text}`);
   }
 });
+
+test('체력 밸런스 (v0.28): 45세부터 −1, 70세부터 −2, 20 아래로 내려가면 알림, 체력 0 은 3배 위험', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const A = D.life.aging;
+  const loss = age => (A.steps.find(t => age >= t.from) || {}).loss || 0;
+  assert.deepStrictEqual([30, 44, 45, 69, 70, 90].map(loss), [0, 0, 1, 1, 2, 2]);
+  const r0 = LifeSim.deathChance(70, 0), r50 = LifeSim.deathChance(70, 50), r100 = LifeSim.deathChance(70, 100);
+  assert.ok(Math.abs(r0 / r100 - 6) < 1e-9);
+  assert.ok(Math.abs(r50 / r100 - 3.5) < 1e-9);
+  // 체력 20 에서 한 해를 넘기면 알림 한 줄
+  const s = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth: 'normal', debt: false, parent: 'warm', talents: [], rare: null }, 3, D);
+  s.age = 55; s.periodId = LifeSim.periodOf(56).id; s.awaitingPlan = false; s.stats.health = 20;
+  s.plan = D.plans.find(p => p.periods.includes(s.periodId) && !p.growth.health).id;
+  LifeSim.deathChance = () => 0;
+  const r = LifeSim.advanceYear(s, D, LifeSim.createRng(2));
+  assert.ok(r.line.includes('계단 몇 층에도'), r.line);
+});

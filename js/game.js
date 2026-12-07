@@ -27,9 +27,10 @@
   };
 
   // 40세 이후 사망 확률 (게임 밸런스 함수, 통계 아님). 70~90세에 대부분 사망하도록 맞춤.
+  // v0.28: 체력의 무게를 키움 — 체력 0 → 3배, 50 → 1.75배, 100 → 0.5배 (예전 1.5~0.5배)
   LifeSim.deathChance = function (age, health) {
-    const healthFactor = 1.5 - health / 100;   // 체력 0 → 1.5배, 100 → 0.5배
-    return Math.min(1, 0.0005 * Math.exp(0.105 * (age - 40)) * healthFactor);
+    const healthFactor = 3 - 2.5 * health / 100;
+    return Math.min(1, 0.00042 * Math.exp(0.105 * (age - 40)) * healthFactor);
   };
 
   // 지금 살고 있는 나이의 사망 확률. 20세 미만은 공식 통계만 쓰고 게임 스탯과 무관하다.
@@ -57,9 +58,14 @@
   }
 
   function agingLine(s, data) {
-    const loss = s.age >= 50 ? 2 : s.age >= 30 ? 1 : 0;
+    // 나이 들며 빠지는 체력 (data/life.js aging, 게임 값). 20 아래로 처음 내려가면 알림 한 줄 (v0.28)
+    const A = data.life.aging;
+    const loss = (A.steps.find(t => s.age >= t.from) || {}).loss || 0;
     if (!loss) return '';
-    return LifeSim.applyEffects(s, { health: -loss }, data).join(', ');
+    const before = s.stats.health;
+    const parts = LifeSim.applyEffects(s, { health: -loss }, data).join(', ');
+    if (before >= A.lowHealth && s.stats.health < A.lowHealth) return `${parts} ${A.lowHealthLine}`;
+    return parts;
   }
 
   // 남은 해와 이미 멈춘 횟수로 이번 해 이벤트 확률을 정한다

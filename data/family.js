@@ -1,7 +1,7 @@
 // 가족 (기획서 4-5). 금액·확률은 게임 밸런스 값.
 window.GAME_DATA.family = {
   who: { father: '아버지', mother: '어머니' },
-  parentHealth: 50,           // 부모님 사망 확률 계산에 쓰는 체력값 (deathChance)
+  parentHealth: 72,           // 부모님 사망 확률 계산에 쓰는 체력값 (deathChance). v0.28 공식이 바뀌어도 예전(50)과 같은 확률이 되게 맞춤
   // 부모님 두 분이 모두 돌아가셨을 때 지금 형편에 따른 상속 (만원)
   inheritance: { rich: 15000, normal: 3000, poor: 0 },
   inheritText: '남겨 주신 것을 정리했다. 상속 +{n}',
