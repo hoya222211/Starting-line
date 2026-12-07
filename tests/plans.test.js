@@ -175,3 +175,20 @@ test('체력 밸런스 (v0.28): 45세부터 −1, 70세부터 −2, 20 아래로
   const r = LifeSim.advanceYear(s, D, LifeSim.createRng(2));
   assert.ok(r.line.includes('계단 몇 층에도'), r.line);
 });
+
+test('회사 문장 (v0.32): "상사가 되었다" 같은 문장은 회사·공직·전문직에게만 나온다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = LifeSim.createCharacter({ gender: 'm', region: 'metro', wealth: 'normal', debt: false, parent: 'warm', talents: [], rare: null }, 4, D);
+  s.age = 45; s.periodId = 'midlife'; s.plan = 'md_work';
+  const office = D.plans.find(p => p.id === 'md_work').officeText;
+  const seen = job => {
+    const t = new Set();
+    for (let i = 0; i < 300; i++) {
+      const o = LifeSim.clone(s); o.job = job;
+      t.add(LifeSim.applyPlanGrowth(o, D, LifeSim.createRng(i), { mood: 'normal', jitter: 0 }).text);
+    }
+    return office.some(x => t.has(x));
+  };
+  assert.strictEqual(seen({ kind: 'pro', field: 'sports', stage: 'caster', years: 3 }), false);
+  assert.strictEqual(seen({ kind: 'company', size: 'large', rank: 2, years: 3 }), true);
+});

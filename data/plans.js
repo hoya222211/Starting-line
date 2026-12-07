@@ -98,6 +98,7 @@
   add({ id: 'yo_scrim', periods: ['youth'], label: '스크림에 매진', emoji: '🖱️', showIf: { pro: { field: 'esports' } },
     growth: { reflex: 4, health: -1 }, cost: 0,
     yearText: ['하루 열두 시간 연습 경기를 돌렸다.', '숙소 모니터 불빛이 새벽까지 꺼지지 않았다.'] });
+  // officeText: 회사·공직·전문직일 때만 섞어 쓰는 문장 (v0.32, 해설위원·가게 주인에게 "상사"가 나오지 않게)
   // 직장 계획: 회사원·전문직일 때만 보인다 (취직하면 공부·그럭저럭 계획에서 자동으로 바뀐다)
   add({ id: 'yo_job', periods: ['youth'], label: '직장 생활 적응', emoji: '🪪', showIf: { jobKind: ['company', 'medical', 'public'] },
     growth: { social: 2, study: 1, mental: -1 }, cost: 0,
@@ -109,7 +110,8 @@
   // ── 30대 (30~39) ──
   add({ id: 'th_career', periods: ['thirties'], label: '일에 집중', emoji: '💼',
     growth: { social: 2, mental: -2, money: 2000 }, cost: 0,
-    yearText: ['야근이 일상이 되었다.', '명함의 직함이 조금 길어졌다.'] });
+    yearText: ['야근이 일상이 되었다.', '맡은 일의 크기가 조금씩 커졌다.'],
+    officeText: ['명함의 직함이 조금 길어졌다.'] });
   add({ id: 'th_family', periods: ['thirties'], label: '가족과 시간 보내기', emoji: '🏠',
     growth: { bond: 3, money: 1200 }, cost: 0,
     yearText: ['저녁 식탁에 둘러앉는 날이 많았다.'] });
@@ -123,7 +125,8 @@
   // ── 중년 (40~59) ──
   add({ id: 'md_work', periods: ['midlife'], label: '버티며 일하기', emoji: '💼',
     growth: { money: 1800, mental: -1 }, cost: 0,
-    yearText: ['후배들이 하나둘 상사가 되었다.', '출근길 지하철 자리가 익숙해졌다.'] });
+    yearText: ['일이 손에 익어 실수가 줄었다.', '쉬는 날에도 일 생각이 났다.'],
+    officeText: ['후배들이 하나둘 상사가 되었다.', '출근길 지하철 자리가 익숙해졌다.'] });
   add({ id: 'md_health', periods: ['midlife'], label: '건강 챙기기', emoji: '🏃',
     growth: { health: 3, money: 1000 }, cost: 100,
     yearText: ['건강검진 결과지를 꼼꼼히 읽기 시작했다.'] });

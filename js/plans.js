@@ -157,8 +157,9 @@
     const A = svc
       || (s.age >= 55 && MD.seniorLines && MD.seniorLines[mood] && MD.seniorLines[mood][main])
       || (s.age >= 20 && !(s.flags.proField && s.age < 35) && MD.adultLines && MD.adultLines[mood] && MD.adultLines[mood][main]);
+    const office = s.job && ['company', 'public', 'medical'].includes(s.job.kind);   // 회사·공직·전문직 문장
     const pool = svc ? svc : mood === 'normal'
-      ? (plan.yearText || []).concat(A || data.moods.lines.normal[main] || [])
+      ? (plan.yearText || []).concat(office ? plan.officeText || [] : [], A || data.moods.lines.normal[main] || [])
       : (A || data.moods.lines[mood][main] || data.moods.lines[mood].mental);
     let text = LifeSim.pickFresh(s, pool, rng);
 
