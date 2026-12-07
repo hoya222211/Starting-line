@@ -46,6 +46,8 @@
     text: '건강검진 결과지에 "추적 관찰 필요"라는 글자가 보였다.',
     choices: [
       { label: '운동을 시작한다', effects: { health: 6, mental: 1 }, result: '동네 헬스장 연간 회원권을 끊었다.' },
+      { label: '정밀 검사를 받는다 · 50만원', medical: true, setFlag: { healthCheck: true }, effects: { money: -50, mental: 1 },
+        result: '큰 이상은 없었다. 다음 검진 날짜를 달력에 적었다. (나중에 큰 병을 일찍 찾는 데 도움이 된다)' },
       { label: '괜찮겠지 한다', effects: { health: -3 }, result: '결과지는 서랍 속으로 들어갔다.' }
     ] });
 

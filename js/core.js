@@ -30,11 +30,12 @@
     if (!sum.size) return fix(text);
     const group = [...sum].filter(([, v]) => v).map(([l, v]) => `${l} ${v > 0 ? '+' : ''}${v}`).join(', ');
     let first = true;
-    const out = marked.replace(/[\s,]*\u0000(?:[\s,]*\u0000)*([\s,]*)/g, (run, tail, at) => {
+    const out = marked.replace(/([\s,]*)\u0000(?:[\s,]*\u0000)*([\s,]*)/g, (run, lead, tail, at) => {
       const end = at + run.length >= marked.length;
+      const pre = at > 0 && lead.includes(',') ? ', ' : ' ';   // 앞이 쉼표 목록이면 쉼표를 지킨다
       const sep = end ? '' : (tail.includes(',') ? ', ' : ' ');
-      if (first) { first = false; return group ? ` ${group}${sep}` : ' '; }
-      return end ? '' : sep;
+      if (first) { first = false; return group ? `${pre}${group}${sep}` : (end ? '' : pre); }
+      return end ? '' : (lead.includes(',') || tail.includes(',') ? ', ' : ' ');
     });
     return fix(out);
   };

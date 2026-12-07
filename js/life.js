@@ -71,6 +71,12 @@
       if (s.flags.donateYears >= L.donate.fameAfterYears) LifeSim.applyEffects(s, { fame: 1 }, data);
     }
 
+    // 실손보험 보험료 (v0.29)
+    if (s.life.insurance && L.insurance) {
+      flow.insurance = (L.insurance.premium.find(p => s.age >= p.from) || {}).cost || 0;
+      s.stats.money -= flow.insurance;
+    }
+
     // 남은 돈이 있을 때만 굴린다 (빚에는 수익도 손실도 붙이지 않는다)
     const T = L.flowText;
     let investText;
@@ -87,6 +93,7 @@
     if (flow.income) parts.push(`${T.income} ${flow.income > 0 ? '+' : ''}${LifeSim.won(flow.income)}`);
     parts.push(`${T.living} -${LifeSim.won(flow.living)}`);
     if (flow.donate) parts.push(`${T.donate} -${LifeSim.won(flow.donate)}`);
+    if (flow.insurance) parts.push(`${T.insurance} -${LifeSim.won(flow.insurance)}`);
     for (const c of ownCosts || []) parts.push(c);
     parts.push(investText);
     return { state: s, line: `💰 ${parts.join(' / ')}`, flow };

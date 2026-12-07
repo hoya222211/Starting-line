@@ -41,6 +41,9 @@
     if (age === 0) return pick(m.infant);
     if (age <= 9) return pick(m.child);
     if (age <= 19) return pick(m.teen);
+    // 암 치료가 듣지 않았으면 (v0.29) 그 뒤로 해마다 높은 확률 (게임 값)
+    const endAge = state.flags.cancerEndAge;
+    if (endAge && age >= endAge) return data.health.cancerEndChance;
     if (age < 40) return 0;
     return LifeSim.deathChance(age, state.stats.health);
   }
@@ -161,6 +164,7 @@
       line = c.line;
       out.text = c.text;
     }
+    const growthEnd = line.length;   // 나이 들며 빠지는 체력은 성장 문장 바로 뒤에 붙인다
     // 용돈(8~19세)과 20세 독립 지원 (기획서 4-3)
     const B = data.birth;
     if (s.age >= 8 && s.age <= 19) {
@@ -219,8 +223,15 @@
       s.lastFlow = lr.line ? { age: s.age, line: lr.line, flow: lr.flow } : null;
       out.moneyLine = lr.line;
     }
+    // 암 발견 (v0.29): 연령군별 암발생률(통계) × 체력 보정(게임 값). 한 판에 한 번. 발견되면 hl_cancer 이벤트.
+    const CA = data.stats.cancer, HC = data.health;
+    if (CA && HC && s.age >= 20 && !s.flags.cancerFound) {
+      const row = CA.incidence.filter(r => s.age >= r.from).pop();
+      const hf = (HC.cancerHealth.find(h => s.stats.health <= h.max) || { mult: 1 }).mult;
+      if (row && rng.next() < row[s.birth.gender] / 100000 * hf) s.flags.cancerFound = true;
+    }
     const aging = agingLine(s, data);
-    if (aging) line = `${line} ${aging}`;
+    if (aging) line = `${line.slice(0, growthEnd)} ${aging} ${line.slice(growthEnd)}`;
     out.line = `${s.age}세 ▸ ${LifeSim.tidyStats(line, data)}`;
     s.history.push({ age: s.age, text: out.line });
 

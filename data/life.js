@@ -16,7 +16,9 @@ window.GAME_DATA.life = {
       { id: 'parents', label: '부모님 집' }, { id: 'monthly', label: '월세' },
       { id: 'jeonse', label: '전세', minMoney: 10000, lockedReason: '전세 보증금이 없다' },
       { id: 'own', label: '내 집', needsHome: true, lockedReason: '아직 내 집이 없다' }] },
-    { key: 'donate', label: '🎁 기부 (수입의 1%)', fromAge: 20, toggle: true }
+    { key: 'donate', label: '🎁 기부 (수입의 1%)', fromAge: 20, toggle: true },
+    // v0.29: 실손보험 — 보험료를 내면 치료비의 일부를 돌려받는다
+    { key: 'insurance', label: '🩺 실손보험', fromAge: 20, toggle: true }
   ],
   lockedAgeReason: '{n}세부터 정할 수 있다',
 
@@ -49,10 +51,20 @@ window.GAME_DATA.life = {
   },
   subscriptionMonthly: { none: 0, m10: 10, m25: 25, m50: 50 },   // 청약 통장에 매달 넣는 돈 (만원)
   donate: { rate: 0.01, fameAfterYears: 5 },
+  // 실손보험 (v0.29, 게임 값 — 실제 보험 상품 정보가 아니다): 나이에 따라 오르는 연 보험료(만원), 치료비 중 돌려받는 비율
+  insurance: { premium: [{ from: 60, cost: 120 }, { from: 40, cost: 60 }, { from: 20, cost: 30 }], cover: 0.7, backText: '🩺 실손보험' },
 
   // 관계는 챙기지 않으면 조금씩 멀어진다 (20세부터 매년, 게임 값). 배우자·자녀가 있으면 덜 멀어진다.
   bondFade: { alone: 2, family: 1 },
 
   // 올해 돈의 흐름 한 줄
-  flowText: { income: '수입', living: '생활비', invest: '돈 굴리기', donate: '기부', nothingToInvest: '굴릴 돈이 없었다' }
+  flowText: { income: '수입', living: '생활비', invest: '돈 굴리기', donate: '기부', insurance: '보험료', nothingToInvest: '굴릴 돈이 없었다' }
+};
+
+// 병 (v0.29, 게임 값). 암 발생의 기본 확률은 통계(data/stats.js cancer)이고 여기 있는 것은 보정뿐이다.
+window.GAME_DATA.health = {
+  // 체력에 따른 암 발생 보정 (체력 ≤ max 인 첫 줄)
+  cancerHealth: [{ max: 30, mult: 1.3 }, { max: 70, mult: 1 }, { max: 100, mult: 0.8 }],
+  // 치료가 듣지 않은 뒤 해마다 생을 마칠 확률
+  cancerEndChance: 0.6
 };

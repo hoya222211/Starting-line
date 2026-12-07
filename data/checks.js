@@ -376,4 +376,30 @@ window.GAME_DATA.mentalPenalty = {
     successText: ['최종 합격자 발표 화면 앞에서 한참을 움직이지 못했다.', '면접장을 나서는데 다리가 풀렸다.'],
     failText: ['2차 시험 답안지를 다 채우지 못했다.', '면접에서 마지막 질문에 답이 꼬였다.']
   });
+
+  // ── 병과 치료 (v0.29) ──
+  // 암 치료: 스탯·멘탈과 상관없이 주사위만. 목표치는 5년 상대생존율 통계에 맞춘 값이다
+  // (여자 79.4% ≈ 주사위 5 이상 80%, 남자 68.2% ≈ 7 이상 70%). 조기 발견·치료 여건 보정은 게임 값.
+  C.push({
+    id: 'check_cancer', name: '암 치료', base: 5, noMental: true,
+    extraMods: [{ if: { gender: 'm' }, add: 2, reason: '남성 암환자의 5년 생존율은 68.2%, 여성은 79.4%였다' }],
+    successText: ['마지막 검사 결과지를 받아 든 손이 한참 떨렸다.', '항암 치료가 끝난 날, 병원 앞 벤치에서 오래 하늘을 봤다.'],
+    failText: ['치료를 이어 갔지만, 검사 결과는 나아지지 않았다.', '의사는 한참 말을 고르다가 천천히 입을 열었다.']
+  });
+  C.push({
+    id: 'check_rehab', name: '재활 치료', base: 11, stat: 'health',
+    successText: ['계단을 다시 혼자 오를 수 있게 되었다.'], failText: ['통증은 비 오는 날마다 돌아왔다.']
+  });
+  C.push({
+    id: 'check_chronic', name: '생활 습관 관리', base: 12, stat: 'health',
+    successText: ['석 달 뒤 수치가 정상 범위로 돌아왔다.'], failText: ['작심삼일이 몇 번 이어졌다.']
+  });
+  C.push({
+    id: 'check_emergency', name: '응급 치료', base: 10, stat: 'health',
+    successText: ['골든타임 안에 수술실에 들어갔다.'], failText: ['병원에 도착했을 때는 시간이 조금 늦어 있었다.']
+  });
+  C.push({
+    id: 'check_fall', name: '골절 회복', base: 12, stat: 'health',
+    successText: ['보행기 없이 다시 동네를 걸었다.'], failText: ['그 뒤로 바깥 나들이가 부쩍 줄었다.']
+  });
 })(window.GAME_DATA.checks);

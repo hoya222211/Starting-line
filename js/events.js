@@ -138,6 +138,13 @@
       delete effects.money;
     }
     const parts = LifeSim.applyEffects(s, effects, data);
+    // 치료비 (v0.29): 실손보험에 들어 있으면 일부를 돌려받는다 (data/life.js insurance, 게임 값)
+    const INS = data.life && data.life.insurance;
+    if (o.medical && INS && effects && effects.money < 0 && s.age >= 20 && s.life && s.life.insurance) {
+      const back = Math.round(-effects.money * INS.cover);
+      s.stats.money += back;
+      parts.push(`${INS.backText} +${LifeSim.won(back)}`);
+    }
     if (o.setFlag) Object.assign(s.flags, o.setFlag);
     if (o.incFlag) for (const [k, v] of Object.entries(o.incFlag)) s.flags[k] = Number(s.flags[k] || 0) + v;
     // setFlagAge: { 플래그: n } → 지금 나이 + n 을 적는다 (몇 년 뒤 이벤트용)
