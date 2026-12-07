@@ -151,8 +151,13 @@
     // 성인의 수입·지출은 '올해 돈의 흐름'에서 보여주므로 성장 줄에는 적지 않는다
     if (s.age >= 20) parts = parts.filter(p => !p.startsWith(data.statLabels.money));
 
-    const A = s.age >= 20 && data.moods.adultLines && data.moods.adultLines[mood] && data.moods.adultLines[mood][main];
-    const pool = mood === 'normal'
+    // 문장 고르기 (v0.27): 복무 중 → 55세 이상 → 20세 이상(현역 선수 나이는 빼고) → 일반 순서로 맞는 것을 쓴다
+    const MD = data.moods;
+    const svc = s.flags.inService && MD.serviceLines && MD.serviceLines[mood];
+    const A = svc
+      || (s.age >= 55 && MD.seniorLines && MD.seniorLines[mood] && MD.seniorLines[mood][main])
+      || (s.age >= 20 && !(s.flags.proField && s.age < 35) && MD.adultLines && MD.adultLines[mood] && MD.adultLines[mood][main]);
+    const pool = svc ? svc : mood === 'normal'
       ? (plan.yearText || []).concat(A || data.moods.lines.normal[main] || [])
       : (A || data.moods.lines[mood][main] || data.moods.lines[mood].mental);
     let text = LifeSim.pickFresh(s, pool, rng);

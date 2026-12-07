@@ -142,3 +142,19 @@ test('같은 계획을 20년 해도 5년 안에 같은 문장이 반복되지 �
   for (let i = 0; i < texts.length; i++)
     for (let j = i + 1; j < Math.min(texts.length, i + 5); j++) assert.notStrictEqual(texts[i], texts[j], `${i},${j}: ${texts[i]}`);
 });
+
+test('나이·상황에 맞는 문장 (v0.27): 복무 중에는 복무 문장, 55세 이상은 노년 문장', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = LifeSim.createCharacter({ gender: 'm', region: 'metro', wealth: 'normal', debt: false, parent: 'warm', talents: [], rare: null }, 3, D);
+  s.age = 21; s.periodId = 'youth'; s.plan = 'yo_study'; s.flags.inService = true;
+  for (const mood of ['normal', 'good', 'idle', 'slump']) {
+    const r = LifeSim.applyPlanGrowth(s, D, LifeSim.createRng(5), { mood, jitter: 0 });
+    assert.ok(D.moods.serviceLines[mood].includes(r.text), `${mood}: ${r.text}`);
+  }
+  const o = LifeSim.clone(s); o.flags.inService = false; o.age = 70; o.periodId = 'senior';
+  o.plan = D.plans.find(p => p.periods.includes('senior') && Object.keys(p.growth)[0] === 'health').id;
+  for (const mood of ['good', 'idle', 'slump']) {
+    const r = LifeSim.applyPlanGrowth(o, D, LifeSim.createRng(5), { mood, jitter: 0 });
+    assert.ok(D.moods.seniorLines[mood].health.includes(r.text), `${mood}: ${r.text}`);
+  }
+});
