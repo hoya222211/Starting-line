@@ -33,7 +33,9 @@ window.GAME_DATA.mentalPenalty = {
     wealthMod: { rich: 0, normal: 1, poor: 3 },
     wealthReason: { normal: '스터디 회비도 아껴 써야 했다', poor: '면접 정장을 빌려 입고 갔다' },
     extraMods: [
-      { if: { flagIs: { uniTier: 'regional' } }, add: 2, reason: '지방대 출신이라 서류 통과가 어려웠다' },
+      { if: { flagIs: { uniTier: 'mid' } }, add: 1, reason: '서류에서 학교 이름이 한 번 더 읽혔다' },
+      { if: { flagIs: { uniTier: 'low' } }, add: 2, reason: '학교 이름에서 서류가 한 번 걸러졌다' },
+      { if: { flagIs: { uniTier: 'regional' } }, add: 3, reason: '지방대 출신이라 서류 통과가 어려웠다' },
       { if: { flagIs: { uniTier: 'college' } }, add: 4, reason: '전문대 졸업장으로는 공채 문턱이 높았다' }
     ],
     successText: ['최종 합격 메일 제목을 다섯 번 읽었다.', '사원증 사진을 몇 번이나 다시 찍었다.'],
@@ -72,6 +74,7 @@ window.GAME_DATA.mentalPenalty = {
     id: 'check_job_move', name: '경력직 이직', base: 14, stat: 'social', talent: 'speech',
     planBonus: ['yo_job', 'th_career', 'md_work'], planLabel: '일에 집중', roleBonus: true,
     extraMods: [
+      { if: { flagIs: { uniTier: 'low' } }, add: 1, reason: '경력보다 출신 학교를 먼저 묻는 면접관이 있었다' },
       { if: { flagIs: { uniTier: 'regional' } }, add: 1, reason: '경력보다 출신 학교를 먼저 묻는 면접관이 있었다' },
       { if: { flagIs: { uniTier: 'college' } }, add: 2, reason: '이력서 학력란에서 서류가 멈췄다' }
     ],

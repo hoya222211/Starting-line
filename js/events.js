@@ -286,9 +286,14 @@
         // 실력 기준(minStat)이 모자란 단계는 건너뛴다 (v0.15)
         branch = tiers.find(t => margin >= t.minMargin && !(t.minStat && check.statValue < t.minStat)) || last;
         if (branch !== reach) {
-          check.short = { label: check.statLabel, need: reach.minStat, have: check.statValue };
-          check.success = false;
-          if (def.failText && def.failText.length) check.text = rng.pick(def.failText);   // 성공 문장이 남지 않게
+          // 바로 한 단계 위(점수로는 닿았던 곳)의 기준을 보여준다
+          const above = tiers.slice(0, tiers.indexOf(branch)).reverse().find(t => margin >= t.minMargin) || reach;
+          check.short = { label: check.statLabel, need: above.minStat, have: check.statValue };
+          // 서울 상위권 → 중위권처럼 0 이상 단계 안에서 내려간 것은 실패로 치지 않는다 (v0.25)
+          if (branch.minMargin < 0) {
+            check.success = false;
+            if (def.failText && def.failText.length) check.text = rng.pick(def.failText);   // 성공 문장이 남지 않게
+          }
         }
       } else {
         branch = check.success ? choice.check.onSuccess : choice.check.onFail;

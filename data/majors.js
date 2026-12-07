@@ -7,7 +7,7 @@ window.GAME_DATA.majors = {
     science: { name: '이과', icon: '🔬' }
   },
   // 수업 연한: 4년제·전문대, 의치한약수는 학과의 years 를 쓴다
-  yearsByTier: { top: 4, regional: 4, college: 2 },
+  yearsByTier: { top: 4, mid: 4, low: 4, regional: 4, college: 2 },
   militaryYears: 2,   // 남성 병역 (졸업 나이에 더함)
   list: [
     // ── 문과 ──

@@ -28,7 +28,7 @@
   // 남성은 붙으면 따로 입대하지 않으므로 졸업 나이에서 병역 2년을 뺀다
   E.push({ id: 'uni_rotc', title: 'ROTC 모집', ageMin: 20, ageMax: 22, route: ['study'], forced: true, weight: 3, once: true,
     condition: { flags: { has: ['university', 'major'], not: ['medical', 'rotcAsked', 'inService', 'served'] },
-      anyOf: [{ flagIs: { uniTier: 'top' } }, { flagIs: { uniTier: 'regional' } }] },
+      anyOf: ['top', 'mid', 'low', 'regional'].map(t => ({ flagIs: { uniTier: t } })) },
     text: '학생회관 앞에 ROTC 모집 현수막이 걸렸다. 단복을 입은 선배가 전단지를 건넸다.',
     choices: [
       { label: '지원한다', showIf: { gender: 'm' }, setFlag: { rotcAsked: true }, check: { id: 'check_rotc',

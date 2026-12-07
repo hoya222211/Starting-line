@@ -8,7 +8,7 @@ function student(LifeSim, GAME_DATA, wealth) {
   s.age = 19; s.periodId = 'high'; s.plan = 'hi_self'; s.stats.study = 45;
   return s;
 }
-const tierOf = (m) => m >= 0 ? 'top' : m >= -4 ? 'regional' : m >= -8 ? 'college' : 'none';
+const tierOf = (m) => m >= 8 ? 'top' : m >= 4 ? 'mid' : m >= 0 ? 'low' : m >= -4 ? 'regional' : m >= -8 ? 'college' : 'none';
 
 test('판정에 선택지 보너스를 더할 수 있다', () => {
   const { LifeSim, GAME_DATA } = load();
@@ -26,14 +26,14 @@ test('수능 결과는 점수 차이로 단계가 나뉜다 (서울 4년제·지
   const seen = new Set();
   for (let seed = 1; seed <= 300; seed++) {
     const s = student(LifeSim, GAME_DATA, ['rich', 'normal', 'poor'][seed % 3]);
-    s.stats.study = 60;   // 서울 4년제 실력 기준(55)을 넘긴 학생
+    s.stats.study = 75;   // 서울 상위권 실력 기준(70)을 넘긴 학생
     const r = LifeSim.applyChoice(s, ev, 0, GAME_DATA, LifeSim.createRng(seed));
     const margin = r.check.total - r.check.target;
     assert.strictEqual(r.state.flags.suneungTier, tierOf(margin), `margin ${margin}`);
     assert.strictEqual(r.state.flags.suneungTries, 1);
     seen.add(r.state.flags.suneungTier);
   }
-  assert.strictEqual(seen.size, 4, [...seen].join(','));
+  assert.ok(seen.size >= 5, [...seen].join(','));
 });
 
 test('진로 결정: 결과에 맞는 학교만 보이고, 빠듯한 집은 학원 재수가 잠기고 독학 재수는 열린다', () => {
@@ -95,7 +95,7 @@ test('출신 대학은 대기업 공채 판정에 보정으로 남는다', () =>
   const s = student(LifeSim, GAME_DATA, 'rich');
   s.age = 24;
   s.flags.uniTier = 'regional';
-  assert.ok(LifeSim.resolveCheck(check, s, LifeSim.createRng(1), GAME_DATA).targetMods.some(m => m.value === 2));
+  assert.ok(LifeSim.resolveCheck(check, s, LifeSim.createRng(1), GAME_DATA).targetMods.some(m => m.value === 3));
   s.flags.uniTier = 'college';
   assert.ok(LifeSim.resolveCheck(check, s, LifeSim.createRng(1), GAME_DATA).targetMods.some(m => m.value === 4));
   s.flags.uniTier = 'top';
@@ -133,4 +133,19 @@ test('실력 기준: 오디션은 감성이 모자라면 주사위 20 이어도 
   assert.ok(r.short);
   s.stats.sense = check.minStat;
   assert.strictEqual(LifeSim.resolveCheck(check, s, lucky(LifeSim), GAME_DATA).success, true);
+});
+
+test('서울 4년제 상·중·하 (v0.25): 공채 불리함이 다르고, 서울 안에서 한 단계 내려간 것은 실패가 아니다', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const check = GAME_DATA.checks.find(c => c.id === 'check_bigcorp') || GAME_DATA.checks.find(c => (c.extraMods || []).some(m => m.if.flagIs && m.if.flagIs.uniTier === 'mid'));
+  const s = student(LifeSim, GAME_DATA, 'rich'); s.age = 26;
+  const extra = t => { s.flags.uniTier = t; return LifeSim.resolveCheck(check, s, LifeSim.createRng(1), GAME_DATA).targetMods.filter(m => m.type === 'extra').reduce((a, m) => a + m.value, 0); };
+  assert.deepStrictEqual(['top', 'mid', 'low', 'regional', 'college'].map(extra), [0, 1, 2, 3, 4]);
+  // 학업 65: 주사위 20 이면 상위권 점수지만 실력 기준(70)이 모자라 중위권 — 그래도 합격
+  const ev = GAME_DATA.events.find(e => e.id === 'hi_suneung');
+  const t = student(LifeSim, GAME_DATA, 'rich'); t.stats.study = 65;
+  const r = LifeSim.applyChoice(t, ev, 0, GAME_DATA, lucky(LifeSim));
+  assert.strictEqual(r.state.flags.suneungTier, 'mid');
+  assert.strictEqual(r.check.success, true);
+  assert.strictEqual(r.check.short.need, 70);
 });
