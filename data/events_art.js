@@ -41,7 +41,9 @@
   // 신진 작가 → 개인전 (2년마다, 3번까지). 다 실패하면 다른 길을 찾는다
   E.push({ id: 'ar_solo', title: '첫 개인전', ageMin: 21, ageMax: 60, route: ['art'], forced: true, weight: 1, once: false,
     condition: { pro: { field: 'art', stage: ['emerging'] }, ageReached: 'proNext', counters: { proTries: { max: 2 } }, flags: { not: ['inService', 'proPivotNow'] } },
-    text: '작은 갤러리에서 전시 제안이 왔다. 벽 세 면을 내 그림으로 채울 수 있었다.',
+    text: ['작은 갤러리에서 전시 제안이 왔다. 벽 세 면을 내 그림으로 채울 수 있었다.',
+      '다른 갤러리에서 다시 전시 제안이 왔다. 이번엔 새로 그린 그림만 걸기로 했다.',
+      '작업실 구석에 쌓인 캔버스를 보던 친구가 전시를 열어 보자고 했다.'],
     choices: [
       { label: '전시를 연다', incFlag: { proTries: 1 }, check: { id: 'check_art_solo',
           onSuccess: { proStage: 'artist', effects: { fame: 8, mental: 4 } },
@@ -58,7 +60,8 @@
   // 전업 작가 → 큰 상 (3년 뒤, 2번까지)
   E.push({ id: 'ar_award', title: '미술상 후보', ageMin: 24, ageMax: 70, route: ['art'], forced: true, weight: 1, once: false,
     condition: { pro: { field: 'art', stage: ['artist'] }, ageReached: 'starAt', counters: { starTries: { max: 1 } } },
-    text: '큰 미술상 후보에 올랐다는 연락을 받았다. 전화를 끊고 한참 붓을 들지 못했다.',
+    text: ['큰 미술상 후보에 올랐다는 연락을 받았다. 전화를 끊고 한참 붓을 들지 못했다.',
+      '다시 미술상 후보에 올랐다. 이번엔 담담하게 작업실 불을 켰다.'],
     choices: [
       { label: '결과를 기다린다', incFlag: { starTries: 1 }, setFlagAge: { starAt: 3 }, check: { id: 'check_art_award',
           onSuccess: { proStage: 'star', effects: { fame: 25, mental: 6 } },

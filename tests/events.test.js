@@ -140,3 +140,18 @@ test('이벤트가 뜨면 상태에 pendingEventId 가 저장되고, 선택하�
   const after = LifeSim.applyChoice(r.state, r.event, 0, data, LifeSim.createRng(1)).state;
   assert.ok(!after.pendingEventId);
 });
+
+test('이벤트 문장 변형 (v0.30): 같은 이벤트가 다시 나오면 다음 문장을 쓴다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const ev = D.events.find(e => e.id === 'ad_burnout');
+  assert.ok(Array.isArray(ev.text) && ev.text.length >= 3);
+  const s = { eventTimes: {} };
+  assert.strictEqual(LifeSim.eventText(ev, s), ev.text[0]);
+  s.eventTimes.ad_burnout = 1;
+  assert.strictEqual(LifeSim.eventText(ev, s), ev.text[1]);
+  s.eventTimes.ad_burnout = ev.text.length;
+  assert.strictEqual(LifeSim.eventText(ev, s), ev.text[0]);   // 다 쓰면 처음으로
+  assert.strictEqual(LifeSim.eventText(ev, {}), ev.text[0]);  // 예전 저장본
+  // 모든 이벤트 문장은 비어 있지 않은 글이거나 그런 글의 배열
+  for (const e of D.events) for (const t of [].concat(e.text)) assert.ok(typeof t === 'string' && t.length > 3, e.id);
+});

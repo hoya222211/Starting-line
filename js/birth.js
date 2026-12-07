@@ -65,6 +65,7 @@
       retriesLeft: b.retries[birth.wealth],
       stopsThisPeriod: 0,
       seenEvents: [],
+      eventTimes: {},
       history: [],
       record: { lockedPlanCount: 0, wealthPenaltyTotal: 0, wealthChanges: [] },
       wealthNow: birth.wealth,

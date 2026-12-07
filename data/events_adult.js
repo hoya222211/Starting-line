@@ -16,7 +16,11 @@
   // 번아웃: 멘탈 20 이하이면 몇 년마다 다시 온다 (v0.9, burnoutNext 로 간격)
   E.push({ id: 'ad_burnout', title: '번아웃', ageMin: 22, ageMax: 80, route: [], weight: 12, once: false,
     condition: { mental: { max: 20 }, anyOf: [{ flags: { not: ['burnoutNext'] } }, { ageReached: 'burnoutNext' }] },
-    text: '아침에 눈을 떴는데 몸이 침대에서 떨어지지 않았다.',
+    text: ['아침에 눈을 떴는데 몸이 침대에서 떨어지지 않았다.',
+      '좋아하던 노래를 틀었는데 아무 느낌이 없었다.',
+      '퇴근길 지하철에서 내려야 할 역을 세 정거장이나 지나쳤다.',
+      '주말 내내 잤는데도 월요일 아침이 버거웠다.',
+      '답장해야 할 메시지가 쌓여 가는데 손가락이 움직이지 않았다.'],
     choices: [
       { label: '상담을 받는다', setFlagAge: { burnoutNext: 4 }, effects: { mental: 15, money: -100 }, result: '처음으로 "힘들다"는 말을 소리 내어 했다.' },
       { label: '휴가를 낸다', setFlagAge: { burnoutNext: 4 }, effects: { mental: 10 }, result: '일주일 동안 휴대폰을 꺼 두었다.' },
@@ -129,7 +133,11 @@
   // 제목의 {nextRank} 는 다음 직급 이름으로 바뀐다 (예: "과장 승진 심사")
   E.push({ id: 'co_promotion', title: '{nextRank} 승진 심사', ageMin: 20, ageMax: 59, route: [], forced: true,
     condition: { promoDue: true, jobKind: ['company'] }, weight: 1, once: false,
-    text: '인사 시즌이 돌아왔다. 메신저 상태 메시지들이 하나같이 조용해졌다.',
+    text: ['인사 시즌이 돌아왔다. 메신저 상태 메시지들이 하나같이 조용해졌다.',
+      '인사 발표를 앞둔 사무실. 다들 평소보다 일찍 출근했다.',
+      '평가 면담이 끝나고 팀장이 "이번엔 기대해도 될 것 같다"고 했다. 지난번에도 들은 말이었다.',
+      '심사 명단이 돌았다. 점심 메뉴를 고르는 대화마저 짧아졌다.',
+      '인사 시즌. 회식 자리에서 누군가 "올해는 몇 명이나 될까" 하고 중얼거렸다.'],
     choices: promoChoices('check_promotion', ['assoc', 'manager', 'deputy', 'director'])
       .concat(promoChoices('check_promotion_exec', ['exec'])) });
   E.push({ id: 'co_retire', title: '정년퇴직', ageMin: 60, ageMax: 70, route: [], forced: true,

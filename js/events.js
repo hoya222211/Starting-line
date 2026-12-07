@@ -121,6 +121,14 @@
     return t;
   };
 
+  // 화면에 보일 이벤트 본문 (v0.30). text 가 배열이면 이번 판에 그 이벤트가 나온 횟수에 따라 다음 문장을 쓴다
+  // (승진 심사·번아웃처럼 여러 번 나오는 이벤트가 매번 같은 문장이 되지 않게)
+  LifeSim.eventText = function (event, state) {
+    if (!Array.isArray(event.text)) return event.text;
+    const n = (state.eventTimes && state.eventTimes[event.id]) || 0;
+    return event.text[n % event.text.length];
+  };
+
   LifeSim.pickEvent = function (state, data, rng) {
     // chainOnly 이벤트는 다른 선택지에서 이어질 때만 나온다
     const pool = data.events.filter(e => !e.chainOnly && LifeSim.isEligible(e, state));
@@ -313,6 +321,8 @@
 
     delete s.pendingEventId;
     if (!s.seenEvents.includes(event.id)) s.seenEvents.push(event.id);
+    s.eventTimes = s.eventTimes || {};   // 예전 저장본에는 없다
+    s.eventTimes[event.id] = (s.eventTimes[event.id] || 0) + 1;
     // 바로 이어지는 이벤트 (예: 대학 진학 → 학과 선택). 화면은 '계속'을 누르면 이것을 보여준다.
     if (choice.next) {
       const nx = data.events.find(e => e.id === choice.next);

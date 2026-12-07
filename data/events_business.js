@@ -132,7 +132,9 @@
     ] });
   E.push({ id: 'bz_pitch', title: '투자 설명회', ageMin: 25, ageMax: 60, route: ['business'], forced: true, weight: 1, once: false,
     condition: { bizStage: ['startup'], ageReached: 'pitchAt' },
-    text: '발표 순서는 열두 팀 중 열한 번째였다. 심사역들의 표정이 지쳐 보였다.',
+    text: ['발표 순서는 열두 팀 중 열한 번째였다. 심사역들의 표정이 지쳐 보였다.',
+      '다시 투자 설명회. 지난번 받은 질문들에 대한 답을 자료 맨 뒤에 붙여 두었다.',
+      '이번엔 첫 번째 순서였다. 심사역들이 아직 커피를 다 마시지도 않았다.'],
     choices: [
       { label: '발표한다', showIf: { counters: { pitchTries: { max: 3 } } }, incFlag: { pitchTries: 1 }, setFlagAge: { pitchAt: 1 }, check: { id: 'check_pitch',
           onSuccess: { bizStage: 'growth', setFlagAge: { ipoAt: 4 }, effects: { money: 3000, mental: 5, fame: 5 } },

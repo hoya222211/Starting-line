@@ -61,7 +61,9 @@
   const RETAKE = { counters: { suneungTries: { max: 2 } } };
   E.push({ id: 'hi_decision', title: '진로 결정', ageMin: 20, ageMax: 30, route: [], forced: true,
     condition: { flags: { has: ['suneungDone'], not: ['uniDecided', 'retaking', 'musicTrainee', 'proField'] } }, weight: 1, once: false,
-    text: '성적표를 앞에 두고 식탁에 둘러앉았다. 이제 정해야 했다.',
+    text: ['성적표를 앞에 두고 식탁에 둘러앉았다. 이제 정해야 했다.',
+      '다시 받은 성적표를 식탁에 올려놓았다. 이번엔 누구도 먼저 입을 열지 않았다.',
+      '세 번째 성적표였다. 더 미룰 수는 없다는 걸 모두 알고 있었다.'],
     choices: [
       { label: '서울의 상위권 4년제 대학에 진학한다', showIf: { flagIs: { suneungTier: 'top' } },
         setFlag: { university: true, uniTier: 'top', uniDecided: true }, changeRoute: 'study', next: 'uni_major',
@@ -101,7 +103,8 @@
   // 다른 필수 이벤트와 겹쳐 한 해씩 밀릴 수 있어서 나이 범위를 넉넉히 둔다
   E.push({ id: 'hi_resuneung', title: '다시, 수능', ageMin: 21, ageMax: 30, route: [], forced: true,
     condition: { flags: { has: ['retaking'], not: ['musicTrainee', 'proField'] } }, weight: 1, once: false,
-    text: '일 년 만에 다시 수능장 앞에 섰다. 교문 앞 후배들의 응원 소리가 낯설었다.',
+    text: ['일 년 만에 다시 수능장 앞에 섰다. 교문 앞 후배들의 응원 소리가 낯설었다.',
+      '또 한 해가 지났다. 수험표 사진 속 얼굴이 작년보다 야위어 있었다.'],
     choices: [
       { label: '시험장으로 간다', showIf: { flagIs: { retaking: 'academy' } },
         setFlag: { retaking: false }, incFlag: { suneungTries: 1 },

@@ -657,7 +657,7 @@
     stopAuto();
     dock.innerHTML = '';
     const card = el('div', 'card');
-    card.append(el('p', 'event-title', `⚡ ${LifeSim.eventTitle(ev, G.s, D)}`), el('p', '', ev.text));
+    card.append(el('p', 'event-title', `⚡ ${LifeSim.eventTitle(ev, G.s, D)}`), el('p', '', LifeSim.eventText(ev, G.s)));
     const list = el('div', '');
     list.style.display = 'grid';
     list.style.gap = '8px';

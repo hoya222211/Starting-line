@@ -65,7 +65,10 @@
   // ── 연애·결혼·출산 ──
   E.push({ id: 'fam_meet', title: '인연', ageMin: 24, ageMax: 38, route: [], weight: 25, once: false,
     condition: { flags: { not: ['dating', 'married'] } },
-    text: '친구의 소개로 만난 사람과 이상하게 대화가 잘 통했다.',
+    text: ['친구의 소개로 만난 사람과 이상하게 대화가 잘 통했다.',
+      '동호회에서 늘 옆자리에 앉던 사람이 커피를 마시자고 했다.',
+      '일 때문에 몇 번 연락하던 사람과 어느새 사적인 이야기를 나누고 있었다.',
+      '비 오는 날 우산을 같이 쓰게 된 사람과 연락처를 주고받았다.'],
     choices: [
       { label: '다시 만나자고 한다', check: { id: 'check_marriage',
           onSuccess: { setFlag: { dating: true }, effects: { mental: 3 } },

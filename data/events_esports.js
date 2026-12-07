@@ -32,7 +32,8 @@
   E.push({ id: 'es_tryout', title: '입단 테스트', ageMin: 16, ageMax: 18, route: [], forced: true, weight: 1, once: false,
     condition: { ageReached: 'tryoutAt', counters: { tryoutTries: { max: 1 } }, flags: { not: ['proField'] },
       anyOf: [{ flagIs: { esTried: 'academy' } }, { flagIs: { esTried: 'solo' } }] },
-    text: '프로팀 연습실. 처음 보는 고급 의자에 앉았는데 다리가 떨렸다.',
+    text: ['프로팀 연습실. 처음 보는 고급 의자에 앉았는데 다리가 떨렸다.',
+      '다시 입단 테스트. 이번엔 손목 보호대를 두 겹 감았다.'],
     choices: [
       { label: '테스트를 본다', showIf: { flagIs: { esTried: 'academy' } }, incFlag: { tryoutTries: 1 },
         check: Object.assign({ id: 'check_es_tryout', bonus: [{ label: '아카데미', value: 2 }] }, TRY) },
@@ -44,7 +45,9 @@
   // 준프로 → 1군 (2년마다, 3번까지). 다 떨어지면 계약 해지
   E.push({ id: 'es_debut', title: '1군 콜업', ageMin: 17, ageMax: 35, route: ['esports'], forced: true, weight: 1, once: false,
     condition: { pro: { field: 'esports', stage: ['semi'] }, ageReached: 'proNext', counters: { proTries: { max: 2 } }, flags: { not: ['inService', 'proPivotNow'] } },
-    text: '1군 주전 한 명이 손목 부상으로 빠졌다. 감독이 2군 연습실 문을 열었다.',
+    text: ['1군 주전 한 명이 손목 부상으로 빠졌다. 감독이 2군 연습실 문을 열었다.',
+      '1군이 연패에 빠졌다. 감독이 다시 2군 경기 기록을 넘겨 보기 시작했다.',
+      '새 시즌 로스터 회의. 이번에도 내 이름이 후보 명단에 올랐다.'],
     choices: [
       { label: '기회를 잡는다', incFlag: { proTries: 1 }, check: { id: 'check_es_pro',
           onSuccess: { proStage: 'pro', effects: { fame: 8, mental: 4 } },
@@ -59,7 +62,8 @@
   // 1군 → 우승 스타 (3년 뒤, 2번까지)
   E.push({ id: 'es_star', title: '결승 무대', ageMin: 18, ageMax: 35, route: ['esports'], forced: true, weight: 1, once: false,
     condition: { pro: { field: 'esports', stage: ['pro'] }, ageReached: 'starAt', counters: { starTries: { max: 1 } }, flags: { not: ['inService'] } },
-    text: '리그 결승. 무대 조명이 켜지자 관중석이 응원봉 불빛으로 가득 찼다.',
+    text: ['리그 결승. 무대 조명이 켜지자 관중석이 응원봉 불빛으로 가득 찼다.',
+      '다시 결승 무대. 이번엔 관중석의 함성이 조금 덜 낯설었다.'],
     choices: [
       { label: '마지막 세트에 나선다', incFlag: { starTries: 1 }, setFlagAge: { starAt: 2 }, check: { id: 'check_es_star',
           onSuccess: { proStage: 'star', effects: { fame: 30, mental: 6 } },
@@ -92,7 +96,8 @@
   // 은퇴 (26세 전후)
   E.push({ id: 'es_retire', title: '은퇴', ageMin: 18, ageMax: 40, route: ['esports'], forced: true, weight: 1, once: false,
     condition: { pro: { field: 'esports', stage: ATH }, ageReached: 'retireAt', flags: { not: ['proPivotNow', 'inService'] } },
-    text: '반응 속도 측정 수치가 처음으로 떨어졌다. 열일곱 살 신인이 내 기록을 넘었다.',
+    text: ['반응 속도 측정 수치가 처음으로 떨어졌다. 열일곱 살 신인이 내 기록을 넘었다.',
+      '한 시즌을 더 버텼다. 연습이 끝나면 손목에 얼음찜질을 하는 시간이 길어졌다.'],
     choices: [
       { label: '은퇴를 발표한다', setFlag: { proPivotNow: true }, next: 'es_pivot', effects: { mental: 2 },
         result: '은퇴 방송에서 팬들의 채팅이 끝없이 올라갔다.' },

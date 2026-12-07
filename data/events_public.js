@@ -77,7 +77,10 @@
   // 제목: "대위 진급 심사", "경감 승진 심사"
   E.push({ id: 'pub_promotion', title: '{nextRank} {promoWord}', ageMin: 20, ageMax: 59, route: [], forced: true, weight: 1, once: false,
     condition: { jobKind: ['public'], promoDue: true },
-    text: '심사 시즌이 돌아왔다. 근무평정 서류를 몇 번이나 다시 확인했다.',
+    text: ['심사 시즌이 돌아왔다. 근무평정 서류를 몇 번이나 다시 확인했다.',
+      '심사 명단이 게시판에 붙었다. 이름을 찾는 데 한참 걸렸다.',
+      '선배가 "이번엔 될 거야"라며 어깨를 두드렸다. 그 말이 오히려 마음을 무겁게 했다.',
+      '심사를 앞두고 지난 몇 년의 일지를 다시 넘겨 보았다.'],
     choices: [
       { label: '평소 하던 대로 한다', check: { id: 'check_pub_promotion',
           onSuccess: { promote: true, effects: { mental: 3 } },
@@ -159,7 +162,11 @@
   const PASS = (rank) => ({ getJob: { kind: 'public', branch: 'civil', rank }, setFlag: { examTrack: false }, effects: { mental: 8, bond: 3 } });
   E.push({ id: 'exam_try', title: '시험 날', ageMin: 22, ageMax: 60, route: ['exam'], forced: true, weight: 1, once: false,
     condition: { flags: { has: ['examTrack'] }, ageReached: 'examAt' },
-    text: '시험장 교실의 시계 초침 소리가 유난히 크게 들렸다.',
+    text: ['시험장 교실의 시계 초침 소리가 유난히 크게 들렸다.',
+      '시험지를 넘기는 소리가 교실을 채웠다. 작년과 같은 자리였다.',
+      '수험표를 쥔 손에 땀이 찼다. 이번이 몇 번째인지 세다가 그만두었다.',
+      '아침 도시락을 반도 못 먹고 시험장에 들어갔다.',
+      '감독관이 "시작하세요"라고 말하는 순간, 머릿속이 하얘졌다가 다시 맑아졌다.'],
     choices: [
       { label: '9급 시험을 본다', showIf: { flagIs: { examTrack: 'g9' } }, incFlag: { examTries: 1 }, setFlagAge: { examAt: 1 },
         check: { id: 'check_exam9', onSuccess: PASS(0), onFail: { effects: { mental: -4 } } } },

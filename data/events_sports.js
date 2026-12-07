@@ -72,7 +72,9 @@
   // 신인 → 1군 승격 (2년마다, 3번까지). 다 떨어지면 방출
   E.push({ id: 'sp_regular', title: '1군 승격 심사', ageMin: 19, ageMax: 40, route: ['sports'], forced: true, weight: 1, once: false,
     condition: { pro: { field: 'sports', stage: ['rookie'] }, ageReached: 'proNext', counters: { proTries: { max: 2 } }, flags: { not: ['inService', 'proPivotNow'] } },
-    text: '시즌 전 연습 경기. 1군 코치가 관중석 맨 위에서 수첩을 펴 들었다.',
+    text: ['시즌 전 연습 경기. 1군 코치가 관중석 맨 위에서 수첩을 펴 들었다.',
+      '1군에 부상자가 나왔다. 2군 감독이 "준비하고 있어라"라고만 했다.',
+      '다시 시즌 전 연습 경기. 지난번보다 수첩이 빨리 덮이지 않기를 바랐다.'],
     choices: [
       { label: '내 플레이를 보여 준다', incFlag: { proTries: 1 }, check: { id: 'check_sp_regular',
           onSuccess: { proStage: 'regular', effects: { mental: 5, fame: 8 } },
@@ -92,7 +94,8 @@
   // 주전 → 스타·국가대표 (주전이 되고 3년 뒤, 2번까지)
   E.push({ id: 'sp_star', title: '국가대표 발표', ageMin: 21, ageMax: 40, route: ['sports'], forced: true, weight: 1, once: false,
     condition: { pro: { field: 'sports', stage: ['regular'] }, ageReached: 'starAt', counters: { starTries: { max: 1 } }, flags: { not: ['inService'] } },
-    text: '대표팀 명단 발표 날. 휴대폰 알림이 울릴 때마다 심장이 내려앉았다.',
+    text: ['대표팀 명단 발표 날. 휴대폰 알림이 울릴 때마다 심장이 내려앉았다.',
+      '다시 대표팀 명단 발표 날. 이번엔 휴대폰을 엎어 두고 훈련장에 나갔다.'],
     choices: [
       { label: '결과를 기다린다', incFlag: { starTries: 1 }, setFlagAge: { starAt: 2 }, check: { id: 'check_sp_star',
           onSuccess: { proStage: 'star', effects: { fame: 30, mental: 6 } },
@@ -170,7 +173,8 @@
   // 은퇴 (34세 전후, 부상이면 더 일찍)
   E.push({ id: 'sp_retire', title: '은퇴', ageMin: 20, ageMax: 45, route: ['sports'], forced: true, weight: 1, once: false,
     condition: { pro: { field: 'sports', stage: ATH }, ageReached: 'retireAt', flags: { not: ['proPivotNow'] } },
-    text: '몸이 예전 같지 않았다. 후배들의 스피드를 따라가기가 점점 벅찼다.',
+    text: ['몸이 예전 같지 않았다. 후배들의 스피드를 따라가기가 점점 벅찼다.',
+      '한 시즌을 더 뛰었다. 경기가 끝난 다음 날 아침이 점점 길어졌다.'],
     choices: [
       { label: '은퇴를 받아들인다', setFlag: { proPivotNow: true }, next: 'sp_pivot', effects: { mental: 2 },
         result: '은퇴식 날, 관중석에서 가족이 손을 흔들었다.' },

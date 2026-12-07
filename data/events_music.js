@@ -26,7 +26,9 @@
   // 데뷔 평가 (연습생, 평가 나이가 되면 반드시)
   E.push({ id: 'mu_debut', title: '데뷔 평가', ageMin: 19, ageMax: 40, route: [], forced: true, weight: 1, once: false,
     condition: { musicStage: ['trainee'], ageReached: 'debutAt', counters: { debutTries: { max: 2 } }, flags: { not: ['pivotNow', 'inService'] } },
-    text: '월말 평가 날. 연습실 거울 앞에 선 동기들의 얼굴이 하얗게 질려 있었다.',
+    text: ['월말 평가 날. 연습실 거울 앞에 선 동기들의 얼굴이 하얗게 질려 있었다.',
+      '다시 평가 날. 지난번에 지적받은 부분만 수백 번 연습했다.',
+      '평가실 문 앞에서 이름이 불리기를 기다렸다. 함께 들어온 동기 몇은 이미 회사를 떠났다.'],
     choices: [
       { label: '평가 무대에 선다', incFlag: { debutTries: 1 }, check: { id: 'check_music_debut',
           onSuccess: { musicStage: 'debut', setFlagAge: { comebackAt: 2 }, effects: { fame: 15, mental: 5 } },
@@ -38,7 +40,11 @@
   // 컴백 (데뷔한 가수, 2년마다)
   E.push({ id: 'mu_comeback', title: '컴백', ageMin: 20, ageMax: 50, route: [], forced: true, weight: 1, once: false,
     condition: { musicStage: ['debut'], ageReached: 'comebackAt', flags: { not: ['pivotNow', 'inService'] } },
-    text: '새 앨범 녹음이 끝났다. 회사는 타이틀곡을 두고 회의를 세 번 했다.',
+    text: ['새 앨범 녹음이 끝났다. 회사는 타이틀곡을 두고 회의를 세 번 했다.',
+      '컴백 티저가 올라갔다. 댓글 창을 새로고침하는 손이 멈추지 않았다.',
+      '이번 곡은 직접 가사를 썼다. 녹음실에서 몇 번이나 다시 불렀다.',
+      '안무 연습실 거울 앞에서 새벽 세 시를 넘겼다. 컴백이 일주일 남았다.',
+      '오랜만의 앨범이었다. 쇼케이스 대기실에서 물만 몇 병을 비웠다.'],
     choices: [
       { label: '내가 쓴 곡으로 승부를 건다', setFlagAge: { comebackAt: 2 }, check: { id: 'check_music_hit',
           onSuccess: { musicStage: 'star', setFlag: { star: true }, effects: { fame: 30, mental: 5 } },
