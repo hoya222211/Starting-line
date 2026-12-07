@@ -32,6 +32,17 @@
     };
   };
 
+  // 칭호 (v0.23): 조건에 맞는 칭호를 등급 높은 순으로. 첫째가 대표 칭호, 다음 3개가 배지.
+  // 돈 조건은 엔딩처럼 순자산으로 본다.
+  LifeSim.lifeTitles = function (state, data) {
+    if (LifeSim.netWorth && state.owned) {
+      state = Object.assign({}, state, { stats: Object.assign({}, state.stats, { money: LifeSim.netWorth(state) }) });
+    }
+    const got = (data.titles || []).filter(t => LifeSim.matchesCondition(t.condition, state))
+      .sort((a, b) => b.rank - a.rank);   // sort 는 안정 정렬이라 같은 등급은 목록 순서를 지킨다
+    return { main: got[0] || null, badges: got.slice(1, 4), all: got };
+  };
+
   // 끝내 몰랐던 것 (v0.22): 발견하지 못한 재능과, 형편 때문에 잠겨 있던 계획
   LifeSim.missedThings = function (state, data) {
     const M = data.missed;

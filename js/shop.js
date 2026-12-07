@@ -115,6 +115,7 @@
       const name = rng.pick(P.names.filter(n => !s.owned.pets.some(x => x.name === n)));
       const life = rng.int(P.life[0], P.life[1]);
       s.owned.pets.push({ type, name, age: 0, life, from: s.age });
+      s.flags.petsEver = Number(s.flags.petsEver || 0) + 1;   // 칭호용 (v0.23)
       lines.push(fill(T.adopted, { icon: P.icon, how: A.label, kind: P.name, name, price: LifeSim.won(price) }));
       s.milestones.push({ age: s.age, icon: P.icon, text: fill(T.adoptedMilestone, { kind: P.name, name }) });
     }
@@ -143,6 +144,7 @@
     s.stats.money -= pay;
     const loan = home.price - down;
     s.owned.home = { id: home.id, name: home.name, icon: home.icon, price: home.price };
+    s.flags.homeOwner = true;   // 칭호용 (v0.23)
     s.owned.loan = loan > 0 ? { left: loan, principal: loan } : null;
     s.life.housing = 'own';
     s.milestones.push({ age: s.age, icon: home.icon, text: fill(T.homeMilestone, { name: home.name }) });

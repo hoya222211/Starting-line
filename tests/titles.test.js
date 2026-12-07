@@ -1,0 +1,24 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const { load } = require('./load');
+
+test('칭호: 등급 높은 것이 대표, 배지는 3개까지, 누구나 하나는 받는다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = LifeSim.createCharacter({ gender: 'm', region: 'metro', wealth: 'poor', debt: false, parent: 'warm', talents: [], rare: null }, 9, D);
+  s.age = 70;
+  const plain = LifeSim.lifeTitles(s, D);
+  assert.strictEqual(plain.main.id, 'survivor');
+  s.flags.nat20 = 3; s.flags.served = true; s.flags.married = true; s.flags.business = true; s.flags.executive = true;
+  const t = LifeSim.lifeTitles(s, D);
+  assert.strictEqual(t.main.id, 'dice_god');
+  assert.strictEqual(t.badges.length, 3);
+  assert.strictEqual(t.badges[0].id, 'executive');
+});
+
+test('칭호 데이터: id 유일, 등급 1~5, 이름·설명 있음, 조건 없는 기본 칭호가 있다', () => {
+  const { GAME_DATA: D } = load();
+  const ids = D.titles.map(t => t.id);
+  assert.strictEqual(new Set(ids).size, ids.length);
+  for (const t of D.titles) assert.ok(t.name && t.desc && t.rank >= 1 && t.rank <= 5 && t.condition, t.id);
+  assert.ok(D.titles.some(t => Object.keys(t.condition).length === 0));
+});

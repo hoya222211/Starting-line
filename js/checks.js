@@ -81,6 +81,10 @@
     s.record.wealthPenaltyTotal += result.targetMods
       .filter(m => m.type === 'wealth' || m.type === 'debt')
       .reduce((a, m) => a + m.value, 0);
+    // 칭호용 기록 (v0.23): 주사위 20·1이 나온 횟수 (수능 횟수는 이벤트가 suneungTries 로 이미 센다)
+    const inc = k => { s.flags[k] = Number(s.flags[k] || 0) + 1; };
+    if (result.roll === 20) inc('nat20');
+    if (result.roll === 1) inc('nat1');
     return s;
   };
 })(window);

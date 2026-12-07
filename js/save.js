@@ -5,6 +5,7 @@
   const SAVE_KEY = 'hanbeon.save.v1';
   const COLLECTION_KEY = 'hanbeon.collection.v1';
   const LIVES_KEY = 'hanbeon.lives.v1';
+  const TITLES_KEY = 'hanbeon.titles.v1';
   const MAX_LIVES = 20;   // 첫 화면 '나의 지난 인생'에 남기는 최근 기록 수
   const VERSION = LifeSim.SAVE_VERSION;   // core.js 한 곳에서 관리
 
@@ -54,6 +55,20 @@
     const prev = c[endingId] || { count: 0, bestAge: 0 };
     c[endingId] = { count: prev.count + 1, bestAge: Math.max(prev.bestAge, age) };
     safe(() => st.setItem(COLLECTION_KEY, JSON.stringify(c)));
+  };
+
+  // 얻은 칭호 모음 (v0.23): { 칭호 id: 얻은 횟수 }
+  LifeSim.loadTitles = function (storage) {
+    const st = storage || defaultStorage();
+    const raw = st ? safe(() => st.getItem(TITLES_KEY), null) : null;
+    return safe(() => JSON.parse(raw), null) || {};
+  };
+  LifeSim.recordTitles = function (ids, storage) {
+    const st = storage || defaultStorage();
+    if (!st) return;
+    const c = LifeSim.loadTitles(st);
+    ids.forEach(id => { c[id] = (c[id] || 0) + 1; });
+    safe(() => st.setItem(TITLES_KEY, JSON.stringify(c)));
   };
 
   // 나의 지난 인생 (v0.13): { lives: [최근 순 최대 20개], total: 지금까지 끝낸 인생 수 }

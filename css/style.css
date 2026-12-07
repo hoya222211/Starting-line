@@ -194,3 +194,10 @@ button { font: inherit; cursor: pointer; }
 .share-box { display: flex; flex-direction: column; gap: 10px; }
 .share-img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .privacy-link { text-align: center; color: var(--ink-soft); }
+/* 칭호 (v0.23) */
+.title-box { text-align: center; }
+.title-box p { margin: 2px 0; }
+.title-main { font-size: 24px; font-weight: 800; margin: 4px 0 !important; }
+.title-main.rank5 { color: var(--accent); }
+.title-badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
+.chip.rank5, .chip.rank4 { border-color: var(--accent); }

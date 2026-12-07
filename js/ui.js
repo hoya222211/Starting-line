@@ -726,6 +726,7 @@
     LifeSim.recordEnding(ending.id, G.s.age);
     const b = G.s.birth;
     if (LifeSim.onlineEnabled()) LifeSim.onlinePostLife(LifeSim.lifeSummary(G.s, ending.id)).catch(() => {});
+    if (D.titles && !ending.quiet) LifeSim.recordTitles(LifeSim.lifeTitles(G.s, D).all.map(t => t.id));
     LifeSim.recordLife({ age: G.s.age, id: ending.id, title: ending.title, birth: { gender: b.gender, region: b.region, wealth: b.wealth } });
     LifeSim.clearSave();
     showEnding(ending);
@@ -737,6 +738,20 @@
     const sc = el('div', 'screen');
     sc.append(el('p', 'muted small', `${s.age}세에 생을 마쳤습니다`));
     sc.append(el('h2', 'ending-title', ending.title));
+    // 칭호 (v0.23): 대표 칭호 + 배지 3개까지. 영아·아동 사망 엔딩에는 두지 않는다.
+    if (D.titles && !ending.quiet) {
+      const T = LifeSim.lifeTitles(s, D), TT = D.titleText;
+      const box = el('div', 'card title-box');
+      box.append(el('p', 'small muted', `${TT.label} · ${TT.rankNames[T.main.rank]}`));
+      box.append(el('p', `title-main rank${T.main.rank}`, T.main.name));
+      box.append(el('p', 'small muted', T.main.desc));
+      if (T.badges.length) {
+        const row = el('div', 'title-badges');
+        T.badges.forEach(b => { const c = el('span', `chip rank${b.rank}`, b.name); c.title = b.desc; row.append(c); });
+        box.append(row);
+      }
+      sc.append(box);
+    }
     const scene = el('div', 'card scene');
     ending.scene.forEach(t => scene.append(el('p', '', t)));
     scene.append(el('p', 'summary', `“${ending.summary}”`));
@@ -847,7 +862,8 @@
     write('출발선', 64, 800, col('--ink'), 8);
     g.fillStyle = col('--accent'); g.fillRect(P, y, 150, 8); y += 50;
     write(info.born, 36, 500, col('--ink-soft'), 6);
-    write(info.died, 36, 500, col('--ink-soft'), 40);
+    write(info.died, 36, 500, col('--ink-soft'), info.badge ? 6 : 40);
+    if (info.badge) write(info.badge, 36, 700, col('--accent'), 34, 1);
     write(info.title, 76, 800, col('--ink'), 24, 2);
     write(`“${info.summary}”`, 42, 500, col('--ink'), 50, 3);
     info.events.forEach(t => write(t, 32, 400, col('--ink'), 4, 1));

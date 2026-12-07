@@ -9,6 +9,7 @@
     return {
       born,
       died: fill(S.died, { age: s.age }),
+      badge: data.titles && LifeSim.lifeTitles ? LifeSim.lifeTitles(s, data).main.name : '',
       title: ending.title,
       summary: ending.summary,
       // 큰 사건은 최근 3개까지만 (카드 아래 질문과 겹치지 않게)
