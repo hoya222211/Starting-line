@@ -201,3 +201,10 @@ button { font: inherit; cursor: pointer; }
 .title-main.rank5 { color: var(--accent); }
 .title-badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
 .chip.rank5, .chip.rank4 { border-color: var(--accent); }
+
+/* 의견 보내기 (v0.31) */
+.feedback-kinds { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0; }
+.feedback-kind { font-size: 14px; cursor: pointer; }
+.feedback-text { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: 15px; resize: vertical; }
+.feedback .btn { margin-top: 10px; }
+.feedback-status { min-height: 1.4em; margin-top: 6px; }

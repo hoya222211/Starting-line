@@ -76,4 +76,22 @@
     return withTimeout(db().then(d => Promise.all(WEALTHS.map(w => list(d, w, 't', k)))))
       .then(all => [].concat(...all).sort((a, b) => b.t - a.t).slice(0, k));
   };
+  // 의견 보내기 (v0.31): 버그 제보·업데이트 의견. 보안 규칙상 쓰기만 되고 읽기는 Firebase 콘솔(기획자)만 된다.
+  // 보낼 수 있는 모양으로 만든다. 맞지 않으면 null (규칙 database.rules.json feedback 과 같은 기준)
+  LifeSim.FEEDBACK_KINDS = ['bug', 'idea', 'etc'];
+  LifeSim.FEEDBACK_LEN = { min: 5, max: 1000 };
+  LifeSim.FEEDBACK_GAP = 60 * 1000;   // 같은 기기에서 1분에 한 번
+  LifeSim.feedbackRecord = function (kind, text, age, mobile) {
+    const m = String(text || '').trim();
+    if (!LifeSim.FEEDBACK_KINDS.includes(kind) || m.length < LifeSim.FEEDBACK_LEN.min || m.length > LifeSim.FEEDBACK_LEN.max) return null;
+    const rec = { k: kind, m, d: mobile ? 'mobile' : 'pc' };
+    if (Number.isInteger(age) && age >= 0 && age <= 120) rec.a = age;
+    return rec;
+  };
+  LifeSim.onlineSendFeedback = function (rec) {
+    return withTimeout(db().then(d => {
+      rec = Object.assign({}, rec, { t: root.firebase.database.ServerValue.TIMESTAMP });
+      return d.ref('feedback').push(rec);
+    }));
+  };
 })(window);

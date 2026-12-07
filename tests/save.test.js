@@ -107,3 +107,12 @@ test('보안 규칙의 엔딩·지역 목록이 게임 데이터와 같다 (v0.1
   assert.strictEqual(ids(lives.e['.validate']), GAME_DATA.endings.map(e => e.id).sort().join(','));
   assert.strictEqual(ids(lives.r['.validate']), GAME_DATA.birth.regions.map(r => r.id).sort().join(','));
 });
+
+test('의견 보내기 (v0.31): 종류·글자 수가 맞을 때만 보낼 모양을 만든다', () => {
+  const { LifeSim } = load();
+  assert.strictEqual(JSON.stringify(LifeSim.feedbackRecord('bug', '  버튼이 안 눌려요  ', 32, true)), JSON.stringify({ k: 'bug', m: '버튼이 안 눌려요', d: 'mobile', a: 32 }));
+  assert.strictEqual(JSON.stringify(LifeSim.feedbackRecord('idea', '엔딩을 더 늘려 주세요', null, false)), JSON.stringify({ k: 'idea', m: '엔딩을 더 늘려 주세요', d: 'pc' }));
+  assert.strictEqual(LifeSim.feedbackRecord('bug', '짧음', 1, false), null);              // 5자 미만
+  assert.strictEqual(LifeSim.feedbackRecord('spam', '아무 종류나 안 됨', 1, false), null);  // 목록에 없는 종류
+  assert.strictEqual(LifeSim.feedbackRecord('etc', 'ㄱ'.repeat(1001), 1, false), null);   // 1000자 넘음
+});

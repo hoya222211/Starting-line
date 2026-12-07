@@ -23,6 +23,18 @@
           "$other": { ".validate": false }
         }
       }
+    },
+    "feedback": {
+      "$id": {
+        ".write": "!data.exists()",
+        ".validate": "newData.hasChildren(['k', 'm', 'd', 't'])",
+        "k": { ".validate": "newData.val().matches(/^(bug|idea|etc)$/)" },
+        "m": { ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 1000" },
+        "d": { ".validate": "newData.val().matches(/^(mobile|pc)$/)" },
+        "a": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 120 && newData.val() % 1 === 0" },
+        "t": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      }
     }
   }
 }

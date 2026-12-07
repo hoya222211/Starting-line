@@ -91,6 +91,8 @@
     }
     const dn = D.donate && donateBox(D.donate.banner, false);
     if (dn) put(main, dn);
+    const fb = feedbackButton(null);
+    if (fb) put(main, fb);
     if (D.intro) { const a = el('a', 'source privacy-link', D.intro.privacyLink); a.href = 'privacy.html'; put(main, a); }
     page.append(left, main, right);
     sc.append(page);
@@ -492,11 +494,58 @@
     const back = el('div', 'sheet-back');
     back.addEventListener('click', () => closeSheet());
     const sheet = el('div', 'sheet');
-    sheet.append(kind === 'life' ? lifePanel() : kind === 'timeline' ? timelinePanel() : kind === 'shop' ? shopPanel() : familyPanel());
+    sheet.append(kind === 'life' ? lifePanel() : kind === 'timeline' ? timelinePanel() : kind === 'shop' ? shopPanel() : kind === 'feedback' ? feedbackPanel() : familyPanel());
     sheet.append(button('닫기', 'btn ghost', () => closeSheet()));
     back.id = 'sheet-back';
     sheet.id = 'sheet';
     document.body.append(back, sheet);
+  }
+  // ── 의견 보내기 (v0.31) ── 온라인이 될 때만 버튼을 보인다. 보낸 글은 Firebase 콘솔에서 기획자만 읽는다.
+  const FEEDBACK_AT = 'hanbeon.feedback.at';
+  let feedbackAge = null;
+  function feedbackButton(age) {
+    if (!D.intro || !D.intro.feedback || !LifeSim.onlineEnabled()) return null;
+    return button(D.intro.feedback.button, 'btn ghost', () => { feedbackAge = age; openSheet('feedback'); });
+  }
+  function feedbackPanel() {
+    const F = D.intro.feedback;
+    const box = el('div', 'feedback');
+    box.append(el('p', 'event-title', F.title), el('p', 'small', F.lead));
+    const kinds = el('div', 'feedback-kinds');
+    kinds.setAttribute('role', 'radiogroup');
+    F.kinds.forEach((k, i) => {
+      const lab = el('label', 'feedback-kind');
+      const r = el('input');
+      r.type = 'radio'; r.name = 'fb-kind'; r.value = k.id; r.checked = i === 0;
+      lab.append(r, document.createTextNode(' ' + k.label));
+      kinds.append(lab);
+    });
+    const max = LifeSim.FEEDBACK_LEN.max;
+    const ta = el('textarea', 'feedback-text');
+    ta.maxLength = max; ta.rows = 6; ta.placeholder = F.placeholder; ta.setAttribute('aria-label', F.title);
+    const count = el('p', 'source');
+    const showCount = () => { count.textContent = `${ta.value.trim().length} / ${max}`; };
+    showCount();
+    ta.addEventListener('input', showCount);
+    const status = el('p', 'small feedback-status');
+    status.setAttribute('aria-live', 'polite');
+    const send = button(F.send, 'btn', () => {
+      const kind = (box.querySelector('input[name=fb-kind]:checked') || {}).value;
+      const mobile = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      const rec = LifeSim.feedbackRecord(kind, ta.value, feedbackAge, mobile);
+      if (!rec) { status.textContent = F.tooShort.replace('{min}', LifeSim.FEEDBACK_LEN.min); return; }
+      let last = 0;
+      try { last = Number(localStorage.getItem(FEEDBACK_AT)) || 0; } catch (e) { /* 저장소를 못 쓰면 막지 않는다 */ }
+      if (Date.now() - last < LifeSim.FEEDBACK_GAP) { status.textContent = F.wait; return; }
+      send.disabled = true; status.textContent = F.sending;
+      LifeSim.onlineSendFeedback(rec).then(() => {
+        try { localStorage.setItem(FEEDBACK_AT, String(Date.now())); } catch (e) { /* 무시 */ }
+        ta.value = ''; showCount();
+        status.textContent = F.done;
+      }).catch(() => { status.textContent = F.fail; }).then(() => { send.disabled = false; });
+    });
+    box.append(kinds, ta, count, el('p', 'source', F.note), send, status);
+    return box;
   }
   function closeSheet(keepKind) {
     for (const id of ['sheet', 'sheet-back']) { const n = document.getElementById(id); if (n) n.remove(); }
@@ -790,6 +839,8 @@
     if (goal) sc.append(goal);
     sc.append(button('다시 태어나기', 'btn', startNewLife));
     sc.append(button((D.dexText && D.dexText.title) || '엔딩 도감', 'btn ghost', showDex));
+    const fb = feedbackButton(s.age);
+    if (fb) sc.append(fb);
     // 후원 연결: 엔딩 카드 아래 (기획서 10장). 영아·아동 사망 엔딩에서는 보여주지 않는다 (조용한 톤 유지).
     if (D.donate && !ending.quiet) {
       const DN = D.donate;
