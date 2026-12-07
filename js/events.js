@@ -311,7 +311,7 @@
       const nx = data.events.find(e => e.id === choice.next);
       if (nx && LifeSim.isEligible(nx, s)) s.pendingEventId = nx.id;
     }
-    const resultText = [texts.join(' '), parts.join(', ')].filter(Boolean).join(' ');
+    const resultText = LifeSim.tidyStats([texts.join(' '), parts.join(', ')].filter(Boolean).join(' '), data);
     s.history.push({ age: s.age, text: `⚡ ${title} — ${resultText}` });
     return { state: s, resultText, check };
   };

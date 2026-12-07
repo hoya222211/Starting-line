@@ -215,7 +215,7 @@
     }
     const aging = agingLine(s, data);
     if (aging) line = `${line} ${aging}`;
-    out.line = `${s.age}세 ▸ ${line}`;
+    out.line = `${s.age}세 ▸ ${LifeSim.tidyStats(line, data)}`;
     s.history.push({ age: s.age, text: out.line });
 
     // 가족: 나이를 먹고, 부모님의 죽음과 상속, 자녀 이야기 (기획서 4-5)

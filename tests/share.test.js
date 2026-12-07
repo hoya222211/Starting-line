@@ -29,3 +29,15 @@ test('금액 표시: 억 단위로 끊어 읽기 쉽게', () => {
   assert.strictEqual(LifeSim.won(-25000), '-2억 5,000만원');
   assert.strictEqual(LifeSim.won(0), '0만원');
 });
+
+test('한 줄 정리 (v0.26): 같은 스탯은 합치고, 0 이면 지우고, 금액은 건드리지 않는다', () => {
+  const { LifeSim } = load();
+  const t = LifeSim.tidyStats;
+  assert.strictEqual(t('한 해였다. 체력 +2 체력 -1'), '한 해였다. 체력 +1');
+  assert.strictEqual(t('말을 들었다. 체력 -2, 멘탈 -2, 멘탈 -3'), '말을 들었다. 체력 -2, 멘탈 -5');
+  assert.strictEqual(t('더 좋았다., 용돈 +60만원'), '더 좋았다. 용돈 +60만원');
+  assert.strictEqual(t('쉬워졌다. 학업 +3, 사회성 +2 체력 -1'), '쉬워졌다. 학업 +3, 사회성 +2, 체력 -1');
+  assert.strictEqual(t('한 해였다. 체력 +1 체력 -1, 용돈 +60만원'), '한 해였다. 용돈 +60만원');
+  assert.strictEqual(t('웃었다. 관계 +10, 자산 -1,000만원'), '웃었다. 관계 +10, 자산 -1,000만원');
+  assert.strictEqual(t('연금이 들어왔다 +1,770만원'), '연금이 들어왔다 +1,770만원');
+});

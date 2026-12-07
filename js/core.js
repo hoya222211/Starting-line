@@ -18,6 +18,27 @@
     return `${sign}${f(eok)}억${man ? ' ' + f(man) + '만' : ''}원`;
   };
 
+  // 한 줄 안의 스탯 변화를 정리한다 (v0.26): 같은 스탯은 합치고(체력 +2 체력 -1 → 체력 +1), 0 이 되면 지우고,
+  // 흩어진 스탯은 처음 나온 자리에 쉼표로 모은다. 자산(만원)은 건드리지 않는다.
+  LifeSim.tidyStats = function (text, data) {
+    const labels = Object.entries((data || root.GAME_DATA).statLabels).filter(([k]) => k !== 'money').map(([, v]) => v);
+    // 스탯 이름 + 정수 (뒤에 숫자·",숫자"·"만"이 오면 금액이라 건너뛴다)
+    const tok = new RegExp(String.raw`(?<=^|[\s,])(` + labels.join('|') + String.raw`) ([+-]\d+)(?!\d|,\d|만)`, 'g');
+    const sum = new Map();
+    const marked = text.replace(tok, (m, label, v) => { sum.set(label, (sum.get(label) || 0) + Number(v)); return '\u0000'; });
+    const fix = t => t.replace(/\.,\s*/g, '. ').replace(/\s{2,}/g, ' ').trim();
+    if (!sum.size) return fix(text);
+    const group = [...sum].filter(([, v]) => v).map(([l, v]) => `${l} ${v > 0 ? '+' : ''}${v}`).join(', ');
+    let first = true;
+    const out = marked.replace(/[\s,]*\u0000(?:[\s,]*\u0000)*([\s,]*)/g, (run, tail, at) => {
+      const end = at + run.length >= marked.length;
+      const sep = end ? '' : (tail.includes(',') ? ', ' : ' ');
+      if (first) { first = false; return group ? ` ${group}${sep}` : ' '; }
+      return end ? '' : sep;
+    });
+    return fix(out);
+  };
+
   // 저장 형식 버전. 상태 구조가 바뀌면 올린다 (예전 저장본은 이어하기 없이 새로 시작)
   LifeSim.SAVE_VERSION = 2;
 
