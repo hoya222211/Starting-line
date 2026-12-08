@@ -202,6 +202,10 @@
     }
     // 노후 수입: 65세부터 국민연금·기초연금 (기획서 7-3-1). 생활비가 함께 늘지는 않는다.
     let pension = 0;
+    if (data.career && LifeSim.settlePublic) {
+      const t = LifeSim.settlePublic(s, data);
+      if (t) { line += ` ${t}`; s.milestones.push({ age: s.age, icon: '🏛️', text: t }); }
+    }
     if (data.career && data.stats.pension) {
       const p = LifeSim.pensionYear(s, data);
       pension = p.amount;

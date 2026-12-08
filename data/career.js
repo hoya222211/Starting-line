@@ -133,6 +133,13 @@ window.GAME_DATA.career = {
     consolation: '위로금',
     nationalPension: '국민연금',
     basicPension: '기초연금',
+    civilPension: '공무원연금',
+    militaryPension: '군인연금',
+    publicPensionSet: '{kind} 수급권이 생겼다 (월 {n}, {from})',
+    publicPensionNow: '전역 다음 해부터',
+    publicPensionAge: '{n}세부터',
+    publicLump: '퇴직일시금 +{n}',
+    publicPensionSource: '{kind}: 재직 중 평균 봉급 × 재직 햇수 × 지급률(법정 계산식), 수당이 빠진 봉급을 {source} ({year}, 월 {avg}) 근처가 되게 보정한 게임 값.',
     pensionLine: '🧓 연금이 들어왔다 ({kinds}) +{n}',
     pensionSource: '연금 기준: {source} ({year}). 받는 나이·기초연금 자산 기준은 게임 단순화 값.',
     jobless: '무직'

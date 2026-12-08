@@ -376,6 +376,12 @@
     if (G.s.flags.pensionStarted && D.stats.pension) {
       flow.append(el('div', 'source', D.career.text.pensionSource.replace('{source}', D.stats.pension.source).replace('{year}', D.stats.pension.year)));
     }
+    // 직역연금 계산 출처 (v0.59)
+    if (G.s.flags.publicPension && D.stats.publicPension) {
+      const SP = D.stats.publicPension, T = D.career.text;
+      flow.append(el('div', 'source', T.publicPensionSource.replace('{kind}', G.s.flags.publicPensionKind === 'military' ? T.militaryPension : T.civilPension)
+        .replace('{source}', SP.source).replace('{year}', SP.year).replace('{avg}', LifeSim.won(SP.monthlyAvg))));
+    }
     box.append(flow);
     return box;
   }

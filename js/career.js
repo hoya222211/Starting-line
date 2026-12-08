@@ -273,17 +273,51 @@
   LifeSim.pensionYear = function (s, data) {
     const P = data.stats.pension;
     const C = data.career;
-    if (!P || s.age < C.pensionAge) return { amount: 0, parts: [] };
+    if (!P) return { amount: 0, parts: [] };
     const parts = [];
     let amount = 0;
-    const w = Number(s.flags.workYears || 0);
+    // 공무원연금·군인연금 (v0.59): 군인은 전역 다음 해부터 나이와 상관없이
+    const direct = Number(s.flags.publicPension || 0);
+    if (direct && s.age >= Number(s.flags.publicPensionFrom || C.pensionAge)) {
+      amount += direct * 12;
+      parts.push(s.flags.publicPensionKind === 'military' ? C.text.militaryPension : C.text.civilPension);
+    }
+    if (s.age < C.pensionAge) return { amount, parts };
+    // 국민연금은 공직에 있던 햇수를 빼고 센다
+    const w = Number(s.flags.workYears || 0) - Number(s.flags.publicYears || 0);
     const nat = w >= 20 ? P.national.over20 : w >= 10 ? P.national.over10 : 0;
     if (nat) { amount += Math.round(nat * 12); parts.push(C.text.nationalPension); }
-    if (s.stats.money < C.basicPensionAssetLimit) {
+    // 직역연금을 받으면 기초연금 대상이 아니다
+    if (!direct && s.stats.money < C.basicPensionAssetLimit) {
       amount += Math.round(P.basic.monthly * 12);
       parts.push(C.text.basicPension);
     }
     return { amount, parts };
+  };
+
+  // 공직을 떠난 해에 한 번: 최소 햇수를 채웠으면 직역연금 수급권, 아니면 퇴직일시금 (v0.59)
+  // shortcut: 공직을 떠났다가 다시 들어가는 경우는 처음 떠날 때 한 번만 정산한다. 그런 길이 생기면 다시 정산하게 바꾼다.
+  LifeSim.settlePublic = function (s, data) {
+    const PP = data.public && data.public.pension;
+    const y = Number(s.flags.publicYears || 0);
+    if (!PP || !y || s.flags.publicSettled || (s.job && s.job.kind === 'public')) return null;
+    s.flags.publicSettled = true;
+    const C = data.career;
+    const kind = s.flags.publicMil ? 'military' : 'civil';
+    const payYears = Number(s.flags.publicPayYears || 0);
+    const base = payYears ? Number(s.flags.publicPaySum) / payYears / 12 * PP.adj : 0;   // 만원/월
+    if (y >= PP.minYears[kind]) {
+      const monthly = Math.round(base * Math.min(y, PP.maxYears[kind]) * PP.rate[kind]);
+      s.flags.publicPension = monthly;
+      s.flags.publicPensionKind = kind;
+      s.flags.publicPensionFrom = kind === 'military' ? s.age : C.pensionAge;
+      const name = kind === 'military' ? C.text.militaryPension : C.text.civilPension;
+      return C.text.publicPensionSet.replace('{kind}', name).replace('{n}', LifeSim.won(monthly))
+        .replace('{from}', kind === 'military' ? C.text.publicPensionNow : C.text.publicPensionAge.replace('{n}', C.pensionAge));
+    }
+    const lump = Math.round(base * y * PP.lumpRate);
+    s.stats.money += lump;
+    return C.text.publicLump.replace('{n}', LifeSim.won(lump));
   };
 
   // 직급(계급) 목록: 회사는 career.ranks, 공직은 갈래(장교·부사관·경찰·공무원)별 계급
@@ -420,6 +454,10 @@
     if (duty) lines.push(`${C.text.dutyLines[duty - 1]} ${LifeSim.applyEffects(s, C.duty.levels[duty], data).join(', ')}`);
     if (j.kind === 'public') {
       s.flags.publicYears = Number(s.flags.publicYears || 0) + 1;
+      // 직역연금 계산용: 받은 봉급 합계와 갈래 (v0.59)
+      s.flags.publicPaySum = Number(s.flags.publicPaySum || 0) + gross;
+      s.flags.publicPayYears = Number(s.flags.publicPayYears || 0) + 1;
+      s.flags.publicMil = !!(data.public && data.public.pension && data.public.pension.military.includes(j.branch));
       // ROTC 의무 복무가 끝났다 → 장기 복무 지원 또는 전역 (pub_term_end)
       if (j.term && j.years === j.term) s.flags.termDone = true;
     }

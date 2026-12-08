@@ -187,3 +187,36 @@ test('사관학교·경찰대는 학업 90 에 더해 수능 단계도 넘어야
   s.stats.study = 80;
   assert.ok(!labels('top').some(l => /사관학교|경찰대/.test(l)), '학업 90 기준은 그대로');
 });
+
+test('직역연금 (v0.59): 군인 20년이면 전역 다음 해부터 군인연금, 공무원은 65세부터, 짧으면 퇴직일시금', () => {
+  const { LifeSim, GAME_DATA: D } = require('./load').load();
+  const PP = D.public.pension;
+  const mk = (branch, years, age) => {
+    const s = LifeSim.newGame(5, D);
+    s.age = age; s.job = null;
+    Object.assign(s.flags, { publicYears: years, publicPayYears: years, publicPaySum: 300 * 12 * years, publicMil: PP.military.includes(branch) });
+    return s;
+  };
+  // 군인 22년 → 월 300 × 보정 × 22 × 1.9%, 45세에 바로
+  const m = mk('officer', 22, 45);
+  assert.ok(LifeSim.settlePublic(m, D).includes('군인연금'));
+  assert.strictEqual(m.flags.publicPension, Math.round(300 * PP.adj * 22 * PP.rate.military));
+  m.age = 46;
+  const p = LifeSim.pensionYear(m, D);
+  assert.strictEqual(p.amount, m.flags.publicPension * 12);
+  assert.strictEqual(p.parts.join(), '군인연금');
+  // 공무원 30년 → 60세엔 아직, 65세부터. 기초연금은 없다
+  const c = mk('civil', 30, 60);
+  LifeSim.settlePublic(c, D);
+  assert.strictEqual(LifeSim.pensionYear(c, D).amount, 0);
+  c.age = 65; c.stats.money = 0;
+  assert.strictEqual(LifeSim.pensionYear(c, D).parts.join(), '공무원연금');
+  // 군인 8년 → 일시금, 연금 없음
+  const short = mk('nco', 8, 30);
+  const before = short.stats.money;
+  assert.ok(LifeSim.settlePublic(short, D).includes('퇴직일시금'));
+  assert.strictEqual(short.stats.money - before, Math.round(300 * PP.adj * 8 * PP.lumpRate));
+  assert.ok(!short.flags.publicPension);
+  // 한 번만 정산
+  assert.strictEqual(LifeSim.settlePublic(short, D), null);
+});
