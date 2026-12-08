@@ -33,7 +33,8 @@
       if (v) mods.push({ label: `${m.name} 학과 가점`, value: v });
     }
     if (check.majorBonus && state.flags.major && check.majorBonus[state.flags.major]) {
-      mods.push({ label: '전공', value: check.majorBonus[state.flags.major] });
+      const mj = data.majors && data.majors.list.find(x => x.id === state.flags.major);
+      mods.push({ label: mj ? `${mj.name} 전공` : '전공', value: check.majorBonus[state.flags.major] });
     }
 
     // ── 목표치 (출발선) ──

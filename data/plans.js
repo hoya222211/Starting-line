@@ -62,6 +62,7 @@
     yearText: ['새벽 훈련과 야간 훈련 사이에 수업을 들었다.', '전국대회 원정 버스에서 잠들었다.', '유니폼 등번호가 한 자리 숫자로 바뀌었다.'] });
   add({ id: 'hi_art', periods: ['high'], label: '입시 미술', emoji: '🎨',
     growth: { sense: 5, study: -1 }, cost: 600, lockedIf: { wealth: ['poor'] }, lockedReason: '입시 미술 학원비를 낼 형편이 아니었다',
+    setFlag: { artPrep: true },   // 미대 학과가 열린다 (v0.40)
     talentHint: { talent: 'aesthetic', chance: 0.25, text: '입시 선생님이 내 그림 앞에서 한참 서 있었다.' },
     yearText: ['석고상 앞에서 연필을 깎는 소리로 하루가 시작됐다.', '물감 냄새가 교복에 배었다.'] });
   add({ id: 'hi_game', periods: ['high'], label: '랭커 도전', emoji: '🎮',

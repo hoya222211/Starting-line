@@ -54,6 +54,9 @@
   LifeSim.setPlan = function (state, planId, data, opts) {
     const s = LifeSim.clone(state);
     s.plan = planId;
+    // 계획이 남기는 표시 (예: 입시 미술 → 미대 지원 가능, v0.40)
+    const p = data.plans.find(x => x.id === planId);
+    if (p && p.setFlag) Object.assign(s.flags, p.setFlag);
     if (opts && opts.isChange) s.stats.mental = LifeSim.clamp(s.stats.mental - 5, 0, 100);
     return s;
   };

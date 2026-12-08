@@ -123,10 +123,13 @@
       label: m.medical ? `${m.name} — ${m.years}년 과정` : m.name,
       // 의치한약수: 이과 + 수능 '서울' 단계 + 학업 기준. 나머지는 계열만 맞으면 된다.
       // (문·이과를 고르기 전의 옛 저장이면 일반 학과를 모두 보여준다)
+      // 미대: 입시 미술(artPrep) 또는 미술 선생님 권유(artTrack)
       showIf: m.medical
         ? { flagIs: { track: m.track, uniTier: 'top' }, study: { min: m.minStudy } }
+        : m.art ? { anyOf: [{ flags: { has: ['artPrep'] } }, { flags: { has: ['artTrack'] } }] }
         : { anyOf: [{ flagIs: { track: m.track } }, { flags: { not: ['track'] } }] },
       major: m.id,
+      setFlag: m.art ? { artTrack: true } : undefined,
       milestone: { icon: m.icon, text: `${m.name} 입학` },
       result: m.result
     })) });

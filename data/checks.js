@@ -248,7 +248,7 @@ window.GAME_DATA.mentalPenalty = {
 
   // ── 미술 루트 (기획서 7-4-2, v0.10) ──
   C.push({
-    id: 'check_art_contest', name: '미술 공모전', base: 14, stat: 'sense', minStat: 40, talent: 'aesthetic',
+    id: 'check_art_contest', majorBonus: { painting: 2, design: 1 }, name: '미술 공모전', base: 14, stat: 'sense', minStat: 40, talent: 'aesthetic',
     planBonus: ['yo_art'], planLabel: '작업에 몰두',
     wealthMod: { rich: 0, normal: 1, poor: 2 },
     wealthReason: { normal: '좋은 물감은 아껴 가며 썼다', poor: '재료비를 아끼느라 작은 캔버스만 썼다' },
@@ -256,7 +256,7 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['입선 명단에도 이름은 없었다.', '돌려받은 그림을 버스에 싣는데 모서리가 찌그러졌다.']
   });
   C.push({
-    id: 'check_art_solo', name: '개인전', base: 15, stat: 'sense', minStat: 50, talent: 'aesthetic',
+    id: 'check_art_solo', majorBonus: { painting: 2, design: 1 }, name: '개인전', base: 15, stat: 'sense', minStat: 50, talent: 'aesthetic',
     planBonus: ['yo_art'], planLabel: '작업에 몰두',
     wealthMod: { rich: 0, normal: 1, poor: 2 },
     wealthReason: { normal: '갤러리 대관료를 반만 낼 수 있었다', poor: '대관료가 없어 카페 벽에 그림을 걸었다' },
@@ -264,13 +264,13 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['방명록에는 가족과 친구 이름뿐이었다.', '그림은 한 점도 팔리지 않았다.']
   });
   C.push({
-    id: 'check_art_award', name: '큰 미술상', base: 20, stat: 'sense', minStat: 60, talent: 'aesthetic',
+    id: 'check_art_award', majorBonus: { painting: 2, design: 1 }, name: '큰 미술상', base: 20, stat: 'sense', minStat: 60, talent: 'aesthetic',
     planBonus: ['yo_art'], planLabel: '작업에 몰두',
     successText: ['시상식 무대에서 이름이 불렸다. 손에 아직 물감이 묻어 있었다.', '미술관이 내 그림을 소장하겠다고 연락해 왔다.'],
     failText: ['최종 후보까지 갔다. 거기까지였다.', '"다음엔 꼭"이라는 심사위원의 말이 위로가 되지 않았다.']
   });
   C.push({
-    id: 'check_webtoon', name: '웹툰 연재', base: 14, stat: 'sense', minStat: 50, talent: 'aesthetic',
+    id: 'check_webtoon', majorBonus: { design: 2, painting: 1 }, name: '웹툰 연재', base: 14, stat: 'sense', minStat: 50, talent: 'aesthetic',
     successText: ['첫 화 댓글이 천 개를 넘었다.', '플랫폼 담당자가 정식 연재 계약서를 보냈다.'],
     failText: ['도전 만화 조회수는 좀처럼 오르지 않았다.', '"그림은 좋은데 이야기가…"라는 답을 받았다.']
   });

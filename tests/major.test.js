@@ -107,3 +107,27 @@ test('공채 시즌은 졸업하는 해에 나오고, 의치한약수는 공채�
   t.seenEvents.push('job_season'); t.flags.jobTried = true;
   assert.ok(LifeSim.isEligible(again, t));
 });
+
+test('미대 (v0.40): 입시 미술을 했거나 미술 선생님 권유를 받으면 문·이과 상관없이 열리고, 미술 판정에 가점', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const e = ev(GAME_DATA, 'uni_major');
+  const s = student(LifeSim, GAME_DATA, { track: 'science' });
+  s.flags.university = true; s.flags.uniTier = 'regional';
+  assert.ok(!labels(LifeSim, e, s).some(l => l.includes('회화과')), '입시 미술을 안 했으면 없음');
+  s.age = 17; s.periodId = 'high';
+  const prep = LifeSim.setPlan(s, 'hi_art', GAME_DATA, {});
+  assert.strictEqual(prep.flags.artPrep, true);
+  prep.age = 20;
+  const ls = labels(LifeSim, e, prep);
+  assert.ok(ls.includes('회화과') && ls.includes('디자인과') && ls.some(l => l.includes('컴퓨터')));
+  s.flags.track = 'liberal'; s.flags.artTrack = true;
+  assert.ok(labels(LifeSim, e, s).includes('디자인과'), '선생님 권유(문과)');
+  const c = LifeSim.visibleChoices(e, s).find(v => v.choice.label === '회화과');
+  const r = LifeSim.applyChoice(s, e, c.index, GAME_DATA, LifeSim.createRng(1)).state;
+  assert.strictEqual(r.flags.major, 'painting');
+  assert.ok(r.flags.artTrack);
+  const chk = GAME_DATA.checks.find(x => x.id === 'check_art_contest');
+  const res = LifeSim.resolveCheck(chk, r, LifeSim.createRng(1), GAME_DATA);
+  assert.ok(res.mods.some(m => m.label === '회화과 전공' && m.value === 2), JSON.stringify(res.mods));
+  assert.strictEqual(GAME_DATA.majors.list.find(m => m.id === 'design').jobBonus.marketing, 2);
+});
