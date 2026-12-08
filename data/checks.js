@@ -386,6 +386,17 @@ window.GAME_DATA.mentalPenalty = {
     successText: ['마지막 검사 결과지를 받아 든 손이 한참 떨렸다.', '항암 치료가 끝난 날, 병원 앞 벤치에서 오래 하늘을 봤다.'],
     failText: ['치료를 이어 갔지만, 검사 결과는 나아지지 않았다.', '의사는 한참 말을 고르다가 천천히 입을 열었다.']
   });
+  // 의사 전공 과 (v0.34, 게임 값)
+  C.push({
+    id: 'check_specialty', name: '전공 과 지원', base: 10, stat: 'study',
+    successText: ['합격자 명단 맨 아래쪽에서 이름을 찾았다.', '면접에서 받은 질문에 막힘 없이 답했다.'],
+    failText: ['정원은 몇 자리뿐이었다. 다른 과를 다시 골라야 했다.', '면접관이 "내년에 다시 보자"고 했다. 기다릴 수는 없었다.']
+  });
+  C.push({
+    id: 'check_duty_call', name: '한밤의 연락', base: 11, stat: 'social',
+    successText: ['몇 번의 전화 끝에 받아 줄 곳을 찾았다.', '동료가 군말 없이 달려와 주었다.'],
+    failText: ['전화를 열 군데 넘게 돌렸다. 날이 밝아 오고 있었다.', '받아 줄 곳이 없었다. 결국 혼자 버텼다.']
+  });
   C.push({
     id: 'check_physio', name: '재활 치료', base: 11, stat: 'health',
     successText: ['계단을 다시 혼자 오를 수 있게 되었다.'], failText: ['통증은 비 오는 날마다 돌아왔다.']

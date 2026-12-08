@@ -249,3 +249,39 @@ test('경력 가산 (v0.33): 해설위원·코치·강사는 같은 자리에서
   a.job = { kind: 'pro', field: 'sports', stage: 'regular', years: 0, stageYears: 8 };
   assert.strictEqual(LifeSim.salaryOf(a, D).gross, D.pro.fields.sports.stages.regular.pay);
 });
+
+test('의사 전공 과 (v0.34): 인턴을 마치면 과를 고르고, 인원이 모자란 과일수록 당직이 많다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = adult(LifeSim, D, { age: 27 });
+  LifeSim.startJob(s, { kind: 'medical', profession: 'doctor' }, D);
+  const ev = D.events.find(e => e.id === 'md_specialty');
+  assert.ok(!LifeSim.isEligible(ev, s), '인턴 첫해에는 아직');
+  assert.strictEqual(LifeSim.dutyLevel(s, D), 1, '인턴 당직');
+  s.job.years = 1;
+  assert.ok(LifeSim.isEligible(ev, s));
+  assert.strictEqual(ev.choices.length, D.career.specialties.length);
+  // 지원율이 정원을 넘는 과(안과 185.3%)는 경쟁 판정, 모자란 과(소아청소년과 33.5%)는 바로
+  const eye = ev.choices.find(c => c.label.includes('안과'));
+  assert.strictEqual(eye.check.bonus[0].value, -4);
+  const peds = ev.choices.findIndex(c => c.label.includes('소아청소년과'));
+  const r = LifeSim.applyChoice(s, ev, peds, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(r.job.specialty, 'peds');
+  assert.ok(!LifeSim.isEligible(ev, r));
+  assert.ok(LifeSim.jobSummary(r, D).includes('소아청소년과 레지던트 1년차'));
+  // 당직 단계: 소청과 3, 응급 2, 신경외과 1, 안과 0 / 50세부터 한 단계 줄고, 당직 적은 병원·개원이면 줄거나 없다
+  const lv = (sp, o = {}) => { const x = LifeSim.clone(r); x.job.specialty = sp; Object.assign(x.job, o.job || {}); x.age = o.age || 35; return LifeSim.dutyLevel(x, D); };
+  assert.deepStrictEqual(['peds', 'er', 'ns', 'eye'].map(sp => lv(sp)), [3, 2, 1, 0]);
+  assert.strictEqual(lv('peds', { age: 52 }), 2);
+  assert.strictEqual(lv('peds', { job: { dutyRelief: true } }), 1);
+  assert.strictEqual(lv('er', { job: { ownClinic: true } }), 0);
+  // 전문의 보수: 의사 평균 × 연차 배율 × (과 임금 ÷ 전문의 평균) — 소청과는 평균보다 적다
+  const sp = LifeSim.clone(r); sp.job.training = false; sp.job.years = 5;
+  const SP = D.stats.specialty;
+  assert.strictEqual(LifeSim.salaryOf(sp, D).gross, Math.round(D.stats.medicalPay.doctor * D.career.medicalExp.start * SP.pay.peds / SP.payAvg));
+  // 해마다 당직: 체력·멘탈이 깎이고 한 줄이 남는다
+  const h0 = sp.stats.health, m0 = sp.stats.mental;
+  const c = LifeSim.careerYear(sp, D);
+  assert.strictEqual(sp.stats.health, h0 + D.career.duty.levels[3].health);
+  assert.strictEqual(sp.stats.mental, m0 + D.career.duty.levels[3].mental);
+  assert.ok(c.lines.some(l => l.startsWith('🌙')), c.lines.join('|'));
+});

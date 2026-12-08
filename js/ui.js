@@ -356,6 +356,7 @@
       let note = sal.source ? T.sourceNote.replace('{source}', sal.source).replace('{year}', sal.year) : `연봉: ${T.gameValue}`;
       if (sal.computed) note += ` ${T.computedNote}.`;
       if (sal.medExp) note += ` ${T.medExpNote}`;
+      if (sal.specPay) note += ` 과별 비율: ${D.stats.specialty.paySource}.`;
       if (sal.publicPay && D.public) note += ` ${D.public.text.payNote}`;
       if (sal.business && D.business) note = D.business.text.note;
       flow.append(el('div', 'source', note));

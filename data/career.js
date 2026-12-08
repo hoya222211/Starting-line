@@ -59,6 +59,30 @@ window.GAME_DATA.career = {
     pharmacist: { name: '약사',     icon: '💊', trainingYears: 0, paySource: 'stats' },
     vet:        { name: '수의사',   icon: '🐾', trainingYears: 0, pay: 7000 }
   },
+  // 의사 전공 과 (v0.34). 보수 비율·지원율은 실제 통계(data/stats.js specialty).
+  // acute: 밤에도 응급 환자를 받는 과. 당직 단계 = 지원율(인원이 모자랄수록) + acute (게임 규칙, 아래 duty)
+  specialties: [
+    { id: 'er',    name: '응급의학과',     icon: '🚑', acute: true },
+    { id: 'obgy',  name: '산부인과',       icon: '🤰', acute: true },
+    { id: 'cs',    name: '흉부외과',       icon: '🫀', acute: true },
+    { id: 'peds',  name: '소아청소년과',   icon: '🧸', acute: true },
+    { id: 'gs',    name: '외과',           icon: '🔪', acute: true },
+    { id: 'ns',    name: '신경외과',       icon: '🧠', acute: true },
+    { id: 'rehab', name: '재활의학과',     icon: '🦽' },
+    { id: 'derm',  name: '피부과',         icon: '✨' },
+    { id: 'eye',   name: '안과',           icon: '👁️' }
+  ],
+  // 당직 (게임 값): 지원율 50% 미만 2단계, 100% 미만 1단계, 그 이상 0단계 + acute 1단계 (최대 3).
+  // 50세부터 한 단계 줄고(후배가 맡음), 개원하면 없다. 단계마다 해마다 깎이는 체력·멘탈
+  duty: {
+    applySteps: [{ under: 50, level: 2 }, { under: 100, level: 1 }],
+    lighterAt: 50,
+    levels: [null, { health: -1, mental: -1 }, { health: -2, mental: -2 }, { health: -3, mental: -4 }],
+    // 지원율이 100% 를 넘는 과는 자리 경쟁 판정: 25%p 마다 −1 (게임 값)
+    competeStep: 25,
+    // 당직 적은 병원으로 옮기면: 당직 2단계 줄고 보수 0.85배 (게임 값)
+    relief: { levels: 2, pay: 0.85 }
+  },
   trainingPay: [4500, 5000, 5300, 5600, 5900],   // 수련 보수: 인턴, 레지던트 1~4년차 (게임 값, v0.33)
   // 면허 뒤 보수 (v0.33): 통계 평균 × 연차 배율. 첫해 0.7 → 해마다 +0.03 → 15년 차 1.15 에서 멈춘다 (게임 값, 한평생 평균이 통계 평균 근처)
   medicalExp: { start: 0.7, rate: 0.03, max: 1.15 },
@@ -90,6 +114,9 @@ window.GAME_DATA.career = {
     licensed: '{name} 면허 취득',
     trainingDone: '{name} 수련을 마쳤다',
     nthYear: '{name} {n}년차',
+    // 당직 단계 1~3 의 한 해 문장 (v0.34)
+    dutyLines: ['🌙 한 달에 몇 번 당직을 섰다.', '🌙 당직이 이어졌다. 집보다 당직실에서 잔 날이 많았다.', '🌙 사람이 모자라 당직이 끝없이 돌아왔다. 연속 근무 뒤 네 시간쯤 잤다.'],
+    specialtyChosen: '{name} 전공',
     medExpNote: '연차에 따라 조정한 값은 게임 값.',
     retired: '정년퇴직',
     severance: '퇴직금',

@@ -37,8 +37,10 @@
       if (j.training) return { gross: C.trainingPay[Math.min(j.years || 0, C.trainingPay.length - 1)], gameValue: true };
       // 개원에 성공하면 보수 배율, 면허 뒤 연차 배율 (둘 다 게임 값, v0.33)
       const M = C.medicalExp;
-      const mult = (j.ownClinic ? C.clinicMult : 1) * Math.min(M.max, M.start + M.rate * LifeSim.medicalYear(j, data));
-      if (p.paySource === 'stats') return { gross: Math.round(S.medicalPay[j.profession] * mult), source: S.medicalPay.source, year: S.medicalPay.year, medExp: true, gameValue: j.ownClinic };
+      // 전공 과 보수 비율 (v0.34): 진료과별 전문의 임금 ÷ 전문의 평균 (통계)
+      const SP = S.specialty, spec = j.specialty && SP && SP.pay[j.specialty];
+      const mult = (j.ownClinic ? C.clinicMult : 1) * Math.min(M.max, M.start + M.rate * LifeSim.medicalYear(j, data)) * (spec ? spec / SP.payAvg : 1) * (j.dutyRelief ? C.duty.relief.pay : 1);
+      if (p.paySource === 'stats') return { gross: Math.round(S.medicalPay[j.profession] * mult), source: S.medicalPay.source, year: S.medicalPay.year, medExp: true, gameValue: j.ownClinic, specPay: !!spec };
       return { gross: Math.round(p.pay * mult), gameValue: true };
     }
     const band = LifeSim.ageBand(state.age);
@@ -56,6 +58,24 @@
       computed: (S.salary.computed[j.size] || []).includes(band),
       source: S.salary.source, year: S.salary.year
     };
+  };
+
+  // 의사의 전공 과 (없으면 null)
+  LifeSim.specialtyOf = function (j, data) {
+    return (j && j.kind === 'medical' && j.specialty && data.career.specialties.find(x => x.id === j.specialty)) || null;
+  };
+  // 당직 단계 0~3 (v0.34): 지원율이 낮을수록(인원이 모자랄수록) + 응급 환자를 받는 과. 인턴은 1.
+  // 50세부터 한 단계 줄고, 개원하면 없다. 단계별 체력·멘탈은 data/career.js duty (게임 값)
+  LifeSim.dutyLevel = function (s, data) {
+    const j = s.job, D = data.career.duty;
+    if (!j || j.kind !== 'medical' || j.profession !== 'doctor' || j.ownClinic) return 0;
+    const sp = LifeSim.specialtyOf(j, data);
+    if (!sp) return j.training ? 1 : 0;
+    const rate = data.stats.specialty.apply[sp.id];
+    let lv = ((D.applySteps.find(x => rate < x.under) || {}).level || 0) + (sp.acute ? 1 : 0);
+    if (s.age >= D.lighterAt) lv -= 1;
+    if (j.dutyRelief) lv -= D.relief.levels;
+    return Math.max(0, Math.min(D.levels.length - 1, lv));
   };
 
   // 면허(수련을 마친) 뒤 몇 년째인지: 0 이 첫해
@@ -395,6 +415,8 @@
     s.flags.workYears = Number(s.flags.workYears || 0) + 1;   // 국민연금 가입 햇수로 쓴다
     if (j.kind === 'company' || j.kind === 'public') j.yearsInRank = (j.yearsInRank || 0) + 1;
     if (j.kind === 'pro' || j.kind === 'music') j.stageYears = (j.stageYears || 0) + 1;   // 지금 자리에서 일한 햇수
+    const duty = LifeSim.dutyLevel(s, data);
+    if (duty) lines.push(`${C.text.dutyLines[duty - 1]} ${LifeSim.applyEffects(s, C.duty.levels[duty], data).join(', ')}`);
     if (j.kind === 'public') {
       s.flags.publicYears = Number(s.flags.publicYears || 0) + 1;
       // ROTC 의무 복무가 끝났다 → 장기 복무 지원 또는 전역 (pub_term_end)
@@ -417,9 +439,10 @@
     if (j.kind === 'medical') {
       const p = C.professions[j.profession];
       // 의사: 인턴·레지던트 n년차 → 전문의 n년차. 다른 전문직: 약사 n년차
-      const nm = j.training ? ((p.trainingNames || [])[j.years || 0] || p.trainingName || p.name)
-        : C.text.nthYear.replace('{name}', p.doneName || p.name).replace('{n}', LifeSim.medicalYear(j, data) + 1);
-      return `${p.icon} ${nm} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
+      const sp = LifeSim.specialtyOf(j, data);
+      const nm = (sp ? sp.name + ' ' : '') + (j.training ? ((p.trainingNames || [])[j.years || 0] || p.trainingName || p.name)
+        : C.text.nthYear.replace('{name}', p.doneName || p.name).replace('{n}', LifeSim.medicalYear(j, data) + 1));
+      return `${sp ? sp.icon : p.icon} ${nm} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
     }
     if (j.kind === 'pro') {
       const st = data.pro.fields[j.field].stages[j.stage];

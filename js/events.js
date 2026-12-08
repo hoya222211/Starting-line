@@ -65,6 +65,16 @@
       if (cond.bizMult.min != null && m < cond.bizMult.min) return false;
       if (cond.bizMult.max != null && m > cond.bizMult.max) return false;
     }
+    // 의사: { profession, training, specialty: [...] 또는 false(아직 안 고름), dutyMin } (v0.34)
+    if (cond.medical) {
+      const j = state.job, M = cond.medical;
+      if (!j || j.kind !== 'medical') return false;
+      if (M.profession && M.profession !== j.profession) return false;
+      if (M.training != null && !!j.training !== M.training) return false;
+      if (M.specialty === false && j.specialty) return false;
+      if (Array.isArray(M.specialty) && !M.specialty.includes(j.specialty)) return false;
+      if (M.dutyMin != null && LifeSim.dutyLevel(state, root.GAME_DATA) < M.dutyMin) return false;
+    }
     if (cond.jobYears) {
       const y = state.job ? state.job.years || 0 : 0;
       if (cond.jobYears.min != null && y < cond.jobYears.min) return false;
@@ -167,6 +177,13 @@
     }
     if (o.changeJob) LifeSim.changeJob(s, o.changeJob, data);
     if (o.delayPromo) LifeSim.delayPromo(s, o.delayPromo);
+    // 의사 전공 과 (v0.34)
+    if (o.specialty && s.job && s.job.kind === 'medical') {
+      s.job.specialty = o.specialty;
+      const sp = LifeSim.specialtyOf(s.job, data);
+      s.milestones.push({ age: s.age, icon: sp.icon, text: data.career.text.specialtyChosen.replace('{name}', sp.name) });
+    }
+    if (o.dutyRelief && s.job && s.job.kind === 'medical') s.job.dutyRelief = true;
     if (o.ownClinic && s.job && s.job.kind === 'medical') { s.job.ownClinic = true; s.flags.ownClinic = true; }
     // 폐업: 가게를 닫는다 (생계 루트 등 다음 길보다 먼저)
     if (o.bizClose && s.job && s.job.kind === 'business') {
