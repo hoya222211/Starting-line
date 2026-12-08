@@ -11,10 +11,10 @@ window.GAME_DATA.pro = {
         rookie:  { name: '신인 (2군)', icon: '🧢', pay: 3000 },
         regular: { name: '1군 주전', icon: '🏟️', pay: 12000 },
         star:    { name: '스타·국가대표', icon: '🌟', pay: 40000, star: true },
-        coach:   { name: '코치', icon: '📋', pay: 5000 },
-        manager: { name: '감독', icon: '🧑‍💼', pay: 10000 },
-        academy: { name: '입시 체육학원 원장', icon: '🏫', pay: 4500 },
-        caster:  { name: '해설위원', icon: '🎙️', pay: 6000 }
+        coach:   { name: '코치', icon: '📋', pay: 5000, grow: true },
+        manager: { name: '감독', icon: '🧑‍💼', pay: 10000, grow: true },
+        academy: { name: '입시 체육학원 원장', icon: '🏫', pay: 4500, grow: true },
+        caster:  { name: '해설위원', icon: '🎙️', pay: 6000, grow: true }
       },
       athleteStages: ['rookie', 'regular', 'star']
     },
@@ -24,10 +24,10 @@ window.GAME_DATA.pro = {
         emerging:    { name: '신진 작가', icon: '🖌️', pay: 1200 },
         artist:      { name: '전업 작가', icon: '🎨', pay: 3000 },
         star:        { name: '주목받는 작가', icon: '🖼️', pay: 12000, star: true },
-        illustrator: { name: '일러스트레이터', icon: '✏️', pay: 3200 },
-        designer:    { name: '디자이너', icon: '📐', pay: 3800 },
-        teacher:     { name: '미술 학원 강사', icon: '🖍️', pay: 3000 },
-        webtoon:     { name: '웹툰 작가', icon: '📱', pay: 5000 }
+        illustrator: { name: '일러스트레이터', icon: '✏️', pay: 3200, grow: true },
+        designer:    { name: '디자이너', icon: '📐', pay: 3800, grow: true },
+        teacher:     { name: '미술 학원 강사', icon: '🖍️', pay: 3000, grow: true },
+        webtoon:     { name: '웹툰 작가', icon: '📱', pay: 5000, grow: true }
       },
       athleteStages: ['emerging', 'artist', 'star']
     },
@@ -37,10 +37,10 @@ window.GAME_DATA.pro = {
         semi:     { name: '준프로 (2군)', icon: '🕹️', pay: 1500 },
         pro:      { name: '프로게이머', icon: '🎮', pay: 6000 },
         star:     { name: '우승 스타', icon: '🏆', pay: 30000, star: true },
-        coach:    { name: '코치', icon: '📋', pay: 4500 },
-        manager:  { name: '감독', icon: '🧑‍💼', pay: 8000 },
-        streamer: { name: '스트리머·크리에이터', icon: '📹', pay: 3500 },
-        caster:   { name: '해설', icon: '🎙️', pay: 5000 }
+        coach:    { name: '코치', icon: '📋', pay: 4500, grow: true },
+        manager:  { name: '감독', icon: '🧑‍💼', pay: 8000, grow: true },
+        streamer: { name: '스트리머·크리에이터', icon: '📹', pay: 3500, grow: true },
+        caster:   { name: '해설', icon: '🎙️', pay: 5000, grow: true }
       },
       athleteStages: ['semi', 'pro', 'star']
     }

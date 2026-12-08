@@ -20,8 +20,10 @@
     const C = data.career;
     const S = data.stats;
     if (!j) return { gross: 0 };
-    if (j.kind === 'music') return { gross: data.music.stages[j.stage].pay, gameValue: true };
-    if (j.kind === 'pro') return { gross: data.pro.fields[j.field].stages[j.stage].pay, gameValue: true, proPay: true };
+    // 코치·해설·강사처럼 grow 자리는 같은 자리에서 일한 햇수만큼 오른다 (v0.33, 게임 값)
+    const grown = st => st.grow ? Math.round(st.pay * (1 + C.expGrowth.rate * Math.min(j.stageYears || 0, C.expGrowth.maxYears))) : st.pay;
+    if (j.kind === 'music') return { gross: grown(data.music.stages[j.stage]), gameValue: true };
+    if (j.kind === 'pro') return { gross: grown(data.pro.fields[j.field].stages[j.stage]), gameValue: true, proPay: true };
     if (j.kind === 'business') {
       // 장사·창업: 단계 이익 × 배율 × 그해 운 (모두 게임 값)
       const B = data.business;
@@ -31,10 +33,12 @@
     if (j.kind === 'survival') return { gross: S.minimumWage.yearly, source: S.minimumWage.source, year: S.minimumWage.year };
     if (j.kind === 'medical') {
       const p = C.professions[j.profession];
-      if (j.training) return { gross: C.trainingPay, gameValue: true };
-      // 개원에 성공하면 보수 배율 (게임 값)
-      const mult = j.ownClinic ? C.clinicMult : 1;
-      if (p.paySource === 'stats') return { gross: Math.round(S.medicalPay[j.profession] * mult), source: S.medicalPay.source, year: S.medicalPay.year, gameValue: j.ownClinic };
+      // 수련: 인턴 → 레지던트 1~4년차 (게임 값)
+      if (j.training) return { gross: C.trainingPay[Math.min(j.years || 0, C.trainingPay.length - 1)], gameValue: true };
+      // 개원에 성공하면 보수 배율, 면허 뒤 연차 배율 (둘 다 게임 값, v0.33)
+      const M = C.medicalExp;
+      const mult = (j.ownClinic ? C.clinicMult : 1) * Math.min(M.max, M.start + M.rate * LifeSim.medicalYear(j, data));
+      if (p.paySource === 'stats') return { gross: Math.round(S.medicalPay[j.profession] * mult), source: S.medicalPay.source, year: S.medicalPay.year, medExp: true, gameValue: j.ownClinic };
       return { gross: Math.round(p.pay * mult), gameValue: true };
     }
     const band = LifeSim.ageBand(state.age);
@@ -52,6 +56,11 @@
       computed: (S.salary.computed[j.size] || []).includes(band),
       source: S.salary.source, year: S.salary.year
     };
+  };
+
+  // 면허(수련을 마친) 뒤 몇 년째인지: 0 이 첫해
+  LifeSim.medicalYear = function (j, data) {
+    return Math.max(0, (j.years || 0) - (data.career.professions[j.profession].trainingYears || 0));
   };
 
   // 공직 봉급표와 열: 갈래의 payTable, 계급의 pay(열 이름)
@@ -86,6 +95,7 @@
     const F = PR.fields[s.job.field];
     const wasAthlete = F.athleteStages.includes(s.job.stage);
     s.job.stage = stage;
+    s.job.stageYears = 0;
     const st = F.stages[stage];
     const pivot = wasAthlete && !F.athleteStages.includes(stage);
     if (pivot) s.flags.proPivot = s.job.field;
@@ -207,6 +217,7 @@
     const MU = data.music;
     if (!s.job || s.job.kind !== 'music') s.job = { kind: 'music', stage, years: 0 };
     s.job.stage = stage;
+    s.job.stageYears = 0;
     s.route = 'music';
     const st = MU.stages[stage];
     const text = stage === 'debut' ? MU.text.debut : stage === 'star' ? MU.text.star : MU.text.pivot.replace('{stage}', st.name);
@@ -383,6 +394,7 @@
     j.years = (j.years || 0) + 1;
     s.flags.workYears = Number(s.flags.workYears || 0) + 1;   // 국민연금 가입 햇수로 쓴다
     if (j.kind === 'company' || j.kind === 'public') j.yearsInRank = (j.yearsInRank || 0) + 1;
+    if (j.kind === 'pro' || j.kind === 'music') j.stageYears = (j.stageYears || 0) + 1;   // 지금 자리에서 일한 햇수
     if (j.kind === 'public') {
       s.flags.publicYears = Number(s.flags.publicYears || 0) + 1;
       // ROTC 의무 복무가 끝났다 → 장기 복무 지원 또는 전역 (pub_term_end)
@@ -404,7 +416,10 @@
     }
     if (j.kind === 'medical') {
       const p = C.professions[j.profession];
-      return `${p.icon} ${j.training ? (p.trainingName || p.name) : p.name} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
+      // 의사: 인턴·레지던트 n년차 → 전문의 n년차. 다른 전문직: 약사 n년차
+      const nm = j.training ? ((p.trainingNames || [])[j.years || 0] || p.trainingName || p.name)
+        : C.text.nthYear.replace('{name}', p.doneName || p.name).replace('{n}', LifeSim.medicalYear(j, data) + 1);
+      return `${p.icon} ${nm} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
     }
     if (j.kind === 'pro') {
       const st = data.pro.fields[j.field].stages[j.stage];

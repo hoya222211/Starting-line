@@ -116,7 +116,7 @@ test('전문직: 개원에 성공하면 보수가 오르고 게임 값으로 표
   const base = LifeSim.salaryOf(s, D).gross;
   s.job.ownClinic = true;
   const sal = LifeSim.salaryOf(s, D);
-  assert.strictEqual(sal.gross, Math.round(base * D.career.clinicMult));
+  assert.ok(Math.abs(sal.gross - base * D.career.clinicMult) <= 1);
   assert.ok(sal.gameValue);
   assert.ok(D.events.filter(e => (e.route || []).includes('medical')).length >= 3);
 });

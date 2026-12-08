@@ -198,14 +198,24 @@ test('의사: 졸업 → 면허 → 수련 5년 → 통계 보수 / 약사는 �
   assert.ok(r, '면허 시험은 대부분 붙는다');
   assert.strictEqual(r.job.kind, 'medical');
   assert.ok(r.job.training);
-  assert.strictEqual(LifeSim.salaryOf(r, GAME_DATA).gross, GAME_DATA.career.trainingPay);
+  assert.strictEqual(LifeSim.salaryOf(r, GAME_DATA).gross, GAME_DATA.career.trainingPay[0]);
+  assert.ok(LifeSim.jobSummary(r, GAME_DATA).includes('인턴'));
+  r.job.years = 2;
+  assert.strictEqual(LifeSim.salaryOf(r, GAME_DATA).gross, GAME_DATA.career.trainingPay[2]);
+  assert.ok(LifeSim.jobSummary(r, GAME_DATA).includes('레지던트 2년차'));
   r.job.years = 5;
   LifeSim.careerYear(r, GAME_DATA);
   assert.ok(!r.job.training, '5년 뒤 수련 끝');
-  assert.strictEqual(LifeSim.salaryOf(r, GAME_DATA).gross, GAME_DATA.stats.medicalPay.doctor);
+  r.job.years = 5;   // 전문의 첫해
+  // 전문의 첫해는 통계 평균 × 0.7, 15년 차부터 × 1.15 (v0.33)
+  const M = GAME_DATA.career.medicalExp;
+  assert.strictEqual(LifeSim.salaryOf(r, GAME_DATA).gross, Math.round(GAME_DATA.stats.medicalPay.doctor * M.start));
+  assert.ok(LifeSim.jobSummary(r, GAME_DATA).includes('전문의 1년차'));
+  r.job.years = 5 + 30;
+  assert.strictEqual(LifeSim.salaryOf(r, GAME_DATA).gross, Math.round(GAME_DATA.stats.medicalPay.doctor * M.max));
   const p = adult(LifeSim, GAME_DATA, { age: 26 });
   LifeSim.startJob(p, { kind: 'medical', profession: 'pharmacist' }, GAME_DATA);
-  assert.strictEqual(LifeSim.salaryOf(p, GAME_DATA).gross, GAME_DATA.stats.medicalPay.pharmacist);
+  assert.strictEqual(LifeSim.salaryOf(p, GAME_DATA).gross, Math.round(GAME_DATA.stats.medicalPay.pharmacist * GAME_DATA.career.medicalExp.start));
   const v = adult(LifeSim, GAME_DATA, { age: 26 });
   LifeSim.startJob(v, { kind: 'medical', profession: 'vet' }, GAME_DATA);
   const vs = LifeSim.salaryOf(v, GAME_DATA);
@@ -220,4 +230,22 @@ test('옛 저장: 회사원 플래그만 있고 job 이 없으면 사원으로 �
   LifeSim.careerYear(s, GAME_DATA);
   assert.strictEqual(s.job.kind, 'company');
   assert.strictEqual(s.job.size, 'large');
+});
+
+test('경력 가산 (v0.33): 해설위원·코치·강사는 같은 자리에서 해마다 +3%, 15년까지. 현역 선수는 그대로', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = adult(LifeSim, D, { age: 40 });
+  s.job = { kind: 'pro', field: 'sports', stage: 'regular', years: 10 };
+  LifeSim.setProStage(s, 'caster', D);
+  const base = D.pro.fields.sports.stages.caster.pay;
+  assert.strictEqual(LifeSim.salaryOf(s, D).gross, base);
+  for (let i = 0; i < 10; i++) LifeSim.careerYear(s, D);
+  assert.strictEqual(LifeSim.salaryOf(s, D).gross, Math.round(base * 1.3));
+  s.job.stageYears = 40;
+  assert.strictEqual(LifeSim.salaryOf(s, D).gross, Math.round(base * 1.45));
+  LifeSim.setProStage(s, 'manager', D);   // 자리가 바뀌면 처음부터
+  assert.strictEqual(LifeSim.salaryOf(s, D).gross, D.pro.fields.sports.stages.manager.pay);
+  const a = adult(LifeSim, D, { age: 25 });
+  a.job = { kind: 'pro', field: 'sports', stage: 'regular', years: 0, stageYears: 8 };
+  assert.strictEqual(LifeSim.salaryOf(a, D).gross, D.pro.fields.sports.stages.regular.pay);
 });

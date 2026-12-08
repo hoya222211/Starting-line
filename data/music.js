@@ -5,10 +5,10 @@ window.GAME_DATA.music = {
     trainee:  { name: '연습생',           icon: '🎧', pay: 0 },
     debut:    { name: '가수',             icon: '🎤', pay: 2000 },
     star:     { name: '스타',             icon: '🌟', pay: 20000 },
-    trainer:  { name: '보컬 트레이너',    icon: '🎙️', pay: 3000 },
-    composer: { name: '작곡가',           icon: '🎼', pay: 4500 },
-    teacher:  { name: '음악 학원 강사',   icon: '🎹', pay: 3000 },
-    creator:  { name: '버스킹·크리에이터', icon: '📹', pay: 2500 }
+    trainer:  { name: '보컬 트레이너',    icon: '🎙️', pay: 3000, grow: true },
+    composer: { name: '작곡가',           icon: '🎼', pay: 4500, grow: true },
+    teacher:  { name: '음악 학원 강사',   icon: '🎹', pay: 3000, grow: true },
+    creator:  { name: '버스킹·크리에이터', icon: '📹', pay: 2500, grow: true }
   },
   firstDebutAge: 19,   // 데뷔 평가를 처음 받을 수 있는 나이
   debutGap: 2,         // 데뷔 평가에 떨어지면 몇 년 뒤 다시

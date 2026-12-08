@@ -52,13 +52,18 @@ window.GAME_DATA.career = {
 
   // 전문직 (의치한약수). paySource: 'stats' 면 data/stats.js medicalPay, 아니면 pay(게임 값)
   professions: {
-    doctor:     { name: '의사',     icon: '🩺', trainingYears: 5, trainingName: '전공의', paySource: 'stats' },
+    doctor:     { name: '의사',     icon: '🩺', trainingYears: 5, trainingName: '전공의', paySource: 'stats', doneName: '전문의',
+                  trainingNames: ['인턴', '레지던트 1년차', '레지던트 2년차', '레지던트 3년차', '레지던트 4년차'] },
     dentist:    { name: '치과의사', icon: '🦷', trainingYears: 0, paySource: 'stats' },
     kdoctor:    { name: '한의사',   icon: '🌿', trainingYears: 0, paySource: 'stats' },
     pharmacist: { name: '약사',     icon: '💊', trainingYears: 0, paySource: 'stats' },
     vet:        { name: '수의사',   icon: '🐾', trainingYears: 0, pay: 7000 }
   },
-  trainingPay: 5000,    // 수련 기간 보수 (게임 값)
+  trainingPay: [4500, 5000, 5300, 5600, 5900],   // 수련 보수: 인턴, 레지던트 1~4년차 (게임 값, v0.33)
+  // 면허 뒤 보수 (v0.33): 통계 평균 × 연차 배율. 첫해 0.7 → 해마다 +0.03 → 15년 차 1.15 에서 멈춘다 (게임 값, 한평생 평균이 통계 평균 근처)
+  medicalExp: { start: 0.7, rate: 0.03, max: 1.15 },
+  // 재능 루트·음악의 grow 자리 (코치·해설·강사 등): 같은 자리 1년마다 +3%, 15년까지 (게임 값, v0.33)
+  expGrowth: { rate: 0.03, maxYears: 15 },
   clinicMult: 1.3,      // 개원에 성공하면 보수 배율 (게임 값)
 
   // 남성 병역 (기획서 7-7, v0.8). 약 18개월을 게임에서는 달력 해 2년으로 본다 (게임 단순화).
@@ -84,6 +89,8 @@ window.GAME_DATA.career = {
     promoted: '{rank} 승진',
     licensed: '{name} 면허 취득',
     trainingDone: '{name} 수련을 마쳤다',
+    nthYear: '{name} {n}년차',
+    medExpNote: '연차에 따라 조정한 값은 게임 값.',
     retired: '정년퇴직',
     severance: '퇴직금',
     retiredOther: '은퇴',
