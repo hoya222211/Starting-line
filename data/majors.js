@@ -33,10 +33,10 @@ window.GAME_DATA.majors = {
     { id: 'science',    name: '자연과학부',   icon: '🧪', track: 'science', jobBonus: { research: 3 },
       result: '실험 결과가 교과서와 다르게 나와 하루 종일 붙잡고 있었다.' },
     // ── 미대 (v0.40): 문·이과 상관없이, 고등학교 '입시 미술' 계획을 했거나 미술 선생님 권유를 받아들였으면 열린다 ──
-    // 미술 판정 가점은 data/checks.js majorBonus. 디자인과는 회사 공채 직무 가점도 있다 (게임 값)
+    // 미술 판정 가점은 data/checks.js majorBonus. 디자인과는 회사 공채 디자인 직무 +3·마케팅 +1 (게임 값, v0.41)
     { id: 'painting',   name: '회화과',       icon: '🖼️', track: 'any', art: true, jobBonus: {},
       result: '첫 실기 수업, 교수가 내 캔버스 앞에서 말없이 고개를 끄덕였다.' },
-    { id: 'design',     name: '디자인과',     icon: '📐', track: 'any', art: true, jobBonus: { marketing: 2, planning: 1 },
+    { id: 'design',     name: '디자인과',     icon: '📐', track: 'any', art: true, jobBonus: { design: 3, marketing: 1 },
       result: '첫 과제 마감 전날, 과실 불이 새벽까지 꺼지지 않았다.' },
     // ── 의치한약수: 이과 + 수능 '서울' 단계 + 학업 기준 ──
     { id: 'medicine',   name: '의대',   icon: '🩺', track: 'science', medical: true, minStudy: 82, years: 6, profession: 'doctor',

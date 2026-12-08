@@ -22,7 +22,9 @@ window.GAME_DATA.career = {
     { id: 'planning',   name: '기획',      icon: '🧭', pick: '"기획은 결국 설득"이라는 말을 노트 첫 장에 적었다.' },
     { id: 'dev',        name: '개발',      icon: '💻', pick: '코딩 테스트 문제를 밤새 풀었다.' },
     { id: 'research',   name: '연구',      icon: '🔬', pick: '졸업 논문 요약을 한 장으로 줄이느라 애먹었다.' },
-    { id: 'production', name: '생산·공정', icon: '🏭', pick: '공장 견학 사진을 포트폴리오 맨 앞에 넣었다.' }
+    { id: 'production', name: '생산·공정', icon: '🏭', pick: '공장 견학 사진을 포트폴리오 맨 앞에 넣었다.' },
+    // v0.41: 제품·UX·브랜드 디자이너. 디자인과 가점이 붙는다
+    { id: 'design',     name: '디자인',    icon: '🎨', pick: '포트폴리오 첫 장을 몇 번이나 바꿔 끼웠다.' }
   ],
 
   // 직급: mult = 연봉 배율(게임 값), years = 다음 승진 심사까지 연차(게임 값)

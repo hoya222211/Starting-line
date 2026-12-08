@@ -129,5 +129,7 @@ test('미대 (v0.40): 입시 미술을 했거나 미술 선생님 권유를 받�
   const chk = GAME_DATA.checks.find(x => x.id === 'check_art_contest');
   const res = LifeSim.resolveCheck(chk, r, LifeSim.createRng(1), GAME_DATA);
   assert.ok(res.mods.some(m => m.label === '회화과 전공' && m.value === 2), JSON.stringify(res.mods));
-  assert.strictEqual(GAME_DATA.majors.list.find(m => m.id === 'design').jobBonus.marketing, 2);
+  // v0.41: 디자인 직무가 생기고 디자인과 가점은 디자인 +3
+  assert.ok(GAME_DATA.career.roles.some(x => x.id === 'design'));
+  assert.strictEqual(GAME_DATA.majors.list.find(m => m.id === 'design').jobBonus.design, 3);
 });
