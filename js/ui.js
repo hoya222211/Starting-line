@@ -6,7 +6,7 @@
   // 1배속 한 달 = 2.5초 (1년 30초, 기획서 3-7). 주소에 ?speed=test 가 있으면 확인용으로 아주 빠르게.
   const TEST_FAST = /[?&]speed=test\b/.test(root.location ? root.location.search : '');
   const MONTH_MS = TEST_FAST ? 5 : 2500;
-  const SPEEDS = [1, 4, 8];
+  const SPEEDS = [1, 4, 8, 16];
   const SEASON = ['', '❄️', '❄️', '🌸', '🌸', '🌸', '☀️', '☀️', '☀️', '🍂', '🍂', '🍂', '❄️'];
 
   function loadSpeed() {
