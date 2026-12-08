@@ -50,7 +50,7 @@
       { label: '수술을 받는다 · 500만원', medical: true, effects: { money: -500, health: 5, mental: -1 },
         result: '한 달 뒤, 허리를 펴고 걷는 게 이렇게 편한 일인 줄 처음 알았다.' },
       { label: '물리치료를 다닌다 · 100만원', medical: true, effects: { money: -100 },
-        check: { id: 'check_rehab', onSuccess: { effects: { health: 4 } }, onFail: { effects: { health: -2, mental: -1 } } } },
+        check: { id: 'check_physio', onSuccess: { effects: { health: 4 } }, onFail: { effects: { health: -2, mental: -1 } } } },
       { label: '참고 지낸다', effects: { health: -4, mental: -2 }, result: '파스 냄새가 방에 배었다.' }
     ] });
 

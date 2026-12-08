@@ -51,3 +51,9 @@ test('보험료는 나이에 따라 오르고 돈의 흐름에 보인다', () =>
   assert.strictEqual(r.flow.insurance, 120);
   assert.ok(r.line.includes('보험료'));
 });
+
+test('판정 id 는 겹치지 않는다 (v0.29 물리치료가 선수 재활 판정과 겹쳤던 것 방지)', () => {
+  const { GAME_DATA: D } = load();
+  const ids = D.checks.map(c => c.id);
+  assert.strictEqual(ids.filter((id, i) => ids.indexOf(id) !== i).join(), '');
+});

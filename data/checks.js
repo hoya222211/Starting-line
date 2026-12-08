@@ -387,7 +387,7 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['치료를 이어 갔지만, 검사 결과는 나아지지 않았다.', '의사는 한참 말을 고르다가 천천히 입을 열었다.']
   });
   C.push({
-    id: 'check_rehab', name: '재활 치료', base: 11, stat: 'health',
+    id: 'check_physio', name: '재활 치료', base: 11, stat: 'health',
     successText: ['계단을 다시 혼자 오를 수 있게 되었다.'], failText: ['통증은 비 오는 날마다 돌아왔다.']
   });
   C.push({
