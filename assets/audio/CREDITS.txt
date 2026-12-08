@@ -6,4 +6,4 @@
   event.wav = question_002, notice.wav = pluck_001, year.wav = glass_002, ending.wav = pluck_002
 
 배경음: polosik 「Simple menu/background music loop」 (OpenGameArt), CC0
-  https://opengameart.org/node/186484  (원래 파일 이름 simple_loop.ogg)
+  https://opengameart.org/node/186484  (원래 파일 이름 simple_loop.ogg, ffmpeg 로 mp3 로 바꿈)

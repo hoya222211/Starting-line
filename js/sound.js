@@ -18,7 +18,7 @@
 
   LifeSim.soundSettings = function () { return Object.assign({}, load()); };
 
-  // 배경음 파일을 이 브라우저가 재생할 수 있는지 (아이폰 사파리 일부는 ogg 를 못 튼다)
+  // 배경음 파일을 이 브라우저가 재생할 수 있는지 (아주 오래된 브라우저 대비)
   LifeSim.bgmSupported = function () {
     const d = data();
     if (!has || !d) return false;
