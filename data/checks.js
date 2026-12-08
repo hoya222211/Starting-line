@@ -135,7 +135,7 @@ window.GAME_DATA.mentalPenalty = {
   });
 
   C.push({
-    id: 'check_music_audition', name: '음악 오디션', base: 15, stat: 'sense', minStat: 40, talent: 'pitch',
+    id: 'check_music_audition', name: '기획사 오디션', extraTalents: [{ talent: 'looks', value: 2 }, { talent: 'dance', value: 2 }], base: 15, stat: 'sense', minStat: 40, talent: 'pitch',
     planBonus: ['music_lesson', 'hi_music', 'yo_music'], planLabel: '연습',
     costly: true, debtReason: '빚 독촉 전화가 연습을 끊었다',
     wealthMod: { rich: 0, normal: 2, poor: 5 },
@@ -143,6 +143,16 @@ window.GAME_DATA.mentalPenalty = {
     successText: ['심사위원 한 명이 펜을 내려놓고 박수를 쳤다.', '연습생 계약서를 받아 든 손이 떨렸다.'],
     failText: ['실패. 심사위원은 "가능성은 보인다"고 했다. 그 말을 들은 날 밤에도 편의점 야간 근무가 있었다.',
       '대기실에서 들은 다른 참가자의 노래가 자꾸 귀에 맴돌았다.']
+  });
+
+  // 초등학생 엔터사 오디션 (v0.42): 아직 어려서 실력 기준(minStat)은 두지 않는다. 게임 값
+  C.push({
+    id: 'check_kid_audition', name: '엔터사 어린이 오디션', base: 15, stat: 'sense', talent: 'pitch', extraTalents: [{ talent: 'looks', value: 2 }, { talent: 'dance', value: 2 }], 
+    planBonus: ['el_dance'], planLabel: '댄스 학원',
+    wealthMod: { rich: 0, normal: 1, poor: 2 },
+    wealthReason: { normal: '오디션 영상은 휴대폰으로 찍었다', poor: '오디션장까지 가는 차비를 한참 계산했다' },
+    successText: ['캐스팅 팀장이 부모님께 명함을 건넸다.', '"이 친구, 다음 주에 다시 볼 수 있을까요?"'],
+    failText: ['"조금 더 크면 다시 와요"라는 말을 들었다.', '대기실에 비슷한 또래가 수백 명이었다.']
   });
 
   // 육아 분담 (경력 위기, v0.8). 관계가 판정 스탯이다.
@@ -166,7 +176,7 @@ window.GAME_DATA.mentalPenalty = {
 
   // ── 음악 루트 (v0.8). 기획사가 비용을 대므로 형편 보정은 작게. ──
   C.push({
-    id: 'check_music_debut', name: '데뷔 평가', base: 14, stat: 'sense', minStat: 45, talent: 'pitch',
+    id: 'check_music_debut', name: '데뷔 평가', extraTalents: [{ talent: 'looks', value: 2 }, { talent: 'dance', value: 2 }], base: 14, stat: 'sense', minStat: 45, talent: 'pitch',
     planBonus: ['yo_music'], planLabel: '연습',
     wealthMod: { rich: 0, normal: 1, poor: 2 },
     wealthReason: { normal: '따로 받는 보컬 레슨은 한 달에 두 번이 한계였다', poor: '숙소 밖 개인 레슨은 꿈도 못 꿨다' },
@@ -174,7 +184,7 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['"조금만 더 다듬자"는 말을 또 들었다.', '데뷔조 명단에 같은 방 동기의 이름만 있었다.']
   });
   C.push({
-    id: 'check_music_hit', name: '음원 차트', base: 19, stat: 'sense', minStat: 55, talent: 'pitch',
+    id: 'check_music_hit', name: '음원 차트', extraTalents: [{ talent: 'looks', value: 2 }, { talent: 'dance', value: 2 }], base: 19, stat: 'sense', minStat: 55, talent: 'pitch',
     planBonus: ['yo_music'], planLabel: '연습',
     successText: ['새벽 한 시, 실시간 차트 1위 알림이 떴다.', '거리 카페마다 내 노래가 흘러나왔다.'],
     failText: ['차트 100위 안에 일주일 머물다 사라졌다.', '"노래는 좋은데"로 시작하는 댓글이 많았다.']

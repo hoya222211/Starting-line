@@ -58,6 +58,9 @@ window.GAME_DATA.birth = {
     { id: 'language', label: '언어', stat: 'study' },
     { id: 'athletic', label: '운동신경', stat: 'health' },
     { id: 'aesthetic', label: '미적 감각', stat: 'sense' },
+    // v0.42 아이돌 루트: 외모·춤 (음감과 함께 기획사 판정에 가점)
+    { id: 'looks', label: '외모', stat: 'social' },
+    { id: 'dance', label: '춤', stat: 'health' },
     { id: 'pitch', label: '음감', stat: 'sense' },
     { id: 'reflex', label: '반응속도', stat: 'reflex' },
     { id: 'business', label: '사업 감각', stat: 'social' },

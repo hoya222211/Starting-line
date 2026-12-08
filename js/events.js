@@ -22,6 +22,8 @@
     if (cond.parent && !cond.parent.includes(b.parent)) return false;
     // 타고난 재능 (아직 드러나지 않았어도). 선생님·감독이 알아보는 이벤트용 (v0.12)
     if (cond.hiddenTalent && !cond.hiddenTalent.some(t => (b.talents || []).includes(t))) return false;
+    // 재능을 모두 가졌는지 (v0.42: 외모·춤·음감 → 초등 엔터사 오디션)
+    if (cond.hiddenTalentAll && !cond.hiddenTalentAll.every(t => (b.talents || []).includes(t))) return false;
     if (cond.parentsAlive && state.family && !state.family.father.alive && !state.family.mother.alive) return false;
     if (cond.route && !cond.route.includes(state.route)) return false;
     if (cond.ageMin != null && state.age < cond.ageMin) return false;
@@ -246,8 +248,8 @@
     if (o.getJob) LifeSim.startJob(s, o.getJob.role === 'fromFlag' ? Object.assign({}, o.getJob, { role: s.flags.jobRole }) : o.getJob, data);
     if (o.promote) LifeSim.promoteJob(s, data);
     if (o.promoteFail) LifeSim.promoteFail(s, data);
-    if (o.revealTalent && s.birth.talents.includes(o.revealTalent) && !s.talentsKnown.includes(o.revealTalent)) {
-      s.talentsKnown.push(o.revealTalent);
+    for (const rt of [].concat(o.revealTalent || [])) {   // 하나 또는 여러 개 (v0.42)
+      if (s.birth.talents.includes(rt) && !s.talentsKnown.includes(rt)) s.talentsKnown.push(rt);
     }
     if (o.setPlan) s.plan = o.setPlan;
     if (o.wealthShift) Object.assign(s, LifeSim.shiftWealth(s, o.wealthShift, o.wealthNote || '', data));

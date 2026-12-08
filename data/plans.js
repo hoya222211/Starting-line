@@ -14,6 +14,10 @@
     growth: { sense: 3 }, cost: 150, lockedIf: { wealth: ['poor'] }, lockedReason: '재료비까지 낼 형편이 아니었다',
     talentHint: { talent: 'aesthetic', chance: 0.25, text: '미술 선생님이 감각이 남다르다고 했다.' },
     yearText: ['손톱 밑에 늘 물감이 끼어 있었다.', '스케치북이 금방금방 닳았다.'] });
+  add({ id: 'el_dance', periods: ['elementary'], label: '방송댄스 학원', emoji: '💃',
+    growth: { health: 3, social: 1 }, cost: 200, lockedIf: { wealth: ['poor'] }, lockedReason: '댄스 학원비를 낼 형편이 아니었다',
+    talentHint: { talent: 'dance', chance: 0.25, text: '댄스 선생님이 "한 번 보고 따라 하네?" 하며 눈을 크게 떴다.' },
+    yearText: ['학원 거울 앞에서 같은 동작을 수십 번 맞췄다.', '발표회 영상을 가족 단톡방에 올렸다.'] });
   add({ id: 'el_play', periods: ['elementary'], label: '동네에서 뛰어놀기', emoji: '⚽', default: true,
     growth: { health: 2, social: 2 }, cost: 0,
     talentHint: { talent: 'athletic', chance: 0.15, text: '운동회 이어달리기에서 혼자 두 명을 제쳤다.' },
@@ -28,6 +32,10 @@
     growth: { sense: 4 }, cost: 300, lockedIf: { wealth: ['poor'] }, lockedReason: '레슨비를 낼 형편이 아니었다',
     talentHint: { talent: 'pitch', chance: 0.25, text: '레슨 선생님이 "음정이 원래 이렇게 정확했니?" 하고 물었다.' },
     yearText: ['연습실 거울 앞에서 같은 소절을 백 번 불렀다.', '목이 쉬어도 연습은 쉬지 않았다.'] });
+  add({ id: 'mid_dance', periods: ['middle'], label: '댄스 학원', emoji: '💃',
+    growth: { health: 3, sense: 1 }, cost: 300, lockedIf: { wealth: ['poor'] }, lockedReason: '댄스 학원비를 낼 형편이 아니었다',
+    talentHint: { talent: 'dance', chance: 0.25, text: '학원 원장님이 기획사 오디션 영상을 찍어 보자고 했다.' },
+    yearText: ['연습실 바닥에 운동화 자국이 늘었다.', '안무 영상을 0.5배속으로 돌려 보며 밤을 샜다.'] });
   add({ id: 'mid_sports', periods: ['middle'], label: '운동부', emoji: '🏃',
     growth: { health: 4, social: 1 }, cost: 0,
     talentHint: { talent: 'athletic', chance: 0.2, text: '체육 선생님이 기록지를 두 번 확인했다.' },

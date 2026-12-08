@@ -23,8 +23,41 @@
       { label: '아직 준비가 덜 됐다', effects: { sense: 1 }, result: '전단지를 합주실 벽에 붙여 두었다.' }
     ] });
 
+  // ── 아이돌로 가는 길 (v0.42) ──
+  const NOT_YET = { not: ['musicTrainee', 'musicPivot', 'proField'] };
+  // 길거리 캐스팅: 외모 재능이 있으면 (드러나지 않았어도) 14~22세에 가끔
+  E.push({ id: 'mu_street_cast', title: '길거리 캐스팅', ageMin: 14, ageMax: 22, route: [], weight: 4, once: true,
+    condition: { hiddenTalent: ['looks'], jobKind: ['none', 'survival'], flags: NOT_YET },
+    text: '학원 앞 횡단보도에서 누군가 명함을 내밀었다. "기획사에서 나왔어요. 혹시 연예 쪽에 관심 있어요?"',
+    choices: [
+      { label: '연습생 테스트를 받아 본다', revealTalent: 'looks', check: { id: 'check_music_audition',
+          onSuccess: { startMusic: true, effects: { fame: 5, mental: 3 } },
+          onFail: { effects: { mental: -2 }, result: '테스트는 떨어졌지만, 그날 받은 명함은 오래 지갑에 있었다.' } } },
+      { label: '명함만 받고 지나간다', revealTalent: 'looks', effects: { mental: 2, social: 1 },
+        result: '집에 와서 거울을 한 번 더 봤다.' }
+    ] });
+  // 초등학생 엔터사 오디션: 외모·춤·음감 재능을 모두 가진 아이에게만 (아주 드물다)
+  E.push({ id: 'mu_kid_audition', title: '어린이 오디션', ageMin: 9, ageMax: 13, route: [], weight: 12, once: true,
+    condition: { hiddenTalentAll: ['looks', 'dance', 'pitch'], flags: NOT_YET },
+    text: '학교 장기자랑 영상이 동네 단톡방에 돌았다. 며칠 뒤, 엔터테인먼트 회사에서 부모님께 연락이 왔다.',
+    choices: [
+      { label: '오디션을 본다', revealTalent: ['looks', 'dance', 'pitch'], check: { id: 'check_kid_audition',
+          onSuccess: { startMusic: true, effects: { fame: 3, mental: 2 } },
+          onFail: { effects: { mental: -2 } } } },
+      { label: '부모님이 "아직 어리다"며 거절한다', revealTalent: ['looks', 'dance', 'pitch'], effects: { bond: 2 },
+        result: '그날 저녁, 거실에서 혼자 그 장기자랑 춤을 다시 춰 봤다.' }
+    ] });
+  // 외모 재능이 드러나는 어린 시절 장면
+  E.push({ id: 'mu_photo_studio', title: '사진관 진열장', ageMin: 5, ageMax: 12, route: [], weight: 3, once: true,
+    condition: { hiddenTalent: ['looks'] },
+    text: '가족사진을 찍은 동네 사진관 사장님이 진열장에 사진을 걸어도 되겠냐고 물었다.',
+    choices: [
+      { label: '걸어도 된다고 한다', revealTalent: 'looks', effects: { social: 2, mental: 1 }, result: '등굣길마다 진열장 앞을 일부러 지나갔다.' },
+      { label: '부끄러워서 싫다고 한다', revealTalent: 'looks', effects: { mental: 1 }, result: '사장님은 웃으며 사진을 봉투에 넣어 주었다.' }
+    ] });
+
   // 데뷔 평가 (연습생, 평가 나이가 되면 반드시)
-  E.push({ id: 'mu_debut', title: '데뷔 평가', ageMin: 19, ageMax: 40, route: [], forced: true, weight: 1, once: false,
+  E.push({ id: 'mu_debut', title: '데뷔 평가', ageMin: 16, ageMax: 40, route: [], forced: true, weight: 1, once: false,
     condition: { musicStage: ['trainee'], ageReached: 'debutAt', counters: { debutTries: { max: 2 } }, flags: { not: ['pivotNow', 'inService'] } },
     text: ['월말 평가 날. 연습실 거울 앞에 선 동기들의 얼굴이 하얗게 질려 있었다.',
       '다시 평가 날. 지난번에 지적받은 부분만 수백 번 연습했다.',
@@ -37,8 +70,8 @@
         result: '숙소 짐을 싸는 데 한 시간도 걸리지 않았다.' }
     ] });
 
-  // 컴백 (데뷔한 가수, 2년마다)
-  E.push({ id: 'mu_comeback', title: '컴백', ageMin: 20, ageMax: 50, route: [], forced: true, weight: 1, once: false,
+  // 컴백 (데뷔한 아이돌, 2년마다)
+  E.push({ id: 'mu_comeback', title: '컴백', ageMin: 17, ageMax: 50, route: [], forced: true, weight: 1, once: false,
     condition: { musicStage: ['debut'], ageReached: 'comebackAt', flags: { not: ['pivotNow', 'inService'] } },
     text: ['새 앨범 녹음이 끝났다. 회사는 타이틀곡을 두고 회의를 세 번 했다.',
       '컴백 티저가 올라갔다. 댓글 창을 새로고침하는 손이 멈추지 않았다.',

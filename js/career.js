@@ -176,7 +176,8 @@
       s.job = { kind: 'music', stage: spec.stage || 'trainee', years: 0 };
       s.flags.musicTrainee = true;
       s.flags.retaking = false;   // 재수 중이었다면 그만둔다 (진로 결정·다시 수능이 더는 나오지 않는다)
-      s.flags.debutAt = Math.max(s.age + 1, MU.firstDebutAge);
+      const first = MU.youngDebutAge && s.age < MU.youngBefore ? MU.youngDebutAge : MU.firstDebutAge;   // 어려서 들어가면 일찍 데뷔 평가
+      s.flags.debutAt = Math.max(s.age + 1, first);
       s.route = 'music';
       s.milestones.push({ age: s.age, icon: MU.stages.trainee.icon, text: MU.text.trainee });
     } else if (spec.kind === 'pro') {

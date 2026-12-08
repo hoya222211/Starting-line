@@ -10,7 +10,7 @@ window.GAME_DATA.titles = [
   { id: 'listed', name: '📈 상장사 창업자', desc: '스타트업을 상장시켰다', rank: 5, condition: { flags: { has: ['ipo'] } } },
 
   // ── 희귀 ──
-  { id: 'star', name: '🌟 이름이 불리던 사람', desc: '가수·선수·작가·프로게이머로 스타가 되었다', rank: 4,
+  { id: 'star', name: '🌟 이름이 불리던 사람', desc: '아이돌·선수·작가·프로게이머로 스타가 되었다', rank: 4,
     condition: { anyOf: [{ flags: { has: ['star'] } }, { flags: { has: ['sportsStar'] } }, { flags: { has: ['artStar'] } }, { flags: { has: ['esportsStar'] } }] } },
   { id: 'executive', name: '🏢 임원실의 주인', desc: '회사에서 임원이 되었다', rank: 4, condition: { flags: { has: ['executive'] } } },
   { id: 'public_top', name: '🎖️ 정상에 오른 공직자', desc: '공직에서 가장 높은 계급까지', rank: 4, condition: { flags: { has: ['publicTop'] } } },

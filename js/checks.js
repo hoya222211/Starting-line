@@ -21,6 +21,10 @@
     if (check.talent && state.birth.talents.includes(check.talent)) {
       mods.push({ label: `${talentLabel(check.talent, data)} 재능`, value: 3 });
     }
+    // 함께 보는 재능 (v0.42 아이돌: 외모·춤). 재능 하나마다 value
+    for (const x of check.extraTalents || []) {
+      if (state.birth.talents.includes(x.talent)) mods.push({ label: `${talentLabel(x.talent, data)} 재능`, value: x.value });
+    }
     const plans = [].concat(check.planBonus || []);
     if (state.plan && plans.includes(state.plan)) {
       mods.push({ label: check.planLabel || '계획', value: 2 });

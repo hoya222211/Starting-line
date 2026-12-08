@@ -14,7 +14,7 @@
       { label: '끝까지 남는다', effects: { study: 3, health: -1 }, result: '교실 불을 끄고 나오는 게 익숙해졌다.' },
       { label: '몰래 빠져나와 떡볶이를 먹는다', effects: { social: 2, mental: 2 }, result: '그날 떡볶이는 유난히 맛있었다.' }
     ] });
-  E.push({ id: 'hi_audition_offer', title: '오디션 공고', ageMin: 17, ageMax: 18, route: [], condition: { sense: { min: 40 } }, weight: 6, once: true,
+  E.push({ id: 'hi_audition_offer', title: '오디션 공고', ageMin: 17, ageMax: 18, route: [], condition: { sense: { min: 40 }, flags: { not: ['musicTrainee', 'musicPivot'] } }, weight: 6, once: true,
     text: '기획사 공개 오디션 공고를 봤다. 마감은 다음 주였다.',
     choices: [
       { label: '오디션을 본다', check: { id: 'check_music_audition',
