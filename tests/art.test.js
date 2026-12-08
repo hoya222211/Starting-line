@@ -11,3 +11,17 @@ test('시기마다 그림(svg)과 설명(alt)이 있다', () => {
     assert.ok(a.alt.length > 5, p.id);
   }
 });
+
+test('인생 창 장면: 나이 단계는 나이 순서이고, 시기 끝 나이까지 덮는다', () => {
+  const { LifeSim, GAME_DATA } = load();
+  for (const [id, sc] of Object.entries(GAME_DATA.art.scenes)) {
+    const p = LifeSim.PERIODS.find(x => x.id === id);
+    assert.ok(p, id);
+    const stages = sc.stages || [{ to: p.to, ...sc }];
+    stages.forEach((st, i) => {
+      assert.ok(st.svg.startsWith('<svg') && st.alt, `${id} ${i}`);
+      if (i) assert.ok(st.to > stages[i - 1].to, `${id} 순서`);
+    });
+    assert.strictEqual(stages[stages.length - 1].to, p.to, `${id} 끝 나이`);
+  }
+});

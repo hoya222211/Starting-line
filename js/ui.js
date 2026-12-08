@@ -587,9 +587,12 @@
   // 인생 창: 시기가 바뀔 때만 그림을 바꾼다 (매달 다시 그리면 움직임이 처음부터 다시 시작된다)
   function updateScene() {
     const p = LifeSim.periodOf(G.s.age);
-    if (!scene || !D.art || !p || p.id === sceneKey) return;
-    sceneKey = p.id;
-    const a = D.art.scenes[p.id] || D.art.periods[p.id];
+    if (!scene || !D.art || !p) return;
+    let a = D.art.scenes[p.id] || D.art.periods[p.id];
+    let key = p.id;
+    if (a && a.stages) { const i = a.stages.findIndex(x => G.s.age <= x.to); a = a.stages[i < 0 ? a.stages.length - 1 : i]; key += i; }   // 나이 단계 (v0.54)
+    if (key === sceneKey) return;
+    sceneKey = key;
     scene.innerHTML = a ? a.svg : '';   // data/art.js 의 직접 그린 SVG (외부 입력 아님)
     scene.setAttribute('role', 'img');
     scene.setAttribute('aria-label', a ? a.alt : '');
