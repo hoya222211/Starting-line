@@ -490,14 +490,23 @@
   }
 
   let sheetKind = null;
+  // 생활·인생·가족·상점 탭을 여는 동안 시간을 멈춘다 (v0.39, 휴대폰에서 고르는 중에 해가 지나가지 않게).
+  // 시간이 흐르는 중(G.timer)일 때만 멈추고, 닫으면 다시 간다. 이벤트·계획 고르기 중에는 건드리지 않는다.
+  let sheetPaused = false;
+  function closeSheetByUser() {
+    const resume = sheetPaused;
+    closeSheet();
+    if (resume && G.paused) togglePause();
+  }
   function openSheet(kind) {
     closeSheet(true);
     sheetKind = kind;
+    if (kind !== 'feedback' && !G.paused && G.timer && !sheetPaused) { sheetPaused = true; togglePause(); }
     const back = el('div', 'sheet-back');
-    back.addEventListener('click', () => closeSheet());
+    back.addEventListener('click', closeSheetByUser);
     const sheet = el('div', 'sheet');
     sheet.append(kind === 'life' ? lifePanel() : kind === 'timeline' ? timelinePanel() : kind === 'shop' ? shopPanel() : kind === 'feedback' ? feedbackPanel() : familyPanel());
-    sheet.append(button('닫기', 'btn ghost', () => closeSheet()));
+    sheet.append(button('닫기', 'btn ghost', closeSheetByUser));
     back.id = 'sheet-back';
     sheet.id = 'sheet';
     document.body.append(back, sheet);
@@ -551,7 +560,7 @@
   }
   function closeSheet(keepKind) {
     for (const id of ['sheet', 'sheet-back']) { const n = document.getElementById(id); if (n) n.remove(); }
-    if (!keepKind) sheetKind = null;
+    if (!keepKind) { sheetKind = null; sheetPaused = false; }
   }
 
   function addLog(text, isNew = true, isEvent = false, extra) {
