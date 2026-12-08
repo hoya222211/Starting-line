@@ -266,15 +266,24 @@
       },
       // 중등: 선생님이 칠판에 쓰는 동안 쪽지가 오가고, 선생님이 돌아보면(!) 다들 얼어붙는다
       middle: {
-        alt: '교실. 선생님이 칠판에 쓰는 사이 뒷자리에서 쪽지가 오가다가, 선생님이 돌아보자 모두 조용해진다.',
+        alt: '교실. 선생님이 칠판에 쓰는 사이 뒷자리에서 쪽지가 오가다가, 선생님이 돌아보자 모두 조용해진다. 가끔 선생님이 칠판을 짚고 멋진 포즈를 잡는다.',
         svg: svg120(
           '<rect width="360" height="120" fill="#efe6d6"/><rect y="104" width="360" height="16" fill="#c7ae8a"/>' +
           '<rect x="60" y="12" width="170" height="54" rx="3" fill="#3f5a4a" stroke="#8a6a4f" stroke-width="4"/>' +
           '<path class="sc-chalk" d="M74 30 q8 -8 16 0 t16 0 M118 26 l12 0 M124 20 l0 12 M142 28 q6 -6 12 0 M76 48 l60 0 M150 46 l44 0" stroke="#e7efe3" stroke-width="2" fill="none" stroke-linecap="round"/>' +
           '<rect x="262" y="12" width="72" height="62" fill="#cfe0e3" stroke="#fffdf8" stroke-width="4"/><line x1="298" y1="12" x2="298" y2="74" stroke="#fffdf8" stroke-width="3"/><circle cx="280" cy="40" r="11" fill="#9fc08a"/>' +
-          fig(200, 100, 0.95, '#6f655c') +
+          '<g class="sc-teach">' + fig(200, 100, 0.95, '#6f655c') +
           '<line class="sc-write" x1="206" y1="68" x2="218" y2="56" stroke="#6f655c" stroke-width="4" stroke-linecap="round"/>' +
-          '<g class="sc-alert"><circle cx="222" cy="34" r="9" fill="#fffdf8" stroke="#c2492f" stroke-width="1.5"/><rect x="221" y="28" width="2.4" height="8" rx="1" fill="#c2492f"/><circle cx="222.2" cy="39" r="1.4" fill="#c2492f"/></g>' +
+          // v0.56 가끔: 선생님의 '필살 포즈' — 한 손은 칠판의 핵심을 짚고, 다른 팔은 머리 뒤로 (얼굴 없는 실루엣, 특정 인물 아님)
+          '</g><g class="sc-pose"><g transform="rotate(-7 200 100)">' +
+            '<rect x="194.3" y="86.7" width="4.8" height="13.3" rx="2" fill="#4a4038"/><rect x="201" y="86.7" width="4.8" height="13.3" rx="2" fill="#4a4038"/>' +
+            '<path d="M191.5 69.6 Q200 63.9 208.5 69.6 L206.7 86.7 L193.3 86.7 Z" fill="#f4f1ea"/><path d="M200 67 l-1.6 3 l1.6 13 l1.6 -13 Z" fill="#3b3f4a"/>' +
+            '<circle cx="201" cy="58.2" r="6.7" fill="#e9c9a8"/>' +
+            '<path d="M192.5 71 L180 63 L172 58" fill="none" stroke="#f4f1ea" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="171" cy="57" r="2.2" fill="#e9c9a8"/>' +
+            '<path d="M207.5 70 L213 55 L205 51" fill="none" stroke="#f4f1ea" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</g><path d="M162 50 l-5 -4 M160 57 l-6 0 M163 63 l-5 4" stroke="#f3e3b3" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<circle cx="150" cy="40" r="7" fill="none" stroke="#e7efe3" stroke-width="1.5"/></g>' +
+          '<g class="sc-teach"><g class="sc-alert"><circle cx="222" cy="34" r="9" fill="#fffdf8" stroke="#c2492f" stroke-width="1.5"/><rect x="221" y="28" width="2.4" height="8" rx="1" fill="#c2492f"/><circle cx="222.2" cy="39" r="1.4" fill="#c2492f"/></g></g>' +
           [70, 130, 250, 310].map(x => seat(x, 118, 1.05, '#2f4a6b', '#2b2622')).join('') +
           '<g class="sc-lean">' + seat(190, 118, 1.05, '#2f4a6b', '#3b302a') + '</g>' +
           '<rect class="sc-note" x="186" y="96" width="7" height="5" fill="#fffdf8"/>'
