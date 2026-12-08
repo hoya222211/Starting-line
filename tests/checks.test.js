@@ -53,3 +53,17 @@ test('applyCheckRecord 는 형편 때문에 오른 목표치를 누적한다', (
   const r = LifeSim.resolveCheck(check, s, LifeSim.createRng(1));
   assert.strictEqual(LifeSim.applyCheckRecord(s, r).record.wealthPenaltyTotal, 5);
 });
+
+test('수능 형편 이유: 학원을 다니면 "인강 하나로" 대신 학원에 맞는 문장 (v0.57)', () => {
+  const { LifeSim, GAME_DATA: D } = require('./load').load();
+  const s = LifeSim.newGame(7, D);
+  s.wealthNow = 'normal'; s.birth.wealth = 'normal';
+  const chk = D.checks.find(c => c.id === 'check_suneung');
+  const why = st => LifeSim.resolveCheck(chk, st, LifeSim.createRng(1), D).targetMods.find(m => m.type === 'wealth').reason;
+  s.plan = 'hi_self';
+  assert.strictEqual(why(s), '인강 하나로 버텼다');
+  s.plan = 'hi_academy';
+  assert.strictEqual(why(s), '주말 특강과 입시 컨설팅은 엄두를 못 냈다');
+  s.plan = 'none'; s.flags.retaking = 'academy';
+  assert.strictEqual(why(s), '주말 특강과 입시 컨설팅은 엄두를 못 냈다');
+});

@@ -17,6 +17,7 @@
     if (cond.gender && cond.gender === b.gender) return true;
     if (cond.region && cond.region.includes(b.region)) return true;
     if (cond.noRetries && state.retriesLeft <= 0) return true;
+    if (cond.plan && cond.plan.includes(state.plan)) return true;   // 지금 계획 (v0.57)
     // 집 계약금이 모자라다 (v0.11, 'sub' 또는 집 id)
     if (cond.cantAfford && LifeSim.homeDownShort && LifeSim.homeDownShort(state, root.GAME_DATA, cond.cantAfford) > 0) return true;
     if (cond.flagIs && Object.entries(cond.flagIs).every(([k, v]) => state.flags && state.flags[k] === v)) return true;

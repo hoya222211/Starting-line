@@ -22,6 +22,8 @@ window.GAME_DATA.mentalPenalty = {
     planBonus: ['hi_academy', 'hi_self'], planLabel: '수험 생활',
     wealthMod: { rich: 0, normal: 2, poor: 5 },
     wealthReason: { normal: '인강 하나로 버텼다', poor: '학원 대신 알바를 해야 했다' },
+    // 학원을 다녔으면 (학원 두 개 계획 또는 학원 재수) 다른 이유 (v0.57)
+    wealthReasonIf: [{ if: { plan: ['hi_academy'], flagIs: { retaking: 'academy' } }, normal: '주말 특강과 입시 컨설팅은 엄두를 못 냈다', poor: '학원비를 대느라 주말엔 알바를 했다' }],
     extraMods: [{ if: { region: ['rural'] }, add: 1, reason: '입시 정보가 늘 한 박자 늦게 도착했다' }],
     successText: ['성적표를 받은 날, 엄마가 처음으로 먼저 울었다.', '원하던 대학 합격 문자가 새벽에 도착했다.'],
     failText: ['성적표를 접어 주머니에 넣고 한참을 걸었다.', '합격자 명단에 이름이 없었다. 몇 번을 새로고침해도.']

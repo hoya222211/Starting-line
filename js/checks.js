@@ -45,7 +45,9 @@
     const targetMods = [];
     const w = state.wealthNow || state.birth.wealth;   // 지금 형편 기준
     const wv = (check.wealthMod && check.wealthMod[w]) || 0;
-    targetMods.push({ reason: (check.wealthReason && check.wealthReason[w]) || data.birth.wealthLabels[w], value: wv, type: 'wealth' });
+    // 이유 문장은 지금 계획·상황에 맞는 것을 먼저 (v0.57: 학원 다니는데 '인강 하나로' 가 나오지 않게)
+    const alt = (check.wealthReasonIf || []).find(x => x[w] && LifeSim.matchesLock(x.if, state));
+    targetMods.push({ reason: (alt && alt[w]) || (check.wealthReason && check.wealthReason[w]) || data.birth.wealthLabels[w], value: wv, type: 'wealth' });
     if (check.costly && (state.debtNow != null ? state.debtNow : state.birth.debt)) {
       targetMods.push({ reason: check.debtReason || '빚 걱정이 늘 따라다녔다', value: 2, type: 'debt' });
     }
