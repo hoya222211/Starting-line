@@ -1,0 +1,9 @@
+출발선 — 음원 출처 (모두 CC0, 출처 표기 의무 없음)
+
+효과음: Kenney 「Interface Sounds」 (www.kenney.nl), CC0 1.0
+  https://kenney.nl/assets/interface-sounds
+  dice.wav = tick_002, success.wav = confirmation_002, fail.wav = bong_001,
+  event.wav = question_002, notice.wav = pluck_001, year.wav = glass_002, ending.wav = pluck_002
+
+배경음: polosik 「Simple menu/background music loop」 (OpenGameArt), CC0
+  https://opengameart.org/node/186484  (원래 파일 이름 simple_loop.ogg)

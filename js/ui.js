@@ -53,7 +53,7 @@
     }
     return box;
   }
-  function clear() { stopAuto(); app.innerHTML = ''; app.classList.remove('wide'); closeSheet(); window.scrollTo(0, 0); }
+  function clear() { stopAuto(); LifeSim.bgmPlay(false); app.innerHTML = ''; app.classList.remove('wide'); closeSheet(); window.scrollTo(0, 0); }
   function label(list, id) { return (list.find(x => x.id === id) || {}).label || id; }
   function save() { LifeSim.saveGame(G.s); }
   // 기록이 화면을 넘치면 맨 아래(최근 줄 + 버튼)까지 내린다. 아래 버튼 영역이 최근 줄을 가리지 않게 한다.
@@ -262,6 +262,8 @@
     center.append(topbar, log, dock);
     layout.append(leftSide, center, rightSide);
     app.append(layout);
+    LifeSim.bgmPlay(true);
+    LifeSim.bgmQuiet(G.paused);
     for (const h of G.s.history.slice(-40)) addLog(h.text, false);
     renderTop();
     // 이어하기: 진행 중이던 해의 일정은 저장하지 않으므로 다음 해부터 이어서 재생한다
@@ -277,7 +279,9 @@
     topbar.innerHTML = '';
     const row = el('div', 'age-row');
     const period = LifeSim.periodOf(s.age);
-    row.append(el('span', 'age', `${s.age}세`), el('span', 'period', period ? period.label : ''));
+    const right = el('span', 'age-right');
+    right.append(el('span', 'period', period ? period.label : ''), soundButtons());
+    row.append(el('span', 'age', `${s.age}세`), right);
     const stats = el('div', 'stats');
     for (const k of ['study', 'health', 'sense', 'reflex', 'social', 'mental', 'bond', 'fame']) {
       const st = el('div', 'stat');
@@ -592,8 +596,24 @@
     scrollToBottom();
   }
 
+  // 🔊 효과음 · 🎵 배경음 켜기/끄기 (v0.50)
+  function soundButtons() {
+    const T = D.sound.text, box = el('span', 'sound-btns');
+    const conf = LifeSim.soundSettings();
+    const sfx = button(conf.sfx ? T.sfxOn : T.sfxOff, 'sound-btn', () => { LifeSim.toggleSound('sfx'); renderTop(); });
+    sfx.setAttribute('aria-label', T.sfxLabel);
+    sfx.title = T.sfxLabel;
+    const bgm = button(conf.bgm ? T.bgmOn : T.bgmOff, 'sound-btn', () => { LifeSim.toggleSound('bgm'); renderTop(); });
+    bgm.setAttribute('aria-label', T.bgmLabel);
+    bgm.title = T.bgmLabel;
+    if (!LifeSim.bgmSupported()) { bgm.disabled = true; bgm.title = T.bgmUnsupported; }
+    box.append(sfx, bgm);
+    return box;
+  }
+
   function togglePause() {
     G.paused = !G.paused;
+    LifeSim.bgmQuiet(G.paused);
     if (G.paused) stopAuto();
     renderControls();
     if (!G.paused) { if (G.year) tick(); else startYear(); }
@@ -619,6 +639,7 @@
     const r = LifeSim.advanceYear(G.s, D, G.rng);
     G.s = r.state;
     if (r.died) return finishLife();
+    if (G.s.age > 0) LifeSim.sfx('year');
     if (r.needPlan) { G.year = null; save(); renderTop(); return showPlanPicker(false); }
     const plan = LifeSim.planYear(G.s, D, G.rng, !!r.event);
     G.year = { r, plan, month: 0, eventDone: !r.event };
@@ -638,6 +659,7 @@
       const a = LifeSim.applyNotice(G.s, n, D);
       G.s = a.state;
       addLog(`🔔 ${m}월 ${a.text}`, true, false, 'log-notice');
+      LifeSim.sfx('notice');
       renderTop();
     }
     if (progressEl) progressEl.style.width = `${m / 12 * 100}%`;
@@ -715,6 +737,7 @@
   // ── 이벤트 ──
   function showEvent(ev) {
     stopAuto();
+    LifeSim.sfx('event');
     dock.innerHTML = '';
     const card = el('div', 'card');
     card.append(el('p', 'event-title', `⚡ ${LifeSim.eventTitle(ev, G.s, D)}`), el('p', '', LifeSim.eventText(ev, G.s)));
@@ -746,6 +769,9 @@
     dock.innerHTML = '';
     const card = el('div', 'card');
     if (r.check) {
+      LifeSim.sfx('dice');
+      const ok = r.check.success;
+      setTimeout(() => LifeSim.sfx(ok ? 'success' : 'fail'), 450);
       card.append(checkView(r.check, !!ev.choices[index].check.tiers));
       // 판정 뒤에 이어진 결과와 수치 변화도 보여준다 (1차 리뷰 minor #8)
       const rest = r.resultText.replace(r.check.text, '').trim();
@@ -790,6 +816,7 @@
     LifeSim.recordLife({ age: G.s.age, id: ending.id, title: ending.title, birth: { gender: b.gender, region: b.region, wealth: b.wealth } });
     LifeSim.clearSave();
     showEnding(ending);
+    if (!ending.quiet) LifeSim.sfx('ending');
   }
 
   function showEnding(ending) {
