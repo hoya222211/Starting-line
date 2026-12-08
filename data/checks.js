@@ -184,6 +184,18 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['전환 명단에는 다른 사람의 이름이 있었다.', '"내년에 다시 자리가 날 거예요"라는 말을 들었다.']
   });
 
+  // 전세 보증금 (v0.45, 게임 값)
+  C.push({
+    id: 'check_registry', name: '계약 전 확인', base: 11, stat: 'study',
+    successText: ['등기부등본 맨 아래에 근저당이 잔뜩 잡혀 있는 걸 찾아냈다.', '공인중개사가 대답을 머뭇거렸다. 그걸로 충분했다.'],
+    failText: ['서류는 깨끗해 보였다. 적어도 그때는.', '무엇을 봐야 하는지 끝내 알 수 없었다.']
+  });
+  C.push({
+    id: 'check_deposit_claim', name: '보증금 되찾기', base: 13, stat: 'social',
+    successText: ['피해자 결정이 났다. 경매에서 먼저 돈을 돌려받을 수 있게 됐다.', '같은 건물 세입자들과 함께 낸 소송에서 이겼다.'],
+    failText: ['경매 순서는 한참 뒤였다. 돌아온 돈은 일부뿐이었다.', '서류를 몇 번이나 다시 냈다. 그사이 계절이 두 번 바뀌었다.']
+  });
+
   // 육아 분담 (경력 위기, v0.8). 관계가 판정 스탯이다.
   C.push({
     id: 'check_share_care', name: '육아 분담', base: 11, stat: 'bond', talent: 'speech',

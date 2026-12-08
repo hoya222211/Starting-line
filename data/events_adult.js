@@ -46,6 +46,29 @@
       { label: '외곽으로 이사한다', effects: { health: -1, money: 500 }, result: '출퇴근길이 40분 늘었다.' },
       { label: '월세로 옮긴다', effects: { money: -500, mental: -2 }, result: '매달 25일이 조금 무서워졌다.' }
     ] });
+  // ── 전세 보증금 (v0.45): 계약할 때 확인하느냐에 따라 위험이 달라지고, 사고가 나도 결과는 판정으로 갈린다 ──
+  const SO = window.GAME_DATA.stats.society;
+  E.push({ id: 'so_jeonse_contract', title: '전세 계약서', ageMin: 22, ageMax: 50, route: [], weight: 9, once: true,
+    condition: { housing: ['jeonse'] },
+    text: '부동산에서 전세 계약서를 내밀었다. 집값과 보증금이 거의 같았다. 중개사는 "요즘 다 이래요"라고 했다.',
+    choices: [
+      { label: '전세보증보험부터 든다', effects: { money: -60, mental: 1 }, setFlag: { jeonseSafe: true },
+        result: '보험 가입 확인 문자가 왔다. 그제야 계약서에 도장을 찍었다.' },
+      { label: '등기부등본을 떼어 꼼꼼히 본다', check: { id: 'check_registry',
+          onSuccess: { setFlag: { jeonseSafe: true }, effects: { mental: 2 }, result: '그 집은 계약하지 않았다. 다른 집을 찾는 데 한 달이 더 걸렸다.' },
+          onFail: { setFlag: { jeonseRisk: true } } } },
+      { label: '그냥 계약한다', setFlag: { jeonseRisk: true }, result: '이삿날, 새 집 열쇠가 손에 차가웠다.' }
+    ] });
+  E.push({ id: 'so_jeonse_lost', title: '돌아오지 않는 보증금', ageMin: 24, ageMax: 55, route: [], weight: 5, once: true,
+    condition: { housing: ['jeonse'], flags: { has: ['jeonseRisk'], not: ['jeonseSafe'] } },
+    text: `계약 만기 한 달 전, 집주인의 전화가 꺼져 있었다. 우편함에 법원 경매 안내문이 꽂혀 있었다. (전세사기 피해자 ${SO.jeonseFraud.victims} — ${SO.jeonseFraud.source})`,
+    choices: [
+      { label: '피해자 지원을 신청하고 끝까지 다툰다', effects: { mental: -3 }, check: { id: 'check_deposit_claim',
+          onSuccess: { effects: { money: -1500, mental: 2 } },
+          onFail: { effects: { money: -5000, mental: -6 } } } },
+      { label: '일부를 포기하고 빨리 합의한다', effects: { money: -3000, mental: -2 },
+        result: '돌려받은 돈으로 작은 월세방을 구했다. 다시 처음부터였다.' }
+    ] });
   E.push({ id: 'ad_checkup', title: '건강검진', ageMin: 40, ageMax: 65, route: [], condition: {}, weight: 6, once: true,
     text: '건강검진 결과지에 "추적 관찰 필요"라는 글자가 보였다.',
     choices: [

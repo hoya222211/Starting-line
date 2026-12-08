@@ -30,3 +30,20 @@ test('정규직 전환에 붙으면 중소기업 회사원이 된다', () => {
   }
   assert.fail('붙는 시드가 없다');
 });
+
+test('전세 보증금 (v0.45): 전세에 살 때만 계약 이벤트, 확인 없이 계약하면 보증금 사고가 날 수 있다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = LifeSim.createCharacter({ gender: 'm', region: 'metro', wealth: 'normal', debt: false, parent: 'warm', talents: [], rare: null }, 3, D);
+  s.age = 30; s.periodId = 'thirties';
+  const c = D.events.find(e => e.id === 'so_jeonse_contract');
+  const lost = D.events.find(e => e.id === 'so_jeonse_lost');
+  s.life.housing = 'monthly';
+  assert.ok(!LifeSim.isEligible(c, s));
+  s.life.housing = 'jeonse';
+  assert.ok(LifeSim.isEligible(c, s));
+  const safe = LifeSim.applyChoice(s, c, 0, D, LifeSim.createRng(1)).state;
+  assert.ok(!LifeSim.isEligible(lost, safe), '보증보험이면 사고 없음');
+  const risky = LifeSim.applyChoice(s, c, 2, D, LifeSim.createRng(1)).state;
+  assert.ok(LifeSim.isEligible(lost, risky));
+  assert.ok(lost.text.includes(D.stats.society.jeonseFraud.source));
+});

@@ -261,3 +261,8 @@ window.GAME_DATA.stats.labor = {
   wageTheft: { amount: '2조 678억원', workers: '26만 2천 명', year: 2025, source: '고용노동부 노동포털 임금체불 통계' },
   platform: { workers: '88만 3천 명', monthly: '145만 2천원', year: 2023, source: '고용노동부·한국고용정보원 「2023년 플랫폼종사자 실태조사」' }
 };
+
+// 사회 문제 (v0.45~, 이벤트에 표시). 숫자를 바꾸면 출처·연도도 함께 바꾼다.
+window.GAME_DATA.stats.society = {
+  jeonseFraud: { victims: '4만 2,039명', source: '국토교통부 전세사기피해지원위원회 발표 (2026-11, 2023년 6월 특별법 시행 이후 누적 피해자 결정)' }
+};
