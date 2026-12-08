@@ -47,3 +47,17 @@ test('전세 보증금 (v0.45): 전세에 살 때만 계약 이벤트, 확인 �
   assert.ok(LifeSim.isEligible(lost, risky));
   assert.ok(lost.text.includes(D.stats.society.jeonseFraud.source));
 });
+
+test('노인 빈곤 (v0.46): 66세 이상, 가진 돈이 적을 때만. 자식이 있으면 선택지가 하나 더', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth: 'poor', debt: false, parent: 'warm', talents: [], rare: null }, 3, D);
+  s.age = 70; s.periodId = 'senior'; s.stats.money = 500;
+  const e = D.events.find(x => x.id === 'old_poverty');
+  assert.ok(LifeSim.isEligible(e, s));
+  assert.strictEqual(LifeSim.visibleChoices(e, s).length, 3);
+  s.flags.childCount = 1;
+  assert.strictEqual(LifeSim.visibleChoices(e, s).length, 4);
+  s.stats.money = 50000;
+  assert.ok(!LifeSim.isEligible(e, s));
+  assert.ok(e.text.includes(D.stats.society.oldPoverty.source));
+});

@@ -4,6 +4,20 @@
 (function (E) {
   const KIDS = { counters: { childCount: { min: 1 } } };
 
+  // ── 노인 빈곤 (v0.46): 가진 돈이 적은 66세 이상. 통계는 data/stats.js society.oldPoverty ──
+  const OP = window.GAME_DATA.stats.society.oldPoverty;
+  E.push({ id: 'old_poverty', title: '연금 들어오는 날까지', ageMin: 66, ageMax: 85, route: [], weight: 18, once: true,
+    condition: { money: { max: 15000 } },   // 게임 값: 66세 무렵 하위 약 4분의 1 (게임 안 돈은 소득이 아니라 모은 돈이라 통계 비율과 같지 않다)
+    text: `통장 잔고를 확인하고 달력을 봤다. 연금이 들어오는 날까지 열흘이 남았다. (66세 이상 상대적 빈곤율 ${OP.rate}%, 여성 ${OP.women}% · 남성 ${OP.men}% — ${OP.source})`,
+    choices: [
+      { label: '노인 일자리를 신청한다', effects: { money: 250, social: 2, health: 1 }, result: '아침마다 초등학교 앞 횡단보도에서 깃발을 들었다. 아이들이 먼저 인사했다.' },
+      { label: '주민센터에 복지 상담을 받으러 간다', check: { id: 'check_welfare',
+          onSuccess: { effects: { money: 300, mental: 3 } },
+          onFail: { effects: { mental: -2 } } } },
+      { label: '자식에게 사정을 이야기한다', showIf: KIDS, effects: { money: 200, bond: 3, mental: -1 }, result: '전화를 끊고 한참을 앉아 있었다. 다음 날 통장에 돈이 들어와 있었다.' },
+      { label: '아껴 쓰며 버틴다', effects: { mental: -2, health: -1 }, result: '보일러 온도를 2도 내렸다.' }
+    ] });
+
   // ── 중년 ──
   E.push({ id: 'mid_club', title: '동네 배드민턴 클럽', ageMin: 40, ageMax: 56, route: [], condition: {}, weight: 6, once: true,
     text: '아파트 게시판에 "초보 환영, 회비 월 3만원" 전단지가 붙어 있었다.',

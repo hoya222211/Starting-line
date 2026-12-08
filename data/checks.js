@@ -184,6 +184,13 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['전환 명단에는 다른 사람의 이름이 있었다.', '"내년에 다시 자리가 날 거예요"라는 말을 들었다.']
   });
 
+  // 노년 복지 상담 (v0.46, 게임 값)
+  C.push({
+    id: 'check_welfare', name: '복지 상담', base: 10, stat: 'social',
+    successText: ['상담 공무원이 받을 수 있는 지원을 하나씩 짚어 주었다.', '몰랐던 지원이 세 가지나 있었다.'],
+    failText: ['기준선을 조금 넘는다고 했다. 서류를 다시 접어 가방에 넣었다.', '번호표를 뽑고 두 시간을 기다렸지만, 해당되는 건 없었다.']
+  });
+
   // 전세 보증금 (v0.45, 게임 값)
   C.push({
     id: 'check_registry', name: '계약 전 확인', base: 11, stat: 'study',
