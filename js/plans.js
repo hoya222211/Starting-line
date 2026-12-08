@@ -155,7 +155,8 @@
     const MD = data.moods;
     const svc = s.flags.inService && MD.serviceLines && MD.serviceLines[mood];
     const A = svc
-      || (s.age >= 55 && MD.seniorLines && MD.seniorLines[mood] && MD.seniorLines[mood][main])
+      || (s.age >= 55 && MD.seniorLines && MD.seniorLines[mood] && MD.seniorLines[mood][main] && MD.seniorLines[mood][main].concat(
+        Number(s.flags.childCount || 0) > 0 && MD.seniorKidLines && MD.seniorKidLines[mood] && MD.seniorKidLines[mood][main] || []))
       || (s.age >= 20 && !(s.flags.proField && s.age < 35) && MD.adultLines && MD.adultLines[mood] && MD.adultLines[mood][main]);
     const office = s.job && ['company', 'public', 'medical'].includes(s.job.kind);   // 회사·공직·전문직 문장
     const pool = svc ? svc : mood === 'normal'

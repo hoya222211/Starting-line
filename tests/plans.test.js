@@ -192,3 +192,19 @@ test('회사 문장 (v0.32): "상사가 되었다" 같은 문장은 회사·공�
   assert.strictEqual(seen({ kind: 'pro', field: 'sports', stage: 'caster', years: 3 }), false);
   assert.strictEqual(seen({ kind: 'company', size: 'large', rank: 2, years: 3 }), true);
 });
+
+test('자녀 문장 (v0.35): 자녀가 없으면 노년 한 해 문장에 손주·자식 이야기가 나오지 않는다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth: 'normal', debt: false, parent: 'warm', talents: [], rare: null }, 6, D);
+  s.age = 65; s.periodId = 'senior'; s.plan = 'sn_family';
+  const lines = kids => {
+    const t = new Set();
+    for (let i = 0; i < 300; i++) for (const mood of ['normal', 'good']) {
+      const o = LifeSim.clone(s); o.flags.childCount = kids;
+      t.add(LifeSim.applyPlanGrowth(o, D, LifeSim.createRng(i), { mood, jitter: 0 }).text);
+    }
+    return [...t].join('|');
+  };
+  assert.ok(!/손주|자식/.test(lines(0)), lines(0));
+  assert.ok(/손주|자식/.test(lines(2)));
+});
