@@ -266,6 +266,7 @@
     LifeSim.bgmQuiet(G.paused);
     for (const h of G.s.history.slice(-40)) addLog(h.text, false);
     renderTop();
+    if (G.s.age === 0 && G.s.history.length === 1) addArt('childhood');
     // 이어하기: 진행 중이던 해의 일정은 저장하지 않으므로 다음 해부터 이어서 재생한다
     G.year = null;
     const pending = G.s.pendingEventId && D.events.find(e => e.id === G.s.pendingEventId);
@@ -567,6 +568,21 @@
     if (!keepKind) { sheetKind = null; sheetPaused = false; }
   }
 
+  // 생애 시기 그림 (v0.52): 시기가 시작될 때 기록 사이에 한 장
+  function artBox(periodId, cls) {
+    const a = D.art && D.art.periods[periodId];
+    if (!a) return null;
+    const box = el('div', cls);
+    box.innerHTML = a.svg;   // data/art.js 의 직접 그린 SVG (외부 입력 아님)
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', a.alt);
+    return box;
+  }
+  function addArt(periodId) {
+    const box = artBox(periodId, 'log-art');
+    if (box) { log.append(box); scrollToBottom(); }
+  }
+
   function addLog(text, isNew = true, isEvent = false, extra) {
     const line = el('div', `log-line${isEvent || text.startsWith('⚡') ? ' event' : ''}${isNew ? ' new' : ''}${extra ? ' ' + extra : ''}`, text);
     log.append(line);
@@ -703,7 +719,10 @@
     stopAuto();
     dock.innerHTML = '';
     const period = LifeSim.periodOf(G.s.age);
+    if (!isChange) addArt(period.id);
     const card = el('div', 'card');
+    const band = !isChange && artBox(period.id, 'card-art');
+    if (band) card.append(band);
     card.append(el('p', 'event-title', `━━ ${period.label} 시기 (${period.from}~${period.to === 999 ? '' : period.to}세) ━━`));
     card.append(el('p', 'muted small', isChange ? '계획을 바꾸면 멘탈이 5 줄어듭니다.' : '이번 시기에 집중할 것은?'));
     const list = el('div', '');
@@ -731,7 +750,9 @@
     card.append(list);
     if (isChange) card.append(button('취소', 'btn ghost', () => { renderControls(); if (!G.paused && G.year) tick(); }));
     dock.append(card);
-    scrollToBottom();
+    // 그림이 있으면 카드 맨 위(그림·제목)가 윗줄 아래에 보이게 (휴대폰에선 카드가 화면보다 길다)
+    if (band) requestAnimationFrame(() => window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - topbar.offsetHeight - 8, behavior: 'smooth' }));
+    else scrollToBottom();
   }
 
   // ── 이벤트 ──
