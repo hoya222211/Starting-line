@@ -70,3 +70,17 @@ test('자영업 폐업 통계 (v0.47): 폐업 위기와 작은 가게 이벤트�
     assert.ok(e.text.includes(C.count) && e.text.includes(C.source), id);
   }
 });
+
+test('육아 (v0.48): 아이가 있어야 나오고, 부모님이 살아 계셔야 도움을 청할 수 있다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth: 'normal', debt: false, parent: 'warm', talents: [], rare: null }, 3, D);
+  s.age = 33; s.periodId = 'thirties';
+  const e = D.events.find(x => x.id === 'fam_childcare');
+  assert.ok(!LifeSim.isEligible(e, s));
+  s.flags.childCount = 1;
+  assert.ok(LifeSim.isEligible(e, s));
+  assert.strictEqual(LifeSim.visibleChoices(e, s).length, 3);
+  s.family.father.alive = false; s.family.mother.alive = false;
+  assert.strictEqual(LifeSim.visibleChoices(e, s).length, 2);
+  assert.ok(e.text.includes(D.stats.society.births.source));
+});

@@ -108,6 +108,18 @@
       { label: '지금은 아니라고 한다', effects: { mental: 1 }, result: '둘이서 보내는 저녁도 나쁘지 않았다.' }
     ] });
 
+  // ── 육아 (v0.48): 아이가 생긴 뒤 한 번. 통계는 data/stats.js society.births ──
+  E.push({ id: 'fam_childcare', title: '어린이집 대기 번호', ageMin: 28, ageMax: 48, route: [], weight: 25, once: true,
+    condition: { counters: { childCount: { min: 1 } } },
+    text: (B => `어린이집 대기 명단에 우리 아이는 서른일곱 번째였다. 복직은 석 달 뒤였다. (${B.year}년 합계출산율 ${B.tfr}, 출생아 ${B.births} — ${B.source})`)(window.GAME_DATA.stats.society.births),
+    choices: [
+      { label: '둘 다 일하며 자리를 기다린다', check: { id: 'check_daycare',
+          onSuccess: { effects: { mental: 2 } },
+          onFail: { effects: { money: -400, mental: -3 } } } },
+      { label: '한 사람이 육아휴직을 쓴다', effects: { money: -600, bond: 5, mental: 1 }, result: '통장은 가벼워졌지만, 아이의 첫걸음을 직접 봤다.' },
+      { label: '부모님께 도움을 청한다', showIf: { parentsAlive: true }, effects: { money: -100, bond: 2, mental: 1 }, result: '할머니 집 냉장고에 아이 사진이 하나둘 붙었다.' }
+    ] });
+
   // ── 빚 상속 ──
   E.push({ id: 'fam_inherit_debt', title: '남겨진 빚', ageMin: 0, ageMax: 120, route: [], weight: 1, once: true, forced: true,
     condition: { flags: { has: ['inheritDebt'] } },

@@ -184,6 +184,13 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['전환 명단에는 다른 사람의 이름이 있었다.', '"내년에 다시 자리가 날 거예요"라는 말을 들었다.']
   });
 
+  // 어린이집 (v0.48, 게임 값)
+  C.push({
+    id: 'check_daycare', name: '어린이집 대기', base: 11, stat: 'social',
+    successText: ['대기 번호가 생각보다 빨리 줄었다. 집 앞 국공립 어린이집에 자리가 났다.', '동네 엄마·아빠 단톡방에서 빈자리 소식을 먼저 들었다.'],
+    failText: ['대기 번호는 반년째 그대로였다. 결국 비싼 민간 어린이집에 보냈다.', '출근 시간과 등원 시간이 맞지 않아 매일 아침 전쟁이었다.']
+  });
+
   // 노년 복지 상담 (v0.46, 게임 값)
   C.push({
     id: 'check_welfare', name: '복지 상담', base: 10, stat: 'social',
