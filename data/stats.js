@@ -254,3 +254,10 @@ window.GAME_DATA.stats.chronic = {
   source: '질병관리청 「2025년 국민건강영양조사」',
   year: 2026
 };
+
+// 노동 현실 (v0.44, 생계 루트 이벤트에 표시). 숫자를 바꾸면 출처·연도도 함께 바꾼다.
+window.GAME_DATA.stats.labor = {
+  accident: { deaths: 605, year: 2025, source: '고용노동부 「2025년 산업재해 현황 부가통계 — 재해조사 대상 사망사고 발생 현황」 (잠정, 2026-03 발표)' },
+  wageTheft: { amount: '2조 678억원', workers: '26만 2천 명', year: 2025, source: '고용노동부 노동포털 임금체불 통계' },
+  platform: { workers: '88만 3천 명', monthly: '145만 2천원', year: 2023, source: '고용노동부·한국고용정보원 「2023년 플랫폼종사자 실태조사」' }
+};

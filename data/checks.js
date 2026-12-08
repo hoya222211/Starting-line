@@ -162,6 +162,28 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['"이번엔 콘셉트가 맞지 않았다"는 문자가 왔다.', '카메라 앞에서 손을 어디 둘지 몰랐다.']
   });
 
+  // 생계 루트 (v0.44, 게임 값)
+  C.push({
+    id: 'check_wage_claim', name: '체불 임금 진정', base: 11, stat: 'social', talent: 'speech',
+    successText: ['근로감독관이 사장에게 출석 요구서를 보냈다. 한 달 뒤 밀린 돈이 들어왔다.', '대지급금 신청이 받아들여졌다. 통장에 찍힌 숫자를 몇 번이나 확인했다.'],
+    failText: ['사장은 "줄 돈이 없다"는 말만 되풀이했다. 받은 건 절반이었다.', '서류를 몇 번이나 다시 냈다. 그사이 사장은 가게를 닫았다.']
+  });
+  C.push({
+    id: 'check_safety_voice', name: '안전 요구', base: 12, stat: 'social',
+    successText: ['반장이 잠시 말이 없더니 안전 장비를 가져왔다.', '옆에서 듣던 동료들이 하나둘 고개를 끄덕였다.'],
+    failText: ['"싫으면 내일부터 안 나와도 된다"는 말이 돌아왔다.', '말은 했지만, 장비는 끝내 오지 않았다.']
+  });
+  C.push({
+    id: 'check_site_work', name: '위험한 작업', base: 9, stat: 'health',
+    successText: ['발밑만 보며 한 걸음씩 옮겼다.', '몸이 기억하는 대로 움직였다.'],
+    failText: ['순간 발이 미끄러졌다.', '고개를 드는 사이 균형을 잃었다.']
+  });
+  C.push({
+    id: 'check_regular', name: '정규직 전환 심사', base: 13, stat: 'social', talent: 'speech',
+    successText: ['인사팀에서 근로계약서를 새로 쓰자고 했다. 계약 기간 칸이 비어 있었다.', '팀장이 "그동안 고생했다"며 어깨를 두드렸다.'],
+    failText: ['전환 명단에는 다른 사람의 이름이 있었다.', '"내년에 다시 자리가 날 거예요"라는 말을 들었다.']
+  });
+
   // 육아 분담 (경력 위기, v0.8). 관계가 판정 스탯이다.
   C.push({
     id: 'check_share_care', name: '육아 분담', base: 11, stat: 'bond', talent: 'speech',
