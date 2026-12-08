@@ -5,14 +5,16 @@
   LifeSim.getLifeOptions = function (state, data) {
     const L = data.life;
     return L.groups.map(g => {
-      const unlocked = state.age >= g.fromAge;
+      const over = g.toAge != null && state.age >= g.toAge;   // 이 나이부터는 닫힌다 (청약, v0.49)
+      const unlocked = state.age >= g.fromAge && !over;
+      const why = over ? g.toAgeReason.replace('{n}', g.toAge) : L.lockedAgeReason.replace('{n}', g.fromAge);
       const options = (g.options || []).map(o => {
         const locked = !unlocked || (o.minMoney != null && state.stats.money < o.minMoney) ||
           (o.needsHome && !(state.owned && state.owned.home));
-        return { id: o.id, label: o.label, locked, reason: locked ? (unlocked ? o.lockedReason : L.lockedAgeReason.replace('{n}', g.fromAge)) : null };
+        return { id: o.id, label: o.label, locked, reason: locked ? (unlocked ? o.lockedReason : why) : null };
       });
       return { key: g.key, label: g.label, toggle: !!g.toggle, unlocked,
-        reason: unlocked ? null : L.lockedAgeReason.replace('{n}', g.fromAge), value: state.life[g.key], options };
+        reason: unlocked ? null : why, value: state.life[g.key], options };
     });
   };
 

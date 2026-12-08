@@ -8,7 +8,8 @@ window.GAME_DATA.life = {
     { key: 'invest', label: '💰 돈 굴리기', fromAge: 20, options: [
       { id: 'deposit', label: '예금' }, { id: 'savings', label: '적금' }, { id: 'stock', label: '주식' }] },
     // v0.11: 청약은 돈 굴리기에서 빼서 매달 넣는 통장으로 (당첨 추첨은 js/shop.js)
-    { key: 'subscription', label: '🏡 청약 통장 (매달)', fromAge: 20, options: [
+    // v0.49: 65세에 저절로 해지되어 모인 돈이 내 돈으로 들어온다 (게임 값)
+    { key: 'subscription', label: '🏡 청약 통장 (매달)', fromAge: 20, toAge: 65, toAgeReason: '{n}세에 해지했다', options: [
       { id: 'none', label: '안 넣음' }, { id: 'm10', label: '10만' }, { id: 'm25', label: '25만' }, { id: 'm50', label: '50만' }] },
     { key: 'spending', label: '🛒 소비', fromAge: 20, options: [
       { id: 'frugal', label: '아껴 쓰기' }, { id: 'normal', label: '보통' }, { id: 'enjoy', label: '즐기며 쓰기' }] },

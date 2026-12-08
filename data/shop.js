@@ -97,6 +97,7 @@ window.GAME_DATA.shop = {
     flowSub: '청약',
     subWinLine: '📩 청약 당첨 문자가 왔다!',
     subNoMoney: '청약에 넣을 돈이 없었다',
+    subClosed: '🏡 {age}세, 청약 통장을 해지했다. 모아 둔 {n}이 내 돈으로 들어왔다.',
     subForfeit: '청약 당첨을 포기했다. 통장 가입 기간이 처음부터 다시 시작된다.',
     subStatus: '청약 통장 {n} · {m}개월째'
   }

@@ -191,6 +191,17 @@
       }
     }
 
+    // 해지 나이 (v0.49): 당첨을 기다리는 중이 아니면 통장을 닫고 잔액을 내 돈으로
+    const closeAge = (data.life.groups.find(g => g.key === 'subscription') || {}).toAge;
+    if (closeAge && s.age >= closeAge && !s.flags.subWin && (s.sub.balance > 0 || s.life.subscription !== 'none')) {
+      const back = s.sub.balance;
+      s.stats.money += back;
+      s.sub = { balance: 0, months: 0 };
+      s.life.subscription = 'none';
+      const line = T.subClosed.replace('{age}', closeAge).replace('{n}', LifeSim.won(back));
+      if (back > 0) { lines.push(line); s.milestones.push({ age: s.age, icon: '🏡', text: line }); }
+    }
+
     // 유지비·돌봄비
     let upkeep = 0;
     for (const o of s.owned.items) { const d = S.items.find(i => i.id === o.id); if (d && d.upkeep) upkeep += d.upkeep; }

@@ -113,3 +113,22 @@ test('청약: 매달 넣으면 통장에 쌓이고, 2년 뒤부터 추첨, 당�
   assert.strictEqual(f.sub.months, 0);
   assert.ok(!f.owned.home);
 });
+test('청약 통장 (v0.49): 65세에 저절로 해지되어 잔액이 내 돈으로, 그 뒤로는 고를 수 없다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = adult(LifeSim, D, 1000);
+  LifeSim.ensureOwned(s);
+  s.life.subscription = 'm25'; s.sub = { balance: 4000, months: 240 };
+  s.age = 64;
+  LifeSim.ownedYear(s, D, { next: () => 0.99 });
+  assert.ok(s.sub.balance > 4000, '64세에는 계속 넣는다');
+  const bal = s.sub.balance, money = s.stats.money;
+  s.age = 65;
+  const r = LifeSim.ownedYear(s, D, { next: () => 0.99 });
+  assert.strictEqual(s.sub.balance, 0);
+  assert.strictEqual(s.life.subscription, 'none');
+  assert.strictEqual(s.stats.money, money + bal);
+  assert.ok(r.lines.some(l => l.includes('해지')));
+  const g = LifeSim.getLifeOptions(s, D).find(x => x.key === 'subscription');
+  assert.ok(!g.unlocked && g.reason.includes('65'));
+  assert.strictEqual(LifeSim.setLife(s, 'subscription', 'm10', D).life.subscription, 'none');
+});
