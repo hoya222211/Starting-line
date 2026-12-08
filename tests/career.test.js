@@ -250,6 +250,14 @@ test('경력 가산 (v0.33): 해설위원·코치·강사는 같은 자리에서
   assert.strictEqual(LifeSim.salaryOf(a, D).gross, D.pro.fields.sports.stages.regular.pay);
 });
 
+test('미술 작가는 정년이 없어 전업 작가도 해마다 오른다 (v0.37)', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = adult(LifeSim, D, { age: 35 });
+  s.job = { kind: 'pro', field: 'art', stage: 'artist', years: 5, stageYears: 10 };
+  for (const id of ['emerging', 'artist', 'star']) assert.ok(D.pro.fields.art.stages[id].grow, id);
+  assert.strictEqual(LifeSim.salaryOf(s, D).gross, Math.round(D.pro.fields.art.stages.artist.pay * 1.3));
+});
+
 test('의사 전공 과 (v0.34): 인턴을 마치면 과를 고르고, 인원이 모자란 과일수록 당직이 많다', () => {
   const { LifeSim, GAME_DATA: D } = load();
   const s = adult(LifeSim, D, { age: 27 });

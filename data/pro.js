@@ -21,9 +21,9 @@ window.GAME_DATA.pro = {
     art: {
       name: '미술', starFlag: 'artStar',
       stages: {
-        emerging:    { name: '신진 작가', icon: '🖌️', pay: 1200 },
-        artist:      { name: '전업 작가', icon: '🎨', pay: 3000 },
-        star:        { name: '주목받는 작가', icon: '🖼️', pay: 12000, star: true },
+        emerging:    { name: '신진 작가', icon: '🖌️', pay: 1200, grow: true },
+        artist:      { name: '전업 작가', icon: '🎨', pay: 3000, grow: true },
+        star:        { name: '주목받는 작가', icon: '🖼️', pay: 12000, star: true, grow: true },
         illustrator: { name: '일러스트레이터', icon: '✏️', pay: 3200, grow: true },
         designer:    { name: '디자이너', icon: '📐', pay: 3800, grow: true },
         teacher:     { name: '미술 학원 강사', icon: '🖍️', pay: 3000, grow: true },
