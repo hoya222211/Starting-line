@@ -65,7 +65,8 @@ button { font: inherit; cursor: pointer; }
 .tag-rich { color: var(--good); }
 
 /* ── 진행 화면 ── */
-.topbar { position: sticky; top: 0; z-index: 5; background: var(--paper); padding: 12px 18px 8px; border-bottom: 1px solid var(--line); }
+.head { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
+.topbar { background: var(--paper); padding: 12px 18px 8px; }
 .age-row { display: flex; justify-content: space-between; align-items: baseline; }
 .age { font-size: 22px; font-weight: 800; }
 .age-right { display: flex; align-items: center; gap: 8px; }
@@ -214,10 +215,30 @@ button { font: inherit; cursor: pointer; }
 .feedback-status { min-height: 1.4em; margin-top: 6px; }
 
 /* 생애 시기 그림 (v0.52) */
-.log-art { margin: 10px 0; border-radius: var(--radius); overflow: hidden; aspect-ratio: 9 / 4; box-shadow: var(--shadow); animation: artIn .8s ease; }
-.log-art svg { display: block; width: 100%; height: 100%; }
-@keyframes artIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .log-art { animation: none; } }
 .card-art { margin: -16px -16px 12px; height: 96px; overflow: hidden; border-radius: var(--radius) var(--radius) 0 0; }
 .card-art svg { display: block; width: 100%; height: 100%; }
 .dock:has(.card-art) { position: static; }   /* 긴 계획 카드가 바닥에 붙어 그림이 윗줄 밑에 가리지 않게 */
+
+/* 인생 창 (v0.53): 움직이는 장면. --spd 는 배속(최대 4), 하루 = 16초 ÷ 배속 */
+.scene { --spd: 1; --cycle: calc(16s / var(--spd)); margin: 0 18px 10px; aspect-ratio: 3 / 1; max-height: 150px; border-radius: 12px; overflow: hidden; }
+.scene svg { display: block; width: 100%; height: 100%; }
+.head.scene-off .scene { display: none; }
+.scene.paused * { animation-play-state: paused !important; }
+.sc-sky { animation: scSky var(--cycle) linear infinite; }
+.sc-sun { transform: translate(36px, 100px); animation: scSun var(--cycle) linear infinite; }
+.sc-moon { transform: translate(36px, 100px); animation: scMoon var(--cycle) linear infinite; }
+.sc-stars, .sc-glow { opacity: 0; animation: scNight var(--cycle) linear infinite; }
+.sc-glow { --night: .22; }
+.sc-dark { opacity: 0; animation: scDark var(--cycle) linear infinite; }
+.sc-mob { animation: scMob calc(7s / var(--spd)) ease-in-out infinite; }
+.sc-mob2 { animation-delay: calc(-2.3s / var(--spd)); }
+.sc-mob3 { animation-delay: calc(-4.6s / var(--spd)); }
+.sc-breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: scBreathe calc(3s / var(--spd)) ease-in-out infinite; }
+@keyframes scSky { 0% { fill: #f4cfa8; } 12%, 42% { fill: #bfdde8; } 52% { fill: #f1a97f; } 60%, 92% { fill: #2a3550; } 100% { fill: #f4cfa8; } }
+@keyframes scSun { 0% { transform: translate(36px, 78px); } 25% { transform: translate(70px, 26px); } 52% { transform: translate(106px, 78px); } 53%, 100% { transform: translate(106px, 100px); } }
+@keyframes scMoon { 0%, 54% { transform: translate(36px, 100px); } 56% { transform: translate(36px, 78px); } 76% { transform: translate(70px, 26px); } 98% { transform: translate(106px, 78px); } 100% { transform: translate(106px, 100px); } }
+@keyframes scNight { 0%, 50% { opacity: 0; } 60%, 90% { opacity: var(--night, 1); } 100% { opacity: 0; } }
+@keyframes scDark { 0% { opacity: .12; } 12%, 44% { opacity: 0; } 60%, 90% { opacity: .5; } 100% { opacity: .12; } }
+@keyframes scMob { 0%, 100% { transform: translateX(-20px); } 50% { transform: translateX(20px); } }
+@keyframes scBreathe { 50% { transform: scaleY(1.12); } }
+@media (prefers-reduced-motion: reduce) { .scene * { animation: none !important; } }

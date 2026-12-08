@@ -183,6 +183,44 @@
           `<path d="M69.9 79.5 a8.1 8.1 0 0 1 16.2 0 Z" fill="#ece6da"/>`
         )
       }
+    },
+
+    // ── 인생 창 (v0.53): 늘 위에 떠 있는 움직이는 장면. 360×120, 움직임은 css/style.css 의 .sc-* 클래스 ──
+    // 해·달·하늘은 --cycle(하루), 나머지는 --spd(배속) 에 맞춰 움직인다. 없는 시기는 위 periods 그림을 쓴다.
+    text: { toggle: '🖼️', toggleLabel: '그림 창 접기/펴기' },
+    scenes: {
+      // 유년기: 창밖으로 해가 뜨고 지고, 밤엔 별과 수면등, 모빌이 돌고 아기가 숨 쉰다
+      childhood: {
+        alt: '아기 방. 창밖으로 해가 뜨고 지고, 침대 위 모빌이 천천히 돈다.',
+        svg: `<svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid slice">` +
+          `<defs><clipPath id="scWin"><rect x="30" y="14" width="80" height="58"/></clipPath></defs>` +
+          `<rect width="360" height="120" fill="#ead9bf"/>` +
+          `<rect y="96" width="360" height="24" fill="#b48d67"/>` +
+          // 창: 하늘·해·달·별
+          `<g clip-path="url(#scWin)"><rect class="sc-sky" fill="#bfdde8" x="30" y="14" width="80" height="58"/>` +
+          `<g class="sc-stars"><circle cx="44" cy="26" r="1.2" fill="#f3e3b3"/><circle cx="92" cy="22" r="1" fill="#f3e3b3"/><circle cx="66" cy="34" r="1.1" fill="#f3e3b3"/><circle cx="100" cy="44" r="1" fill="#f3e3b3"/></g>` +
+          `<circle class="sc-sun" r="8" fill="#f0b048"/><circle class="sc-moon" r="7" fill="#f3e3b3"/>` +
+          `<path d="M30 72 L30 60 Q50 52 70 62 Q90 54 110 60 L110 72 Z" fill="#8fa38a"/></g>` +
+          `<rect x="30" y="14" width="80" height="58" fill="none" stroke="#fffdf8" stroke-width="4"/><line x1="70" y1="14" x2="70" y2="72" stroke="#fffdf8" stroke-width="3"/>` +
+          `<path d="M24 10 Q34 40 26 76 L22 76 L22 10 Z" fill="#c2492f" opacity=".85"/><path d="M116 10 Q106 40 114 76 L118 76 L118 10 Z" fill="#c2492f" opacity=".85"/>` +
+          // 바닥의 장난감
+          `<rect x="128" y="86" width="12" height="12" rx="2" fill="#e8b04a"/><rect x="142" y="90" width="10" height="8" rx="2" fill="#3f7a5a"/><circle cx="316" cy="92" r="6" fill="#c2492f"/>` +
+          // 모빌: 천장에서 내려와 돈다 (옆에서 보면 좌우로 오간다)
+          `<line x1="230" y1="0" x2="230" y2="16" stroke="#8a6a4f" stroke-width="1.5"/><ellipse cx="230" cy="17" rx="22" ry="3" fill="none" stroke="#8a6a4f" stroke-width="1.2"/>` +
+          `<g class="sc-mob"><line x1="230" y1="17" x2="230" y2="27" stroke="#8a6a4f"/><polygon points="230,26 233,32 227,32" fill="#e8b04a"/></g>` +
+          `<g class="sc-mob sc-mob2"><line x1="230" y1="17" x2="230" y2="30" stroke="#8a6a4f"/><circle cx="230" cy="33" r="3.5" fill="#c2492f"/></g>` +
+          `<g class="sc-mob sc-mob3"><line x1="230" y1="17" x2="230" y2="25" stroke="#8a6a4f"/><path d="M226 30 a4 4 0 1 0 7 -3 a3 3 0 1 1 -7 3" fill="#f3e3b3"/></g>` +
+          // 아기 침대
+          `<rect x="176" y="56" width="108" height="40" rx="5" fill="#fffdf8"/>` +
+          `<ellipse class="sc-breathe" cx="234" cy="72" rx="34" ry="8" fill="#f3d9cf"/><circle cx="204" cy="68" r="7" fill="#e9c9a8"/>` +
+          [0, 1, 2, 3, 4, 5, 6].map(i => `<line x1="${182 + i * 16}" y1="56" x2="${182 + i * 16}" y2="96" stroke="#d2bb98" stroke-width="3"/>`).join('') +
+          `<rect x="172" y="52" width="116" height="6" rx="3" fill="#d2bb98"/>` +
+          // 수면등과 밤의 어둠
+          `<rect x="326" y="78" width="10" height="18" rx="3" fill="#fffdf8"/><circle class="sc-glow" cx="331" cy="78" r="30" fill="#f3d98a"/>` +
+          `<rect class="sc-dark" width="360" height="120" fill="#141c2c" pointer-events="none"/>` +
+          `<circle class="sc-glow sc-glow2" cx="331" cy="80" r="16" fill="#f3d98a"/>` +
+          `</svg>`
+      }
     }
   };
 })();

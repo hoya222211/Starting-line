@@ -20,6 +20,7 @@
   // 예약된 다음 달 진행을 취소한다 (이벤트·계획·엔딩·화면 전환 때, 두 배속 방지)
   function stopAuto() {
     if (G.timer) { clearTimeout(G.timer); G.timer = null; }
+    sceneRun(false);
   }
 
   // ── 작은 도우미 ──
@@ -247,7 +248,7 @@
   }
 
   // ── 진행 화면 ──
-  let topbar, log, dock, leftSide, rightSide;
+  let topbar, log, dock, leftSide, rightSide, head, scene, sceneKey;
 
   function showMain() {
     clear();
@@ -257,16 +258,20 @@
     rightSide = el('aside', 'side side-right');
     const center = el('div', 'center');
     topbar = el('div', 'topbar');
+    // 인생 창 (v0.53): 윗줄 아래에 늘 떠 있는 움직이는 그림
+    head = el('div', `head${sceneHidden() ? ' scene-off' : ''}`);
+    scene = el('div', 'scene paused');
+    sceneKey = null;
+    head.append(topbar, scene);
     log = el('div', 'log');
     dock = el('div', 'dock');
-    center.append(topbar, log, dock);
+    center.append(head, log, dock);
     layout.append(leftSide, center, rightSide);
     app.append(layout);
     LifeSim.bgmPlay(true);
     LifeSim.bgmQuiet(G.paused);
     for (const h of G.s.history.slice(-40)) addLog(h.text, false);
     renderTop();
-    if (G.s.age === 0 && G.s.history.length === 1) addArt('childhood');
     // 이어하기: 진행 중이던 해의 일정은 저장하지 않으므로 다음 해부터 이어서 재생한다
     G.year = null;
     const pending = G.s.pendingEventId && D.events.find(e => e.id === G.s.pendingEventId);
@@ -320,6 +325,7 @@
     tabs.append(button('👨‍👩‍👧 가족', 'tab', () => openSheet('family')));
     if (D.shop) tabs.append(button(D.shop.text.tab, 'tab', () => openSheet('shop')));
     topbar.append(row, stats, t, tabs);
+    updateScene();
     renderSides();
   }
 
@@ -578,9 +584,27 @@
     box.setAttribute('aria-label', a.alt);
     return box;
   }
-  function addArt(periodId) {
-    const box = artBox(periodId, 'log-art');
-    if (box) { log.append(box); scrollToBottom(); }
+  // 인생 창: 시기가 바뀔 때만 그림을 바꾼다 (매달 다시 그리면 움직임이 처음부터 다시 시작된다)
+  function updateScene() {
+    const p = LifeSim.periodOf(G.s.age);
+    if (!scene || !D.art || !p || p.id === sceneKey) return;
+    sceneKey = p.id;
+    const a = D.art.scenes[p.id] || D.art.periods[p.id];
+    scene.innerHTML = a ? a.svg : '';   // data/art.js 의 직접 그린 SVG (외부 입력 아님)
+    scene.setAttribute('role', 'img');
+    scene.setAttribute('aria-label', a ? a.alt : '');
+  }
+  // 시간이 흐를 때만 움직이고, 배속에 맞춰 빨라진다 (너무 깜빡이지 않게 4배까지만)
+  function sceneRun(on) {
+    if (!scene) return;
+    scene.classList.toggle('paused', !on);
+    if (on) scene.style.setProperty('--spd', Math.min(G.speed, 4));
+  }
+  function sceneHidden() { try { return localStorage.getItem('hanbeon.scene') === 'off'; } catch (e) { return false; } }
+  function toggleScene() {
+    const off = !head.classList.contains('scene-off');
+    head.classList.toggle('scene-off', off);
+    try { localStorage.setItem('hanbeon.scene', off ? 'off' : 'on'); } catch (e) { /* 저장 못 해도 괜찮다 */ }
   }
 
   function addLog(text, isNew = true, isEvent = false, extra) {
@@ -623,6 +647,12 @@
     bgm.setAttribute('aria-label', T.bgmLabel);
     bgm.title = T.bgmLabel;
     if (!LifeSim.bgmSupported()) { bgm.disabled = true; bgm.title = T.bgmUnsupported; }
+    if (D.art && D.art.text) {
+      const art = button(D.art.text.toggle, 'sound-btn', toggleScene);
+      art.setAttribute('aria-label', D.art.text.toggleLabel);
+      art.title = D.art.text.toggleLabel;
+      box.append(art);
+    }
     box.append(sfx, bgm);
     return box;
   }
@@ -647,6 +677,7 @@
     stopAuto();
     if (G.paused) return;
     G.timer = setTimeout(() => { G.timer = null; stepMonth(); }, MONTH_MS / G.speed);
+    sceneRun(true);
   }
 
   // 새 해를 시작한다: 나이 +1, 계획·사망 확인, 올해 일정 만들기
@@ -719,7 +750,6 @@
     stopAuto();
     dock.innerHTML = '';
     const period = LifeSim.periodOf(G.s.age);
-    if (!isChange) addArt(period.id);
     const card = el('div', 'card');
     const band = !isChange && artBox(period.id, 'card-art');
     if (band) card.append(band);
@@ -751,7 +781,7 @@
     if (isChange) card.append(button('취소', 'btn ghost', () => { renderControls(); if (!G.paused && G.year) tick(); }));
     dock.append(card);
     // 그림이 있으면 카드 맨 위(그림·제목)가 윗줄 아래에 보이게 (휴대폰에선 카드가 화면보다 길다)
-    if (band) requestAnimationFrame(() => window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - topbar.offsetHeight - 8, behavior: 'smooth' }));
+    if (band) requestAnimationFrame(() => window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - head.offsetHeight - 8, behavior: 'smooth' }));
     else scrollToBottom();
   }
 
