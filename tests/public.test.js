@@ -175,3 +175,15 @@ test('군인·경찰 보수도 2026 봉급표 (v0.11): 소위 1호봉, 하사 10
   assert.strictEqual(LifeSim.salaryOf(c, D).gross, Math.round(2507700 * 12 / 10000));
   assert.match(LifeSim.salaryOf(c, D).source, /경찰공무원 봉급표/);
 });
+test('사관학교·경찰대는 학업 90 에 더해 수능 단계도 넘어야 보인다 (v0.58)', () => {
+  const { LifeSim, GAME_DATA: D } = require('./load').load();
+  const ev = D.events.find(e => e.id === 'hi_decision');
+  const s = LifeSim.newGame(3, D);
+  s.stats.study = 95;
+  const labels = tier => { s.flags.suneungTier = tier; return LifeSim.visibleChoices(ev, s).map(c => c.choice.label); };
+  assert.ok(!labels('regional').some(l => /사관학교|경찰대/.test(l)), '지방 4년제 단계면 둘 다 없다');
+  assert.ok(labels('low').includes('사관학교에 진학한다') && !labels('low').includes('경찰대에 진학한다'));
+  assert.ok(labels('mid').includes('경찰대에 진학한다'));
+  s.stats.study = 80;
+  assert.ok(!labels('top').some(l => /사관학교|경찰대/.test(l)), '학업 90 기준은 그대로');
+});

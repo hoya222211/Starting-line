@@ -29,6 +29,8 @@
     if (cond.ageMin != null && state.age < cond.ageMin) return false;
     if (cond.ageMax != null && state.age > cond.ageMax) return false;
     if (cond.flagIs) for (const [k, v] of Object.entries(cond.flagIs)) if (state.flags[k] !== v) return false;
+    // 플래그 값이 목록 중 하나 (v0.58, 예: 수능 단계가 상위권·중위권)
+    if (cond.flagIn) for (const [k, list] of Object.entries(cond.flagIn)) if (!list.includes(state.flags[k])) return false;
     if (cond.flags) {
       for (const f of cond.flags.has || []) if (!state.flags[f]) return false;
       for (const f of cond.flags.not || []) if (state.flags[f]) return false;

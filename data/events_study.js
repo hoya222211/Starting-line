@@ -80,11 +80,11 @@
       { label: '전문대에 진학한다', showIf: { flagIs: { suneungTier: 'college' } },
         setFlag: { university: true, uniTier: 'college', uniDecided: true }, changeRoute: 'study', next: 'uni_major',
         milestone: { icon: '🎓', text: '전문대 입학' }, result: '실습실 기계 소리가 생각보다 마음에 들었다.' },
-      // 사관학교·경찰대: 학업 90 이상이면 문·이과 모두 (기획서 7-3-2, v0.9). 4년 뒤 임관 (events_public.js)
-      { label: '사관학교에 진학한다', showIf: { study: { min: window.GAME_DATA.public.minStudyAcademy } },
+      // 사관학교·경찰대: 학업 90 이상 + 수능 단계 (v0.58), 문·이과 모두 (기획서 7-3-2). 4년 뒤 임관 (events_public.js)
+      { label: '사관학교에 진학한다', showIf: { study: { min: window.GAME_DATA.public.minStudyAcademy }, flagIn: { suneungTier: window.GAME_DATA.public.academyTiers.officer } },
         setFlag: { academy: 'officer', uniDecided: true }, setFlagAge: { academyGrad: window.GAME_DATA.public.academyYears }, changeRoute: 'academy',
         milestone: { icon: '🎖️', text: '사관학교 입학' }, result: '가입교 첫날, 머리를 짧게 자르고 거울 속 낯선 얼굴을 봤다.' },
-      { label: '경찰대에 진학한다', showIf: { study: { min: window.GAME_DATA.public.minStudyAcademy } },
+      { label: '경찰대에 진학한다', showIf: { study: { min: window.GAME_DATA.public.minStudyAcademy }, flagIn: { suneungTier: window.GAME_DATA.public.academyTiers.police } },
         setFlag: { academy: 'police', uniDecided: true }, setFlagAge: { academyGrad: window.GAME_DATA.public.academyYears }, changeRoute: 'academy',
         milestone: { icon: '👮', text: '경찰대 입학' }, result: '입학식 날, 제복 단추를 끝까지 잠그는 손이 떨렸다.' },
       // 재수를 고르면 한 해 동안 공부하고, 수능은 다음 해 hi_resuneung 에서 본다

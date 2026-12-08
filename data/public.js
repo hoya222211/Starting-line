@@ -40,6 +40,8 @@ window.GAME_DATA.public = {
   },
   militaryHobong: 2,     // 병역을 마친 남성의 호봉 가산 (게임 단순화)
   minStudyAcademy: 90,   // 사관학교·경찰대 (문·이과 모두)
+  // v0.58: 수능 단계도 넘어야 한다 (게임 값). 경찰대는 서울 중위권 이상, 사관학교는 서울 하위권 이상
+  academyTiers: { police: ['top', 'mid'], officer: ['top', 'mid', 'low'] },
   academyYears: 4,
   minStudyExam5: 70,     // 5급 공채(고시) 준비를 시작할 수 있는 학업
   exam5Rank: 4,          // 5급 공채 합격자는 5급부터
