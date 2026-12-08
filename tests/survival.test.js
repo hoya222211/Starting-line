@@ -61,3 +61,12 @@ test('노인 빈곤 (v0.46): 66세 이상, 가진 돈이 적을 때만. 자식�
   assert.ok(!LifeSim.isEligible(e, s));
   assert.ok(e.text.includes(D.stats.society.oldPoverty.source));
 });
+
+test('자영업 폐업 통계 (v0.47): 폐업 위기와 작은 가게 이벤트에 출처와 함께', () => {
+  const { GAME_DATA: D } = load();
+  const C = D.stats.society.closures;
+  for (const id of ['bz_crisis', 'sv_small_shop']) {
+    const e = D.events.find(x => x.id === id);
+    assert.ok(e.text.includes(C.count) && e.text.includes(C.source), id);
+  }
+});

@@ -103,7 +103,8 @@
   // 이익 배율이 바닥나면 폐업 위기 (반드시)
   E.push({ id: 'bz_crisis', title: '폐업 위기', ageMin: 20, ageMax: 69, route: ['business'], forced: true, weight: 1, once: false,
     condition: { bizStage: SHOP, bizMult: { max: 0.5 } },
-    text: '세 달째 월세가 밀렸다. 가게 앞에 "임대 문의" 종이를 붙이는 꿈을 꿨다.',
+    // v0.47: 실제 폐업 통계를 함께 보여 준다 (data/stats.js society.closures)
+    text: (C => `세 달째 월세가 밀렸다. 가게 앞에 "임대 문의" 종이를 붙이는 꿈을 꿨다. (${C.year}년 폐업 사업자 ${C.count}, 그중 ${C.slump}%가 '사업 부진' — ${C.source})`)(window.GAME_DATA.stats.society.closures),
     choices: [
       { label: '가게를 정리하고 다른 일을 찾는다', bizClose: true, changeRoute: 'survival', effects: { mental: -5 },
         result: '마지막 영업 날, 단골들이 가게 사진을 찍어 갔다.' },

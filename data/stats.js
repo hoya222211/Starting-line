@@ -265,5 +265,6 @@ window.GAME_DATA.stats.labor = {
 // 사회 문제 (v0.45~, 이벤트에 표시). 숫자를 바꾸면 출처·연도도 함께 바꾼다.
 window.GAME_DATA.stats.society = {
   oldPoverty: { rate: 38.6, women: 44.1, men: 31.5, year: 2025, source: '국가데이터처 「2026년 가계금융복지조사」 (66세 이상 상대적 빈곤율, 2025년 소득 기준)' },
+  closures: { count: '100만 8,282명', slump: 50.2, year: 2024, source: '국세청 국세통계 (폐업 사업자, 2024년)' },
   jeonseFraud: { victims: '4만 2,039명', source: '국토교통부 전세사기피해지원위원회 발표 (2026-11, 2023년 6월 특별법 시행 이후 누적 피해자 결정)' }
 };

@@ -26,7 +26,7 @@
       { label: '지금은 여유가 없다', effects: {}, result: '광고판 사진만 찍어 두었다.' }
     ] });
   E.push({ id: 'sv_small_shop', title: '작은 가게', ageMin: 50, ageMax: 62, route: ['survival'], condition: { money: { min: -2000 } }, weight: 14, once: true,
-    text: '오랫동안 모아 둔 돈과 손맛을 믿고, 골목 끝 작은 가게 자리를 보러 갔다.',
+    text: (C => `오랫동안 모아 둔 돈과 손맛을 믿고, 골목 끝 작은 가게 자리를 보러 갔다. 전에 있던 가게도 일 년을 못 버텼다고 했다. (${C.year}년 폐업 사업자 ${C.count} — ${C.source})`)(window.GAME_DATA.stats.society.closures),
     choices: [
       { label: '분식집을 연다', check: { id: 'check_small_shop',
           onSuccess: { changeRoute: 'business', setFlag: { lateSuccess: true }, effects: { money: 6000, fame: 15, mental: 5 } },
