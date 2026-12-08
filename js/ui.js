@@ -640,7 +640,8 @@
     const period = LifeSim.periodOf(G.s.age);
     if (period && period.hasPlan && G.s.plan) {
       const plan = D.plans.find(p => p.id === G.s.plan);
-      dock.append(button(`지금 계획: ${plan ? plan.emoji + ' ' + plan.label : '-'} · 바꾸기 (멘탈 -5)`, 'choice small', () => showPlanPicker(true)));
+      const PC = D.planChange, cost = LifeSim.planChangeCost(G.s, D), name = plan ? plan.emoji + ' ' + plan.label : '-';
+      dock.append(button((cost ? PC.paid : PC.free).replace('{plan}', name).replace('{n}', cost), 'choice small', () => showPlanPicker(true)));
     }
     scrollToBottom();
   }
@@ -763,7 +764,8 @@
     const band = !isChange && artBox(period.id, 'card-art');
     if (band) card.append(band);
     card.append(el('p', 'event-title', `━━ ${period.label} 시기 (${period.from}~${period.to === 999 ? '' : period.to}세) ━━`));
-    card.append(el('p', 'muted small', isChange ? '계획을 바꾸면 멘탈이 5 줄어듭니다.' : '이번 시기에 집중할 것은?'));
+    const cost = LifeSim.planChangeCost(G.s, D);
+    card.append(el('p', 'muted small', isChange ? (cost ? D.planChange.paidNote : D.planChange.freeNote).replace('{n}', cost) : '이번 시기에 집중할 것은?'));
     const list = el('div', '');
     list.style.display = 'grid';
     list.style.gap = '8px';

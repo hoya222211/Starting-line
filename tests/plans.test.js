@@ -33,14 +33,19 @@ test('모든 형편·성별·빚 조합에서 시기마다 잠기지 않은 계�
         }
 });
 
-test('계획 변경은 멘탈 -5, 처음 고르면 변화 없음', () => {
+test('계획 변경: 처음 고르면 변화 없음, 한 시기에 한 번은 무료, 그다음부터 멘탈 -1 (v0.60)', () => {
   const { LifeSim, GAME_DATA } = load();
   const s = makeState(LifeSim, GAME_DATA, { stats: { mental: 50 } });
   const a = LifeSim.setPlan(s, 'mid_sports', GAME_DATA, { isChange: false });
   assert.strictEqual(a.stats.mental, 50);
   assert.strictEqual(a.plan, 'mid_sports');
   const b = LifeSim.setPlan(a, 'mid_default', GAME_DATA, { isChange: true });
-  assert.strictEqual(b.stats.mental, 45);
+  assert.strictEqual(b.stats.mental, 50);
+  const c = LifeSim.setPlan(b, 'mid_sports', GAME_DATA, { isChange: true });
+  assert.strictEqual(c.stats.mental, 49);
+  // 다음 시기엔 다시 한 번 무료
+  const d = LifeSim.setPlan(Object.assign(LifeSim.clone(c), { periodId: 'high' }), 'mid_default', GAME_DATA, { isChange: true });
+  assert.strictEqual(d.stats.mental, 49);
 });
 
 test('재능 분야 성장은 1.5배 반올림, 비용만큼 돈이 줄고, 100을 넘지 않는다', () => {

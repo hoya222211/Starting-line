@@ -52,13 +52,25 @@
     return s;
   };
 
+  // 지금 계획을 바꾸면 줄어드는 멘탈 (0 이면 무료)
+  LifeSim.planChangeCost = function (state, data) {
+    const PC = data.planChange;
+    if (!PC) return 0;
+    return state.flags && state.flags.planChangedIn === state.periodId ? PC.mental : 0;
+  };
+
   LifeSim.setPlan = function (state, planId, data, opts) {
     const s = LifeSim.clone(state);
     s.plan = planId;
     // 계획이 남기는 표시 (예: 입시 미술 → 미대 지원 가능, v0.40)
     const p = data.plans.find(x => x.id === planId);
     if (p && p.setFlag) Object.assign(s.flags, p.setFlag);
-    if (opts && opts.isChange) s.stats.mental = LifeSim.clamp(s.stats.mental - 5, 0, 100);
+    // 바꾸기: 한 시기에 한 번은 무료, 그다음부터 멘탈 대가 (v0.60)
+    if (opts && opts.isChange) {
+      const cost = LifeSim.planChangeCost(state, data);
+      if (cost) s.stats.mental = LifeSim.clamp(s.stats.mental - cost, 0, 100);
+      s.flags.planChangedIn = state.periodId;
+    }
     return s;
   };
 
