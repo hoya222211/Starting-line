@@ -167,17 +167,19 @@
     const growthEnd = line.length;   // 나이 들며 빠지는 체력은 성장 문장 바로 뒤에 붙인다
     // 용돈(8~19세)과 20세 독립 지원 (기획서 4-3)
     const B = data.birth;
-    if (s.age >= 8 && s.age <= 19) {
+    // 부모님이 두 분 다 돌아가셨으면 용돈·독립 지원이 없다 (v0.36). 남은 재산은 상속 이벤트로 받는다.
+    const parentsAlive = !s.family || s.family.father.alive || s.family.mother.alive;
+    if (s.age >= 8 && s.age <= 19 && parentsAlive) {
       const a = B.allowance[s.wealthNow];
       s.stats.money += a;
       if (a) line += `, 용돈 +${LifeSim.won(a)}`;
     }
     if (s.age === 20 && !s.flags.independent) {
       s.flags.independent = true;
-      let support = B.independence[s.wealthNow];
-      if (s.birth.rare === 'gold_spoon') support += B.goldSpoonBonus;
+      let support = parentsAlive ? B.independence[s.wealthNow] : 0;
+      if (parentsAlive && s.birth.rare === 'gold_spoon') support += B.goldSpoonBonus;
       s.stats.money += support;
-      const msg = support > 0 ? B.independenceText.some.replace('{n}', LifeSim.won(support)) : B.independenceText.none;
+      const msg = !parentsAlive ? B.independenceText.alone : support > 0 ? B.independenceText.some.replace('{n}', LifeSim.won(support)) : B.independenceText.none;
       line += ` 🏠 ${msg}`;
       s.milestones.push({ age: 20, icon: '🏠', text: msg });
     }

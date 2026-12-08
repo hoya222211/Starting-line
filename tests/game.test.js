@@ -195,6 +195,23 @@ test('8~19세 용돈은 지금 형편에 따라, 20세에 독립 지원', () => 
   }
 });
 
+test('부모님이 두 분 다 돌아가셨으면 용돈·독립 지원이 없다 (v0.36)', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const data = noKidDeath(JSON.parse(JSON.stringify(GAME_DATA)));
+  data.events = [];
+  let s = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth: 'rich', debt: false, parent: 'warm',
+    talents: [], rare: 'gold_spoon' }, 4, data);
+  s.family.father.alive = false; s.family.mother.alive = false;
+  const rng = LifeSim.createRng(2);
+  while (s.age < 20 || s.awaitingPlan) {
+    const r = LifeSim.advanceYear(s, data, rng);
+    s = r.state;
+    if (r.needPlan) { s = LifeSim.setPlan(s, LifeSim.getPlans(s, data).find(p => p.plan.default).plan.id, data, {}); continue; }
+    if (s.age === 19) assert.strictEqual(s.stats.money, 0, '용돈 없음');
+  }
+  assert.ok(s.milestones.some(m => m.age === 20 && m.text === data.birth.independenceText.alone));
+});
+
 test('형편이 바뀌면 계획 잠금이 지금 형편 기준으로 바뀌고 출발선 기록에 남는다', () => {
   const { LifeSim, GAME_DATA } = load();
   let s = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth: 'normal', debt: false, parent: 'warm',
