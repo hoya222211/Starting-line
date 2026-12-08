@@ -119,15 +119,19 @@ test('아이돌 (v0.42): 외모·춤 재능은 기획사 판정에 하나마다 
   assert.strictEqual(sum(s), 4);
 });
 
-test('아이돌 (v0.42): 길거리 캐스팅은 외모 재능이 있어야, 초등 엔터사 오디션은 외모·춤·음감이 모두 있어야', () => {
+test('아이돌 (v0.42·v0.43): 길거리 캐스팅·초등 엔터사 오디션은 외모 재능이 있어야, 외모만 있어도 열린다', () => {
   const { LifeSim, GAME_DATA: D } = load();
   const s = person(LifeSim, D, { age: 16 });
   assert.ok(!LifeSim.isEligible(ev(D, 'mu_street_cast'), s));
   s.birth.talents = ['looks'];
   assert.ok(LifeSim.isEligible(ev(D, 'mu_street_cast'), s));
   const k = person(LifeSim, D, { age: 10 });
-  k.birth.talents = ['looks', 'pitch'];
+  k.birth.talents = ['dance', 'pitch'];
   assert.ok(!LifeSim.isEligible(ev(D, 'mu_kid_audition'), k));
+  k.birth.talents = ['looks'];
+  assert.ok(LifeSim.isEligible(ev(D, 'mu_kid_audition'), k), '외모만');
+  const cast = D.checks.find(c => c.id === 'check_cast_test');
+  assert.ok(!cast.minStat && LifeSim.resolveCheck(cast, k, LifeSim.createRng(1), D).mods.some(m => m.label === '외모 재능' && m.value === 4));
   k.birth.talents = ['looks', 'dance', 'pitch'];
   assert.ok(LifeSim.isEligible(ev(D, 'mu_kid_audition'), k));
   // 붙으면 연습생, 일찍 들어갔으니 16세부터 데뷔 평가. 세 재능이 모두 드러난다

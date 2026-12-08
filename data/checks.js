@@ -145,14 +145,21 @@ window.GAME_DATA.mentalPenalty = {
       '대기실에서 들은 다른 참가자의 노래가 자꾸 귀에 맴돌았다.']
   });
 
-  // 초등학생 엔터사 오디션 (v0.42): 아직 어려서 실력 기준(minStat)은 두지 않는다. 게임 값
+  // 기획사가 먼저 찾아오는 오디션 (v0.43): 실력 기준(minStat)이 없고 외모 재능을 크게 본다 (+4, 게임 값).
+  // 외모만으로 연습생이 될 수 있지만, 데뷔 평가에는 여전히 실력 기준이 있다.
   C.push({
-    id: 'check_kid_audition', name: '엔터사 어린이 오디션', base: 15, stat: 'sense', talent: 'pitch', extraTalents: [{ talent: 'looks', value: 2 }, { talent: 'dance', value: 2 }], 
+    id: 'check_kid_audition', name: '엔터사 어린이 오디션', base: 15, stat: 'sense', talent: 'pitch', extraTalents: [{ talent: 'looks', value: 4 }, { talent: 'dance', value: 2 }], 
     planBonus: ['el_dance'], planLabel: '댄스 학원',
     wealthMod: { rich: 0, normal: 1, poor: 2 },
     wealthReason: { normal: '오디션 영상은 휴대폰으로 찍었다', poor: '오디션장까지 가는 차비를 한참 계산했다' },
     successText: ['캐스팅 팀장이 부모님께 명함을 건넸다.', '"이 친구, 다음 주에 다시 볼 수 있을까요?"'],
     failText: ['"조금 더 크면 다시 와요"라는 말을 들었다.', '대기실에 비슷한 또래가 수백 명이었다.']
+  });
+
+  C.push({
+    id: 'check_cast_test', name: '캐스팅 테스트', base: 15, stat: 'social', talent: 'pitch', extraTalents: [{ talent: 'looks', value: 4 }, { talent: 'dance', value: 2 }],
+    successText: ['카메라 테스트가 끝나자 실장님이 계약서 이야기를 꺼냈다.', '"노래는 들어와서 배우면 돼요."'],
+    failText: ['"이번엔 콘셉트가 맞지 않았다"는 문자가 왔다.', '카메라 앞에서 손을 어디 둘지 몰랐다.']
   });
 
   // 육아 분담 (경력 위기, v0.8). 관계가 판정 스탯이다.

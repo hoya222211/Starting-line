@@ -30,22 +30,22 @@
     condition: { hiddenTalent: ['looks'], jobKind: ['none', 'survival'], flags: NOT_YET },
     text: '학원 앞 횡단보도에서 누군가 명함을 내밀었다. "기획사에서 나왔어요. 혹시 연예 쪽에 관심 있어요?"',
     choices: [
-      { label: '연습생 테스트를 받아 본다', revealTalent: 'looks', check: { id: 'check_music_audition',
+      { label: '연습생 테스트를 받아 본다', revealTalent: 'looks', check: { id: 'check_cast_test',
           onSuccess: { startMusic: true, effects: { fame: 5, mental: 3 } },
           onFail: { effects: { mental: -2 }, result: '테스트는 떨어졌지만, 그날 받은 명함은 오래 지갑에 있었다.' } } },
       { label: '명함만 받고 지나간다', revealTalent: 'looks', effects: { mental: 2, social: 1 },
         result: '집에 와서 거울을 한 번 더 봤다.' }
     ] });
-  // 초등학생 엔터사 오디션: 외모·춤·음감 재능을 모두 가진 아이에게만 (아주 드물다)
-  E.push({ id: 'mu_kid_audition', title: '어린이 오디션', ageMin: 9, ageMax: 13, route: [], weight: 12, once: true,
-    condition: { hiddenTalentAll: ['looks', 'dance', 'pitch'], flags: NOT_YET },
-    text: '학교 장기자랑 영상이 동네 단톡방에 돌았다. 며칠 뒤, 엔터테인먼트 회사에서 부모님께 연락이 왔다.',
+  // 초등학생 엔터사 오디션: 외모 재능이 있는 아이에게 (v0.43: 외모만 있어도. 춤·음감이 있으면 판정 가점)
+  E.push({ id: 'mu_kid_audition', title: '어린이 오디션', ageMin: 9, ageMax: 13, route: [], weight: 4, once: true,
+    condition: { hiddenTalent: ['looks'], flags: NOT_YET },
+    text: '학교 장기자랑 사진이 동네 단톡방에 돌았다. 며칠 뒤, 엔터테인먼트 회사에서 부모님께 연락이 왔다.',
     choices: [
       { label: '오디션을 본다', revealTalent: ['looks', 'dance', 'pitch'], check: { id: 'check_kid_audition',
           onSuccess: { startMusic: true, effects: { fame: 3, mental: 2 } },
           onFail: { effects: { mental: -2 } } } },
       { label: '부모님이 "아직 어리다"며 거절한다', revealTalent: ['looks', 'dance', 'pitch'], effects: { bond: 2 },
-        result: '그날 저녁, 거실에서 혼자 그 장기자랑 춤을 다시 춰 봤다.' }
+        result: '그날 저녁, 거실 거울 앞에서 장기자랑을 혼자 다시 해 봤다.' }
     ] });
   // 외모 재능이 드러나는 어린 시절 장면
   E.push({ id: 'mu_photo_studio', title: '사진관 진열장', ageMin: 5, ageMax: 12, route: [], weight: 3, once: true,
