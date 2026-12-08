@@ -247,9 +247,158 @@
             )
           }
         ]
+      },
+      // 초등: 아침에 등교 → 학교 안 → 운동장에서 뛰어놀기 → 하교 (하루 주기에 맞춰)
+      elementary: {
+        alt: '학교. 아침엔 아이들이 등교하고, 오후엔 운동장에서 뛰어놀다가 해 질 녘 집으로 간다.',
+        svg: outdoor({
+          back: '<rect x="10" y="40" width="150" height="58" fill="#efe3cc"/><rect x="10" y="34" width="150" height="9" fill="#c2492f"/>' +
+            '<rect x="72" y="20" width="26" height="18" fill="#efe3cc"/><circle cx="85" cy="29" r="6" fill="#fffdf8" stroke="#6f655c" stroke-width="1.2"/>' +
+            windows(20, 50, 5, 2, 18, 12, 9, '#8fa3ad') + '<rect x="112" y="76" width="18" height="22" fill="#8a6a4f"/>' +
+            '<rect x="318" y="60" width="6" height="38" fill="#8a6a4f"/><circle cx="321" cy="52" r="16" fill="#7fa36a"/>',
+          body: '<rect y="98" width="360" height="22" fill="#d6c29a"/><path d="M170 112 h160" stroke="#fffdf8" stroke-width="1.5" stroke-dasharray="6 6" opacity=".7"/>' +
+            '<g class="sc-ballday"><circle class="sc-ball" cx="250" cy="100" r="4" fill="#c2492f"/></g>' +
+            '<g class="sc-kids"><g transform="translate(0 104)">' +
+              walker('#e8b04a', 0.62, '<rect x="-8" y="-27" width="7" height="10" rx="2" fill="#c2492f"/>') +
+              '<g transform="translate(16 0)">' + walker('#8fa3ad', 0.58, '<rect x="-7" y="-25" width="7" height="9" rx="2" fill="#3f7a5a"/>') + '</g>' +
+            '</g></g>'
+        })
+      },
+      // 중등: 선생님이 칠판에 쓰는 동안 쪽지가 오가고, 선생님이 돌아보면(!) 다들 얼어붙는다
+      middle: {
+        alt: '교실. 선생님이 칠판에 쓰는 사이 뒷자리에서 쪽지가 오가다가, 선생님이 돌아보자 모두 조용해진다.',
+        svg: svg120(
+          '<rect width="360" height="120" fill="#efe6d6"/><rect y="104" width="360" height="16" fill="#c7ae8a"/>' +
+          '<rect x="60" y="12" width="170" height="54" rx="3" fill="#3f5a4a" stroke="#8a6a4f" stroke-width="4"/>' +
+          '<path class="sc-chalk" d="M74 30 q8 -8 16 0 t16 0 M118 26 l12 0 M124 20 l0 12 M142 28 q6 -6 12 0 M76 48 l60 0 M150 46 l44 0" stroke="#e7efe3" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+          '<rect x="262" y="12" width="72" height="62" fill="#cfe0e3" stroke="#fffdf8" stroke-width="4"/><line x1="298" y1="12" x2="298" y2="74" stroke="#fffdf8" stroke-width="3"/><circle cx="280" cy="40" r="11" fill="#9fc08a"/>' +
+          fig(200, 100, 0.95, '#6f655c') +
+          '<line class="sc-write" x1="206" y1="68" x2="218" y2="56" stroke="#6f655c" stroke-width="4" stroke-linecap="round"/>' +
+          '<g class="sc-alert"><circle cx="222" cy="34" r="9" fill="#fffdf8" stroke="#c2492f" stroke-width="1.5"/><rect x="221" y="28" width="2.4" height="8" rx="1" fill="#c2492f"/><circle cx="222.2" cy="39" r="1.4" fill="#c2492f"/></g>' +
+          [70, 130, 250, 310].map(x => seat(x, 118, 1.05, '#2f4a6b', '#2b2622')).join('') +
+          '<g class="sc-lean">' + seat(190, 118, 1.05, '#2f4a6b', '#3b302a') + '</g>' +
+          '<rect class="sc-note" x="186" y="96" width="7" height="5" fill="#fffdf8"/>'
+        )
+      },
+      // 고등: 밤 공부, 문이 열리고 어른이 과일 접시를 놓고 간다
+      high: {
+        alt: '밤. 스탠드 아래 공부하는 사이 방문이 열리고, 과일 접시가 책상에 놓인다.',
+        svg: svg120(
+          '<rect width="360" height="120" fill="#2d3646"/>' +
+          '<rect x="24" y="14" width="56" height="46" rx="3" fill="#1a212b" stroke="#5b6675" stroke-width="3"/><circle cx="62" cy="28" r="7" fill="#f3e3b3"/><circle cx="36" cy="44" r="1.2" fill="#e7e1cf"/><circle cx="48" cy="24" r="1" fill="#e7e1cf"/>' +
+          '<circle cx="118" cy="28" r="11" fill="#e9e1d3"/><line class="sc-hand" x1="118" y1="28" x2="118" y2="20" stroke="#2b2622" stroke-width="1.6"/>' +
+          '<rect x="296" y="26" width="40" height="72" fill="#f3d98a"/>' +
+          '<g class="sc-parent"><g transform="translate(0 98)">' + walker('#7a8a6a', 0.95, '', '<g class="sc-plateH"><ellipse cx="-14" cy="-27" rx="9" ry="3" fill="#fffdf8"/><circle cx="-17" cy="-29" r="2.2" fill="#f3d98a"/><circle cx="-12" cy="-29" r="2.2" fill="#e88a5a"/></g>') + '</g></g>' +
+          '<rect class="sc-door" x="296" y="26" width="40" height="72" fill="#6b5444"/><circle cx="302" cy="64" r="2" fill="#e8b04a"/>' +
+          '<rect y="98" width="360" height="22" fill="#3a332e"/>' +
+          '<polygon points="214,40 176,92 252,92" fill="#f3d98a" opacity=".22"/>' +
+          seat(196, 100, 1.25, '#3b5a7a', '#2b2622').replace('<g>', '<g class="sc-nod">') +
+          '<rect x="120" y="88" width="160" height="7" fill="#6b5444"/><rect x="128" y="95" width="6" height="25" fill="#5b4a3d"/><rect x="266" y="95" width="6" height="25" fill="#5b4a3d"/>' +
+          '<line x1="230" y1="88" x2="224" y2="56" stroke="#8fa3ad" stroke-width="3"/><path d="M212 44 L230 40 L232 50 Z" fill="#8fa3ad"/>' +
+          '<rect x="134" y="80" width="30" height="5" fill="#c2492f"/><rect x="136" y="75" width="26" height="5" fill="#e8b04a"/><rect x="133" y="70" width="28" height="5" fill="#8fa3ad"/>' +
+          '<g class="sc-plateD"><ellipse cx="250" cy="86" rx="11" ry="3" fill="#fffdf8"/><circle cx="246" cy="84" r="2.5" fill="#f3d98a"/><circle cx="251" cy="84" r="2.5" fill="#e88a5a"/><circle cx="255" cy="84" r="2.3" fill="#f3d98a"/></g>'
+        )
+      },
+      // 청년: 해 뜨고 지는 도시, 정류장에서 기다리다 버스를 탄다
+      youth: {
+        alt: '도시의 버스 정류장. 한 사람이 기다리다 버스에 오르고, 밤이 되면 빌딩 창에 불이 켜진다.',
+        svg: outdoor({
+          back: '<rect x="0" y="40" width="40" height="60" fill="#9aa9b0"/><rect x="46" y="22" width="44" height="78" fill="#8a9aa3"/><rect x="96" y="50" width="34" height="50" fill="#a5b2b8"/>' +
+            '<rect x="200" y="30" width="40" height="70" fill="#8a9aa3"/><rect x="246" y="56" width="30" height="44" fill="#9aa9b0"/><rect x="300" y="34" width="60" height="66" fill="#8a9aa3"/>' +
+            windows(52, 30, 3, 6, 7, 6, 5, '#7d8c94') + windows(206, 38, 3, 5, 7, 6, 5, '#7d8c94') + windows(308, 42, 4, 4, 7, 6, 6, '#7d8c94'),
+          body: '<rect y="92" width="360" height="8" fill="#b9b2a6"/><rect y="100" width="360" height="20" fill="#5a5550"/><path d="M0 110 h360" stroke="#e9e1d3" stroke-width="1.5" stroke-dasharray="12 10"/>' +
+            '<rect x="232" y="58" width="3" height="34" fill="#6f655c"/><rect x="226" y="52" width="16" height="10" rx="2" fill="#3f7a5a"/>' +
+            '<g class="sc-wait"><g transform="translate(254 94)">' + walker('#3f7a5a', 0.78, '', '<rect x="4" y="-30" width="3" height="5" fill="#2b2622"/>') + '</g></g>' +
+            '<g class="sc-bus"><rect x="0" y="62" width="112" height="36" rx="6" fill="#3f7a5a"/><rect x="0" y="62" width="112" height="6" rx="3" fill="#e8b04a"/>' +
+            windows(8, 70, 5, 1, 16, 12, 4, '#cfe0e3') + '<circle cx="24" cy="99" r="6" fill="#2b2622"/><circle cx="88" cy="99" r="6" fill="#2b2622"/></g>',
+          lit: windows(52, 30, 3, 6, 7, 6, 5, ['#f3d98a', 'none', 'none']) + windows(206, 38, 3, 5, 7, 6, 5, ['none', '#f3d98a']) + windows(308, 42, 4, 4, 7, 6, 6, ['#f3d98a', 'none', '#f3d98a'])
+        })
+      },
+      // 30대: 사무실. 해가 지고 밤이 와도 키보드 소리, 커피 김, 지나가는 동료
+      thirties: {
+        alt: '사무실. 창밖 해가 지고 빌딩에 불이 켜지는 동안, 한 사람이 모니터 앞에서 계속 일한다.',
+        svg: svg120(
+          '<defs><clipPath id="scWinO"><rect x="16" y="10" width="200" height="80"/></clipPath><clipPath id="scScreen"><rect x="214" y="54" width="66" height="30"/></clipPath></defs>' +
+          '<rect width="360" height="120" fill="#e9e1d3"/>' +
+          '<g clip-path="url(#scWinO)"><rect class="sc-sky" fill="#bfdde8" width="360" height="120"/><circle class="sc-sunO" r="11" fill="#f0b048"/><circle class="sc-moonO" r="9" fill="#f3e3b3"/>' +
+          '<rect x="20" y="46" width="30" height="44" fill="#9aa1a8"/><rect x="56" y="30" width="36" height="60" fill="#8a929a"/><rect x="98" y="54" width="26" height="36" fill="#9aa1a8"/><rect x="130" y="36" width="40" height="54" fill="#8a929a"/><rect x="176" y="58" width="40" height="32" fill="#9aa1a8"/></g>' +
+          '<rect x="16" y="10" width="200" height="80" fill="none" stroke="#fffdf8" stroke-width="4"/><line x1="116" y1="10" x2="116" y2="90" stroke="#fffdf8" stroke-width="3"/>' +
+          '<circle cx="320" cy="26" r="11" fill="#fffdf8" stroke="#6f655c" stroke-width="1.5"/><line class="sc-hand2" x1="320" y1="26" x2="320" y2="18" stroke="#2b2622" stroke-width="1.6"/>' +
+          '<rect y="104" width="360" height="16" fill="#b9a58a"/>' +
+          '<g class="sc-pass"><g transform="translate(0 104)">' + walker('#c2492f', 0.9, '', '<rect x="5" y="-30" width="9" height="11" fill="#fffdf8"/>') + '</g></g>' +
+          '<rect x="208" y="48" width="78" height="42" rx="4" fill="#2b2622"/><rect x="214" y="54" width="66" height="30" fill="#cfe0e3"/>' +
+          '<g clip-path="url(#scScreen)"><g class="sc-code">' + [0, 1, 2, 3, 4, 5, 6, 7].map(i => '<rect x="219" y="' + (58 + i * 7) + '" width="' + [40, 28, 50, 22, 36, 46, 30, 18][i] + '" height="3" fill="' + (i % 3 ? '#8fa3ad' : '#c2492f') + '"/>').join('') + '</g></g>' +
+          '<rect x="242" y="90" width="10" height="4" fill="#2b2622"/>' +
+          seat(176, 104, 1.3, '#4a5a6a') +
+          '<line class="sc-type" x1="186" y1="86" x2="204" y2="92" stroke="#4a5a6a" stroke-width="4" stroke-linecap="round"/>' +
+          '<rect x="140" y="94" width="160" height="6" fill="#8a6a4f"/>' +
+          '<rect x="296" y="84" width="10" height="10" rx="2" fill="#fffdf8"/><path class="sc-steam" d="M300 80 q-3 -5 0 -10 q3 -5 0 -10" fill="none" stroke="#b8b0a4" stroke-width="1.5"/>' +
+          '<rect class="sc-dark" width="360" height="120" fill="#141c2c"/>' +
+          '<rect class="sc-glow" x="200" y="40" width="94" height="58" rx="12" fill="#cfe0e3"/>'
+        )
+      },
+      // 중년: 해 질 녘 아파트 단지, 가방을 들고 집으로 걷는 사람, 밤이면 창마다 불
+      midlife: {
+        alt: '아파트 단지. 해가 지면 창마다 불이 켜지고, 가로등 아래로 한 사람이 가방을 들고 집으로 걷는다.',
+        svg: outdoor({
+          back: '<rect x="14" y="20" width="78" height="80" fill="#c9bfb0"/><rect x="104" y="36" width="66" height="64" fill="#d3c9ba"/><rect x="250" y="16" width="96" height="84" fill="#c9bfb0"/>' +
+            windows(22, 28, 5, 6, 9, 6, 5, '#8a8f96') + windows(112, 44, 4, 5, 9, 6, 5, '#8a8f96') + windows(258, 24, 6, 7, 8, 6, 5, '#8a8f96'),
+          body: '<rect y="100" width="360" height="20" fill="#8a837a"/><rect y="98" width="360" height="3" fill="#a59d92"/>' +
+            '<rect x="211" y="44" width="4" height="56" fill="#57524b"/><rect x="204" y="40" width="18" height="6" rx="3" fill="#57524b"/>' +
+            '<g class="sc-home"><g transform="translate(0 106)">' + walker('#6f655c', 0.95, '', '<rect x="6" y="-22" width="11" height="9" rx="2" fill="#8a6a4f"/>') + '</g></g>',
+          lit: windows(22, 28, 5, 6, 9, 6, 5, ['#f3d98a', 'none', '#e8b04a', 'none']) + windows(112, 44, 4, 5, 9, 6, 5, ['none', '#f3d98a', '#f3d98a']) + windows(258, 24, 6, 7, 8, 6, 5, ['#f3d98a', 'none', 'none', '#e8b04a']) +
+            '<circle cx="213" cy="48" r="26" fill="#f3d98a" opacity=".25"/><circle cx="213" cy="47" r="3.5" fill="#f3e3b3"/>'
+        })
+      },
+      // 노년: 공원 벤치, 떨어지는 낙엽, 모이를 쪼는 비둘기
+      senior: {
+        alt: '가을 공원. 나뭇잎이 하나둘 떨어지고, 벤치에 앉은 사람 앞에서 비둘기가 모이를 쫀다.',
+        svg: outdoor({
+          back: '<path d="M0 90 Q90 70 180 86 T360 80 L360 100 L0 100 Z" fill="#b9c49a"/>' +
+            '<rect x="70" y="44" width="10" height="56" fill="#8a6a4f"/><circle cx="75" cy="36" r="28" fill="#d98b4a"/><circle cx="52" cy="48" r="18" fill="#c2492f"/><circle cx="100" cy="46" r="19" fill="#e8b04a"/>',
+          body: '<rect y="98" width="360" height="22" fill="#d8c49c"/>' +
+            ['sc-leaf1', 'sc-leaf2', 'sc-leaf3'].map((c, i) => '<ellipse class="sc-leaf ' + c + '" cx="' + [60, 92, 110][i] + '" cy="50" rx="3.5" ry="1.8" fill="' + ['#c2492f', '#e8b04a', '#d98b4a'][i] + '"/>').join('') +
+            '<rect x="180" y="80" width="84" height="5" rx="2" fill="#8a6a4f"/><rect x="180" y="70" width="84" height="4" rx="2" fill="#8a6a4f"/><rect x="186" y="85" width="4" height="15" fill="#6b5444"/><rect x="254" y="85" width="4" height="15" fill="#6b5444"/>' +
+            '<g class="sc-nod">' + seat(220, 82, 1.1, '#7a8a6a', '#dcc2a4') + '<path d="M212.3 49 a7.7 7.7 0 0 1 15.4 0 Z" fill="#ece6da"/></g>' +
+            '<path d="M244 100 L241 70 q0 -5 5 -5" fill="none" stroke="#6b5444" stroke-width="2.5" stroke-linecap="round"/>' +
+            ['sc-peck', 'sc-peck sc-peck2'].map((c, i) => '<g class="' + c + '"><ellipse cx="' + (290 + i * 26) + '" cy="104" rx="7" ry="4.5" fill="#8f949c"/><circle cx="' + (296 + i * 26) + '" cy="100" r="3" fill="#7d828a"/><polygon points="' + (299 + i * 26) + ',99 ' + (303 + i * 26) + ',100.5 ' + (299 + i * 26) + ',102" fill="#e8b04a"/></g>').join('')
+        })
+      },
+      // 황혼: 바다로 지는 해, 밀려오는 물결, 날아가는 새
+      twilight: {
+        alt: '바닷가 언덕. 해가 바다로 지고 물결이 밀려오며, 새들이 하늘을 가로지른다.',
+        svg: outdoor({
+          back: '<rect y="80" width="360" height="40" fill="#8fa3ad"/>' +
+            '<g class="sc-wave"><path d="M0 90 q10 -3 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#dfe8ea" stroke-width="1.5" opacity=".8"/>' +
+            '<path d="M0 104 q10 -3 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#dfe8ea" stroke-width="1.5" opacity=".6"/></g>' +
+            '<g class="sc-birds"><path class="sc-flap" d="M0 30 q5 -5 10 0 q5 -5 10 0" fill="none" stroke="#5b5650" stroke-width="1.8"/><path class="sc-flap" d="M22 40 q4 -4 8 0 q4 -4 8 0" fill="none" stroke="#5b5650" stroke-width="1.6"/></g>',
+          body: '<path d="M0 98 Q60 82 140 102 L140 120 L0 120 Z" fill="#7a8f6a"/>' +
+            seat(70, 96, 1.1, '#c2492f', '#dcc2a4') + '<path d="M62.3 63 a7.7 7.7 0 0 1 15.4 0 Z" fill="#ece6da"/>'
+        })
       }
     }
   };
+
+  // 인생 창 360×120 SVG 틀
+  function svg120(body) {
+    return '<svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid slice">' + body + '</svg>';
+  }
+  // 바깥 장면: 하늘(하루 주기)·별·해·달 → back(먼 풍경) → body(앞) → 밤의 어둠 → lit(밤에 켜지는 불빛)
+  function outdoor(o) {
+    return svg120('<rect class="sc-sky" fill="#bfdde8" width="360" height="120"/>' +
+      '<g class="sc-stars"><circle cx="40" cy="14" r="1.2" fill="#f3e3b3"/><circle cx="120" cy="24" r="1" fill="#f3e3b3"/><circle cx="210" cy="10" r="1.2" fill="#f3e3b3"/><circle cx="290" cy="22" r="1" fill="#f3e3b3"/><circle cx="340" cy="8" r="1.1" fill="#f3e3b3"/></g>' +
+      '<circle class="sc-sunO" r="11" fill="#f0b048"/><circle class="sc-moonO" r="9" fill="#f3e3b3"/>' +
+      (o.back || '') + (o.body || '') +
+      '<rect class="sc-dark" width="360" height="120" fill="#141c2c" pointer-events="none"/>' +
+      (o.lit ? '<g class="sc-lit">' + o.lit + '</g>' : ''));
+  }
+  // 걷는 사람: 발끝이 (0, 0). behind 는 몸 뒤(가방), front 는 몸 앞(손에 든 것). 다리는 .sc-leg1/2 로 걷는다
+  function walker(c, s, behind, front) {
+    return '<g transform="scale(' + s + ')">' + (behind || '') +
+      '<rect class="sc-leg1" x="-6" y="-14" width="5" height="14" rx="2" fill="#4a4038"/><rect class="sc-leg2" x="1" y="-14" width="5" height="14" rx="2" fill="#4a4038"/>' +
+      '<path d="M-9 -32 Q0 -38 9 -32 L7 -14 L-7 -14 Z" fill="' + c + '"/><circle cx="0" cy="-44" r="7" fill="#e9c9a8"/>' +
+      (front || '') + '</g>';
+  }
 
   // 인생 창의 방: 창밖 하늘(해·달·별), 커튼, 바닥, 밤의 어둠과 수면등. body 는 그 사이에 그린다.
   function room(body) {

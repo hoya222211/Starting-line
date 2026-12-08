@@ -261,3 +261,64 @@ button { font: inherit; cursor: pointer; }
 @keyframes scBlk4 { 0%, 72% { opacity: 0; } 75%, 90% { opacity: 1; } 93%, 100% { opacity: 0; } }
 @keyframes scTrain { from { transform: translateX(-60px); } to { transform: translateX(380px); } }
 @media (prefers-reduced-motion: reduce) { .sc-blk { opacity: 1; } .sc-walk { transform: translate(200px, 96px); } }
+/* v0.55 시기별 인생 창 — 기본값(움직임 없을 때의 자리)을 먼저 두고, 애니메이션이 덮어쓴다 */
+.sc-sunO { transform: translate(180px, 18px); animation: scSunO var(--cycle) linear infinite; }
+.sc-moonO { transform: translate(30px, 140px); animation: scMoonO var(--cycle) linear infinite; }
+.sc-lit { opacity: 0; animation: scNight var(--cycle) linear infinite; }
+@keyframes scSunO { 0% { transform: translate(30px, 100px); } 25% { transform: translate(180px, 18px); } 52% { transform: translate(330px, 100px); } 53%, 100% { transform: translate(330px, 150px); } }
+@keyframes scMoonO { 0%, 54% { transform: translate(30px, 150px); } 56% { transform: translate(30px, 100px); } 76% { transform: translate(180px, 22px); } 98% { transform: translate(330px, 100px); } 100% { transform: translate(330px, 150px); } }
+.sc-kids { transform: translateX(220px); animation: scKids var(--cycle) linear infinite; }
+@keyframes scKids { 0% { transform: translateX(340px); opacity: 0; } 3% { transform: translateX(340px); opacity: 1; } 14% { transform: translateX(124px); opacity: 1; } 15%, 24% { transform: translateX(124px); opacity: 0; } 25% { transform: translateX(124px); opacity: 1; } 30% { transform: translateX(260px); } 34% { transform: translateX(185px); } 38% { transform: translateX(290px); } 42% { transform: translateX(200px); } 46% { transform: translateX(230px); } 53% { transform: translateX(370px); opacity: 1; } 54%, 100% { transform: translateX(370px); opacity: 0; } }
+.sc-ballday { opacity: 0; animation: scPlay var(--cycle) linear infinite; }
+@keyframes scPlay { 0%, 25% { opacity: 0; } 27%, 45% { opacity: 1; } 47%, 100% { opacity: 0; } }
+.sc-ball { animation: scBounce calc(.8s / var(--spd)) ease-in infinite alternate; }
+@keyframes scBounce { from { transform: translateY(-14px); } to { transform: translateY(0); } }
+.sc-chalk { stroke-dasharray: 200; stroke-dashoffset: 0; animation: scChalk calc(10s / var(--spd)) linear infinite; }
+@keyframes scChalk { 0% { stroke-dashoffset: 200; opacity: 1; } 55%, 92% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+.sc-write { transform-box: fill-box; transform-origin: 0 100%; animation: scScrib calc(.6s / var(--spd)) ease-in-out infinite alternate; }
+@keyframes scScrib { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }
+.sc-alert { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; animation: scAlert calc(10s / var(--spd)) linear infinite; }
+@keyframes scAlert { 0%, 57% { opacity: 0; transform: scale(.4); } 60% { opacity: 1; transform: scale(1.15); } 62%, 74% { opacity: 1; transform: scale(1); } 76%, 100% { opacity: 0; transform: scale(1); } }
+.sc-lean { animation: scLean calc(10s / var(--spd)) ease-in-out infinite; }
+@keyframes scLean { 0%, 16% { transform: none; } 22%, 52% { transform: translateX(-6px); } 58%, 100% { transform: none; } }
+.sc-note { opacity: 0; animation: scNote calc(10s / var(--spd)) linear infinite; }
+@keyframes scNote { 0%, 22% { opacity: 0; transform: none; } 24% { opacity: 1; transform: none; } 50% { opacity: 1; transform: translateX(-56px); } 53%, 100% { opacity: 0; transform: translateX(-56px); } }
+.sc-hand, .sc-hand2 { transform-box: fill-box; transform-origin: 50% 100%; animation: scSpin calc(5s / var(--spd)) linear infinite; }
+@keyframes scSpin { to { transform: rotate(360deg); } }
+.sc-nod { animation: scNod calc(3s / var(--spd)) ease-in-out infinite; }
+@keyframes scNod { 50% { transform: translateY(1.5px); } }
+.sc-door { transform-box: fill-box; transform-origin: 100% 50%; animation: scDoor calc(14s / var(--spd)) linear infinite; }
+@keyframes scDoor { 0%, 24% { transform: none; } 30%, 70% { transform: scaleX(.15); } 76%, 100% { transform: none; } }
+.sc-parent { opacity: 0; animation: scParent calc(14s / var(--spd)) linear infinite; }
+@keyframes scParent { 0%, 27% { transform: translateX(318px); opacity: 0; } 30% { transform: translateX(318px); opacity: 1; } 44%, 56% { transform: translateX(266px); opacity: 1; } 68% { transform: translateX(318px); opacity: 1; } 71%, 100% { transform: translateX(318px); opacity: 0; } }
+.sc-plateH { opacity: 0; animation: scPlateH calc(14s / var(--spd)) linear infinite; }
+@keyframes scPlateH { 0%, 47% { opacity: 1; } 48%, 100% { opacity: 0; } }
+.sc-plateD { animation: scPlateD calc(14s / var(--spd)) linear infinite; }
+@keyframes scPlateD { 0%, 47% { opacity: 0; } 48%, 96% { opacity: 1; } 98%, 100% { opacity: 0; } }
+.sc-bus { transform: translateX(-200px); animation: scBus calc(9s / var(--spd)) linear infinite; }
+@keyframes scBus { from { transform: translateX(-130px); } to { transform: translateX(400px); } }
+.sc-wait { animation: scWait calc(9s / var(--spd)) linear infinite; }
+.sc-wait .sc-leg1, .sc-wait .sc-leg2 { animation: none; }
+@keyframes scWait { 0%, 66% { opacity: 1; } 68%, 88% { opacity: 0; } 92%, 100% { opacity: 1; } }
+.sc-pass { transform: translateX(-40px); animation: scPass calc(14s / var(--spd)) linear infinite; }
+@keyframes scPass { from { transform: translateX(-40px); } to { transform: translateX(400px); } }
+.sc-code { animation: scCode calc(4s / var(--spd)) linear infinite; }
+@keyframes scCode { from { transform: translateY(0); } to { transform: translateY(-28px); } }
+.sc-type { transform-box: fill-box; transform-origin: 0 0; animation: scType calc(.3s / var(--spd)) ease-in-out infinite alternate; }
+@keyframes scType { to { transform: rotate(6deg); } }
+.sc-steam { animation: scSteam calc(2.5s / var(--spd)) ease-out infinite; }
+@keyframes scSteam { from { transform: translateY(4px); opacity: .9; } to { transform: translateY(-6px); opacity: 0; } }
+.sc-home { transform: translateX(140px); animation: scPass calc(12s / var(--spd)) linear infinite; }
+.sc-leaf { opacity: 0; animation: scLeaf calc(6s / var(--spd)) ease-in infinite; }
+.sc-leaf2 { animation-delay: calc(-2s / var(--spd)); } .sc-leaf3 { animation-delay: calc(-4s / var(--spd)); }
+@keyframes scLeaf { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 10% { opacity: 1; } 85% { opacity: 1; transform: translate(26px, 48px) rotate(300deg); } 100% { opacity: 0; transform: translate(28px, 50px) rotate(330deg); } }
+.sc-peck { transform-box: fill-box; transform-origin: 30% 100%; animation: scPeck calc(1.6s / var(--spd)) ease-in-out infinite; }
+.sc-peck2 { animation-delay: calc(-.7s / var(--spd)); }
+@keyframes scPeck { 0%, 60%, 100% { transform: none; } 75% { transform: rotate(18deg); } }
+.sc-wave { animation: scWave calc(5s / var(--spd)) linear infinite; }
+@keyframes scWave { from { transform: translateX(0); } to { transform: translateX(-40px); } }
+.sc-birds { transform: translate(150px, 0); animation: scBirds calc(16s / var(--spd)) linear infinite; }
+@keyframes scBirds { from { transform: translate(-40px, 10px); } to { transform: translate(400px, -6px); } }
+.sc-flap { transform-box: fill-box; transform-origin: 50% 100%; animation: scFlap calc(.5s / var(--spd)) ease-in-out infinite alternate; }
+@keyframes scFlap { to { transform: scaleY(-.6); } }
+@media (prefers-reduced-motion: reduce) { .sc-plateD, .sc-kids, .sc-wait { opacity: 1; } }
