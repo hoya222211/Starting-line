@@ -44,7 +44,7 @@ test('이벤트가 하나도 없어도 끝까지 진행되고 매년 한 줄이 
   assert.strictEqual(log.lines, log.years);
 });
 
-test('아동 사망 0일 때 사망 나이는 40~100, 70~90 사이가 대부분 (58% 이상)', () => {
+test('아동 사망 0일 때 사망 나이는 40~120, 70~90 사이가 대부분 (58% 이상)', () => {
   const { LifeSim, GAME_DATA } = load();
   const data = noKidDeath(JSON.parse(JSON.stringify(GAME_DATA)));
   data.events = [];
@@ -52,7 +52,7 @@ test('아동 사망 0일 때 사망 나이는 40~100, 70~90 사이가 대부분 
   const N = 1000;
   for (let seed = 1; seed <= N; seed++) {
     const age = playThrough(LifeSim, data, seed).state.age;
-    assert.ok(age >= 40 && age <= 100, `age ${age}`);
+    assert.ok(age >= 40 && age <= 120, `age ${age}`);
     if (age >= 70 && age <= 90) inRange++;
   }
   // 게임 밸런스 곡선의 실제 값은 약 60%. 난수 순서가 바뀌면 1~2%p 흔들려서 여유를 둔다 (v0.11)

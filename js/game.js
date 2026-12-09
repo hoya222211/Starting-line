@@ -15,7 +15,7 @@
     { id: 'twilight', label: '황혼', from: 80, to: 999, hasPlan: true, targetStops: 4, maxStops: 6, spanGuess: 10 }
   ];
   const MAX_STOPS = 4;
-  const MAX_AGE = 100;
+  const MAX_AGE = 120;   // v0.66: 안전장치일 뿐 (게임 값). 100세 이후는 사망 확률이 정한다
 
   LifeSim.periodOf = function (age) {
     return LifeSim.PERIODS.find(p => age >= p.from && age <= p.to);
