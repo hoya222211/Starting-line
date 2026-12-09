@@ -225,6 +225,175 @@
       }
       return `<svg class="insignia" viewBox="0 0 100 32" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
     },
+    // 하는 일별 인생 창 (v0.68): 20~59세에 일이 있으면 시기 장면 대신 일터를 보여 준다. 회사원은 시기 장면(사무실)을 그대로 쓴다.
+    // jobOf 는 지금 상태에서 장면 이름을 고른다 (군 복무 중이면 부대). 그림은 모두 직접 그린 SVG, 사람은 얼굴 없는 실루엣.
+    jobOf: function (s) {
+      if (s.flags && s.flags.inService) return 'military';
+      const j = s.job;
+      if (!j) return null;
+      if (j.kind === 'public') return j.branch === 'police' ? 'police' : j.branch === 'civil' ? 'civil' : 'military';
+      if (j.kind === 'pro') return { sports: 'sports', art: 'art', esports: 'esports' }[j.field] || null;
+      return { medical: 'medical', music: 'music', business: 'business', survival: 'survival' }[j.kind] || null;
+    },
+    jobScenes: {
+      // 경찰: 지구대 앞 순찰차, 경광등이 깜빡이고 밤이면 지구대 불빛
+      police: {
+        alt: '지구대 앞. 순찰차 경광등이 깜빡이고, 제복 입은 사람이 문 앞에 서 있다. 밤에도 지구대에는 불이 켜져 있다.',
+        svg: outdoor({
+          back: '<rect x="0" y="34" width="50" height="66" fill="#9aa9b0"/><rect x="290" y="26" width="70" height="74" fill="#8a9aa3"/>' + windows(298, 34, 4, 5, 8, 6, 6, '#7d8c94'),
+          body: '<rect y="96" width="360" height="24" fill="#5a5550"/><rect y="92" width="360" height="5" fill="#b9b2a6"/>' +
+            '<rect x="80" y="40" width="150" height="56" fill="#e9e4da"/><rect x="80" y="34" width="150" height="10" fill="#2f4a6b"/>' +
+            '<text x="155" y="42" text-anchor="middle" font-size="8" font-weight="700" fill="#fffdf8">지구대</text>' +
+            '<rect x="138" y="62" width="30" height="34" fill="#6f8796"/><rect x="92" y="54" width="34" height="20" fill="#cfe0e3"/><rect x="182" y="54" width="34" height="20" fill="#cfe0e3"/>' +
+            fig(124, 96, 0.9, '#2f4a6b') + '<rect x="115" y="50" width="18" height="4" rx="1" fill="#1f3550"/>' +
+            '<rect x="236" y="74" width="82" height="20" rx="6" fill="#fffdf8"/><path d="M250 74 L262 62 L294 62 L306 74 Z" fill="#fffdf8"/><rect x="264" y="65" width="28" height="8" fill="#9fb4c0"/>' +
+            '<rect x="236" y="80" width="82" height="5" fill="#2f4a6b"/><circle cx="254" cy="95" r="6" fill="#2b2622"/><circle cx="300" cy="95" r="6" fill="#2b2622"/>' +
+            '<rect class="sc-blinkA" x="268" y="57" width="10" height="5" rx="1" fill="#d23c3c"/><rect class="sc-blinkA sc-blinkB" x="278" y="57" width="10" height="5" rx="1" fill="#3c6bd2"/>' +
+            '<g class="sc-pass"><g transform="translate(0 104)">' + walker('#8a6a4f', 0.8) + '</g></g>',
+          lit: '<rect x="92" y="54" width="34" height="20" fill="#f3d98a"/><rect x="182" y="54" width="34" height="20" fill="#f3d98a"/><rect x="80" y="34" width="150" height="10" fill="#3c6bd2" opacity=".6"/>'
+        })
+      },
+      // 군: 산 아래 부대 연병장, 깃발이 날리고 구보하는 줄이 지나간다
+      military: {
+        alt: '산 아래 부대 연병장. 깃대의 깃발이 바람에 날리고, 군복 입은 사람들이 줄지어 구보한다.',
+        svg: outdoor({
+          back: '<path d="M0 70 L60 34 L120 66 L190 28 L260 62 L320 38 L360 56 L360 100 L0 100 Z" fill="#7f9a72"/><path d="M0 84 L80 60 L170 82 L250 64 L360 80 L360 100 L0 100 Z" fill="#6c8a61"/>',
+          body: '<rect y="92" width="360" height="28" fill="#c9b48a"/>' +
+            '<rect x="230" y="58" width="110" height="36" fill="#a9b59a"/><path d="M224 58 L285 44 L346 58 Z" fill="#5d6e55"/>' + windows(240, 66, 5, 1, 12, 10, 8, '#7d8c94') +
+            '<rect x="60" y="24" width="3" height="70" fill="#6f655c"/><g class="sc-flag"><rect x="63" y="25" width="30" height="18" fill="#fffdf8"/><circle cx="78" cy="34" r="5" fill="#c2492f"/><path d="M73 34 a5 5 0 0 0 10 0 z" fill="#2f5aa0"/></g>' +
+            '<g class="sc-pass"><g transform="translate(0 112)">' + [0, 18, 36, 54].map(x => '<g transform="translate(' + (-x) + ' 0)">' + walker('#5d6e45', 0.75) + '</g>').join('') + '</g></g>',
+          lit: windows(240, 66, 5, 1, 12, 10, 8, ['#f3d98a', 'none', '#f3d98a']) + '<circle cx="61" cy="22" r="2.5" fill="#d23c3c"/>'
+        })
+      },
+      // 공무원: 민원 창구, 번호표 전광판이 바뀌고 창구 너머에서 일한다
+      civil: {
+        alt: '주민센터 민원 창구. 번호표 전광판의 숫자가 바뀌고, 창구 안에서 한 사람이 서류를 처리한다.',
+        svg: svg120(
+          '<defs><clipPath id="scWinC"><rect x="260" y="12" width="84" height="46"/></clipPath></defs>' +
+          '<rect width="360" height="120" fill="#e6e2d6"/>' +
+          '<g clip-path="url(#scWinC)"><rect class="sc-sky" fill="#bfdde8" width="360" height="120"/><circle class="sc-sunO" r="9" fill="#f0b048"/><circle class="sc-moonO" r="7" fill="#f3e3b3"/></g>' +
+          '<rect x="260" y="12" width="84" height="46" fill="none" stroke="#fffdf8" stroke-width="3"/>' +
+          '<rect x="40" y="10" width="92" height="30" rx="3" fill="#2b2622"/>' +
+          '<text class="sc-num" x="86" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#e8b04a">0127</text>' +
+          '<text class="sc-num sc-num2" x="86" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#e8b04a">0128</text>' +
+          '<text class="sc-num sc-num3" x="86" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#e8b04a">0129</text>' +
+          '<rect x="150" y="16" width="70" height="12" rx="2" fill="#2f5aa0"/><text x="185" y="25" text-anchor="middle" font-size="7" fill="#fffdf8">민원 창구</text>' +
+          seat(120, 82, 1.1, '#4a5a6a') + '<line class="sc-type" x1="128" y1="66" x2="146" y2="72" stroke="#4a5a6a" stroke-width="4" stroke-linecap="round"/>' +
+          '<rect x="140" y="56" width="26" height="18" rx="2" fill="#2b2622"/><rect x="142" y="58" width="22" height="13" fill="#cfe0e3"/>' +
+          '<rect x="20" y="78" width="200" height="8" fill="#8a6a4f"/><rect x="20" y="86" width="200" height="34" fill="#a88762"/><rect x="36" y="72" width="18" height="6" fill="#fffdf8"/>' +
+          fig(190, 104, 1.05, '#7a8f5c') +
+          '<rect x="250" y="96" width="100" height="6" rx="2" fill="#6f8796"/>' + [262, 290, 318].map((x, i) => seat(x, 96, 0.9, ['#b5654a', '#6f655c', '#3f7a5a'][i])).join('') +
+          '<rect y="112" width="360" height="8" fill="#b9a58a"/>' +
+          '<rect class="sc-dark" width="360" height="120" fill="#141c2c"/><rect class="sc-glow" x="30" y="4" width="112" height="42" rx="8" fill="#e8b04a"/>'
+        )
+      },
+      // 의사: 병동, 심전도가 흐르고 흰 가운이 침대 곁에 서 있다. 밤에도 병동은 불이 켜져 있다
+      medical: {
+        alt: '병원 병실. 심전도 모니터에 선이 흐르고, 흰 가운을 입은 사람이 침대 곁에 서 있다.',
+        svg: svg120(
+          '<defs><clipPath id="scWinM"><rect x="24" y="12" width="70" height="50"/></clipPath></defs>' +
+          '<rect width="360" height="120" fill="#dfe9e3"/><rect y="100" width="360" height="20" fill="#b9c4bd"/>' +
+          '<g clip-path="url(#scWinM)"><rect class="sc-sky" fill="#bfdde8" width="360" height="120"/><circle class="sc-sunO" r="9" fill="#f0b048"/><circle class="sc-moonO" r="7" fill="#f3e3b3"/></g>' +
+          '<rect x="24" y="12" width="70" height="50" fill="none" stroke="#fffdf8" stroke-width="3"/>' +
+          '<rect x="150" y="18" width="70" height="44" rx="4" fill="#2b2622"/><rect x="155" y="23" width="60" height="34" fill="#15302a"/>' +
+          '<polyline class="sc-ecg" points="157,44 172,44 176,36 180,52 184,30 188,44 213,44" fill="none" stroke="#5fe08a" stroke-width="2"/>' +
+          '<text x="210" y="31" text-anchor="end" font-size="7" fill="#5fe08a">72</text>' +
+          '<rect x="230" y="20" width="3" height="80" fill="#9aa1a8"/><rect x="224" y="22" width="14" height="20" rx="4" fill="#cfe0e3" opacity=".9"/>' +
+          '<rect x="120" y="76" width="120" height="14" rx="3" fill="#fffdf8"/><rect x="120" y="90" width="120" height="10" fill="#9aa1a8"/><rect x="124" y="70" width="26" height="10" rx="4" fill="#fffdf8"/>' +
+          '<circle cx="137" cy="70" r="7" fill="#e9c9a8"/><rect x="150" y="70" width="88" height="10" rx="4" fill="#9fc4d6"/>' +
+          '<g class="sc-nod">' + fig(278, 104, 1.15, '#fffdf8') + '<rect x="270" y="64" width="16" height="3" fill="#5f8fa8"/></g>' +
+          '<rect class="sc-dark" width="360" height="120" fill="#141c2c"/>' +
+          '<rect class="sc-glow" x="140" y="10" width="90" height="60" rx="10" fill="#5fe08a"/><rect class="sc-glow" x="110" y="60" width="200" height="50" rx="20" fill="#f3d98a"/>'
+        )
+      },
+      // 운동선수: 경기장, 관중이 들썩이고 공이 튄다. 밤이면 조명탑
+      sports: {
+        alt: '경기장. 관중석이 들썩이고, 선수가 공을 몰고 달린다. 밤이면 조명탑이 켜진다.',
+        svg: outdoor({
+          back: '<path d="M0 40 L360 40 L360 76 L0 76 Z" fill="#8a929a"/><path d="M0 50 L360 50 M0 60 L360 60 M0 70 L360 70" stroke="#6f777f" stroke-width="1"/>' +
+            [0, 1, 2].map(r => '<g class="sc-cheer' + (r % 2 ? ' sc-cheer2' : '') + '">' + Array.from({ length: 24 }, (_, i) => '<circle cx="' + (8 + i * 15 + (r % 2) * 7) + '" cy="' + (47 + r * 10) + '" r="3.2" fill="' + ['#c2492f', '#2f5aa0', '#e8b04a', '#fffdf8', '#3f7a5a'][(i + r) % 5] + '"/>').join('') + '</g>').join('') +
+            '<rect x="18" y="6" width="3" height="40" fill="#6f655c"/><rect x="10" y="2" width="20" height="7" fill="#57524b"/><rect x="338" y="6" width="3" height="40" fill="#6f655c"/><rect x="330" y="2" width="20" height="7" fill="#57524b"/>',
+          body: '<rect y="76" width="360" height="44" fill="#5f9a52"/><path d="M0 98 h360" stroke="#e9f0e0" stroke-width="1.5"/><circle cx="180" cy="98" r="14" fill="none" stroke="#e9f0e0" stroke-width="1.5"/>' +
+            '<rect x="6" y="84" width="4" height="24" fill="#fffdf8"/><rect x="350" y="84" width="4" height="24" fill="#fffdf8"/>' +
+            '<g class="sc-home"><g transform="translate(0 112)">' + walker('#c2492f', 0.85) + '<g class="sc-ball"><circle cx="14" cy="-5" r="4" fill="#fffdf8" stroke="#2b2622" stroke-width="1"/></g></g></g>',
+          lit: '<circle cx="20" cy="5" r="16" fill="#fffdf8" opacity=".35"/><circle cx="340" cy="5" r="16" fill="#fffdf8" opacity=".35"/><rect y="76" width="360" height="44" fill="#fffdf8" opacity=".12"/>'
+        })
+      },
+      // 아이돌·음악: 무대, 조명이 흔들리고 응원봉 물결
+      music: {
+        alt: '공연장 무대. 조명이 좌우로 흔들리고, 마이크를 든 사람 앞에서 관객들이 응원봉을 흔든다.',
+        svg: svg120(
+          '<rect width="360" height="120" fill="#231d3a"/>' +
+          '<g class="sc-sway"><path d="M90 0 L70 100 L110 100 Z" fill="#f3d98a" opacity=".22"/></g><g class="sc-sway sc-sway2"><path d="M270 0 L250 100 L290 100 Z" fill="#8ad0f3" opacity=".22"/></g>' +
+          '<g class="sc-sway sc-sway2"><path d="M180 0 L150 100 L210 100 Z" fill="#f38ad0" opacity=".18"/></g>' +
+          '<rect y="76" width="360" height="10" fill="#4a3f66"/>' +
+          '<g class="sc-nod">' + fig(180, 78, 1.1, '#e8b04a') + '<line x1="186" y1="44" x2="192" y2="36" stroke="#2b2622" stroke-width="2.5"/><circle cx="192" cy="35" r="2.5" fill="#2b2622"/></g>' +
+          [0, 1].map(r => '<g class="sc-cheer' + (r ? ' sc-cheer2' : '') + '">' + Array.from({ length: 13 }, (_, i) => {
+            const x = 12 + i * 28 + r * 14, y = 100 + r * 10;
+            return '<circle cx="' + x + '" cy="' + y + '" r="6" fill="#120e20"/><path d="M' + (x - 8) + ' ' + (y + 6) + ' h16 v14 h-16 z" fill="#120e20"/>' +
+              '<line x1="' + (x + 5) + '" y1="' + (y - 2) + '" x2="' + (x + 9) + '" y2="' + (y - 12) + '" stroke="#5a5070" stroke-width="2"/><circle cx="' + (x + 9) + '" cy="' + (y - 13) + '" r="2.6" fill="' + ['#f38ad0', '#8ad0f3', '#f3d98a'][(i + r) % 3] + '"/>';
+          }).join('') + '</g>').join('')
+        )
+      },
+      // 미술: 작업실, 이젤 앞에서 붓질 — 캔버스에 색이 하나씩 그어진다
+      art: {
+        alt: '작업실. 이젤 앞에 앉은 사람이 붓질을 하고, 캔버스에 색이 하나씩 그어진다.',
+        svg: room(
+          '<rect x="196" y="22" width="4" height="78" fill="#8a6a4f" transform="rotate(-6 198 60)"/><rect x="248" y="22" width="4" height="78" fill="#8a6a4f" transform="rotate(6 250 60)"/>' +
+          '<rect x="190" y="26" width="68" height="50" fill="#fffdf8" stroke="#8a6a4f" stroke-width="2"/>' +
+          '<path class="sc-chalk" d="M198 64 Q214 40 232 56 T252 44" fill="none" stroke="#c2492f" stroke-width="4" stroke-linecap="round"/>' +
+          '<path class="sc-chalk" d="M200 48 Q220 34 250 36" fill="none" stroke="#2f5aa0" stroke-width="3" stroke-linecap="round" style="animation-delay:calc(-3s / var(--spd))"/>' +
+          '<circle cx="216" cy="40" r="6" fill="#e8b04a" opacity=".85"/>' +
+          seat(160, 96, 1.2, '#6f655c') + '<g class="sc-write"><line x1="168" y1="74" x2="192" y2="58" stroke="#6f655c" stroke-width="4" stroke-linecap="round"/><line x1="192" y1="58" x2="198" y2="52" stroke="#2b2622" stroke-width="1.5"/></g>' +
+          '<rect x="270" y="86" width="12" height="10" fill="#c2492f"/><rect x="286" y="88" width="10" height="8" fill="#2f5aa0"/><rect x="300" y="84" width="12" height="12" fill="#e8b04a"/>' +
+          '<rect x="130" y="40" width="40" height="30" fill="#c9d6c2" stroke="#8a6a4f" stroke-width="2"/><rect x="134" y="50" width="32" height="16" fill="#7f9a72"/>'
+        )
+      },
+      // 프로게이머: 경기 부스, 모니터 빛과 손놀림, 뒤의 큰 화면
+      esports: {
+        alt: 'e스포츠 경기 부스. 헤드셋을 쓴 두 사람이 모니터 앞에서 빠르게 손을 움직이고, 뒤의 큰 화면이 바뀐다.',
+        svg: svg120(
+          '<defs><clipPath id="scBig"><rect x="110" y="8" width="140" height="50"/></clipPath></defs>' +
+          '<rect width="360" height="120" fill="#16202e"/><rect x="104" y="4" width="152" height="58" rx="3" fill="#0d141d"/>' +
+          '<g clip-path="url(#scBig)"><rect x="110" y="8" width="140" height="50" fill="#1f3a5a"/><g class="sc-code">' + [0, 1, 2, 3, 4, 5, 6, 7].map(i => '<rect x="' + (118 + (i % 2) * 64) + '" y="' + (14 + i * 7) + '" width="' + [50, 40, 30, 54, 44, 24, 52, 36][i] + '" height="4" fill="' + ['#c2492f', '#2f8ad0'][i % 2] + '"/>').join('') + '</g></g>' +
+          '<rect y="96" width="360" height="24" fill="#2a3443"/><rect x="40" y="88" width="280" height="8" fill="#3a4658"/>' +
+          [110, 250].map(x => '<rect x="' + (x - 20) + '" y="64" width="40" height="24" rx="2" fill="#0d141d"/><rect x="' + (x - 17) + '" y="67" width="34" height="18" fill="#2f8ad0" opacity=".8"/>' +
+            seat(x, 124, 1.35, x < 180 ? '#c2492f' : '#2f8ad0') + '<path d="M' + (x - 11) + ' 83 a11 11 0 0 1 22 0" fill="none" stroke="#2b2622" stroke-width="2.5"/>' +
+            '<line class="sc-type" x1="' + (x + 6) + '" y1="96" x2="' + (x + 20) + '" y2="90" stroke="' + (x < 180 ? '#c2492f' : '#2f8ad0') + '" stroke-width="4" stroke-linecap="round"/>').join('') +
+          '<rect class="sc-glow" x="80" y="58" width="200" height="40" rx="16" fill="#2f8ad0"/>'
+        )
+      },
+      // 가게·창업: 가게 앞, 손님이 드나들고 밤에는 간판 불
+      business: {
+        alt: '줄무늬 차양이 있는 가게 앞. 손님들이 지나가고, 가게 안에서 주인이 손님을 맞는다. 밤에는 간판에 불이 켜진다.',
+        svg: outdoor({
+          back: '<rect x="0" y="20" width="360" height="80" fill="#d9cdb8"/>' + windows(250, 28, 5, 2, 14, 10, 7, '#9aa9b0'),
+          body: '<rect x="40" y="30" width="190" height="16" fill="#3f7a5a"/><text x="135" y="42" text-anchor="middle" font-size="10" font-weight="700" fill="#fffdf8">우리 가게</text>' +
+            '<path d="M36 46 h198 l-8 14 h-182 z" fill="#c2492f"/>' + [0, 1, 2, 3, 4, 5].map(i => '<path d="M' + (50 + i * 32) + ' 46 h16 l-2 14 h-14 z" fill="#fffdf8"/>').join('') +
+            '<rect x="50" y="60" width="110" height="36" fill="#cfe0e3"/><rect x="170" y="60" width="44" height="36" fill="#8a6a4f"/><circle cx="206" cy="80" r="1.8" fill="#e8b04a"/>' +
+            fig(100, 96, 0.8, '#fffdf8') + '<rect x="50" y="84" width="110" height="12" fill="#a88762"/>' +
+            '<rect y="96" width="360" height="24" fill="#a59d92"/>' +
+            '<g class="sc-pass"><g transform="translate(0 112)">' + walker('#2f5aa0', 0.85, '', '<rect x="5" y="-26" width="8" height="10" fill="#e8b04a"/>') + '</g></g>' +
+            '<g class="sc-pass sc-late"><g transform="translate(0 114)">' + walker('#b5654a', 0.8) + '</g></g>',
+          lit: '<rect x="40" y="30" width="190" height="16" fill="#f3d98a" opacity=".55"/><rect x="50" y="60" width="110" height="24" fill="#f3d98a" opacity=".6"/>' + windows(250, 28, 5, 2, 14, 10, 7, ['#f3d98a', 'none'])
+        })
+      },
+      // 생계: 편의점, 계산대의 알바와 지나가는 배달 오토바이
+      survival: {
+        alt: '밤낮없이 불 켜진 편의점. 계산대에 한 사람이 서 있고, 배달 오토바이가 앞을 지나간다.',
+        svg: outdoor({
+          back: '<rect x="0" y="30" width="70" height="70" fill="#9aa9b0"/><rect x="280" y="24" width="80" height="76" fill="#8a9aa3"/>' + windows(288, 32, 4, 5, 9, 7, 7, '#7d8c94'),
+          body: '<rect x="90" y="30" width="170" height="66" fill="#e9e4da"/><rect x="90" y="30" width="170" height="12" fill="#2f8a5a"/><rect x="90" y="42" width="170" height="4" fill="#e8b04a"/>' +
+            '<text x="175" y="40" text-anchor="middle" font-size="9" font-weight="700" fill="#fffdf8">24시 편의점</text>' +
+            '<rect x="98" y="50" width="154" height="46" fill="#cfe0e3"/>' + [0, 1, 2].map(i => '<rect x="' + (104 + i * 14) + '" y="56" width="10" height="34" fill="#d9cdb8"/>').join('') +
+            fig(196, 92, 0.85, '#2f8a5a') + '<rect x="176" y="76" width="50" height="16" fill="#8a6a4f"/><rect x="214" y="70" width="10" height="7" fill="#2b2622"/>' +
+            '<rect y="96" width="360" height="24" fill="#5a5550"/><rect y="92" width="360" height="5" fill="#b9b2a6"/>' +
+            '<g class="sc-ride"><g transform="translate(0 110)"><circle cx="-14" cy="0" r="6" fill="#2b2622"/><circle cx="16" cy="0" r="6" fill="#2b2622"/><path d="M-16 -4 L10 -4 L18 -12 L12 -14 L4 -8 L-12 -8 Z" fill="#c2492f"/>' +
+            '<rect x="-22" y="-24" width="14" height="14" rx="2" fill="#e8b04a"/><path d="M-4 -26 Q2 -30 8 -26 L8 -10 L-4 -10 Z" fill="#3f4a5a"/><circle cx="2" cy="-32" r="6" fill="#fffdf8"/><path d="M-4 -32 a6 6 0 0 1 12 0" fill="#c2492f"/></g></g>',
+          lit: '<rect x="98" y="50" width="154" height="46" fill="#f3f3d0" opacity=".55"/><rect x="90" y="30" width="170" height="12" fill="#5fe08a" opacity=".35"/>' + windows(288, 32, 4, 5, 9, 7, 7, ['none', '#f3d98a'])
+        })
+      }
+    },
     scenes: {
       // 유년기 (v0.54: 0세 아기 침대 → 1~2세 걸음마 → 3~7세 블록 놀이. 보통 돌 무렵 걷기 시작)
       childhood: {

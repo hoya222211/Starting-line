@@ -596,6 +596,9 @@
     if (!scene || !D.art || !p) return;
     let a = D.art.scenes[p.id] || D.art.periods[p.id];
     let key = p.id;
+    // v0.68: 20세부터 일이 있으면 일터 장면 (회사원은 시기 장면 그대로)
+    const job = G.s.age >= 20 && D.art.jobOf && D.art.jobOf(G.s);
+    if (job && D.art.jobScenes[job]) { a = D.art.jobScenes[job]; key = 'job:' + job; }
     if (a && a.stages) { const i = a.stages.findIndex(x => G.s.age <= x.to); a = a.stages[i < 0 ? a.stages.length - 1 : i]; key += i; }   // 나이 단계 (v0.54)
     if (key === sceneKey) return;
     sceneKey = key;

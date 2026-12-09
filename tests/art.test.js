@@ -25,3 +25,23 @@ test('인생 창 장면: 나이 단계는 나이 순서이고, 시기 끝 나이
     assert.strictEqual(stages[stages.length - 1].to, p.to, `${id} 끝 나이`);
   }
 });
+
+test('하는 일별 인생 창 (v0.68): 일마다 장면이 있고, 회사원·무직은 시기 장면', () => {
+  const { GAME_DATA: D } = load();
+  const A = D.art;
+  const of = (job, flags) => A.jobOf({ job, flags: flags || {} });
+  const cases = [
+    [{ kind: 'public', branch: 'police' }, 'police'], [{ kind: 'public', branch: 'officer' }, 'military'], [{ kind: 'public', branch: 'nco' }, 'military'],
+    [{ kind: 'public', branch: 'civil' }, 'civil'], [{ kind: 'medical' }, 'medical'], [{ kind: 'music' }, 'music'],
+    [{ kind: 'pro', field: 'sports' }, 'sports'], [{ kind: 'pro', field: 'art' }, 'art'], [{ kind: 'pro', field: 'esports' }, 'esports'],
+    [{ kind: 'business' }, 'business'], [{ kind: 'survival' }, 'survival']
+  ];
+  for (const [job, id] of cases) {
+    assert.strictEqual(of(job), id);
+    assert.match(A.jobScenes[id].svg, /^<svg[\s\S]*<\/svg>$/);
+    assert.ok(A.jobScenes[id].alt);
+  }
+  assert.strictEqual(of({ kind: 'company' }), null);
+  assert.strictEqual(of(null), null);
+  assert.strictEqual(of(null, { inService: true }), 'military', '복무 중이면 부대');
+});
