@@ -188,7 +188,7 @@
     // ── 인생 창 (v0.53): 늘 위에 떠 있는 움직이는 장면. 360×120, 움직임은 css/style.css 의 .sc-* 클래스 ──
     // 해·달·하늘은 --cycle(하루), 나머지는 --spd(배속) 에 맞춰 움직인다. 없는 시기는 위 periods 그림을 쓴다.
     // stages 가 있으면 나이(to 세까지)에 따라 장면이 바뀐다 (v0.54).
-    text: { toggle: '🖼️', toggleLabel: '그림 창 접기/펴기', officeAlt: '{plate} 명패가 놓인 집무실. 창밖으로 하루가 지나가는 동안 큰 책상 앞에서 일한다.' },
+    text: { toggle: '🖼️', toggleLabel: '그림 창 접기/펴기', officeAlt: { company: '{plate} 명패가 놓인 임원실. 높은 층 창밖으로 빌딩 숲이 보이고, 벽 화면에 실적 그래프가 오른다.', military: '{plate} 명패가 놓인 지휘관실. 베레모를 쓴 전투복 차림으로 작전 지도와 부대기 앞에 앉아 있다.', police: '{plate} 명패가 놓인 집무실. 정모를 쓴 근무복 차림, 벽에는 관할 지도와 CCTV 상황판, 경찰기와 태극기.', public: '{plate} 명패가 놓인 집무실. 청렴 액자와 법령집 책장 앞, 결재 서류가 쌓인 책상에서 일한다.' } },
     // 계급장 (v0.61): 칭호의 insignia → 작은 SVG. 실제 규정 도안이 아니라 모양만 단순하게 옮긴 그림이다.
     insignia: function (ins) {
       const SIL = '#c9ced6', GOLD = '#d4a43a', EDGE = '#6b7380';
@@ -237,24 +237,96 @@
     },
     // 개인실 (v0.69): 계급·직급 data 에 office: true 가 있으면 일터 대신 이 방. plate 는 명패 글자 (계급·직급 데이터의 plate).
     // style: company(회사) · public(공무원) · police(경찰) · military(군)
-    office: function (style, plate) {
-      const wall = { company: '#e3ddd2', public: '#e6e2d6', police: '#dfe4ea', military: '#dde3d6' }[style] || '#e6e2d6';
-      const suit = { company: '#2f3a4a', public: '#3a4658', police: '#1f3550', military: '#4f6a3f' }[style] || '#3a4658';
-      const flag = style === 'company' ? '<rect x="300" y="40" width="22" height="30" rx="3" fill="#7f9a72"/><path d="M311 40 q-10 -14 0 -22 q10 8 0 22" fill="#5f8a52"/><rect x="304" y="66" width="14" height="30" fill="#8a6a4f"/>'
-        : '<rect x="318" y="20" width="2.5" height="80" fill="#8a6a4f"/><g class="sc-flag"><rect x="320" y="22" width="26" height="17" fill="#fffdf8"/><circle cx="333" cy="30.5" r="4.5" fill="#c2492f"/><path d="M328.5 30.5 a4.5 4.5 0 0 0 9 0 z" fill="#2f5aa0"/></g>';
+    office: function (style, plate, badge) {
+      // 태극기 (깃대 x)
+      const taeguk = x => '<rect x="' + x + '" y="20" width="2.5" height="80" fill="#8a6a4f"/><circle cx="' + (x + 1.2) + '" cy="19" r="2" fill="#c9a23a"/><g class="sc-flag"><rect x="' + (x + 2.5) + '" y="22" width="26" height="17" fill="#fffdf8"/><circle cx="' + (x + 15.5) + '" cy="30.5" r="4.5" fill="#c2492f"/><path d="M' + (x + 11) + ' 30.5 a4.5 4.5 0 0 0 9 0 z" fill="#2f5aa0"/></g>';
+      // 기관 깃발 (경찰기·부대기): 바탕색, 가운데 표식, 금술
+      const unitFlag = (x, bg, mark) => '<rect x="' + x + '" y="20" width="2.5" height="80" fill="#8a6a4f"/><circle cx="' + (x + 1.2) + '" cy="19" r="2" fill="#c9a23a"/><g class="sc-flag"><rect x="' + (x + 2.5) + '" y="22" width="26" height="17" fill="' + bg + '"/>' + mark + '<path d="M' + (x + 2.5) + ' 39 h26" stroke="#e8c45a" stroke-width="2" stroke-dasharray="1.5 1"/></g>';
+      // 계급장 하나 (작게): 별·무궁화·태극무궁화·갈매기
+      const mark = (k, x, y) => k === 'star' ? '<path d="M' + x + ' ' + (y - 2.4) + ' l.7 1.6 1.7 .1 -1.3 1.1 .4 1.7 -1.5 -.9 -1.5 .9 .4 -1.7 -1.3 -1.1 1.7 -.1 z" fill="#f3e3a0"/>'
+        : k === 'chevron' ? '<path d="M' + (x - 2) + ' ' + (y - 1.5) + ' l2 2 2 -2" fill="none" stroke="#e8c45a" stroke-width="1"/><circle cx="' + x + '" cy="' + (y - 2.6) + '" r=".8" fill="#d9dde2"/>'
+        : k === 'police5' ? '<circle cx="' + x + '" cy="' + y + '" r="1.8" fill="#e8b04a"/><circle cx="' + x + '" cy="' + y + '" r=".8" fill="#c2492f"/>'
+        : k === 'police' ? '<circle cx="' + x + '" cy="' + y + '" r="1.1" fill="#e8b04a"/>'
+        : '<circle cx="' + x + '" cy="' + y + '" r="1.2" fill="#e3e6ea" stroke="#8a929a" stroke-width=".4"/>';
+      const marks = (k, n, cx, y, gap) => Array.from({ length: n }, (_, i) => mark(k, cx + (i - (n - 1) / 2) * gap, y)).join('');
+      const b = badge || {};
+      let wall, view, decor, person, desk;
+      if (style === 'military') {
+        wall = '#d6dccb';
+        // 창밖: 산과 막사, 연병장 깃대
+        view = '<path d="M20 50 L44 30 L66 46 L92 26 L130 48 L130 76 L20 76 Z" fill="#7f9a72"/><rect x="34" y="56" width="50" height="16" fill="#a9b59a"/><path d="M30 56 L59 48 L88 56 Z" fill="#5d6e55"/><rect x="20" y="72" width="110" height="4" fill="#c9b48a"/><rect x="106" y="44" width="1.5" height="28" fill="#6f655c"/><rect x="107.5" y="45" width="9" height="6" fill="#fffdf8"/>';
+        // 작전 지도(등고선·화살표·핀), 부대기, 태극기
+        decor = '<rect x="230" y="16" width="64" height="48" fill="#ece6c8" stroke="#5d6e45" stroke-width="2"/>' +
+          '<path d="M238 50 q10 -18 24 -8 t24 -10 M240 30 q12 -6 22 2 t22 0" fill="none" stroke="#b9a27a" stroke-width="1"/><path d="M244 56 q12 -14 30 -22" fill="none" stroke="#c2492f" stroke-width="2"/><path d="M274 34 l-5 0 l3 4 z" fill="#c2492f"/>' +
+          '<path d="M286 54 q-8 -6 -12 -16" fill="none" stroke="#2f5aa0" stroke-width="1.6" stroke-dasharray="3 2"/><circle cx="252" cy="26" r="1.8" fill="#c2492f"/><circle cx="282" cy="46" r="1.8" fill="#2f5aa0"/>' +
+          '<rect x="234" y="70" width="56" height="16" fill="#6f655c"/><path d="M244 70 q8 -10 16 0 z" fill="#4f5a3a"/><rect x="243" y="69" width="18" height="2" fill="#3f4a2f"/>' +   // 선반 위 철모
+          unitFlag(300, '#a8322a', '<circle cx="315.5" cy="30.5" r="4" fill="#e8c45a"/><path d="M313 31 l2.5 -4 2.5 4 z" fill="#a8322a"/>') + taeguk(330);
+        // 디지털 무늬 전투복, 검은 베레모와 계급장
+        person = seat(190, 86, 1.3, '#5d6e45') +
+          '<rect x="182" y="64" width="5" height="4" fill="#3f4a2f"/><rect x="193" y="60" width="6" height="4" fill="#7f8a5a"/><rect x="188" y="74" width="6" height="4" fill="#3f4a2f"/><rect x="180" y="76" width="4" height="4" fill="#7f8a5a"/><rect x="196" y="70" width="4" height="5" fill="#3f4a2f"/>' +
+          '<path d="M180 43 Q182 33 196 35 Q203 37 200 43 Z" fill="#1e1e1e"/><rect x="179" y="42" width="21" height="2.4" rx="1" fill="#2b2b2b"/>' + marks(b.kind || 'flower', b.n || 1, 186, 39.5, 3.4) +
+          '<rect x="198" y="64" width="6" height="2" fill="#1e1e1e"/>';    // 가슴 이름표
+        desk = '<rect x="124" y="70" width="20" height="10" rx="1" fill="#4f5a3a"/><path d="M126 70 q8 -6 16 0" fill="none" stroke="#2b2622" stroke-width="2.5"/>' +   // 군용 전화
+          '<rect x="226" y="72" width="22" height="8" fill="#e9e4c8"/><rect x="228" y="70" width="18" height="2" fill="#a8322a"/>';                                   // 결재 서류 (빨간 표지)
+      } else if (style === 'police') {
+        wall = '#dfe4ea';
+        // 창밖: 도시와 순찰차 경광등
+        view = '<rect x="22" y="36" width="24" height="40" fill="#9aa9b0"/><rect x="50" y="24" width="28" height="52" fill="#8a9aa3"/><rect x="84" y="40" width="20" height="36" fill="#9aa9b0"/><rect x="108" y="30" width="22" height="46" fill="#8a9aa3"/>' +
+          '<rect x="20" y="70" width="110" height="6" fill="#5a5550"/><rect x="64" y="64" width="22" height="7" rx="2" fill="#fffdf8"/><rect x="64" y="67" width="22" height="2" fill="#2f4a6b"/><rect class="sc-blinkA" x="71" y="62" width="4" height="2" fill="#d23c3c"/><rect class="sc-blinkA sc-blinkB" x="75" y="62" width="4" height="2" fill="#3c6bd2"/>';
+        // 관할 지도(길·강·핀), 상황판 모니터, 경찰기, 태극기
+        decor = '<rect x="230" y="16" width="64" height="40" fill="#eef1f4" stroke="#2f4a6b" stroke-width="2"/>' +
+          '<path d="M232 30 h60 M232 44 h60 M248 18 v36 M270 18 v36" stroke="#c9ced4" stroke-width="2"/><path d="M232 52 q20 -10 30 -2 t32 -6" fill="none" stroke="#9fc4d6" stroke-width="3"/>' +
+          '<circle cx="250" cy="28" r="1.8" fill="#c2492f"/><circle cx="276" cy="40" r="1.8" fill="#c2492f"/><circle cx="262" cy="22" r="1.8" fill="#2f5aa0"/>' +
+          '<rect x="234" y="62" width="56" height="24" rx="2" fill="#2b2622"/>' + [0, 1, 2, 3].map(i => '<rect x="' + (237 + (i % 2) * 26) + '" y="' + (65 + Math.floor(i / 2) * 10) + '" width="24" height="8" fill="' + ['#4a6a80', '#3f5a6a', '#3f5a6a', '#4a6a80'][i] + '"/>').join('') +   // CCTV 상황판
+          unitFlag(300, '#1f3550', '<circle cx="315.5" cy="30.5" r="4.2" fill="#e8b04a"/><circle cx="315.5" cy="30.5" r="1.8" fill="#1f3550"/>') + taeguk(330);
+        // 감색 근무복, 금색 띠 정모, 어깨 계급장
+        person = seat(190, 86, 1.3, '#1f3550') + '<path d="M186 56 l4 6 l4 -6 z" fill="#cfe0e3"/><path d="M188.5 58 l1.5 8 l1.5 -8 z" fill="#1f3550"/>' +
+          '<path d="M181 42 Q182 32 190 32 Q198 32 199 42 Z" fill="#1f3550"/><rect x="180" y="40" width="20" height="2.6" fill="#e8b04a"/><path d="M178 43 h18 q-2 3 -10 3 z" fill="#111"/><circle cx="190" cy="36" r="2" fill="#e8b04a"/>' +
+          marks(b.kind || 'police', b.n || 1, 181.5, 59, 2.6) + marks(b.kind || 'police', b.n || 1, 198.5, 59, 2.6) +
+          '<rect x="194" y="68" width="5" height="3" fill="#e8b04a"/>';   // 가슴 흉장
+        desk = '<rect x="128" y="66" width="7" height="14" rx="1.5" fill="#2b2622"/><rect x="130" y="60" width="1.6" height="7" fill="#2b2622"/><circle cx="131.5" cy="70" r="1.2" fill="#5fe08a"/>' +   // 무전기
+          '<rect x="224" y="72" width="22" height="8" fill="#fffdf8"/><rect x="226" y="70" width="18" height="2" fill="#2f4a6b"/>';
+      } else if (style === 'public') {
+        wall = '#e6e2d6';
+        // 창밖: 정부 청사와 가로수
+        view = '<rect x="30" y="38" width="96" height="38" fill="#c9c2b4"/><rect x="26" y="34" width="104" height="6" fill="#a59d92"/>' + windows(36, 44, 8, 3, 7, 5, 4.5, '#9aa9b0') +
+          '<circle cx="24" cy="62" r="7" fill="#6c8a61"/><circle cx="128" cy="60" r="8" fill="#6c8a61"/><rect x="20" y="72" width="110" height="4" fill="#b9b2a6"/>';
+        // '청렴' 액자, 법령집이 꽂힌 책장, 태극기
+        decor = '<rect x="234" y="14" width="58" height="28" fill="#fffdf8" stroke="#8a6a4f" stroke-width="2.5"/><text x="263" y="34" text-anchor="middle" font-size="15" font-family="serif" font-weight="700" fill="#2b2622">청렴</text><rect x="284" y="34" width="4" height="4" fill="#c2492f"/>' +
+          '<rect x="232" y="48" width="62" height="40" fill="#8a6a4f"/>' + [0, 1].map(r => Array.from({ length: 8 }, (_, i) => '<rect x="' + (235 + i * 7) + '" y="' + (51 + r * 18) + '" width="6" height="15" fill="' + (r ? '#2f5aa0' : '#6f2a2a') + '"/><rect x="' + (236 + i * 7) + '" y="' + (54 + r * 18) + '" width="4" height="1.5" fill="#e8c45a"/>').join('')).join('') +
+          taeguk(318);
+        // 양복, 공무원증 목걸이
+        person = seat(190, 86, 1.3, '#3a4658') + '<path d="M186 56 l4 6 l4 -6 z" fill="#fffdf8"/>' +
+          '<path d="M184 57 L190 72 L196 57" fill="none" stroke="#2f5aa0" stroke-width="1.5"/><rect x="186.5" y="71" width="7" height="9" rx="1" fill="#fffdf8" stroke="#2f5aa0" stroke-width=".8"/><rect x="188" y="72.5" width="4" height="3" fill="#9fb4c0"/>';
+        // 결재 서류 더미와 결재판
+        desk = '<rect x="122" y="66" width="24" height="14" fill="#fffdf8"/><path d="M122 70 h24 M122 74 h24 M122 77 h24" stroke="#c9c2b4" stroke-width="1"/><rect x="120" y="64" width="28" height="3" fill="#6f2a2a"/>' +
+          '<rect x="224" y="72" width="24" height="8" fill="#2b2622"/><rect x="226" y="73" width="20" height="5" fill="#fffdf8"/>';
+      } else {
+        wall = '#e3ddd2';
+        // 창밖: 높은 층에서 본 유리 빌딩 숲
+        view = '<rect x="22" y="22" width="22" height="54" fill="#8fb0c2"/><rect x="48" y="14" width="26" height="62" fill="#7d9cb0"/><rect x="80" y="30" width="20" height="46" fill="#8fb0c2"/><rect x="104" y="18" width="26" height="58" fill="#7d9cb0"/>' +
+          windows(50, 18, 3, 8, 6, 4, 3, '#b8d0dc') + windows(106, 22, 3, 7, 6, 4, 3, '#b8d0dc');
+        // 실적 그래프 화면, 감사패, 화분
+        decor = '<rect x="230" y="14" width="68" height="42" rx="2" fill="#2b2622"/><rect x="233" y="17" width="62" height="36" fill="#f3f1ec"/>' +
+          [14, 20, 17, 26, 30].map((h, i) => '<rect class="sc-bar" x="' + (238 + i * 11) + '" y="' + (50 - h) + '" width="7" height="' + h + '" fill="' + (i === 4 ? '#c2492f' : '#2f5aa0') + '" style="animation-delay:calc(' + (-i * 0.4) + 's / var(--spd))"/>').join('') +
+          '<path d="M238 32 L252 30 L262 26 L276 22 L290 16" fill="none" stroke="#e8b04a" stroke-width="1.5"/>' +
+          '<rect x="234" y="62" width="16" height="20" fill="#5a3f2a"/><rect x="237" y="65" width="10" height="10" fill="#e8c45a"/><rect x="254" y="62" width="16" height="20" fill="#5a3f2a"/><rect x="257" y="65" width="10" height="10" fill="#d9dde2"/>' +
+          '<rect x="306" y="66" width="22" height="30" rx="3" fill="#b5654a"/><path d="M317 66 q-16 -18 0 -38 q16 20 0 38" fill="#5f8a52"/><path d="M317 64 q-6 -10 -14 -12 M317 60 q8 -8 14 -8" fill="none" stroke="#3f6a3a" stroke-width="2"/>';
+        // 양복과 붉은 넥타이
+        person = seat(190, 86, 1.3, '#2f3a4a') + '<rect x="186" y="56" width="8" height="10" fill="#fffdf8"/><path d="M188 58 l2 9 l2 -9 z" fill="#c2492f"/>';
+        // 노트북과 서류
+        desk = '<rect x="120" y="72" width="26" height="8" fill="#fffdf8"/><path d="M226 80 L230 66 L252 66 L250 80 Z" fill="#3a4658"/><rect x="231" y="68" width="18" height="10" fill="#9fc4d6" transform="skewX(-14) translate(17 0)"/>';
+      }
       return svg120(
         '<defs><clipPath id="scWinOf"><rect x="20" y="12" width="110" height="64"/></clipPath></defs>' +
-        '<rect width="360" height="120" fill="' + wall + '"/><rect y="104" width="360" height="16" fill="#8a6a4f"/>' +
-        '<g clip-path="url(#scWinOf)"><rect class="sc-sky" fill="#bfdde8" width="360" height="120"/><circle class="sc-sunO" r="10" fill="#f0b048"/><circle class="sc-moonO" r="8" fill="#f3e3b3"/>' +
-        '<rect x="22" y="40" width="22" height="36" fill="#9aa1a8"/><rect x="50" y="28" width="26" height="48" fill="#8a929a"/><rect x="82" y="46" width="20" height="30" fill="#9aa1a8"/><rect x="106" y="34" width="24" height="42" fill="#8a929a"/></g>' +
+        '<rect width="360" height="120" fill="' + wall + '"/><rect y="100" width="360" height="20" fill="#8a6a4f"/>' +
+        '<g clip-path="url(#scWinOf)"><rect class="sc-sky" fill="#bfdde8" width="360" height="120"/><circle class="sc-sunO" r="10" fill="#f0b048"/><circle class="sc-moonO" r="8" fill="#f3e3b3"/>' + view + '</g>' +
         '<rect x="20" y="12" width="110" height="64" fill="none" stroke="#fffdf8" stroke-width="4"/><line x1="75" y1="12" x2="75" y2="76" stroke="#fffdf8" stroke-width="3"/>' +
-        '<rect x="232" y="16" width="62" height="70" fill="#8a6a4f"/>' + [0, 1, 2].map(r => [0, 1, 2, 3, 4, 5, 6].map(i => '<rect x="' + (236 + i * 8) + '" y="' + (20 + r * 22) + '" width="6" height="18" fill="' + ['#c2492f', '#2f5aa0', '#e8b04a', '#3f7a5a', '#6f655c'][(i + r * 2) % 5] + '"/>').join('')).join('') +
-        flag +
-        '<rect x="160" y="34" width="62" height="12" rx="6" fill="#2b2622"/>' +
-        seat(190, 86, 1.3, suit) + '<rect x="186" y="56" width="8" height="10" fill="#fffdf8"/><path d="M188 58 l2 9 l2 -9 z" fill="#c2492f"/>' +
-        '<line class="sc-type" x1="200" y1="72" x2="216" y2="80" stroke="' + suit + '" stroke-width="4.5" stroke-linecap="round"/>' +
-        '<rect x="110" y="80" width="170" height="8" fill="#5a3f2a"/><rect x="116" y="88" width="158" height="16" fill="#6f4c33"/>' +
-        '<rect x="224" y="70" width="18" height="10" rx="1" fill="#fffdf8"/><rect x="128" y="74" width="10" height="6" rx="1" fill="#fffdf8"/><path class="sc-steam" d="M133 70 q-2 -4 0 -8" fill="none" stroke="#b8b0a4" stroke-width="1.2"/>' +
+        '<circle cx="150" cy="22" r="7" fill="#fffdf8" stroke="#6f655c" stroke-width="1.5"/><line class="sc-hand" x1="150" y1="22" x2="150" y2="17" stroke="#2b2622" stroke-width="1.2"/>' +   // 벽시계
+        decor + person +
+        '<line class="sc-type" x1="200" y1="72" x2="216" y2="80" stroke="#6f655c" stroke-width="4.5" stroke-linecap="round" opacity=".0"/>' +
+        '<rect x="110" y="80" width="170" height="8" fill="#5a3f2a"/><rect x="116" y="88" width="158" height="12" fill="#6f4c33"/>' + desk +
+        '<rect x="260" y="74" width="10" height="6" rx="1" fill="#fffdf8"/><path class="sc-steam" d="M265 70 q-2 -4 0 -8" fill="none" stroke="#b8b0a4" stroke-width="1.2"/>' +
         // 명패: 금색 테 두른 검은 판
         '<path d="M156 80 L162 69 L218 69 L224 80 Z" fill="#2b2622" stroke="#c9a23a" stroke-width="1.2"/>' +
         '<text x="190" y="77.5" text-anchor="middle" font-size="' + (plate.length > 6 ? 6.2 : 7.5) + '" font-weight="700" fill="#e8c45a">' + plate + '</text>' +

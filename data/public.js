@@ -12,22 +12,22 @@ window.GAME_DATA.public = {
       { id: 'lt1', name: '중위', post: '소대장', pay: '중위', years: 2, promoBase: 7 },
       { id: 'cpt', name: '대위', post: '중대장', pay: '대위', years: 5, promoBase: 12, maxTries: 2, forcedOut: true },
       { id: 'maj', name: '소령', post: '대대 참모', pay: '소령', years: 6, promoBase: 15, maxTries: 2, forcedOut: true },
-      { id: 'ltc', name: '중령', post: '대대장', office: true, plate: '대대장 중령', pay: '중령', years: 6, promoBase: 18, maxTries: 2, forcedOut: true },
-      { id: 'col', name: '대령', post: '연대장', office: true, plate: '연대장 대령', pay: '대령', years: 6, promoBase: 23, maxTries: 2, forcedOut: true },
-      { id: 'gen', name: '장군', post: '여단장', office: true, plate: '여단장 준장', pay: '준장' }
+      { id: 'ltc', name: '중령', post: '대대장', office: true, plate: '대대장 중령', badge: { kind: 'flower', n: 2 }, pay: '중령', years: 6, promoBase: 18, maxTries: 2, forcedOut: true },
+      { id: 'col', name: '대령', post: '연대장', office: true, plate: '연대장 대령', badge: { kind: 'flower', n: 3 }, pay: '대령', years: 6, promoBase: 23, maxTries: 2, forcedOut: true },
+      { id: 'gen', name: '장군', post: '여단장', office: true, plate: '여단장 준장', badge: { kind: 'star', n: 1 }, pay: '준장' }
     ] },
     nco: { name: '육군 부사관', icon: '🪖', payTable: 'militaryPay', promoWord: '진급 심사', ranks: [
       { id: 'ssg', name: '하사', post: '분대장', pay: '하사', years: 3, promoBase: 7 },
       { id: 'sfc', name: '중사', post: '부소대장', pay: '중사', years: 6, promoBase: 11 },
       { id: 'msg', name: '상사', post: '행정보급관', pay: '상사', years: 8, promoBase: 15, maxTries: 2, forcedOut: true },
-      { id: 'sgm', name: '원사', post: '주임원사', office: true, plate: '주임원사', pay: '원사' }
+      { id: 'sgm', name: '원사', post: '주임원사', office: true, plate: '주임원사', badge: { kind: 'chevron', n: 1 }, pay: '원사' }
     ] },
     police: { name: '경찰', icon: '👮', payTable: 'policePay', promoWord: '승진 심사', ranks: [
       { id: 'insp', name: '경위', post: '순찰팀장', pay: '경위', years: 6, promoBase: 10 },
       { id: 'sinsp', name: '경감', post: '지구대장', pay: '경감', years: 6, promoBase: 14, maxTries: 3 },
       { id: 'supt', name: '경정', post: '경찰서 과장', pay: '경정', years: 7, promoBase: 18, maxTries: 2 },
-      { id: 'ssupt', name: '총경', post: '경찰서장', office: true, plate: '경찰서장 총경', pay: '총경', years: 7, promoBase: 23, maxTries: 2 },
-      { id: 'cmdr', name: '경무관', post: '시·도경찰청 부장', office: true, plate: '부장 경무관', pay: '경무관' }
+      { id: 'ssupt', name: '총경', post: '경찰서장', office: true, plate: '경찰서장 총경', badge: { kind: 'police', n: 4 }, pay: '총경', years: 7, promoBase: 23, maxTries: 2 },
+      { id: 'cmdr', name: '경무관', post: '시·도경찰청 부장', office: true, plate: '부장 경무관', badge: { kind: 'police5', n: 1 }, pay: '경무관' }
     ] },
     civil: { name: '공무원', icon: '🏛️', payTable: 'civilPay', promoWord: '승진 심사', ranks: [
       { id: 'g9', name: '9급', post: '주무관', pay: '9급', years: 4, promoBase: 6 },

@@ -604,7 +604,7 @@
     if (rk && rk.office && D.art.office) {
       const j = G.s.job, style = j.kind === 'company' ? 'company' : j.branch === 'police' ? 'police' : j.branch === 'civil' ? 'public' : 'military';
       const plate = rk.plate || rk.name;
-      a = { svg: D.art.office(style, plate), alt: D.art.text.officeAlt.replace('{plate}', plate) };
+      a = { svg: D.art.office(style, plate, rk.badge), alt: D.art.text.officeAlt[style].replace('{plate}', plate) };
       key = 'office:' + style + plate;
     }
     if (a && a.stages) { const i = a.stages.findIndex(x => G.s.age <= x.to); a = a.stages[i < 0 ? a.stages.length - 1 : i]; key += i; }   // 나이 단계 (v0.54)

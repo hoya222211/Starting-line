@@ -269,6 +269,8 @@ button { font: inherit; cursor: pointer; }
 @keyframes scMinion2 { from { transform: translate(0, 0); } to { transform: translate(-9px, 9px); } }
 .sc-clash { opacity: 0; animation: scBlink calc(1.2s / var(--spd)) steps(1) infinite; }
 .sc-gold { transform-box: fill-box; transform-origin: 0 50%; animation: scGold calc(6s / var(--spd)) ease-in-out infinite alternate; }
+.sc-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: scBar calc(5s / var(--spd)) ease-in-out infinite alternate; }
+@keyframes scBar { from { transform: scaleY(.6); } to { transform: scaleY(1); } }
 @keyframes scGold { from { transform: scaleX(.7); } to { transform: scaleX(1.2); } }
 /* v0.54 유년기 걸음마·블록 놀이 */
 .sc-walk { transform: translate(150px, 96px); animation: scWalk calc(9s / var(--spd)) linear infinite; }
