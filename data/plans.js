@@ -90,7 +90,10 @@ window.GAME_DATA.planChange = {
     yearText: ['수업은 들었고, 나머지는 흘러갔다.'] });
 
   // ── 청년 (20~29) ──
+  // v0.64: 직장인에게 학업은 쓸 데가 없어, 직장이 없거나 시험을 준비할 때만 보인다 (직장인은 '자기계발·자격증')
   add({ id: 'yo_study', periods: ['youth'], label: '공부·자격증', emoji: '📘',
+    showIf: { anyOf: [{ jobKind: ['none', 'business', 'music', 'pro', 'survival'] }, { flags: { has: ['examTrack'] } }] },
+    perks: '공무원 시험·고시 +2',
     growth: { study: 3, mental: -1 }, cost: 200,
     yearText: ['자격증 문제집이 책상에 쌓였다.', '도서관 열람실 자리를 맡는 게 일과가 되었다.'] });
   add({ id: 'yo_work', periods: ['youth'], label: '일해서 돈 모으기', emoji: '💼',
@@ -117,31 +120,39 @@ window.GAME_DATA.planChange = {
     yearText: ['하루 열두 시간 연습 경기를 돌렸다.', '숙소 모니터 불빛이 새벽까지 꺼지지 않았다.'] });
   // officeText: 회사·공직·전문직일 때만 섞어 쓰는 문장 (v0.32, 해설위원·가게 주인에게 "상사"가 나오지 않게)
   // 직장 계획: 회사원·전문직일 때만 보인다 (취직하면 공부·그럭저럭 계획에서 자동으로 바뀐다)
-  add({ id: 'yo_job', periods: ['youth'], label: '직장 생활 적응', emoji: '🪪', showIf: { jobKind: ['company', 'medical', 'public'] },
-    growth: { social: 2, study: 1, mental: -1 }, cost: 0,
+  add({ id: 'yo_job', periods: ['youth'], label: '일에 몰두', emoji: '💼', showIf: { jobKind: ['company', 'medical', 'public'] },
+    growth: { social: 2, mental: -2, bond: -1 }, cost: 0, checkBonus: 3, bonusLabel: '일에 몰두', payBonus: 0.05,
+    perks: '승진·진급·역량평가·이직 +3 · 일하면 성과급(연봉의 5%)',
     yearText: ['업무 메신저 알림음에 몸이 먼저 반응하게 되었다.', '처음 맡은 일을 끝까지 해냈다.', '선배가 알려 준 엑셀 단축키를 손이 먼저 기억했다.'] });
+  add({ id: 'yo_selfdev', periods: ['youth'], label: '자기계발·자격증', emoji: '📘', showIf: { jobKind: ['company', 'medical', 'public'] },
+    growth: { study: 2, social: 1, mental: -1 }, cost: 200, checkBonus: 2, bonusLabel: '자기계발',
+    perks: '이직·역량평가 +2',
+    yearText: ['퇴근 후 자격증 강의를 틀어 놓고 졸았다.', '주말 아침 스터디에 빠지지 않았다.'] });
   add({ id: 'yo_default', periods: ['youth'], label: '그럭저럭 지낸다', emoji: '🙂', default: true,
     growth: { mental: 2, money: 600 }, cost: 0,
     yearText: ['아르바이트와 휴식 사이를 오갔다.'] });
 
   // ── 30대 (30~39) ──
-  add({ id: 'th_career', periods: ['thirties'], label: '일에 집중', emoji: '💼',
-    growth: { social: 2, mental: -2, money: 2000 }, cost: 0,
+  add({ id: 'th_career', periods: ['thirties'], label: '일에 몰두', emoji: '💼',
+    growth: { social: 2, mental: -2, bond: -1, money: 2000 }, cost: 0, checkBonus: 3, bonusLabel: '일에 몰두', payBonus: 0.05,
+    perks: '승진·진급·역량평가·이직 +3 · 일하면 성과급(연봉의 5%)',
     yearText: ['야근이 일상이 되었다.', '맡은 일의 크기가 조금씩 커졌다.'],
     officeText: ['명함의 직함이 조금 길어졌다.'] });
   add({ id: 'th_family', periods: ['thirties'], label: '가족과 시간 보내기', emoji: '🏠',
     growth: { bond: 3, money: 1200 }, cost: 0,
     yearText: ['저녁 식탁에 둘러앉는 날이 많았다.'] });
-  add({ id: 'th_selfdev', periods: ['thirties'], label: '자기계발', emoji: '📘',
-    growth: { study: 2, social: 1, money: 1000 }, cost: 200,
+  add({ id: 'th_selfdev', periods: ['thirties'], label: '자기계발·자격증', emoji: '📘',
+    growth: { study: 2, social: 1, money: 1000 }, cost: 200, checkBonus: 2, bonusLabel: '자기계발',
+    perks: '이직·역량평가 +2',
     yearText: ['퇴근 후 온라인 강의를 들었다.'] });
   add({ id: 'th_default', periods: ['thirties'], label: '그럭저럭 지낸다', emoji: '🙂', default: true,
     growth: { mental: 1, money: 1000 }, cost: 0,
     yearText: ['비슷한 하루가 비슷하게 지나갔다.'] });
 
   // ── 중년 (40~59) ──
-  add({ id: 'md_work', periods: ['midlife'], label: '버티며 일하기', emoji: '💼',
-    growth: { money: 1800, mental: -1 }, cost: 0,
+  add({ id: 'md_work', periods: ['midlife'], label: '일에 몰두', emoji: '💼',
+    growth: { money: 1800, mental: -1, bond: -1 }, cost: 0, checkBonus: 3, bonusLabel: '일에 몰두', payBonus: 0.05,
+    perks: '승진·진급·역량평가·이직 +3 · 일하면 성과급(연봉의 5%)',
     yearText: ['일이 손에 익어 실수가 줄었다.', '쉬는 날에도 일 생각이 났다.'],
     officeText: ['후배들이 하나둘 상사가 되었다.', '출근길 지하철 자리가 익숙해졌다.'] });
   add({ id: 'md_health', periods: ['midlife'], label: '건강 챙기기', emoji: '🏃',
@@ -155,28 +166,33 @@ window.GAME_DATA.planChange = {
     yearText: ['한 해가 눈 깜짝할 새 지나갔다.'] });
 
   // ── 노년 (60~79) ──
+  // v0.64: 노년·황혼 계획은 스탯 말고도 병·관계·수명·이벤트에 닿는다 (배율은 모두 게임 값)
   add({ id: 'sn_walk', periods: ['senior'], label: '매일 걷기', emoji: '🚶',
     growth: { health: 2, mental: 1 }, cost: 0,
+    eventMul: { hl_joint: 0.7, hl_fall: 0.7, hl_emergency: 0.7 }, perks: '관절·낙상·심장/뇌혈관 병이 덜 생김',
     yearText: ['동네 공원을 한 바퀴씩 돌았다.'] });
   add({ id: 'sn_family', periods: ['senior'], label: '가족·친구와 지내기', emoji: '🏠',
-    growth: { bond: 3 }, cost: 0,
+    growth: { bond: 3 }, cost: 0, bondFadeMul: 0, perks: '해마다 멀어지는 관계가 멈춤',
     yearText: ['명절이 아니어도 전화가 왔다.'] });
   add({ id: 'sn_hobby', periods: ['senior'], label: '취미 배우기', emoji: '🎨',
-    growth: { sense: 2, mental: 2 }, cost: 100,
+    growth: { mental: 2, social: 1 }, cost: 100, bondFadeMul: 0.5, perks: '복지관 친구 덕에 관계가 덜 멀어짐',
     yearText: ['복지관 수업에서 새 친구를 사귀었다.'] });
+  add({ id: 'sn_work', periods: ['senior'], label: '일을 계속한다', emoji: '🧹', showIf: { ageMax: 74, jobKind: ['none'] },
+    growth: { money: 700, health: -1, social: 1 }, cost: 0, incomeUntil: 74, perks: '74세까지 경비·노인 일자리로 해마다 작은 수입',
+    yearText: ['새벽 6시, 아파트 경비실 불을 켰다.', '노인 일자리 조끼를 입고 횡단보도에 섰다.', '일당이 들어온 날엔 손주 용돈부터 따로 떼어 두었다.'] });
   add({ id: 'sn_default', periods: ['senior'], label: '그럭저럭 지낸다', emoji: '🙂', default: true,
     growth: { mental: 1 }, cost: 0,
     yearText: ['창밖 계절이 바뀌는 걸 지켜보았다.'] });
 
   // ── 황혼 (80~, v0.11) ──
   add({ id: 'tw_family', periods: ['twilight'], label: '가족·이웃과 시간 보내기', emoji: '🫖',
-    growth: { bond: 3, mental: 1 }, cost: 0,
+    growth: { bond: 3, mental: 1 }, cost: 0, bondFadeMul: 0, perks: '관계가 멀어지지 않음',
     yearText: ['주말마다 누군가 반찬통을 들고 찾아왔다.', '경로당 문을 열면 "왔어?" 소리가 먼저 들렸다.'] });
   add({ id: 'tw_body', periods: ['twilight'], label: '몸 돌보기', emoji: '🧘',
-    growth: { health: 2, mental: 1 }, cost: 50,
+    growth: { health: 2, mental: 1 }, cost: 50, deathMul: 0.85, perks: '그해 세상을 떠날 확률이 조금 낮아짐',
     yearText: ['아침마다 맨손 체조를 했다.', '복지관 건강 체조 반에서 개근상을 받았다.'] });
   add({ id: 'tw_memory', periods: ['twilight'], label: '기억 정리하기', emoji: '📔',
-    growth: { sense: 1, mental: 2 }, cost: 0,
+    growth: { mental: 2 }, cost: 0, eventMul: { tw_memoir: 2, tw_will: 2, sn_tidy: 2 }, perks: '자서전·유언장·정리 이야기가 더 자주',
     yearText: ['옛 사진에 날짜와 이름을 적어 넣었다.', '공책에 하루 한 줄씩 적었다.'] });
   add({ id: 'tw_default', periods: ['twilight'], label: '그럭저럭 지낸다', emoji: '🙂', default: true,
     growth: { mental: 1 }, cost: 0,

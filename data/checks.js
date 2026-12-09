@@ -56,7 +56,7 @@ window.GAME_DATA.mentalPenalty = {
   // 승진 심사 (대리~부장). 집안 형편은 보지 않는다. 목표치는 게임 값.
   C.push({
     id: 'check_promotion', name: '승진 심사', base: 11, rankBase: true, stat: 'social', talent: 'speech',
-    planBonus: ['yo_job', 'th_career', 'md_work'], planLabel: '일에 집중',
+    planBonus: ['yo_job', 'th_career', 'md_work'], planLabel: '일에 몰두',
     successText: ['인사 발표 게시판에서 내 이름을 세 번 확인했다.', '팀장이 어깨를 두드리며 "고생했다"고 했다.'],
     failText: ['명단에 동기 이름은 있고 내 이름은 없었다.', '"이번엔 TO가 부족했다"는 말을 들었다.']
   });
@@ -65,7 +65,7 @@ window.GAME_DATA.mentalPenalty = {
   // v0.9: 여성 −4 는 임원 중 여성 비율이 통계(7.4%, data/stats.js womenExec)에 가깝게 나오도록 시뮬레이션으로 맞춘 게임 값
   C.push({
     id: 'check_promotion_exec', name: '임원 심사', base: 24, rankBase: true, stat: 'social', talent: 'speech',
-    planBonus: ['th_career', 'md_work'], planLabel: '일에 집중',
+    planBonus: ['th_career', 'md_work'], planLabel: '일에 몰두',
     extraMods: [{ if: { gender: 'f' }, add: 4, reason: '임원 후보 명단에 여성 이름은 드물었다 — 실제 대기업 임원 중 여성 7.4%' }],
     successText: ['임원실 문패에 내 이름이 걸렸다.', '축하 화분이 사무실 복도를 채웠다.'],
     failText: ['인사 발표 날, 조용히 책상 정리를 시작한 선배들이 보였다.', '"다음에 한 번 더 보자"는 말이 마지막 위로였다.']
@@ -74,7 +74,7 @@ window.GAME_DATA.mentalPenalty = {
   // 경력직 이직 (중소기업 → 대기업, v0.8). 출신 대학 보정이 남는다.
   C.push({
     id: 'check_job_move', name: '경력직 이직', base: 14, stat: 'social', talent: 'speech',
-    planBonus: ['yo_job', 'th_career', 'md_work'], planLabel: '일에 집중', roleBonus: true,
+    planBonus: ['yo_job', 'th_career', 'md_work', 'yo_selfdev', 'th_selfdev'], planLabel: '일에 몰두', roleBonus: true,
     extraMods: [
       { if: { flagIs: { uniTier: 'low' } }, add: 1, reason: '경력보다 출신 학교를 먼저 묻는 면접관이 있었다' },
       { if: { flagIs: { uniTier: 'regional' } }, add: 1, reason: '경력보다 출신 학교를 먼저 묻는 면접관이 있었다' },
@@ -97,7 +97,7 @@ window.GAME_DATA.mentalPenalty = {
   // 구조조정 버티기 (v0.8). 형편은 보지 않는다.
   C.push({
     id: 'check_restructure', name: '구조조정 버티기', base: 12, stat: 'social', talent: 'speech',
-    planBonus: ['th_career', 'md_work'], planLabel: '일에 집중',
+    planBonus: ['th_career', 'md_work'], planLabel: '일에 몰두',
     successText: ['명단이 발표되던 날, 내 이름은 없었다.', '팀은 반으로 줄었지만 자리는 지켰다.'],
     failText: ['창문 없는 층의 새 부서로 발령이 났다.', '맡던 일이 하나둘 다른 사람에게 넘어갔다.']
   });
@@ -422,20 +422,20 @@ window.GAME_DATA.mentalPenalty = {
   // 진급·승진 심사 (장교·부사관·경찰·공무원). 목표치는 지금 계급에 따라 (data/public.js promoBase)
   C.push({
     id: 'check_pub_promotion', name: '진급 심사', base: 10, rankBase: true, stat: 'social', talent: 'speech',
-    planBonus: ['yo_job', 'th_career', 'md_work'], planLabel: '일에 집중',
+    planBonus: ['yo_job', 'th_career', 'md_work'], planLabel: '일에 몰두',
     successText: ['진급 발표 날, 동기들이 축하 문자를 보내왔다.', '계급장을 새로 다는 손이 조금 떨렸다.'],
     failText: ['명단에 내 이름은 없었다. "다음 기회에"라는 말이 무거웠다.', '평정 순위가 한 자리 차이로 갈렸다.']
   });
   // 공무원 역량평가 (v0.63): 과장급(4급)·고위공무원단(3급) 자리로 가는 관문. 목표치는 승진 심사와 같게 지금 계급의 promoBase (게임 값)
   C.push({
     id: 'check_gate_g4', name: '과장급 역량평가', base: 10, rankBase: true, stat: 'social', talent: 'speech',
-    planBonus: ['yo_job', 'th_career', 'md_work'], planLabel: '일에 집중',
+    planBonus: ['yo_job', 'th_career', 'md_work', 'yo_selfdev', 'th_selfdev'], planLabel: '일에 몰두',
     successText: '"통과"라는 두 글자를 보고서야 숨을 쉬었다.',
     failText: '보고서 과제에서 시간이 모자랐다. 평가위원의 마지막 질문이 오래 맴돌았다.'
   });
   C.push({
     id: 'check_gate_g3', name: '고위공무원단 역량평가', base: 10, rankBase: true, stat: 'social', talent: 'speech',
-    planBonus: ['yo_job', 'th_career', 'md_work'], planLabel: '일에 집중',
+    planBonus: ['yo_job', 'th_career', 'md_work', 'yo_selfdev', 'th_selfdev'], planLabel: '일에 몰두',
     successText: '평가위원 아홉 명 앞에서 버틴 하루가 한 줄의 통과 통보가 되었다.',
     failText: '역할 연기 과제에서 말이 꼬였다. 다시 볼 수는 있다고 했다.'
   });

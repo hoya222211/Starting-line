@@ -27,7 +27,9 @@
     }
     const plans = [].concat(check.planBonus || []);
     if (state.plan && plans.includes(state.plan)) {
-      mods.push({ label: check.planLabel || '계획', value: 2 });
+      // v0.64: 계획이 가점 크기·이름을 정할 수 있다 (일에 몰두 +3, 자기계발 +2)
+      const pl = (data.plans || []).find(p => p.id === state.plan) || {};
+      mods.push({ label: pl.bonusLabel || check.planLabel || '계획', value: pl.checkBonus || 2 });
     }
     for (const e of extra || []) mods.push({ label: e.label, value: e.value });
     // 학과 가점: 지원한 직무에 내 학과가 주는 가점 (data/majors.js jobBonus)

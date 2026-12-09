@@ -85,7 +85,8 @@ test('연봉이 있으면 계획의 돈 성장 대신 실수령 연봉이 들어
   const r = LifeSim.advanceYear(s, GAME_DATA, LifeSim.createRng(5));
   const gross = Math.round(318 * 12 * 0.85);
   const net = Math.round(gross * GAME_DATA.career.takeHome);
-  assert.strictEqual(r.state.lastFlow.flow.income, net, '계획의 돈(2000)은 더하지 않는다');
+  // v0.64: '일에 몰두'는 실수령의 5% 성과급이 붙는다
+  assert.strictEqual(r.state.lastFlow.flow.income, net + Math.round(net * 0.05), '계획의 돈(2000)은 더하지 않는다');
   assert.ok(r.state.lastFlow.flow.living > GAME_DATA.life.baseLiving, '수입이 늘면 생활비도 는다');
 });
 

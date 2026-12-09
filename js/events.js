@@ -149,7 +149,10 @@
     // chainOnly 이벤트는 다른 선택지에서 이어질 때만 나온다
     const pool = data.events.filter(e => !e.chainOnly && LifeSim.isEligible(e, state));
     if (!pool.length) return null;
-    return rng.weighted(pool, e => e.weight || 1);
+    // v0.64: 계획이 어떤 이벤트를 더 자주(또는 덜) 부른다 (eventMul)
+    const pl = state.plan && data.plans.find(p => p.id === state.plan);
+    const mul = (pl && pl.eventMul) || {};
+    return rng.weighted(pool, e => (e.weight || 1) * (mul[e.id] != null ? mul[e.id] : 1));
   };
 
   // 선택지·판정 결과 공통 처리

@@ -108,6 +108,7 @@ window.GAME_DATA.career = {
   text: {
     survivalJob: '아르바이트·계약직',
     salaryLine: '연봉',
+    workBonus: '일에 몰두한 성과급 +{n}',
     sourceNote: '연봉 기준: {source} ({year}). 직급 배율·실수령 비율은 게임 값.',
     computedNote: '20대 대기업·중소기업 값은 계산값',
     gameValue: '게임 값',

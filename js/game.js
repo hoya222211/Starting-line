@@ -45,7 +45,8 @@
     const endAge = state.flags.cancerEndAge;
     if (endAge && age >= endAge) return data.health.cancerEndChance;
     if (age < 40) return 0;
-    return LifeSim.deathChance(age, state.stats.health);
+    const pl = state.plan && data.plans.find(p => p.id === state.plan);   // v0.64: 황혼 '몸 돌보기'
+    return LifeSim.deathChance(age, state.stats.health) * (pl && pl.deathMul ? pl.deathMul : 1);
   }
 
   // 유년기: 나이별 장면 또는 부모 성향 문장 + 부모 성향에 따른 성장 (기획서 3-5)
@@ -199,6 +200,13 @@
       jobNet = c.net;
       s.stats.money += jobNet;
       for (const t of c.lines) line += ` ${t}`;
+      // v0.64: '일에 몰두'면 성과급 (회사·공직·전문직, 게임 값)
+      const wp = s.plan && data.plans.find(p => p.id === s.plan);
+      if (wp && wp.payBonus && jobNet > 0 && s.job && ['company', 'public', 'medical'].includes(s.job.kind)) {
+        const bonus = Math.round(jobNet * wp.payBonus);
+        s.stats.money += bonus; jobNet += bonus;
+        line += ` ${data.career.text.workBonus.replace('{n}', LifeSim.won(bonus))}`;
+      }
     }
     // 노후 수입: 65세부터 국민연금·기초연금 (기획서 7-3-1). 생활비가 함께 늘지는 않는다.
     let pension = 0;
@@ -223,7 +231,7 @@
     if (data.shop && LifeSim.ownedYear) own = LifeSim.ownedYear(s, data, rng);
     if (data.life) {
       const plan = s.plan && data.plans.find(p => p.id === s.plan);
-      const planIncome = (!s.job && !jobNet && !s.flags.inService && period.hasPlan && plan && s.age >= 20 && plan.growth.money > 0) ? plan.growth.money : 0;
+      const planIncome = (!s.job && !jobNet && !s.flags.inService && period.hasPlan && plan && s.age >= 20 && plan.growth.money > 0 && !(plan.incomeUntil && s.age > plan.incomeUntil)) ? plan.growth.money : 0;
       const lr = LifeSim.applyLifeYear(s, data, rng, planIncome + jobNet + pension, Math.max(0, Math.round(jobNet * (data.career ? data.career.incomeSpend : 0))), own.costs);
       s = lr.state;
       s.lastFlow = lr.line ? { age: s.age, line: lr.line, flow: lr.flow } : null;

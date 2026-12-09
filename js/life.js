@@ -62,7 +62,10 @@
     // 관계는 챙기지 않으면 멀어진다 (게임 값)
     if (L.bondFade) {
       const fam = s.flags.married || Number(s.flags.childCount || 0) > 0;
-      LifeSim.applyEffects(s, { bond: -(fam ? L.bondFade.family : L.bondFade.alone) }, data);
+      const pl = s.plan && data.plans.find(p => p.id === s.plan);
+      const mul = pl && pl.bondFadeMul != null ? pl.bondFadeMul : 1;   // v0.64: 가족·관계 계획은 덜 멀어진다
+      const fade = Math.round((fam ? L.bondFade.family : L.bondFade.alone) * mul);
+      if (fade) LifeSim.applyEffects(s, { bond: -fade }, data);
     }
 
     if (s.life.donate && flow.income > 0) {

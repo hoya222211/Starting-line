@@ -775,7 +775,13 @@
       const txt = el('span', '');
       txt.append(el('span', '', p.plan.label));
       if (p.locked) txt.append(el('span', 'why', p.lockedReason));
-      else if (p.plan.cost) txt.append(el('span', 'why', `연 ${LifeSim.won(p.plan.cost)}`));
+      else {
+        // v0.64: 고르기 전에 효과가 보이게. 연봉을 받으면 계획의 돈은 들어오지 않으니 빼고 보여 준다
+        const g = Object.entries(p.plan.growth || {}).filter(([k, v]) => v && (k !== 'money' || !G.s.job))
+          .map(([k, v]) => k === 'money' ? `${D.statLabels.money} +${LifeSim.won(v)}` : `${D.statLabels[k]} ${v > 0 ? '+' : ''}${v}`);
+        const parts = [g.length ? g.join(' · ') + ' /년' : '', p.plan.perks || '', p.plan.cost ? `연 ${LifeSim.won(p.plan.cost)}` : ''].filter(Boolean);
+        if (parts.length) txt.append(el('span', 'why', parts.join(' · ')));
+      }
       b.append(txt);
       if (p.locked) b.disabled = true;
       else b.addEventListener('click', () => {
