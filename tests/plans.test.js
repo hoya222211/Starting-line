@@ -213,3 +213,19 @@ test('자녀 문장 (v0.35): 자녀가 없으면 노년 한 해 문장에 손주
   assert.ok(!/손주|자식/.test(lines(0)), lines(0));
   assert.ok(/손주|자식/.test(lines(2)));
 });
+
+test('계획 개편 (v0.64): 일에 몰두는 승진 가점 +3, 가족 계획은 관계가 멀어지지 않는다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = makeState(LifeSim, D, { periodId: 'thirties' });
+  s.age = 34; s.plan = 'th_career';
+  const check = D.checks.find(c => c.id === 'check_promotion');
+  LifeSim.startJob(s, { kind: 'company', size: 'small', role: 'sales' }, D);
+  const r = LifeSim.resolveCheck(check, s, LifeSim.createRng(1), D);
+  assert.ok(r.mods.some(m => m.label === '일에 몰두' && m.value === 3));
+  // 노년 가족 계획: 관계 감소 없음, 그럭저럭은 감소
+  const o = makeState(LifeSim, D, { periodId: 'senior', stats: { bond: 50 } }); o.age = 70;
+  o.plan = 'sn_family';
+  assert.strictEqual(LifeSim.applyLifeYear(o, D, LifeSim.createRng(2), 0).state.stats.bond >= 50, true);
+  o.plan = 'sn_default';
+  assert.ok(LifeSim.applyLifeYear(o, D, LifeSim.createRng(2), 0).state.stats.bond < 50);
+});
