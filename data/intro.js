@@ -29,8 +29,9 @@ window.GAME_DATA.intro = {
     loading: '다른 사람들의 기록을 불러오는 중…',
     recentTitle: '👥 다른 사람들의 인생',
     recentEmpty: '아직 끝난 인생이 없습니다. 첫 번째가 되어 보세요.',
-    topTitle: '🏆 출발선별 재산 탑3',
-    topEmpty: '아직 기록이 없다',
+    topTitle: '🏆 오늘의 출발선별 재산 탑3',
+    topNote: '매일 0시(한국 시간)에 새로 시작합니다.',
+    topEmpty: '오늘은 아직 기록이 없다',
     line: '{head} → {age}세 · {ending} · 재산 {money}',
     topLine: '{rank}. {money} · {age}세 · {ending}',
     privacy: '끝낸 인생의 요약(성별·지역·형편·나이·엔딩·재산)이 이름 없이 공유됩니다.'

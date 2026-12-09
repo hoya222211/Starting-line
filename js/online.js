@@ -67,9 +67,21 @@
       return a.reverse();   // 큰 값(재산·최근)부터
     });
   }
-  // 출발선별 재산 탑3: [{ wealth, list: [...] }]
+  // 오늘(한국 시간) 0시의 시각 (ms). 탑3는 매일 0시에 새로 시작한다 (v0.72)
+  LifeSim.kstDayStart = function (now) {
+    const KST = 9 * 3600 * 1000, DAY = 24 * 3600 * 1000;
+    return Math.floor((now + KST) / DAY) * DAY - KST;
+  };
+  // 출발선별 재산 탑3 (오늘 끝난 인생만): [{ wealth, list: [...] }]
+  // shortcut: 오늘 기록을 모두 받아 재산순으로 고른다 — 하루에 수천 판이 넘으면 날짜별 경로(lives/날짜)로 나눈다
   LifeSim.onlineTop = function (k) {
-    return withTimeout(db().then(d => Promise.all(WEALTHS.map(w => list(d, w, 'n', k).then(l => ({ wealth: w, list: l }))))));
+    const from = LifeSim.kstDayStart(Date.now());
+    return withTimeout(db().then(d => Promise.all(WEALTHS.map(w =>
+      d.ref('lives/' + w).orderByChild('t').startAt(from).once('value').then(snap => {
+        const a = [];
+        snap.forEach(c => { a.push(Object.assign({ w }, c.val())); });
+        return { wealth: w, list: a.sort((x, y) => y.n - x.n).slice(0, k) };
+      })))));
   };
   // 최근에 끝난 인생 k 개 (세 형편을 합쳐 최근 순)
   LifeSim.onlineRecent = function (k) {

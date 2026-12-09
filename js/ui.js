@@ -175,7 +175,7 @@
         head: birthHead({ gender: v.g, region: v.r, wealth: v.w }), age: v.a, ending: endingTitle(v.e), money: money(v.n)
       }))));
       body.append(ul.children.length ? ul : el('p', 'muted small', O.recentEmpty));
-      body.append(el('p', 'event-title', O.topTitle));
+      body.append(el('p', 'event-title', O.topTitle), el('p', 'muted small', O.topNote));
       top.forEach(g => {
         body.append(el('p', 'small', `· ${D.birth.wealthLabels[g.wealth]}`));
         const ol = el('ul', 'record');
