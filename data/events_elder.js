@@ -28,6 +28,22 @@
       { label: '그냥 웃으며 고개를 끄덕인다', effects: { mental: -1 }, result: '돌아오는 길, 그 사람의 목소리만 오래 남았다.' }
     ] });
 
+  // ── 100세: 청려장 (v0.67) ── 노인의 날(10월 2일)에 그해 100세가 된 어르신께 대통령 명의 장수 지팡이와 축하 카드
+  E.push({ id: 'el_cheongryeojang', title: '청려장', ageMin: 100, ageMax: 100, route: [], forced: true, priority: 1, weight: 1, once: true,
+    condition: {},
+    text: `노인의 날 아침, 주민센터 직원이 길쭉한 상자를 들고 찾아왔다. 대통령 명의의 장수 지팡이 '청려장'과 축하 카드였다. 명아주 줄기로 만들었다는 지팡이는 생각보다 가벼웠다. (${ST.cheongryeojang.year}년 청려장을 받은 100세 어르신 ${ST.cheongryeojang.count} — ${ST.cheongryeojang.source})`,
+    choices: [
+      { label: '가족과 함께 기념사진을 찍는다', showIf: FAMILY, effects: { bond: 4, mental: 4, fame: 1 },
+        milestone: { icon: '🦯', text: '100세, 청려장을 받았다' },
+        result: '증손주가 지팡이를 들어 보겠다고 졸랐다. 사진 속 모두가 웃고 있었다.' },
+      { label: '지팡이를 짚고 동네를 한 바퀴 돈다', effects: { mental: 4, social: 2, fame: 1 },
+        milestone: { icon: '🦯', text: '100세, 청려장을 받았다' },
+        result: '경로당 어르신들이 차례로 지팡이를 만져 보았다. "나도 받을 때까지 살아야지" 하는 말에 다 같이 웃었다.' },
+      { label: '축하 카드를 액자에 넣어 걸어 둔다', effects: { mental: 3 },
+        milestone: { icon: '🦯', text: '100세, 청려장을 받았다' },
+        result: '카드에 적힌 내 이름을 한참 들여다보았다. 백 년이 이 한 줄에 들어 있었다.' }
+    ] });
+
   // ── 관계가 높을 때 (60 이상) ──
   E.push({ id: 'el_hospital_company', title: '같이 가 준 사람', ageMin: 65, ageMax: 100, route: [], weight: 8, once: true,
     condition: Object.assign({ bond: { min: 60 } }, FAMILY),

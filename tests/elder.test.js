@@ -30,3 +30,14 @@ test('고독사 엔딩은 어느 길이든, 혼자 관계가 아주 낮을 때 �
   s.flags.welfareCheck = true;
   assert.notStrictEqual(LifeSim.judgeEnding(s, D.endings).id, 'unknown_end');
 });
+
+test('100세 청려장 (v0.67): 100세에만, 가족 사진 선택지는 가족이 있을 때만', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = elder(LifeSim, D, 40);
+  const e = ev(D, 'el_cheongryeojang');
+  assert.ok(!LifeSim.isEligible(e, s));
+  s.age = 100;
+  assert.ok(LifeSim.isEligible(e, s));
+  assert.match(LifeSim.eventText ? LifeSim.eventText(e, s, D) : e.text, /청려장/);
+  assert.ok(!LifeSim.visibleChoices(e, s).some(c => c.choice.label.includes('가족')));
+});

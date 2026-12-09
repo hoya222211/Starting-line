@@ -284,5 +284,6 @@ window.GAME_DATA.stats.society = {
 window.GAME_DATA.stats.elder = {
   dementia: { rate65: 9.25, rate7074: 5.03, rate85: 21.18, source: '보건복지부 「2023년 치매역학조사」', year: 2025 },
   lonelyDeath: { count: '3,924명', per100: 1.09, men: '10명 중 8명', source: '보건복지부 「2024년 고독사 발생 실태조사」', year: 2025 },
+  cheongryeojang: { count: '2,692명', source: '보건복지부 제30회 노인의 날 기념식 보도 (2026-10)', year: 2026 },
   isolation: { note: '사회적 고립은 랜싯 위원회(2024)가 꼽은 치매 위험 요인 14개 중 하나' }
 };
