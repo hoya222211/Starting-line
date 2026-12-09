@@ -1017,6 +1017,15 @@
     g.fillStyle = col('--accent'); g.fillRect(P, y, 150, 8); y += 50;
     write(info.born, 36, 500, col('--ink-soft'), 6);
     write(info.died, 36, 500, col('--ink-soft'), info.badge ? 6 : 40);
+    // 계급장 (v0.62): SVG 를 그림으로 읽어 칭호 위에 그린다. 못 읽으면 건너뛴다.
+    if (info.insignia) {
+      try {
+        const img = new Image();
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(info.insignia.replace('<svg ', '<svg width="234" height="75" '));
+        await img.decode();
+        g.drawImage(img, P - 30, y, 234, 75); y += 80;
+      } catch (e) { /* 그림 없이 칭호 글자만 */ }
+    }
     if (info.badge) write(info.badge, 36, 700, col('--accent'), 34, 1);
     write(info.title, 76, 800, col('--ink'), 24, 2);
     write(`“${info.summary}”`, 42, 500, col('--ink'), 50, 3);

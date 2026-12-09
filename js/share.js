@@ -5,11 +5,14 @@
 
   LifeSim.shareCardInfo = function (s, ending, data) {
     const S = data.share;
+    const main = data.titles && LifeSim.lifeTitles ? LifeSim.lifeTitles(s, data).main : null;
     const born = LifeSim.buildStartRecord(s, data).lines[0];   // 예: 빠듯한 집 · 여자 · 농어촌에서 태어남
     return {
       born,
       died: fill(S.died, { age: s.age }),
-      badge: data.titles && LifeSim.lifeTitles ? LifeSim.lifeTitles(s, data).main.name : '',
+      badge: main ? main.name : '',
+      // 계급 칭호면 계급장 그림 (v0.62)
+      insignia: main && main.insignia && data.art ? data.art.insignia(main.insignia) : '',
       title: ending.title,
       summary: ending.summary,
       // 큰 사건은 최근 3개까지만 (카드 아래 질문과 겹치지 않게)
