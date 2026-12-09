@@ -45,3 +45,11 @@ test('하는 일별 인생 창 (v0.68): 일마다 장면이 있고, 회사원·�
   assert.strictEqual(of(null), null);
   assert.strictEqual(of(null, { inService: true }), 'military', '복무 중이면 부대');
 });
+
+test('개인실 (v0.69): 높은 직급은 명패가 놓인 방', () => {
+  const { GAME_DATA: D } = load();
+  const svg = D.art.office('police', '경찰서장 총경');
+  assert.match(svg, /경찰서장 총경/);
+  const office = [...D.public.branches ? Object.values(D.public.branches).flatMap(b => b.ranks) : [], ...D.career.ranks].filter(r => r.office);
+  assert.ok(office.length >= 8 && office.every(r => r.plate), '개인실 직급에는 명패 글자');
+});

@@ -188,7 +188,7 @@
     // ── 인생 창 (v0.53): 늘 위에 떠 있는 움직이는 장면. 360×120, 움직임은 css/style.css 의 .sc-* 클래스 ──
     // 해·달·하늘은 --cycle(하루), 나머지는 --spd(배속) 에 맞춰 움직인다. 없는 시기는 위 periods 그림을 쓴다.
     // stages 가 있으면 나이(to 세까지)에 따라 장면이 바뀐다 (v0.54).
-    text: { toggle: '🖼️', toggleLabel: '그림 창 접기/펴기' },
+    text: { toggle: '🖼️', toggleLabel: '그림 창 접기/펴기', officeAlt: '{plate} 명패가 놓인 집무실. 창밖으로 하루가 지나가는 동안 큰 책상 앞에서 일한다.' },
     // 계급장 (v0.61): 칭호의 insignia → 작은 SVG. 실제 규정 도안이 아니라 모양만 단순하게 옮긴 그림이다.
     insignia: function (ins) {
       const SIL = '#c9ced6', GOLD = '#d4a43a', EDGE = '#6b7380';
@@ -234,6 +234,32 @@
       if (j.kind === 'public') return j.branch === 'police' ? 'police' : j.branch === 'civil' ? 'civil' : 'military';
       if (j.kind === 'pro') return { sports: 'sports', art: 'art', esports: 'esports' }[j.field] || null;
       return { medical: 'medical', music: 'music', business: 'business', survival: 'survival' }[j.kind] || null;
+    },
+    // 개인실 (v0.69): 계급·직급 data 에 office: true 가 있으면 일터 대신 이 방. plate 는 명패 글자 (계급·직급 데이터의 plate).
+    // style: company(회사) · public(공무원) · police(경찰) · military(군)
+    office: function (style, plate) {
+      const wall = { company: '#e3ddd2', public: '#e6e2d6', police: '#dfe4ea', military: '#dde3d6' }[style] || '#e6e2d6';
+      const suit = { company: '#2f3a4a', public: '#3a4658', police: '#1f3550', military: '#4f6a3f' }[style] || '#3a4658';
+      const flag = style === 'company' ? '<rect x="300" y="40" width="22" height="30" rx="3" fill="#7f9a72"/><path d="M311 40 q-10 -14 0 -22 q10 8 0 22" fill="#5f8a52"/><rect x="304" y="66" width="14" height="30" fill="#8a6a4f"/>'
+        : '<rect x="318" y="20" width="2.5" height="80" fill="#8a6a4f"/><g class="sc-flag"><rect x="320" y="22" width="26" height="17" fill="#fffdf8"/><circle cx="333" cy="30.5" r="4.5" fill="#c2492f"/><path d="M328.5 30.5 a4.5 4.5 0 0 0 9 0 z" fill="#2f5aa0"/></g>';
+      return svg120(
+        '<defs><clipPath id="scWinOf"><rect x="20" y="12" width="110" height="64"/></clipPath></defs>' +
+        '<rect width="360" height="120" fill="' + wall + '"/><rect y="104" width="360" height="16" fill="#8a6a4f"/>' +
+        '<g clip-path="url(#scWinOf)"><rect class="sc-sky" fill="#bfdde8" width="360" height="120"/><circle class="sc-sunO" r="10" fill="#f0b048"/><circle class="sc-moonO" r="8" fill="#f3e3b3"/>' +
+        '<rect x="22" y="40" width="22" height="36" fill="#9aa1a8"/><rect x="50" y="28" width="26" height="48" fill="#8a929a"/><rect x="82" y="46" width="20" height="30" fill="#9aa1a8"/><rect x="106" y="34" width="24" height="42" fill="#8a929a"/></g>' +
+        '<rect x="20" y="12" width="110" height="64" fill="none" stroke="#fffdf8" stroke-width="4"/><line x1="75" y1="12" x2="75" y2="76" stroke="#fffdf8" stroke-width="3"/>' +
+        '<rect x="232" y="16" width="62" height="70" fill="#8a6a4f"/>' + [0, 1, 2].map(r => [0, 1, 2, 3, 4, 5, 6].map(i => '<rect x="' + (236 + i * 8) + '" y="' + (20 + r * 22) + '" width="6" height="18" fill="' + ['#c2492f', '#2f5aa0', '#e8b04a', '#3f7a5a', '#6f655c'][(i + r * 2) % 5] + '"/>').join('')).join('') +
+        flag +
+        '<rect x="160" y="34" width="62" height="12" rx="6" fill="#2b2622"/>' +
+        seat(190, 86, 1.3, suit) + '<rect x="186" y="56" width="8" height="10" fill="#fffdf8"/><path d="M188 58 l2 9 l2 -9 z" fill="#c2492f"/>' +
+        '<line class="sc-type" x1="200" y1="72" x2="216" y2="80" stroke="' + suit + '" stroke-width="4.5" stroke-linecap="round"/>' +
+        '<rect x="110" y="80" width="170" height="8" fill="#5a3f2a"/><rect x="116" y="88" width="158" height="16" fill="#6f4c33"/>' +
+        '<rect x="224" y="70" width="18" height="10" rx="1" fill="#fffdf8"/><rect x="128" y="74" width="10" height="6" rx="1" fill="#fffdf8"/><path class="sc-steam" d="M133 70 q-2 -4 0 -8" fill="none" stroke="#b8b0a4" stroke-width="1.2"/>' +
+        // 명패: 금색 테 두른 검은 판
+        '<path d="M156 80 L162 69 L218 69 L224 80 Z" fill="#2b2622" stroke="#c9a23a" stroke-width="1.2"/>' +
+        '<text x="190" y="77.5" text-anchor="middle" font-size="' + (plate.length > 6 ? 6.2 : 7.5) + '" font-weight="700" fill="#e8c45a">' + plate + '</text>' +
+        '<rect class="sc-dark" width="360" height="120" fill="#141c2c"/><circle class="sc-glow" cx="190" cy="62" r="40" fill="#f3d98a"/>'
+      );
     },
     jobScenes: {
       // 경찰: 지구대 앞 순찰차, 경광등이 깜빡이고 밤이면 지구대 불빛
@@ -346,7 +372,7 @@
           '<circle cx="216" cy="40" r="6" fill="#e8b04a" opacity=".85"/>' +
           seat(160, 96, 1.2, '#6f655c') + '<g class="sc-write"><line x1="168" y1="74" x2="192" y2="58" stroke="#6f655c" stroke-width="4" stroke-linecap="round"/><line x1="192" y1="58" x2="198" y2="52" stroke="#2b2622" stroke-width="1.5"/></g>' +
           '<rect x="270" y="86" width="12" height="10" fill="#c2492f"/><rect x="286" y="88" width="10" height="8" fill="#2f5aa0"/><rect x="300" y="84" width="12" height="12" fill="#e8b04a"/>' +
-          '<rect x="130" y="40" width="40" height="30" fill="#c9d6c2" stroke="#8a6a4f" stroke-width="2"/><rect x="134" y="50" width="32" height="16" fill="#7f9a72"/>'
+          '<rect x="276" y="24" width="40" height="30" fill="#c9d6c2" stroke="#8a6a4f" stroke-width="2"/><rect x="280" y="34" width="32" height="16" fill="#7f9a72"/>'
         )
       },
       // 프로게이머: 경기 부스, 모니터 빛과 손놀림, 뒤의 큰 화면
@@ -355,7 +381,19 @@
         svg: svg120(
           '<defs><clipPath id="scBig"><rect x="110" y="8" width="140" height="50"/></clipPath></defs>' +
           '<rect width="360" height="120" fill="#16202e"/><rect x="104" y="4" width="152" height="58" rx="3" fill="#0d141d"/>' +
-          '<g clip-path="url(#scBig)"><rect x="110" y="8" width="140" height="50" fill="#1f3a5a"/><g class="sc-code">' + [0, 1, 2, 3, 4, 5, 6, 7].map(i => '<rect x="' + (118 + (i % 2) * 64) + '" y="' + (14 + i * 7) + '" width="' + [50, 40, 30, 54, 44, 24, 52, 36][i] + '" height="4" fill="' + ['#c2492f', '#2f8ad0'][i % 2] + '"/>').join('') + '</g></g>' +
+          '<g clip-path="url(#scBig)"><rect x="110" y="8" width="140" height="50" fill="#0d141d"/>' +
+          // 지도: 세 갈래 길과 가운데 강, 왼쪽 아래 파랑 진영·오른쪽 위 빨강 진영 (특정 게임이 아닌 장르의 흔한 모양)
+          '<rect x="114" y="10" width="46" height="46" fill="#3f6a3a"/><path d="M118 52 L118 14 L156 14 M118 52 L156 52 L156 14 M118 52 L156 14" fill="none" stroke="#b9a27a" stroke-width="3"/>' +
+          '<path d="M114 22 Q137 33 148 56" fill="none" stroke="#4a8ac0" stroke-width="3" opacity=".8"/>' +
+          '<circle cx="119" cy="51" r="4" fill="#2f8ad0"/><circle cx="155" cy="15" r="4" fill="#c2492f"/>' +
+          '<rect x="125" y="43" width="3" height="3" fill="#8ad0f3"/><rect x="146" y="20" width="3" height="3" fill="#f38a8a"/>' +
+          '<g class="sc-minion"><circle cx="126" cy="44" r="1.6" fill="#8ad0f3"/><circle cx="129" cy="41" r="1.6" fill="#8ad0f3"/></g>' +
+          '<g class="sc-minion sc-minion2"><circle cx="148" cy="22" r="1.6" fill="#f38a8a"/><circle cx="145" cy="25" r="1.6" fill="#f38a8a"/></g>' +
+          '<circle class="sc-clash" cx="137" cy="33" r="5" fill="#f3d98a"/>' +
+          // 점수판과 기술 칸
+          '<text x="186" y="22" text-anchor="middle" font-size="9" font-weight="700" fill="#8ad0f3">12</text><text x="205" y="22" text-anchor="middle" font-size="8" fill="#9aa1a8">:</text><text x="224" y="22" text-anchor="middle" font-size="9" font-weight="700" fill="#f38a8a">9</text>' +
+          '<rect x="172" y="28" width="70" height="4" fill="#26303e"/><rect class="sc-gold" x="172" y="28" width="38" height="4" fill="#e8b04a"/>' +
+          [0, 1, 2, 3].map(i => '<rect x="' + (174 + i * 17) + '" y="38" width="13" height="13" rx="2" fill="' + ['#2f8ad0', '#3f7a5a', '#8a5ac0', '#c2492f'][i] + '"/>').join('') + '</g>' +
           '<rect y="96" width="360" height="24" fill="#2a3443"/><rect x="40" y="88" width="280" height="8" fill="#3a4658"/>' +
           [110, 250].map(x => '<rect x="' + (x - 20) + '" y="64" width="40" height="24" rx="2" fill="#0d141d"/><rect x="' + (x - 17) + '" y="67" width="34" height="18" fill="#2f8ad0" opacity=".8"/>' +
             seat(x, 124, 1.35, x < 180 ? '#c2492f' : '#2f8ad0') + '<path d="M' + (x - 11) + ' 83 a11 11 0 0 1 22 0" fill="none" stroke="#2b2622" stroke-width="2.5"/>' +

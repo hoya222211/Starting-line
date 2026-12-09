@@ -599,6 +599,14 @@
     // v0.68: 20세부터 일이 있으면 일터 장면 (회사원은 시기 장면 그대로)
     const job = G.s.age >= 20 && D.art.jobOf && D.art.jobOf(G.s);
     if (job && D.art.jobScenes[job]) { a = D.art.jobScenes[job]; key = 'job:' + job; }
+    // v0.69: 임원·고위 공직(계급 데이터에 office)은 명패가 놓인 개인실
+    const rk = G.s.age >= 20 && G.s.job && (LifeSim.rankList(G.s.job, D) || [])[G.s.job.rank];
+    if (rk && rk.office && D.art.office) {
+      const j = G.s.job, style = j.kind === 'company' ? 'company' : j.branch === 'police' ? 'police' : j.branch === 'civil' ? 'public' : 'military';
+      const plate = rk.plate || rk.name;
+      a = { svg: D.art.office(style, plate), alt: D.art.text.officeAlt.replace('{plate}', plate) };
+      key = 'office:' + style + plate;
+    }
     if (a && a.stages) { const i = a.stages.findIndex(x => G.s.age <= x.to); a = a.stages[i < 0 ? a.stages.length - 1 : i]; key += i; }   // 나이 단계 (v0.54)
     if (key === sceneKey) return;
     sceneKey = key;

@@ -35,7 +35,7 @@ window.GAME_DATA.career = {
     { id: 'manager',  name: '과장', mult: 1.05, years: 5, promoBase: 14, maxTries: 3 },
     { id: 'deputy',   name: '차장', mult: 1.15, years: 5, promoBase: 17, maxTries: 3 },
     { id: 'director', name: '부장', mult: 1.25, years: 6, promoBase: 24, maxTries: 2 },
-    { id: 'exec',     name: '임원', mult: 2.0 }
+    { id: 'exec',     name: '임원', mult: 2.0, office: true, plate: '상무이사' }   // office: 개인실 인생 창 (v0.69), plate: 명패
   ],
   promoRetryYears: 2,   // 승진에 떨어지면 몇 년 뒤 다시
   retireAge: 60,        // 정년
