@@ -244,6 +244,19 @@
       const hf = (HC.cancerHealth.find(h => s.stats.health <= h.max) || { mult: 1 }).mult;
       if (row && rng.next() < row[s.birth.gender] / 100000 * hf) s.flags.cancerFound = true;
     }
+    // 치매 (v0.65): 나이에 따라 늘고, 관계가 좋으면 덜, 외로우면 더. 걸리면 hl_dementia 이벤트, 그 뒤 해마다 조금씩
+    const DM = HC && HC.dementia;
+    if (DM && s.age >= DM.fromAge) {
+      if (!s.flags.dementiaFound) {
+        let p = DM.h0 * Math.exp(DM.k * (s.age - DM.fromAge));
+        if (s.stats.bond >= DM.bondHigh.min) p *= DM.bondHigh.mult;
+        if (s.stats.bond <= DM.bondLow.max) p *= DM.bondLow.mult;
+        p *= DM.planMult[s.plan] || 1;
+        if (rng.next() < p) { s.flags.dementiaFound = true; s.flags.dementiaAge = s.age; }
+      } else if (s.flags.dementia && (!s.flags.dementiaCare || (s.age - s.flags.dementiaAge) % 2 === 0)) {
+        LifeSim.applyEffects(s, DM.yearly, data);
+      }
+    }
     const aging = agingLine(s, data);
     if (aging) line = `${line.slice(0, growthEnd)} ${aging} ${line.slice(growthEnd)}`;
     out.line = `${s.age}세 ▸ ${LifeSim.tidyStats(line, data)}`;

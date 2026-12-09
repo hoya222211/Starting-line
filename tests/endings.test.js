@@ -35,7 +35,8 @@ test('엔딩 우선순위', () => {
   assert.strictEqual(j({ flags: { examTries: 10 } }), 'endless_exam');
   assert.strictEqual(j({ stats: { money: 10000, bond: 80 } }), 'ordinary_happy');
   assert.strictEqual(j({ stats: { fame: 75, bond: 20 } }), 'lonely_success');
-  assert.strictEqual(j({ route: 'survival', stats: { bond: 10 } }), 'unknown_end');
+  // v0.65: 어느 길이든 50세 넘어 혼자, 관계 9 이하 (dead() 의 기본 나이는 50세 이상이어야 한다)
+  assert.strictEqual(j({ route: 'survival', stats: { bond: 5 } }), 'unknown_end');
   assert.strictEqual(j({ stats: { money: 20000 } }), 'default');
   // v0.8 직업·가족 엔딩
   assert.strictEqual(j({ flags: { star: true, musicPivot: true } }), 'stage_star');

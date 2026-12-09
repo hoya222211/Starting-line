@@ -177,7 +177,9 @@
   });
   E.push({
     id: 'unknown_end', order: 13, title: '🌙 아무도 모르는 마지막',
-    condition: { route: ['survival'], bond: { max: 19 } },
+    // v0.65: 생계 루트만이 아니라 누구에게나 — 50세 넘어 배우자·자녀 없이 관계 9 이하, 안부 확인 서비스도 없이
+    condition: { ageMin: 50, bond: { max: 9 }, counters: { childCount: { max: 0 } }, flags: { not: ['married', 'welfareCheck'] } },
+    note: () => { const L = window.GAME_DATA.stats.elder.lonelyDeath; return `2024년 고독사 ${L.count} (전체 사망자 100명 중 ${L.per100}명, ${L.men}이 남성) — ${L.source}`; },
     scene: [
       '작은 방의 우편함에는 고지서가 쌓여 있었다.',
       '편의점 사장님은 요즘 그 손님이 안 보인다고만 생각했다.',
@@ -246,7 +248,7 @@ window.GAME_DATA.endingHints = {
   song_goes_on: '음악을 하다 다른 길로 가도, 노래를 놓지 않는다면…',
   ordinary_happy: '큰돈은 없어도 사람들과 가깝게 산다면…',
   warm_family: '아이를 키우며 가족과 가깝게 산다면…',
-  unknown_end: '고된 일을 하며 혼자 오래 지낸다면…',
+  unknown_end: '나이 들어 혼자, 아무와도 연락하지 않고 지낸다면…',
   endured: '생계를 위해 끝까지 일한다면…',
   quiet_wealth: '노년에 넉넉한 재산이 남는다면…',
   default: '어디에도 속하지 않는, 그럭저럭의 삶이라면…'

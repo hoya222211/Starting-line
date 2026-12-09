@@ -279,3 +279,10 @@ window.GAME_DATA.stats.society = {
   births: { tfr: '0.80명', births: '25만 4,341명', year: 2025, source: '국가데이터처 「2025년 출생통계」 (확정, 2026-08)' },
   jeonseFraud: { victims: '4만 2,039명', source: '국토교통부 전세사기피해지원위원회 발표 (2026-11, 2023년 6월 특별법 시행 이후 누적 피해자 결정)' }
 };
+
+// 노년의 관계 (v0.65)
+window.GAME_DATA.stats.elder = {
+  dementia: { rate65: 9.25, rate7074: 5.03, rate85: 21.18, source: '보건복지부 「2023년 치매역학조사」', year: 2025 },
+  lonelyDeath: { count: '3,924명', per100: 1.09, men: '10명 중 8명', source: '보건복지부 「2024년 고독사 발생 실태조사」', year: 2025 },
+  isolation: { note: '사회적 고립은 랜싯 위원회(2024)가 꼽은 치매 위험 요인 14개 중 하나' }
+};

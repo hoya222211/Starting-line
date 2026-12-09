@@ -67,5 +67,11 @@ window.GAME_DATA.health = {
   // 체력에 따른 암 발생 보정 (체력 ≤ max 인 첫 줄)
   cancerHealth: [{ max: 30, mult: 1.3 }, { max: 70, mult: 1 }, { max: 100, mult: 0.8 }],
   // 치료가 듣지 않은 뒤 해마다 생을 마칠 확률
-  cancerEndChance: 0.6
+  cancerEndChance: 0.6,
+  // 치매 (v0.65, 게임 값): 65세부터 해마다 h0 × e^(k × (나이 − 65)). 살아 있는 사람 중 70~74세 약 5%, 85세 이상 약 20%가 되게 맞춘 값
+  // (통계: data/stats.js elder.dementia). 관계·계획 배율은 방향만 연구(사회적 고립·신체 활동이 위험 요인)를 따른 게임 값.
+  dementia: { fromAge: 65, h0: 0.0064, k: 0.03, bondHigh: { min: 60, mult: 0.8 }, bondLow: { max: 19, mult: 1.3 },
+    planMult: { sn_walk: 0.85, sn_hobby: 0.85, tw_memory: 0.85, tw_body: 0.9 },
+    // 치매가 있으면 해마다 (검사·치료를 받았으면 2년에 한 번)
+    yearly: { mental: -1, social: -1 } }
 };

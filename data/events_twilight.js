@@ -46,7 +46,7 @@
       { label: '전화만 되면 됐다', effects: { mental: 1 }, result: '단축번호 1번은 여전히 잘 눌렸다.' }
     ] });
 
-  E.push({ id: 'tw_care', title: '돌봄 고민', ageMin: 82, ageMax: 100, route: [], condition: { health: { max: 40 } }, weight: 9, once: true,
+  E.push({ id: 'tw_care', title: '돌봄 고민', ageMin: 82, ageMax: 100, route: [], condition: { health: { max: 40 }, flags: { not: ['careTalked'] } }, weight: 9, once: true,
     text: '계단을 오르다 난간을 오래 붙잡고 서 있었다. 혼자 지내는 게 조금씩 버거워졌다.',
     choices: [
       { label: '집으로 오는 돌봄 서비스를 신청한다', effects: { money: -300, health: 3, mental: 2 },

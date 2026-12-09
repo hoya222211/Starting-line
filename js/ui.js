@@ -936,6 +936,7 @@
     rec.append(ul);
     sc.append(rec);
 
+    if (ending.note) sc.append(el('p', 'source', typeof ending.note === 'function' ? ending.note() : ending.note));   // v0.65 (고독사 통계)
     if (ending.quiet) {
       const m = D.stats.childMortality;
       sc.append(el('p', 'source', `영아·아동 사망률 출처: ${m.source} (${m.year})`));

@@ -439,6 +439,12 @@ window.GAME_DATA.mentalPenalty = {
     successText: '평가위원 아홉 명 앞에서 버틴 하루가 한 줄의 통과 통보가 되었다.',
     failText: '역할 연기 과제에서 말이 꼬였다. 다시 볼 수는 있다고 했다.'
   });
+  // 노년에 먼저 연락하기 (v0.65, 게임 값)
+  C.push({
+    id: 'check_reach_out', name: '먼저 건 전화', base: 12, stat: 'social',
+    successText: '"어머, 웬일이야!" 수화기 너머 목소리가 반가웠다. 다음 주에 밥을 먹기로 했다.',
+    failText: '신호음만 길게 갔다. 번호가 바뀌었다는 안내가 나왔다.'
+  });
   // 공무원 시험. 형편 보정은 작게 (게임 값)
   C.push({
     id: 'check_exam9', name: '9급 공무원 시험', base: 15, stat: 'study', minStat: 45, talent: 'language',
