@@ -3,6 +3,21 @@
 // 등급: 5 전설 · 4 희귀 · 3 특별 · 2 보통 · 1 흔함. 등급과 조건은 모두 게임 값이다.
 // 존엄 원칙: 가난·실패를 놀리는 칭호는 만들지 않는다.
 window.GAME_DATA.titles = [
+  // ── 공직 계급 칭호 (v0.61): 그 갈래에서 오른 가장 높은 계급 하나만 맞는다. insignia 는 계급장 그림 (data/art.js insignia)
+  //    계급장 모양: 장교 위관 다이아몬드·영관 무궁화·장성 별, 부사관 무궁화 받침 위 갈매기, 경찰 경위~총경 무궁화 1~4·경무관 태극무궁화 (경찰청 안내).
+  //    일반 공무원은 계급장이 없어 명패로 그린다.
+  { id: 'rank_gen', name: '⭐ 장군', desc: '육군 장교로 장군(준장)까지', rank: 5, insignia: { kind: 'star', n: 1 }, condition: { flagIn: { rank_officer: ['gen'] } } },
+  { id: 'rank_col', name: '🎖️ 대령', desc: '육군 장교로 대령까지', rank: 4, insignia: { kind: 'flower', n: 3 }, condition: { flagIn: { rank_officer: ['col'] } } },
+  { id: 'rank_field', name: '🎖️ 영관 장교', desc: '육군 장교로 소령·중령까지', rank: 3, insignia: { kind: 'flower', n: 1 }, condition: { flagIn: { rank_officer: ['maj', 'ltc'] } } },
+  { id: 'rank_sgm', name: '🎖️ 원사', desc: '부사관으로 원사까지', rank: 4, insignia: { kind: 'chevron', n: 3, top: true }, condition: { flagIn: { rank_nco: ['sgm'] } } },
+  { id: 'rank_msg', name: '🎖️ 상사', desc: '부사관으로 상사까지', rank: 2, insignia: { kind: 'chevron', n: 3 }, condition: { flagIn: { rank_nco: ['msg'] } } },
+  { id: 'rank_cmdr', name: '👮 경무관', desc: '경찰로 경무관까지', rank: 5, insignia: { kind: 'police5', n: 1 }, condition: { flagIn: { rank_police: ['cmdr'] } } },
+  { id: 'rank_ssupt', name: '👮 총경', desc: '경찰로 총경까지', rank: 4, insignia: { kind: 'police', n: 4 }, condition: { flagIn: { rank_police: ['ssupt'] } } },
+  { id: 'rank_supt', name: '👮 경정', desc: '경찰로 경정까지', rank: 3, insignia: { kind: 'police', n: 3 }, condition: { flagIn: { rank_police: ['supt'] } } },
+  { id: 'rank_g3', name: '🏛️ 3급 부이사관', desc: '공무원으로 3급까지', rank: 5, insignia: { kind: 'plate', label: '3급' }, condition: { flagIn: { rank_civil: ['g3'] } } },
+  { id: 'rank_g4', name: '🏛️ 4급 서기관', desc: '공무원으로 4급까지', rank: 4, insignia: { kind: 'plate', label: '4급' }, condition: { flagIn: { rank_civil: ['g4'] } } },
+  { id: 'rank_g5', name: '🏛️ 5급 사무관', desc: '공무원으로 5급까지', rank: 3, insignia: { kind: 'plate', label: '5급' }, condition: { flagIn: { rank_civil: ['g5'] } } },
+
   // ── 전설 ──
   { id: 'hundred_billion', name: '💎 백억 자산가', desc: '순자산 100억 이상', rank: 5, condition: { money: { min: 1000000 } } },
   { id: 'dice_god', name: '🎲 주사위의 신', desc: '판정에서 20이 세 번 이상', rank: 5, condition: { counters: { nat20: { min: 3 } } } },
@@ -13,7 +28,6 @@ window.GAME_DATA.titles = [
   { id: 'star', name: '🌟 이름이 불리던 사람', desc: '아이돌·선수·작가·프로게이머로 스타가 되었다', rank: 4,
     condition: { anyOf: [{ flags: { has: ['star'] } }, { flags: { has: ['sportsStar'] } }, { flags: { has: ['artStar'] } }, { flags: { has: ['esportsStar'] } }] } },
   { id: 'executive', name: '🏢 임원실의 주인', desc: '회사에서 임원이 되었다', rank: 4, condition: { flags: { has: ['executive'] } } },
-  { id: 'public_top', name: '🎖️ 정상에 오른 공직자', desc: '공직에서 가장 높은 계급까지', rank: 4, condition: { flags: { has: ['publicTop'] } } },
   { id: 'licensed', name: '🩺 면허를 딴 사람', desc: '의사·치과의사·한의사·약사·수의사 면허', rank: 4, condition: { flags: { has: ['licensed'] } } },
   { id: 'medal', name: '🏅 나라를 대표한 몸', desc: '메달로 병역 특례를 받았다', rank: 4, condition: { flags: { has: ['milExempt'] } } },
   { id: 'centenarian', name: '💯 백 년을 산 사람', desc: '100세까지 살았다', rank: 4, condition: { ageMin: 100 } },

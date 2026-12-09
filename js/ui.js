@@ -892,6 +892,7 @@
       const T = LifeSim.lifeTitles(s, D), TT = D.titleText;
       const box = el('div', 'card title-box');
       box.append(el('p', 'small muted', `${TT.label} · ${TT.rankNames[T.main.rank]}`));
+      if (T.main.insignia && D.art) box.insertAdjacentHTML('beforeend', D.art.insignia(T.main.insignia));   // 계급 칭호 (v0.61)
       box.append(el('p', `title-main rank${T.main.rank}`, T.main.name));
       box.append(el('p', 'small muted', T.main.desc));
       if (T.badges.length) {

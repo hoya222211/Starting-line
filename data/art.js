@@ -189,6 +189,42 @@
     // 해·달·하늘은 --cycle(하루), 나머지는 --spd(배속) 에 맞춰 움직인다. 없는 시기는 위 periods 그림을 쓴다.
     // stages 가 있으면 나이(to 세까지)에 따라 장면이 바뀐다 (v0.54).
     text: { toggle: '🖼️', toggleLabel: '그림 창 접기/펴기' },
+    // 계급장 (v0.61): 칭호의 insignia → 작은 SVG. 실제 규정 도안이 아니라 모양만 단순하게 옮긴 그림이다.
+    insignia: function (ins) {
+      const SIL = '#c9ced6', GOLD = '#d4a43a', EDGE = '#6b7380';
+      const star = (cx, cy, r) => {
+        let p = '';
+        for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * 0.45 : r; p += (cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1) + ' '; }
+        return `<polygon points="${p}" fill="${SIL}" stroke="${EDGE}" stroke-width="0.8"/>`;
+      };
+      // 무궁화: 꽃잎 5장 + 가운데 (taegeuk 이면 가운데를 태극으로)
+      const flower = (cx, cy, r, c, taegeuk) => {
+        let o = '';
+        for (let i = 0; i < 5; i++) { const a = Math.PI * 2 / 5 * i - Math.PI / 2; o += `<circle cx="${(cx + r * 0.55 * Math.cos(a)).toFixed(1)}" cy="${(cy + r * 0.55 * Math.sin(a)).toFixed(1)}" r="${(r * 0.45).toFixed(1)}" fill="${c}" stroke="${EDGE}" stroke-width="0.6"/>`; }
+        return o + (taegeuk
+          ? `<circle cx="${cx}" cy="${cy}" r="${r * 0.32}" fill="#c0392b"/><path d="M${cx - r * 0.32} ${cy}a${r * 0.32} ${r * 0.32} 0 0 0 ${r * 0.64} 0z" fill="#2c5aa0"/>`
+          : `<circle cx="${cx}" cy="${cy}" r="${r * 0.28}" fill="#fff" stroke="${EDGE}" stroke-width="0.6"/>`);
+      };
+      const row = (n, w, draw) => { let o = ''; const x0 = 50 - (n - 1) * w / 2; for (let i = 0; i < n; i++) o += draw(x0 + i * w); return o; };
+      let body = '';
+      if (ins.kind === 'diamond') body = row(ins.n, 20, x => `<polygon points="${x},6 ${x + 7},16 ${x},26 ${x - 7},16" fill="${SIL}" stroke="${EDGE}" stroke-width="0.8"/>`);
+      else if (ins.kind === 'flower') body = row(ins.n, 22, x => flower(x, 16, 10, SIL));
+      else if (ins.kind === 'star') body = row(ins.n, 22, x => star(x, 16, 11));
+      else if (ins.kind === 'police') body = row(ins.n, 20, x => flower(x, 16, 9, GOLD, true));
+      else if (ins.kind === 'police5') {
+        // 태극무궁화: 가운데 무궁화 둘레에 작은 무궁화 5개
+        for (let i = 0; i < 5; i++) { const a = Math.PI * 2 / 5 * i - Math.PI / 2; body += flower(50 + 11 * Math.cos(a), 16 + 11 * Math.sin(a), 5, GOLD); }
+        body += flower(50, 16, 7, GOLD, true);
+      } else if (ins.kind === 'chevron') {
+        // 부사관: 무궁화 받침(잎) 위에 V자 갈매기, 원사는 위에 무궁화
+        body = `<path d="M34 29q16 -6 32 0" fill="none" stroke="#5b8a3a" stroke-width="3" stroke-linecap="round"/>`;
+        for (let i = 0; i < ins.n; i++) { const y = 24 - i * 5; body += `<polyline points="38,${y - 6} 50,${y} 62,${y - 6}" fill="none" stroke="${GOLD}" stroke-width="3" stroke-linejoin="round"/>`; }
+        if (ins.top) body += flower(50, 4, 4, GOLD);
+      } else if (ins.kind === 'plate') {
+        body = `<rect x="22" y="7" width="56" height="20" rx="2" fill="#7a5532"/><rect x="25" y="10" width="50" height="14" rx="1" fill="#e9d9b8"/><text x="50" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="#3b2a18">${ins.label}</text>`;
+      }
+      return `<svg class="insignia" viewBox="0 0 100 32" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+    },
     scenes: {
       // 유년기 (v0.54: 0세 아기 침대 → 1~2세 걸음마 → 3~7세 블록 놀이. 보통 돌 무렵 걷기 시작)
       childhood: {

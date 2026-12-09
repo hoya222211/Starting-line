@@ -209,6 +209,7 @@
       const br = P.branches[spec.branch];
       s.job = { kind: 'public', branch: spec.branch, rank: spec.rank || 0, yearsInRank: 0, years: 0, rankTries: 0 };
       if (spec.term) s.job.term = spec.term;   // ROTC 의무 복무 햇수
+      LifeSim.notePublicRank(s, data);
       s.flags.publicCareer = spec.branch;
       s.flags.employed = true;
       s.route = 'public';
@@ -328,6 +329,12 @@
     return null;
   };
 
+  // 공직에서 오른 가장 높은 계급 (v0.61): 갈래마다 플래그 rank_<갈래> = 계급 id. 계급 칭호가 이 값을 본다.
+  LifeSim.notePublicRank = function (s, data) {
+    const ranks = LifeSim.rankList(s.job, data), key = 'rank_' + s.job.branch;
+    if (s.job.rank > ranks.findIndex(r => r.id === s.flags[key])) s.flags[key] = ranks[s.job.rank].id;
+  };
+
   // 승진·진급 (회사: 부장 → 임원 포함, 공직: 계급)
   LifeSim.promoteJob = function (s, data) {
     const C = data.career;
@@ -342,6 +349,7 @@
       const P = data.public;
       s.milestones.push({ age: s.age, icon: top ? '⭐' : P.branches[s.job.branch].icon, text: P.text.promoted.replace('{rank}', rank.name) });
       if (top) s.flags.publicTop = true;
+      LifeSim.notePublicRank(s, data);
       return;
     }
     s.milestones.push({ age: s.age, icon: rank.id === 'exec' ? '🏢' : '📈', text: C.text.promoted.replace('{rank}', rank.name) });

@@ -220,3 +220,17 @@ test('직역연금 (v0.59): 군인 20년이면 전역 다음 해부터 군인연
   // 한 번만 정산
   assert.strictEqual(LifeSim.settlePublic(short, D), null);
 });
+
+test('계급 칭호 (v0.61): 갈래에서 오른 가장 높은 계급 하나만, 계급장 그림이 붙는다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = person(LifeSim, D, 'm', 60);
+  s.job = { kind: 'public', branch: 'police', rank: 0, yearsInRank: 0, years: 0, rankTries: 0 };
+  LifeSim.notePublicRank(s, D);
+  for (let i = 0; i < 3; i++) LifeSim.promoteJob(s, D);   // 경위 → 경감 → 경정 → 총경
+  assert.strictEqual(s.flags.rank_police, 'ssupt');
+  const ids = LifeSim.lifeTitles(s, D).all.map(t => t.id);
+  assert.ok(ids.includes('rank_ssupt'));
+  assert.ok(!ids.includes('rank_supt'));
+  // 모든 계급 칭호의 계급장이 SVG 로 그려진다
+  for (const t of D.titles.filter(t => t.insignia)) assert.match(D.art.insignia(t.insignia), /^<svg[\s\S]*<\/svg>$/);
+});
