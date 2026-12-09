@@ -12,7 +12,8 @@ function scriptList() {
   const out = [];
   let m;
   while ((m = re.exec(html))) {
-    if (!m[1].endsWith('ui.js')) out.push(m[1]);
+    const src = m[1].split('?')[0];   // 주소 뒤 버전 번호(?v=)는 뗀다
+    if (!src.endsWith('ui.js')) out.push(src);
   }
   return out;
 }
