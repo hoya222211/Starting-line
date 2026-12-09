@@ -53,3 +53,14 @@ test('개인실 (v0.69): 높은 직급은 명패가 놓인 방', () => {
   const office = [...D.public.branches ? Object.values(D.public.branches).flatMap(b => b.ranks) : [], ...D.career.ranks].filter(r => r.office);
   assert.ok(office.length >= 8 && office.every(r => r.plate), '개인실 직급에는 명패 글자');
 });
+
+test('태극기 (v0.71): 개인실·연병장에 정확한 태극기 (빨강·파랑, 괘 네 개)', () => {
+  const { GAME_DATA: D } = load();
+  for (const svg of [D.art.office('public', '국장'), D.art.office('police', '경찰서장 총경'), D.art.jobScenes.military.svg]) {
+    assert.match(svg, /#CD2E3A/);
+    assert.match(svg, /#0047A0/);
+  }
+  // 괘 효 조각: 건 3 + 곤 6 + 감 5 + 이 4 = 18개의 사각형
+  const bars = D.art.office('public', '국장').match(/<path d="([^"]*)" fill="#000"\/>/)[1];
+  assert.strictEqual((bars.match(/M/g) || []).length, 18);
+});

@@ -3,6 +3,38 @@
 // 새 그림은 periods 에 시기 id 로 더하면 된다. alt 는 화면 읽기용 설명.
 (function () {
   // 서 있는 사람: 발끝 (x, y), 크기 s, 옷 색 c
+  // 태극기 (v0.71): 국기법 작도법 그대로 — 국가기록원 「태극기 그리는 법」
+  //  깃면 3:2, 태극 지름 D = 세로의 1/2, 중심은 두 대각선의 교점.
+  //  왼쪽 위→오른쪽 아래 대각선 위에서 위쪽이 빨강, 아래쪽이 파랑. 대각선을 반으로 나눠 왼쪽 반은 아래쪽에, 오른쪽 반은 위쪽에 지름 D/2 반원.
+  //  괘: 건(☰) 왼쪽 위 · 곤(☷) 오른쪽 아래 · 감(☵) 오른쪽 위 · 이(☲) 왼쪽 아래. 태극과의 간격 D/4, 괘 길이 D/2, 효 두께 D/12, 효 사이·끊긴 간격 D/24, 효는 대각선과 직각.
+  //  색: 빨강 #CD2E3A · 파랑 #0047A0 · 괘 검정. 300×200 에서 계산해 두고 크기만 줄여 쓴다.
+  const TAEGUKGI = (function () {
+    const W = 300, H = 200, cx = 150, cy = 100, D = H / 2, R = D / 2, L = Math.hypot(W, H);
+    const P = (x, y) => x.toFixed(2) + ' ' + y.toFixed(2);
+    const ux = W / L, uy = H / L;                                   // 왼쪽 위 → 오른쪽 아래 방향
+    const ax = cx - R * ux, ay = cy - R * uy, bx = cx + R * ux, by = cy + R * uy;
+    // 빨강: A 에서 위쪽 큰 반원으로 B, B 에서 위쪽 작은 반원으로 중심(파랑이 올라온 자리), 중심에서 아래쪽 작은 반원으로 A(빨강이 내려온 자리)
+    const red = 'M' + P(ax, ay) + ' A' + R + ' ' + R + ' 0 0 1 ' + P(bx, by) + ' A' + R / 2 + ' ' + R / 2 + ' 0 0 0 ' + P(cx, cy) + ' A' + R / 2 + ' ' + R / 2 + ' 0 0 1 ' + P(ax, ay) + ' Z';
+    const len = D / 2, th = D / 12, gap = D / 24, start = R + D / 4;
+    // 괘: 방향(중심에서 모서리 쪽), 효 세 개 (안쪽부터, true = 이어진 효)
+    const gwae = [[-ux, -uy, [1, 1, 1]], [ux, uy, [0, 0, 0]], [ux, -uy, [0, 1, 0]], [-ux, uy, [1, 0, 1]]];
+    let bars = '';
+    for (const [dx, dy, lines] of gwae) {
+      const px = -dy, py = dx;                                      // 효가 놓이는 방향 (대각선과 직각)
+      lines.forEach((solid, k) => {
+        const r0 = start + k * (th + gap), r1 = r0 + th;
+        const seg = (s0, s1) => 'M' + P(cx + dx * r0 + px * s0, cy + dy * r0 + py * s0) + ' L' + P(cx + dx * r0 + px * s1, cy + dy * r0 + py * s1) +
+          ' L' + P(cx + dx * r1 + px * s1, cy + dy * r1 + py * s1) + ' L' + P(cx + dx * r1 + px * s0, cy + dy * r1 + py * s0) + ' Z';
+        bars += solid ? seg(-len / 2, len / 2) : seg(-len / 2, -gap / 2) + seg(gap / 2, len / 2);
+      });
+    }
+    return '<rect width="300" height="200" fill="#fff"/><circle cx="150" cy="100" r="' + R + '" fill="#0047A0"/><path d="' + red + '" fill="#CD2E3A"/><path d="' + bars + '" fill="#000"/>';
+  })();
+  // 깃면 왼쪽 위 (x, y), 가로 w. 얇은 테두리로 흰 바탕과 벽을 구분한다
+  function taegukgi(x, y, w) {
+    const k = w / 300;
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + k.toFixed(4) + ')">' + TAEGUKGI + '<rect width="300" height="200" fill="none" stroke="#b8b0a4" stroke-width="' + (0.5 / k).toFixed(1) + '"/></g>';
+  }
   function fig(x, y, s, c, head) {
     head = head || '#e9c9a8';
     const k = v => (v * s).toFixed(1);
@@ -239,7 +271,7 @@
     // style: company(회사) · public(공무원) · police(경찰) · military(군)
     office: function (style, plate, badge) {
       // 태극기 (깃대 x)
-      const taeguk = x => '<rect x="' + x + '" y="20" width="2.5" height="80" fill="#8a6a4f"/><circle cx="' + (x + 1.2) + '" cy="19" r="2" fill="#c9a23a"/><g class="sc-flag"><rect x="' + (x + 2.5) + '" y="22" width="26" height="17" fill="#fffdf8"/><circle cx="' + (x + 15.5) + '" cy="30.5" r="4.5" fill="#c2492f"/><path d="M' + (x + 11) + ' 30.5 a4.5 4.5 0 0 0 9 0 z" fill="#2f5aa0"/></g>';
+      const taeguk = x => '<rect x="' + x + '" y="20" width="2.5" height="80" fill="#8a6a4f"/><circle cx="' + (x + 1.2) + '" cy="19" r="2" fill="#c9a23a"/>' + taegukgi(x + 2.5, 22, 30);
       // 기관 깃발 (경찰기·부대기): 바탕색, 가운데 표식, 금술
       const unitFlag = (x, bg, mark) => '<rect x="' + x + '" y="20" width="2.5" height="80" fill="#8a6a4f"/><circle cx="' + (x + 1.2) + '" cy="19" r="2" fill="#c9a23a"/><g class="sc-flag"><rect x="' + (x + 2.5) + '" y="22" width="26" height="17" fill="' + bg + '"/>' + mark + '<path d="M' + (x + 2.5) + ' 39 h26" stroke="#e8c45a" stroke-width="2" stroke-dasharray="1.5 1"/></g>';
       // 계급장 하나 (작게): 별·무궁화·태극무궁화·갈매기
@@ -260,7 +292,7 @@
           '<path d="M238 50 q10 -18 24 -8 t24 -10 M240 30 q12 -6 22 2 t22 0" fill="none" stroke="#b9a27a" stroke-width="1"/><path d="M244 56 q12 -14 30 -22" fill="none" stroke="#c2492f" stroke-width="2"/><path d="M274 34 l-5 0 l3 4 z" fill="#c2492f"/>' +
           '<path d="M286 54 q-8 -6 -12 -16" fill="none" stroke="#2f5aa0" stroke-width="1.6" stroke-dasharray="3 2"/><circle cx="252" cy="26" r="1.8" fill="#c2492f"/><circle cx="282" cy="46" r="1.8" fill="#2f5aa0"/>' +
           '<rect x="234" y="70" width="56" height="16" fill="#6f655c"/><path d="M244 70 q8 -10 16 0 z" fill="#4f5a3a"/><rect x="243" y="69" width="18" height="2" fill="#3f4a2f"/>' +   // 선반 위 철모
-          unitFlag(300, '#a8322a', '<circle cx="315.5" cy="30.5" r="4" fill="#e8c45a"/><path d="M313 31 l2.5 -4 2.5 4 z" fill="#a8322a"/>') + taeguk(330);
+          unitFlag(296, '#a8322a', '<circle cx="311.5" cy="30.5" r="4" fill="#e8c45a"/><path d="M309 31 l2.5 -4 2.5 4 z" fill="#a8322a"/>') + taeguk(327);
         // 디지털 무늬 전투복, 검은 베레모와 계급장
         person = seat(190, 86, 1.3, '#5d6e45') +
           '<rect x="182" y="64" width="5" height="4" fill="#3f4a2f"/><rect x="193" y="60" width="6" height="4" fill="#7f8a5a"/><rect x="188" y="74" width="6" height="4" fill="#3f4a2f"/><rect x="180" y="76" width="4" height="4" fill="#7f8a5a"/><rect x="196" y="70" width="4" height="5" fill="#3f4a2f"/>' +
@@ -278,7 +310,7 @@
           '<path d="M232 30 h60 M232 44 h60 M248 18 v36 M270 18 v36" stroke="#c9ced4" stroke-width="2"/><path d="M232 52 q20 -10 30 -2 t32 -6" fill="none" stroke="#9fc4d6" stroke-width="3"/>' +
           '<circle cx="250" cy="28" r="1.8" fill="#c2492f"/><circle cx="276" cy="40" r="1.8" fill="#c2492f"/><circle cx="262" cy="22" r="1.8" fill="#2f5aa0"/>' +
           '<rect x="234" y="62" width="56" height="24" rx="2" fill="#2b2622"/>' + [0, 1, 2, 3].map(i => '<rect x="' + (237 + (i % 2) * 26) + '" y="' + (65 + Math.floor(i / 2) * 10) + '" width="24" height="8" fill="' + ['#4a6a80', '#3f5a6a', '#3f5a6a', '#4a6a80'][i] + '"/>').join('') +   // CCTV 상황판
-          unitFlag(300, '#1f3550', '<circle cx="315.5" cy="30.5" r="4.2" fill="#e8b04a"/><circle cx="315.5" cy="30.5" r="1.8" fill="#1f3550"/>') + taeguk(330);
+          unitFlag(296, '#1f3550', '<circle cx="311.5" cy="30.5" r="4.2" fill="#e8b04a"/><circle cx="311.5" cy="30.5" r="1.8" fill="#1f3550"/>') + taeguk(327);
         // 감색 근무복, 금색 띠 정모, 어깨 계급장
         person = seat(190, 86, 1.3, '#1f3550') + '<path d="M186 56 l4 6 l4 -6 z" fill="#cfe0e3"/><path d="M188.5 58 l1.5 8 l1.5 -8 z" fill="#1f3550"/>' +
           '<path d="M181 42 Q182 32 190 32 Q198 32 199 42 Z" fill="#1f3550"/><rect x="180" y="40" width="20" height="2.6" fill="#e8b04a"/><path d="M178 43 h18 q-2 3 -10 3 z" fill="#111"/><circle cx="190" cy="36" r="2" fill="#e8b04a"/>' +
@@ -358,7 +390,7 @@
           back: '<path d="M0 70 L60 34 L120 66 L190 28 L260 62 L320 38 L360 56 L360 100 L0 100 Z" fill="#7f9a72"/><path d="M0 84 L80 60 L170 82 L250 64 L360 80 L360 100 L0 100 Z" fill="#6c8a61"/>',
           body: '<rect y="92" width="360" height="28" fill="#c9b48a"/>' +
             '<rect x="230" y="58" width="110" height="36" fill="#a9b59a"/><path d="M224 58 L285 44 L346 58 Z" fill="#5d6e55"/>' + windows(240, 66, 5, 1, 12, 10, 8, '#7d8c94') +
-            '<rect x="60" y="24" width="3" height="70" fill="#6f655c"/><g class="sc-flag"><rect x="63" y="25" width="30" height="18" fill="#fffdf8"/><circle cx="78" cy="34" r="5" fill="#c2492f"/><path d="M73 34 a5 5 0 0 0 10 0 z" fill="#2f5aa0"/></g>' +
+            '<rect x="60" y="24" width="3" height="70" fill="#6f655c"/>' + taegukgi(63, 25, 30) + '' +
             '<g class="sc-pass"><g transform="translate(0 112)">' + [0, 18, 36, 54].map(x => '<g transform="translate(' + (-x) + ' 0)">' + walker('#5d6e45', 0.75) + '</g>').join('') + '</g></g>',
           lit: windows(240, 66, 5, 1, 12, 10, 8, ['#f3d98a', 'none', '#f3d98a']) + '<circle cx="61" cy="22" r="2.5" fill="#d23c3c"/>'
         })
