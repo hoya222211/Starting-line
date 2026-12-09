@@ -91,6 +91,54 @@
           onFail: { promoteFail: true, effects: { mental: -3 } } } }
     ] });
 
+  // ── 임명·역량평가 (v0.63): 단순한 승진 심사가 아닌 자리 ──
+  // 공무원 4급(과장)·3급(국장, 게임에서는 고위공무원단 입구로 단순화)은 승진 심사 대신 역량평가 (인사혁신처 제도).
+  // priority 1 이라 같은 해의 승진 심사(pub_promotion)보다 먼저 나온다. 떨어지면 승진 심사처럼 2년 뒤 다시.
+  const GATE = () => ({
+    onSuccess: { promote: true, effects: { mental: 4 } },
+    onFail: { promoteFail: true, effects: { mental: -3 } } });
+  E.push({ id: 'pub_gate_g4', title: '과장급 역량평가', ageMin: 25, ageMax: 59, route: [], forced: true, priority: 1, weight: 1, once: false,
+    condition: { jobKind: ['public'], branch: ['civil'], promoDue: true, nextRank: ['g4'] },
+    text: ['승진 후보 명단에 이름이 올랐다. 과장 자리에 앉으려면 역량평가를 먼저 통과해야 한다.',
+      '다시 역량평가 날이 잡혔다. 지난번 평가위원의 질문을 수첩 첫 장에 적어 두었다.'],
+    choices: [
+      { label: '평소 하던 대로 본다', check: Object.assign({ id: 'check_gate_g4' }, GATE()) },
+      { label: '주말마다 모의 평가 연습을 한다', effects: { mental: -2, bond: -1 },
+        check: Object.assign({ id: 'check_gate_g4', bonus: [{ label: '모의 평가 연습', value: 2 }] }, GATE()) }
+    ] });
+  E.push({ id: 'pub_gate_g3', title: '고위공무원단 역량평가', ageMin: 30, ageMax: 59, route: [], forced: true, priority: 1, weight: 1, once: false,
+    condition: { jobKind: ['public'], branch: ['civil'], promoDue: true, nextRank: ['g3'] },
+    text: ['국장 자리를 앞두고 고위공무원단 역량평가 통지가 왔다. 하루 동안 모의 직무 과제 네 개를 치른다.',
+      '두 번째 고위공무원단 역량평가. 이번엔 과제 순서까지 머릿속에 그려 두었다.'],
+    choices: [
+      { label: '평소 하던 대로 본다', check: Object.assign({ id: 'check_gate_g3' }, GATE()) },
+      { label: '고위공무원단 후보자 과정을 먼저 듣는다', effects: { mental: -2 },
+        check: Object.assign({ id: 'check_gate_g3', bonus: [{ label: '후보자 과정', value: 2 }] }, GATE()) }
+    ] });
+  // 장군: 준장 진급자는 대통령에게 삼정검을 받는다
+  E.push({ id: 'pub_samjeong', title: '삼정검', ageMin: 40, ageMax: 60, route: [], forced: true, weight: 1, once: true,
+    condition: { jobKind: ['public'], flagIn: { rank_officer: ['gen'] } },
+    text: '준장 진급자들이 한 줄로 섰다. 대통령이 한 사람씩 삼정검을 건넸다. 칼집에 새겨진 글자를 손끝으로 더듬었다.',
+    choices: [
+      { label: '가족을 수여식에 부른다', effects: { bond: 4, mental: 2, fame: 3 }, result: '사진 속 가족들이 나보다 더 긴장한 얼굴이었다.' },
+      { label: '식이 끝나자 바로 부대로 돌아간다', effects: { fame: 4, bond: -1 }, result: '여단장실 책상 위에 검을 올려 두고 첫 결재를 했다.' }
+    ] });
+  // 경찰 총경·경무관: 경찰청장 추천 → 행정안전부장관 제청 → 국무총리 → 대통령 임용 (경찰공무원법)
+  E.push({ id: 'pub_police_chief', title: '총경 임용과 첫 서장 발령', ageMin: 35, ageMax: 60, route: [], forced: true, weight: 1, once: true,
+    condition: { jobKind: ['public'], flagIn: { rank_police: ['ssupt'] } },
+    text: '경찰청장의 추천과 장관의 제청을 거쳐 대통령 명의의 임용장이 나왔다. 곧 첫 경찰서장 발령이 난다.',
+    choices: [
+      { label: '사건이 많은 도시 경찰서를 맡는다', effects: { fame: 5, mental: -3, health: -1 }, result: '취임 첫 주에 큰 사건이 두 건 터졌다. 서장실 불이 새벽까지 켜져 있었다.' },
+      { label: '조용한 지방 경찰서로 간다', effects: { mental: 3, bond: 3, fame: 1 }, result: '취임식이 끝나자 지역 어르신들이 떡을 들고 찾아왔다.' }
+    ] });
+  E.push({ id: 'pub_police_cmdr', title: '경무관 임용', ageMin: 40, ageMax: 60, route: [], forced: true, weight: 1, once: true,
+    condition: { jobKind: ['public'], flagIn: { rank_police: ['cmdr'] } },
+    text: '어깨의 무궁화가 태극무궁화로 바뀌었다. 대통령 임용장과 함께 시·도경찰청 부장 발령이 났다.',
+    choices: [
+      { label: '현장 출신답게 현장을 챙긴다', effects: { fame: 3, social: 2, mental: -1 }, result: '부장실보다 지구대에서 더 자주 보였다.' },
+      { label: '후배들이 올라올 길을 닦는다', effects: { bond: 3, social: 1 }, result: '내가 막혔던 자리마다 후배들의 이름을 적어 두었다.' }
+    ] });
+
   // 계급 정년: 진급 심사를 다 떨어지면 전역 (장교 대위부터, 부사관 상사)
   E.push({ id: 'pub_forced_out', title: '계급 정년', ageMin: 25, ageMax: 59, route: [], forced: true, weight: 1, once: true,
     condition: { jobKind: ['public'], promoStuck: true },

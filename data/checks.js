@@ -426,6 +426,19 @@ window.GAME_DATA.mentalPenalty = {
     successText: ['진급 발표 날, 동기들이 축하 문자를 보내왔다.', '계급장을 새로 다는 손이 조금 떨렸다.'],
     failText: ['명단에 내 이름은 없었다. "다음 기회에"라는 말이 무거웠다.', '평정 순위가 한 자리 차이로 갈렸다.']
   });
+  // 공무원 역량평가 (v0.63): 과장급(4급)·고위공무원단(3급) 자리로 가는 관문. 목표치는 승진 심사와 같게 지금 계급의 promoBase (게임 값)
+  C.push({
+    id: 'check_gate_g4', name: '과장급 역량평가', base: 10, rankBase: true, stat: 'social', talent: 'speech',
+    planBonus: ['yo_job', 'th_career', 'md_work'], planLabel: '일에 집중',
+    successText: '"통과"라는 두 글자를 보고서야 숨을 쉬었다.',
+    failText: '보고서 과제에서 시간이 모자랐다. 평가위원의 마지막 질문이 오래 맴돌았다.'
+  });
+  C.push({
+    id: 'check_gate_g3', name: '고위공무원단 역량평가', base: 10, rankBase: true, stat: 'social', talent: 'speech',
+    planBonus: ['yo_job', 'th_career', 'md_work'], planLabel: '일에 집중',
+    successText: '평가위원 아홉 명 앞에서 버틴 하루가 한 줄의 통과 통보가 되었다.',
+    failText: '역할 연기 과제에서 말이 꼬였다. 다시 볼 수는 있다고 했다.'
+  });
   // 공무원 시험. 형편 보정은 작게 (게임 값)
   C.push({
     id: 'check_exam9', name: '9급 공무원 시험', base: 15, stat: 'study', minStat: 45, talent: 'language',

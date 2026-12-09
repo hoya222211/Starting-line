@@ -234,3 +234,18 @@ test('계급 칭호 (v0.61): 갈래에서 오른 가장 높은 계급 하나만,
   // 모든 계급 칭호의 계급장이 SVG 로 그려진다
   for (const t of D.titles.filter(t => t.insignia)) assert.match(D.art.insignia(t.insignia), /^<svg[\s\S]*<\/svg>$/);
 });
+
+test('임명·역량평가 (v0.63): 공무원 4급은 승진 심사 대신 역량평가, 총경은 경찰서장으로 표시', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = person(LifeSim, D, 'f', 60); s.age = 45;
+  s.job = { kind: 'public', branch: 'civil', rank: 4, yearsInRank: 8, years: 20, rankTries: 0 };
+  const gate = ev(D, 'pub_gate_g4');
+  assert.ok(LifeSim.isEligible(gate, s));
+  assert.ok(gate.priority > (ev(D, 'pub_promotion').priority || 0));
+  assert.ok(!LifeSim.isEligible(ev(D, 'pub_gate_g3'), s));
+  const p = person(LifeSim, D, 'm', 60); p.age = 50;
+  p.job = { kind: 'public', branch: 'police', rank: 2, yearsInRank: 7, years: 20, rankTries: 0 };
+  LifeSim.promoteJob(p, D);
+  assert.match(p.milestones[p.milestones.length - 1].text, /총경 \(경찰서장\)/);
+  assert.ok(LifeSim.isEligible(ev(D, 'pub_police_chief'), p));
+});

@@ -3,39 +3,40 @@
 // 보수: 갈래마다 data/stats.js 의 봉급표(payTable, 2026, 기본급) × 12. pay 는 그 봉급표의 열 이름이다 (v0.11).
 //       공무원 civilPay, 장교·부사관 militaryPay, 경찰 policePay. 장군은 준장 열.
 // 진급 연차·목표치·심사 횟수는 모두 게임 값이다.
+// post: 그 계급이 보통 맡는 자리 (v0.63, 게임 단순화 — 실제 보직은 사람마다 다르다). 3급은 고위공무원단 입구로 보고 국장.
 // maxTries: 그 계급에서 다음 계급 심사를 볼 수 있는 횟수, forcedOut: 다 떨어지면 계급 정년으로 전역
 window.GAME_DATA.public = {
   branches: {
     officer: { name: '육군 장교', icon: '🎖️', payTable: 'militaryPay', promoWord: '진급 심사', ranks: [
-      { id: 'lt2', name: '소위', pay: '소위', years: 1, promoBase: 5 },
-      { id: 'lt1', name: '중위', pay: '중위', years: 2, promoBase: 7 },
-      { id: 'cpt', name: '대위', pay: '대위', years: 5, promoBase: 12, maxTries: 2, forcedOut: true },
-      { id: 'maj', name: '소령', pay: '소령', years: 6, promoBase: 15, maxTries: 2, forcedOut: true },
-      { id: 'ltc', name: '중령', pay: '중령', years: 6, promoBase: 18, maxTries: 2, forcedOut: true },
-      { id: 'col', name: '대령', pay: '대령', years: 6, promoBase: 23, maxTries: 2, forcedOut: true },
-      { id: 'gen', name: '장군', pay: '준장' }
+      { id: 'lt2', name: '소위', post: '소대장', pay: '소위', years: 1, promoBase: 5 },
+      { id: 'lt1', name: '중위', post: '소대장', pay: '중위', years: 2, promoBase: 7 },
+      { id: 'cpt', name: '대위', post: '중대장', pay: '대위', years: 5, promoBase: 12, maxTries: 2, forcedOut: true },
+      { id: 'maj', name: '소령', post: '대대 참모', pay: '소령', years: 6, promoBase: 15, maxTries: 2, forcedOut: true },
+      { id: 'ltc', name: '중령', post: '대대장', pay: '중령', years: 6, promoBase: 18, maxTries: 2, forcedOut: true },
+      { id: 'col', name: '대령', post: '연대장', pay: '대령', years: 6, promoBase: 23, maxTries: 2, forcedOut: true },
+      { id: 'gen', name: '장군', post: '여단장', pay: '준장' }
     ] },
     nco: { name: '육군 부사관', icon: '🪖', payTable: 'militaryPay', promoWord: '진급 심사', ranks: [
-      { id: 'ssg', name: '하사', pay: '하사', years: 3, promoBase: 7 },
-      { id: 'sfc', name: '중사', pay: '중사', years: 6, promoBase: 11 },
-      { id: 'msg', name: '상사', pay: '상사', years: 8, promoBase: 15, maxTries: 2, forcedOut: true },
-      { id: 'sgm', name: '원사', pay: '원사' }
+      { id: 'ssg', name: '하사', post: '분대장', pay: '하사', years: 3, promoBase: 7 },
+      { id: 'sfc', name: '중사', post: '부소대장', pay: '중사', years: 6, promoBase: 11 },
+      { id: 'msg', name: '상사', post: '행정보급관', pay: '상사', years: 8, promoBase: 15, maxTries: 2, forcedOut: true },
+      { id: 'sgm', name: '원사', post: '주임원사', pay: '원사' }
     ] },
     police: { name: '경찰', icon: '👮', payTable: 'policePay', promoWord: '승진 심사', ranks: [
-      { id: 'insp', name: '경위', pay: '경위', years: 6, promoBase: 10 },
-      { id: 'sinsp', name: '경감', pay: '경감', years: 6, promoBase: 14, maxTries: 3 },
-      { id: 'supt', name: '경정', pay: '경정', years: 7, promoBase: 18, maxTries: 2 },
-      { id: 'ssupt', name: '총경', pay: '총경', years: 7, promoBase: 23, maxTries: 2 },
-      { id: 'cmdr', name: '경무관', pay: '경무관' }
+      { id: 'insp', name: '경위', post: '순찰팀장', pay: '경위', years: 6, promoBase: 10 },
+      { id: 'sinsp', name: '경감', post: '지구대장', pay: '경감', years: 6, promoBase: 14, maxTries: 3 },
+      { id: 'supt', name: '경정', post: '경찰서 과장', pay: '경정', years: 7, promoBase: 18, maxTries: 2 },
+      { id: 'ssupt', name: '총경', post: '경찰서장', pay: '총경', years: 7, promoBase: 23, maxTries: 2 },
+      { id: 'cmdr', name: '경무관', post: '시·도경찰청 부장', pay: '경무관' }
     ] },
     civil: { name: '공무원', icon: '🏛️', payTable: 'civilPay', promoWord: '승진 심사', ranks: [
-      { id: 'g9', name: '9급', pay: '9급', years: 4, promoBase: 6 },
-      { id: 'g8', name: '8급', pay: '8급', years: 4, promoBase: 8 },
-      { id: 'g7', name: '7급', pay: '7급', years: 6, promoBase: 11 },
-      { id: 'g6', name: '6급', pay: '6급', years: 8, promoBase: 14 },
-      { id: 'g5', name: '5급', pay: '5급', years: 8, promoBase: 18, maxTries: 2 },
-      { id: 'g4', name: '4급', pay: '4급', years: 8, promoBase: 22, maxTries: 2 },
-      { id: 'g3', name: '3급', pay: '3급' }
+      { id: 'g9', name: '9급', post: '주무관', pay: '9급', years: 4, promoBase: 6 },
+      { id: 'g8', name: '8급', post: '주무관', pay: '8급', years: 4, promoBase: 8 },
+      { id: 'g7', name: '7급', post: '주무관', pay: '7급', years: 6, promoBase: 11 },
+      { id: 'g6', name: '6급', post: '주무관', pay: '6급', years: 8, promoBase: 14 },
+      { id: 'g5', name: '5급', post: '사무관', pay: '5급', years: 8, promoBase: 18, maxTries: 2 },
+      { id: 'g4', name: '4급', post: '과장', pay: '4급', years: 8, promoBase: 22, maxTries: 2 },
+      { id: 'g3', name: '3급', post: '국장', pay: '3급' }
     ] }
   },
   militaryHobong: 2,     // 병역을 마친 남성의 호봉 가산 (게임 단순화)

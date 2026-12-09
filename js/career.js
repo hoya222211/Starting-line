@@ -329,6 +329,9 @@
     return null;
   };
 
+  // 계급과 맡는 자리: "총경 (경찰서장)" (v0.63)
+  LifeSim.rankWithPost = r => (r.post ? `${r.name} (${r.post})` : r.name);
+
   // 공직에서 오른 가장 높은 계급 (v0.61): 갈래마다 플래그 rank_<갈래> = 계급 id. 계급 칭호가 이 값을 본다.
   LifeSim.notePublicRank = function (s, data) {
     const ranks = LifeSim.rankList(s.job, data), key = 'rank_' + s.job.branch;
@@ -347,7 +350,7 @@
     const top = s.job.rank === ranks.length - 1;
     if (s.job.kind === 'public') {
       const P = data.public;
-      s.milestones.push({ age: s.age, icon: top ? '⭐' : P.branches[s.job.branch].icon, text: P.text.promoted.replace('{rank}', rank.name) });
+      s.milestones.push({ age: s.age, icon: top ? '⭐' : P.branches[s.job.branch].icon, text: P.text.promoted.replace('{rank}', LifeSim.rankWithPost(rank)) });
       if (top) s.flags.publicTop = true;
       LifeSim.notePublicRank(s, data);
       return;
@@ -504,7 +507,7 @@
       const br = data.public.branches[j.branch];
       const sal = LifeSim.salaryOf(state, data);
       const hb = sal.hobong ? ` ${data.public.text.hobong.replace('{n}', sal.hobong)}` : '';
-      return `${br.icon} ${br.name} · ${br.ranks[j.rank].name}${hb} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
+      return `${br.icon} ${br.name} · ${br.ranks[j.rank].name}${hb}${br.ranks[j.rank].post ? ` (${br.ranks[j.rank].post})` : ""} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
     }
     if (j.kind === 'music') {
       const st = data.music.stages[j.stage];
