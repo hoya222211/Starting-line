@@ -1,5 +1,5 @@
 // 효과음·배경음 (v0.50). 모두 CC0 음원 — 출처는 assets/audio/CREDITS.txt
-// volume 은 0~1 (게임 값). 효과음은 기본 켬, 배경음은 기본 끔 (대중교통에서 갑자기 음악이 나오지 않게)
+// volume 은 0~1 (게임 값). 둘 다 기본 켬 (v0.76, 예전엔 배경음 기본 끔)
 window.GAME_DATA.sound = {
   sfx: {
     dice:    { file: 'assets/audio/dice.wav',    volume: 0.5 },
@@ -11,7 +11,7 @@ window.GAME_DATA.sound = {
     ending:  { file: 'assets/audio/ending.wav',  volume: 0.5 }
   },
   bgm: { file: 'assets/audio/bgm.mp3', type: 'audio/mpeg', volume: 0.3, pausedVolume: 0.12 },
-  defaults: { sfx: true, bgm: false },
+  defaults: { sfx: true, bgm: true },
   text: {
     sfxOn: '🔊', sfxOff: '🔇', sfxLabel: '효과음 켜기/끄기',
     bgmOn: '🎵 켬', bgmOff: '🎵 끔', bgmLabel: '배경음 켜기/끄기',
