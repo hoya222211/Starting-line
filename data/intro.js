@@ -36,7 +36,8 @@ window.GAME_DATA.intro = {
     topLine: '{rank}. {money} · {age}세 · {ending}',
     privacy: '끝낸 인생의 요약(성별·지역·형편·나이·엔딩·재산)이 이름 없이 공유됩니다.'
   },
-  privacyLink: '개인정보처리방침',
+  // 첫 화면 맨 아래 문서 링크 (v0.74)
+  links: [['소개', 'about.html'], ['문의하기', 'contact.html'], ['개인정보처리방침', 'privacy.html']],
   // 의견 보내기 (v0.31): 버그 제보·업데이트 의견. 만든 사람만 읽는다.
   feedback: {
     button: '💬 의견 보내기',

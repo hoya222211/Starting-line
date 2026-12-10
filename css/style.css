@@ -198,7 +198,8 @@ button { font: inherit; cursor: pointer; }
 /* 엔딩 공유 카드 (v0.20) */
 .share-box { display: flex; flex-direction: column; gap: 10px; }
 .share-img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); }
-.privacy-link { text-align: center; color: var(--ink-soft); }
+.doc-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; }
+.doc-links a { color: var(--ink-soft); padding: 6px 0; }
 /* 칭호 (v0.23) */
 .title-box { text-align: center; }
 .title-box p { margin: 2px 0; }

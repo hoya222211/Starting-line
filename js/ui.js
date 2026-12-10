@@ -94,7 +94,11 @@
     if (dn) put(main, dn);
     const fb = feedbackButton(null);
     if (fb) put(main, fb);
-    if (D.intro) { const a = el('a', 'source privacy-link', D.intro.privacyLink); a.href = 'privacy.html'; put(main, a); }
+    if (D.intro) {
+      const nav = el('nav', 'source doc-links');
+      D.intro.links.forEach(([label, href]) => { const a = el('a', '', label); a.href = href; nav.append(a); });
+      put(main, nav);
+    }
     page.append(left, main, right);
     sc.append(page);
     app.classList.add('wide');
@@ -1124,4 +1128,9 @@
   }
 
   showTitle();
+  // 문의 페이지(contact.html)에서 #feedback 으로 오면 의견 보내기를 연다. 주소는 되돌려 새로고침 때 다시 열리지 않게 한다
+  if (location.hash === '#feedback' && LifeSim.onlineEnabled()) {
+    history.replaceState(null, '', location.pathname);
+    openSheet('feedback');
+  }
 })(window);
