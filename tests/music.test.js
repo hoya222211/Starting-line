@@ -59,7 +59,7 @@ test('데뷔하면 그룹이 생기고, 컴백이 히트할 때마다 인지도�
   LifeSim.startJob(s, { kind: 'music', stage: 'trainee' }, D);
   LifeSim.setMusicStage(s, 'debut', D);
   const g = s.job.group;
-  assert.ok(D.music.group.names.includes(g.name) && g.size >= 4 && g.size <= 7 && g.pos);
+  assert.ok(D.music.group.names[s.birth.gender].includes(g.name) && g.size >= 4 && g.size <= 7 && g.pos);
   assert.match(LifeSim.jobSummary(s, D), new RegExp(g.name));
   s.flags.comebackAt = 24;
   let star = s;
