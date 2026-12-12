@@ -1,15 +1,18 @@
 // 회사 생활·전문직·생계 수입 (기획서 7-3, 8장). 연봉 통계는 data/stats.js.
 // 여기 있는 배율·연차·비율은 모두 게임 값이다 (통계라고 부르지 않는다).
 window.GAME_DATA.career = {
-  // 가상 대기업 (실존 기업을 연상시키는 이름 금지). 중소기업은 이름 없이 "중소기업".
+  // 대기업: 실제 회사 이름을 살짝 비튼 패러디 (14장 규칙 5, v0.86). 중소기업은 이름 없이 "중소기업".
   companies: [
-    { name: '한빛전자', group: '한빛그룹', industry: '반도체·전자' },
-    { name: '대륙모터스', industry: '자동차' },
-    { name: '누리톡', industry: '플랫폼·IT' },
-    { name: '바로페이', industry: '플랫폼·IT' },
-    { name: '가람케미칼', industry: '화학·정유' },
-    { name: '온누리마트', industry: '유통' },
-    { name: '새벽금융', industry: '금융' }
+    { name: '삼송전자', group: '삼송그룹', industry: '반도체·전자' },
+    { name: '에스크하이닉스', industry: '반도체·전자' },
+    { name: '현다이자동차', industry: '자동차' },
+    { name: '기야자동차', industry: '자동차' },
+    { name: '까까오', industry: '플랫폼·IT' },
+    { name: '네이바', industry: '플랫폼·IT' },
+    { name: '쿠빵', industry: '플랫폼·IT' },
+    { name: '엘쥐화학', industry: '화학·정유' },
+    { name: '롯대마트', industry: '유통' },
+    { name: '신환은행', industry: '금융' }
   ],
   smallCompanyName: '중소기업',
 
