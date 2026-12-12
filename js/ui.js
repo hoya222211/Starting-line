@@ -623,11 +623,10 @@
     scene.setAttribute('role', 'img');
     scene.setAttribute('aria-label', (a ? a.alt : '') + (night ? ' ' + night.alt : ''));
   }
-  // 시간이 흐를 때만 움직이고, 배속에 맞춰 빨라진다 (너무 깜빡이지 않게 4배까지만)
+  // 시간이 흐를 때만 움직인다. 배속과 상관없이 늘 같은 빠르기 (v0.78)
   function sceneRun(on) {
     if (!scene) return;
     scene.classList.toggle('paused', !on);
-    if (on) scene.style.setProperty('--spd', Math.min(G.speed, 4));
   }
   function sceneHidden() { try { return localStorage.getItem('hanbeon.scene') === 'off'; } catch (e) { return false; } }
   function toggleScene() {
