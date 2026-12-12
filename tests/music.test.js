@@ -72,7 +72,9 @@ test('데뷔하면 그룹이 생기고, 컴백이 히트할 때마다 인지도�
   assert.ok(star.flags.star);
   assert.strictEqual(LifeSim.judgeEnding(Object.assign(star, { age: 80 }), D.endings).id, 'stage_star');
   s.age = 31;
-  assert.ok(LifeSim.isEligible(ev(D, 'mu_age_pressure'), s));
+  assert.ok(!LifeSim.isEligible(ev(D, 'mu_age_pressure'), s));   // v0.83: 서른의 무대 대신 그룹 다음
+  s.age = s.flags.nextAt;
+  assert.ok(LifeSim.isEligible(ev(D, 'mu_next'), s));
 });
 
 test('전향: 그만두기를 고르면 전향 이벤트가 이어지고, 길마다 다른 음악 일이 된다', () => {

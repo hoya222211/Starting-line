@@ -90,7 +90,7 @@
 
   // 나이 압박 (30세가 넘도록 히트가 없을 때, 한 번)
   E.push({ id: 'mu_age_pressure', title: '서른의 무대', ageMin: 30, ageMax: 45, route: [], forced: true, weight: 1, once: true,
-    condition: { musicStage: ['debut', 'mid'] },
+    condition: { musicStage: ['debut', 'mid'], flags: { not: ['nextAt'] } },   // v0.83: 예전 저장본만 (지금은 '그룹 다음')
     text: '음악 방송 대기실에서 신인 그룹이 깍듯하게 인사했다. 그 아이들은 나보다 열 살이 어렸다.',
     choices: [
       { label: '그래도 계속 노래한다', effects: { mental: -3, sense: 2 }, result: '작은 공연장의 객석이 반쯤 찼다. 그래도 노래했다.' },
@@ -100,7 +100,7 @@
   // 전향 (데뷔 평가 3번 탈락, 또는 스스로 그만둘 때)
   const PIVOT = { pivotNow: false, musicPivot: true };
   E.push({ id: 'mu_pivot', title: '음악 다음의 길', ageMin: 19, ageMax: 60, route: [], forced: true, weight: 1, once: true,
-    condition: { jobKind: ['music'], anyOf: [{ musicStage: ['trainee'], counters: { debutTries: { min: 3 } } }, { flags: { has: ['pivotNow'] } }] },   // v0.79: 세 번째 평가에 붙으면 전향이 아니다
+    condition: { jobKind: ['music'], musicStage: ['trainee', 'trainer', 'teacher', 'composer', 'creator'], anyOf: [{ musicStage: ['trainee'], counters: { debutTries: { min: 3 } } }, { flags: { has: ['pivotNow'] } }] },   // v0.79: 세 번째 평가에 붙으면 전향이 아니다
     text: '노래로 먹고사는 일은 생각보다 여러 모양이었다. 무엇을 할까?',
     choices: [
       { label: '보컬 트레이너가 된다', musicStage: 'trainer', setFlag: PIVOT, effects: { social: 2 },
@@ -182,7 +182,7 @@
       '누군가 우리 옛 무대 영상에 춤을 따라 추는 영상을 올렸고, 그게 하룻밤 사이에 번졌다.'],
     choices: [
       { label: '그 곡으로 다시 음악 방송에 선다', check: { id: 'check_idol_win',
-          onSuccess: { musicStage: 'hot', effects: { fame: 20, mental: 6 } }, onFail: { effects: { fame: 6, mental: 2 } } } },
+          onSuccess: { musicStage: 'hot', setFlag: { viralHit: true }, effects: { fame: 20, mental: 6 } }, onFail: { effects: { fame: 6, mental: 2 } } } },
       { label: '반짝 관심이라 여기고 새 곡에 집중한다', effects: { fame: 4, sense: 1 }, result: '관심은 한 달쯤 머물다 지나갔다. 새 곡의 첫 주 성적이 조금 나아졌다.' }
     ] });
   // 군백기 뒤: 멤버들이 복무를 마치고 다시 모인 그룹 (남성)
@@ -191,7 +191,7 @@
     text: '멤버 모두가 전역하고 다시 모인 첫 공연. 입대 전 마지막 곡의 전주가 나오자 객석이 먼저 노래를 시작했다.',
     choices: [
       { label: '그동안 쓴 곡들로 새 앨범을 낸다', check: { id: 'check_idol_win',
-          onSuccess: { musicStage: 'hot', effects: { fame: 18, mental: 6, bond: 2 } }, onFail: { effects: { fame: 5, bond: 2 } } } },
+          onSuccess: { musicStage: 'hot', setFlag: { viralHit: true }, effects: { fame: 18, mental: 6, bond: 2 } }, onFail: { effects: { fame: 5, bond: 2 } } } },
       { label: '작은 공연장부터 차근차근 돈다', effects: { fame: 4, bond: 3, mental: 3 }, result: '공연장마다 기다려 준 얼굴들이 있었다. 객석은 조금씩 넓어졌다.' }
     ] });
   E.push({ id: 'mu_member_leave', title: '멤버의 탈퇴', ageMin: 20, ageMax: 40, route: [], weight: 3, once: true,
@@ -238,8 +238,45 @@
       { label: '멤버 모두 함께 재계약한다', effects: { money: 1000, bond: 3, mental: 2 }, result: '사인을 마치고 멤버들과 회사 앞 고깃집에 갔다. 7년 전 데뷔 날 갔던 그 집이었다.' },
       { label: '회사를 옮기되 그룹 이름은 지킨다', check: { id: 'check_idol_move',
           onSuccess: { effects: { fame: 3, mental: 3 } }, onFail: { effects: { fame: -5, mental: -3 } } } },
-      { label: '그룹 활동을 마무리하고 다른 길을 찾는다', setFlag: { pivotNow: true }, next: 'mu_pivot', effects: { bond: 2 },
+      { label: '그룹 활동을 마무리하고 다른 길을 찾는다', setFlag: { pivotNow: true }, next: 'mu_next', effects: { bond: 2 },
         result: '마지막 단체 공연. 앵콜이 끝나도 아무도 무대에서 먼저 내려가지 않았다.' }
+    ] });
+
+  // ── 그룹 다음 (v0.83): 30세(데뷔가 늦으면 데뷔 + 5년) 또는 7년 재계약에서 마무리를 고르면. 인지도에 따라 열리는 길이 다르다 ──
+  const NEXT_DONE = { pivotNow: false, musicPivot: true };
+  const SMALL = ['debut', 'mid'];
+  E.push({ id: 'mu_next', title: '그룹 다음', ageMin: 22, ageMax: 60, route: [], forced: true, weight: 1, once: false,
+    condition: { musicStage: IDOL, flags: { not: ['inService'] }, anyOf: [{ ageReached: 'nextAt' }, { flags: { has: ['pivotNow'] } }] },
+    text: ['서른 즈음, 멤버들이 하나둘 각자의 다음을 이야기하기 시작했다. 나는 무엇을 할까?',
+      '다시 다음을 생각할 때가 왔다. 무대는 여전히 좋았지만, 몸도 사람들도 조금씩 변해 있었다.'],
+    choices: [
+      { label: '그룹으로 계속 간다', lockedIf: { musicStage: SMALL }, lockedReason: '그룹을 계속 이어 갈 만큼 회사의 지원이 남아 있지 않았다',
+        setFlag: { pivotNow: false }, setFlagAge: { nextAt: 5 }, effects: { bond: 2, health: -1 },
+        result: '멤버 전원이 다시 사인했다. 팬들은 "앞으로도 오래"라는 말을 줄줄이 남겼다.' },
+      { label: '솔로 가수로 선다', lockedIf: { musicStage: SMALL }, lockedReason: '솔로로 설 만큼 이름이 알려지지 않았다',
+        setFlag: NEXT_DONE, check: { id: 'check_solo',
+          onSuccess: { musicStage: 'solo', setFlag: { secondAct: true }, effects: { fame: 5 } },
+          onFail: { musicStage: 'trainer' } } },
+      { label: '배우에 도전한다', lockedIf: { musicStage: ['debut'] }, lockedReason: '연기 오디션 기회가 신인에게는 잘 오지 않았다',
+        setFlag: NEXT_DONE, check: { id: 'check_actor',
+          onSuccess: { musicStage: 'actor', setFlag: { secondAct: true }, effects: { fame: 5 } },
+          onFail: { musicStage: 'broadcaster', setFlag: { secondAct: true } } } },
+      { label: '예능으로 방송인이 된다', lockedIf: { musicStage: ['debut'] }, lockedReason: '예능에서 찾는 얼굴이 아직 아니었다',
+        setFlag: NEXT_DONE, check: { id: 'check_idol_variety',
+          onSuccess: { musicStage: 'broadcaster', setFlag: { secondAct: true }, effects: { fame: 3 } },
+          onFail: { musicStage: 'creator' } } },
+      { label: '프로듀서·작곡가가 된다', setFlag: NEXT_DONE, check: { id: 'check_composer',
+          onSuccess: { musicStage: 'composer', effects: { fame: 3 } },
+          onFail: { musicStage: 'trainer', result: '의뢰는 드물었다. 후배 그룹의 보컬 디렉팅을 맡으며 버텼다.' } } },
+      { label: '보컬 트레이너가 된다', musicStage: 'trainer', setFlag: NEXT_DONE, effects: { social: 2 },
+        result: '연습생들이 처음 만난 날 내 무대 영상을 봤다고 했다. 조금 쑥스러웠다.' },
+      { label: '실용음악 입시학원을 연다', musicStage: 'academy', setFlag: NEXT_DONE, effects: { money: -2000, mental: 2 },
+        result: '간판에 그룹 이름은 넣지 않았다. 첫 입시생이 합격 문자를 보냈다.' },
+      { label: '영상으로 내 음악을 한다', setFlag: NEXT_DONE, check: { id: 'check_creator',
+          onSuccess: { musicStage: 'creator', effects: { fame: 5 } },
+          onFail: { musicStage: 'teacher', result: '조회수는 오르지 않았다. 주중엔 학원 강의를 맡았다.' } } },
+      { label: '무대를 내려와 다른 일을 찾는다', changeRoute: 'survival', setFlag: NEXT_DONE, effects: { mental: -2 },
+        result: '가끔 길에서 알아보는 사람이 있었다. 그럴 때마다 웃으며 인사했다.' }
     ] });
 
   // 활동 중 이야기

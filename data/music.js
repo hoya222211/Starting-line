@@ -10,7 +10,12 @@ window.GAME_DATA.music = {
     trainer:  { name: '보컬 트레이너',    icon: '🎙️', pay: 3000, grow: true },
     composer: { name: '작곡가',           icon: '🎼', pay: 4500, grow: true },
     teacher:  { name: '음악 학원 강사',   icon: '🎹', pay: 3000, grow: true },
-    creator:  { name: '버스킹·크리에이터', icon: '📹', pay: 2500, grow: true }
+    creator:  { name: '버스킹·크리에이터', icon: '📹', pay: 2500, grow: true },
+    // v0.83: 아이돌 다음의 길 (30대 갈림길)
+    solo:     { name: '솔로 가수',        icon: '🎙️', pay: 8000, grow: true },
+    actor:    { name: '배우',             icon: '🎬', pay: 9000, grow: true },
+    broadcaster: { name: '방송인',        icon: '📺', pay: 7000, grow: true },
+    academy:  { name: '실용음악 입시학원 원장', icon: '🏫', pay: 4500, grow: true }
   },
   firstDebutAge: 19,   // 데뷔 평가를 처음 받을 수 있는 나이
   youngDebutAge: 16,   // 15세 전에 연습생이 되면 이 나이부터 데뷔 평가 (v0.42)
@@ -22,6 +27,8 @@ window.GAME_DATA.music = {
   // v0.81: 아이돌 인지도 단계 (신인 → 중견 → 대세 → 톱스타). 컴백이 히트하면 한 단계 오르고, 신인은 활동 3년이면 저절로 중견
   idolStages: ['debut', 'mid', 'hot', 'star'],
   midAfter: 3,
+  nextAge: 30,         // v0.83: 이 나이(데뷔가 늦으면 데뷔 + 5년)에 '그룹 다음' 갈림길
+  nextAfter: 5,
   extraStops: 3,       // v0.82: 활동 중인 아이돌은 한 시기 멈춤이 이만큼 더 (게임 값)
   // 데뷔하면 그룹이 생긴다. 이름은 모두 지어낸 것 (실제 그룹과 겹치지 않게 고른 말)
   group: {

@@ -344,6 +344,9 @@ button { font: inherit; cursor: pointer; }
 .sc-note { animation: scNote calc(3s / var(--spd)) ease-out infinite; }
 .sc-note2 { animation-delay: calc(-1.5s / var(--spd)); }
 @keyframes scNote { from { transform: translateY(6px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-14px); opacity: 0; } }
+/* v0.83 촬영장 슬레이트 */
+.sc-slate { transform-box: fill-box; transform-origin: 0 100%; animation: scSlate calc(3s / var(--spd)) steps(1) infinite; }
+@keyframes scSlate { 0% { transform: rotate(-24deg); } 80% { transform: rotate(0); } }
 .sc-pass { transform: translateX(-40px); animation: scPass calc(14s / var(--spd)) linear infinite; }
 @keyframes scPass { from { transform: translateX(-40px); } to { transform: translateX(400px); } }
 .sc-code { animation: scCode calc(4s / var(--spd)) linear infinite; }

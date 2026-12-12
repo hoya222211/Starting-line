@@ -250,6 +250,7 @@
       s.job.group = { name: rng.pick(G.names), size: rng.int(G.size[0], G.size[1]), fandom: rng.pick(G.fandoms), pos };
     }
     if (stage === 'star') s.flags.star = true;
+    if (stage === 'debut') { s.flags.idolDebut = true; if (s.flags.nextAt == null) s.flags.nextAt = Math.max(MU.nextAge, s.age + MU.nextAfter); }   // v0.83
     const g = s.job.group;
     const fill = t => g ? t.split('{group}').join(g.name).replace('{size}', g.size).replace('{pos}', g.pos).replace('{fandom}', g.fandom) : t;
     const text = stage === 'debut' ? (g ? fill(MU.text.groupDebut) : MU.text.debut) : (stage === 'mid' || stage === 'hot') && g ? fill(MU.text[stage]) : stage === 'star' ? MU.text.star : MU.text.pivot.replace('{stage}', st.name);

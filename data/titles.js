@@ -27,6 +27,10 @@ window.GAME_DATA.titles = [
   // ── 희귀 ──
   { id: 'star', name: '🌟 이름이 불리던 사람', desc: '아이돌·선수·작가·프로게이머로 스타가 되었다', rank: 4,
     condition: { anyOf: [{ flags: { has: ['star'] } }, { flags: { has: ['sportsStar'] } }, { flags: { has: ['artStar'] } }, { flags: { has: ['esportsStar'] } }] } },
+  // v0.83 아이돌
+  { id: 'idol_viral', name: '📈 역주행의 주인공', desc: '잊힌 노래가 다시 불려 대세 아이돌이 되었다', rank: 4, condition: { flags: { has: ['viralHit'] } } },
+  { id: 'idol_second', name: '🎬 두 번째 막', desc: '아이돌 다음에 솔로·배우·방송인으로 다시 섰다', rank: 3, condition: { flags: { has: ['secondAct'] } } },
+  { id: 'idol_debut', name: '🎤 그룹의 이름으로', desc: '아이돌로 데뷔했다', rank: 2, condition: { flags: { has: ['idolDebut'] } } },
   { id: 'executive', name: '🏢 임원실의 주인', desc: '회사에서 임원이 되었다', rank: 4, condition: { flags: { has: ['executive'] } } },
   { id: 'licensed', name: '🩺 면허를 딴 사람', desc: '의사·치과의사·한의사·약사·수의사 면허', rank: 4, condition: { flags: { has: ['licensed'] } } },
   { id: 'medal', name: '🏅 나라를 대표한 몸', desc: '메달로 병역 특례를 받았다', rank: 4, condition: { flags: { has: ['milExempt'] } } },

@@ -281,6 +281,17 @@ window.GAME_DATA.mentalPenalty = {
   });
 
   C.push({
+    id: 'check_solo', name: '솔로 데뷔', base: 16, stat: 'sense', minStat: 50, talent: 'pitch', extraTalents: IDOL_LOOKS,
+    successText: ['솔로 앨범 첫 주, 그룹 때보다 더 많은 사람이 내 이름을 검색했다.', '혼자 서는 무대가 생각보다 넓지 않았다. 객석이 꽉 차 있었다.'],
+    failText: ['솔로 앨범은 조용히 지나갔다. 대신 레슨 문의가 늘었다.']
+  });
+  C.push({
+    id: 'check_actor', name: '배우 오디션', base: 15, stat: 'social', talent: 'looks', extraTalents: [{ talent: 'speech', value: 2 }],
+    successText: ['드라마 조연 자리를 따냈다. 대본 리딩 날, 이름표에 그룹 이름 대신 배역 이름이 적혀 있었다.'],
+    failText: ['오디션에서 몇 번 떨어지는 사이, 예능 섭외 전화가 먼저 왔다.']
+  });
+
+  C.push({
     id: 'check_creator', name: '구독자 모으기', base: 13, stat: 'social', talent: 'speech',
     successText: ['거리 공연 영상이 하룻밤에 수십만 번 재생됐다.', '구독자 수가 매일 아침 조금씩 늘어 있었다.'],
     failText: ['영상 조회수는 가족과 친구 수를 넘지 못했다.', '알고리즘은 끝내 내 편이 아니었다.']

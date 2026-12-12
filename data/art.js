@@ -265,7 +265,7 @@
       if (!j) return null;
       if (j.kind === 'public') return j.branch === 'police' ? 'police' : j.branch === 'civil' ? 'civil' : 'military';
       if (j.kind === 'pro') return { sports: 'sports', art: 'art', esports: 'esports' }[j.field] || null;
-      if (j.kind === 'music') return { trainee: 'music_trainee', trainer: 'music_lesson', teacher: 'music_lesson', composer: 'music_composer', creator: 'music_creator' }[j.stage] || 'music';   // v0.80
+      if (j.kind === 'music') return { trainee: 'music_trainee', trainer: 'music_lesson', teacher: 'music_lesson', academy: 'music_lesson', composer: 'music_composer', creator: 'music_creator', actor: 'music_set', broadcaster: 'music_onair' }[j.stage] || 'music';   // v0.80·v0.83 (솔로는 무대)
       return { medical: 'medical', business: 'business', survival: 'survival' }[j.kind] || null;
     },
     // ── 저녁의 집 (v0.77): 20세부터 하루 주기의 밤(60~90%)에 일터 대신 보이는 장면 ──
@@ -570,6 +570,34 @@
           lit: windows(10, 42, 3, 3, 12, 8, 8, '#f3d98a') + windows(84, 28, 3, 4, 12, 9, 6, '#f3d98a') + windows(236, 36, 3, 3, 12, 9, 8, '#f3d98a') +
             '<circle cx="176" cy="70" r="40" fill="#f3d98a" opacity=".12"/>'
         })
+      },
+      // v0.83 배우: 드라마 촬영장. 조명 스탠드와 카메라, 붐 마이크 아래에서 상대 배우와 연기하고, 슬레이트가 딱 닫힌다
+      music_set: {
+        alt: '드라마 촬영장. 세트 거실에서 상대 배우와 연기하고, 카메라와 붐 마이크가 따라온다. 감독 의자 옆에서 슬레이트를 친다.',
+        svg: svg120('<rect width="360" height="120" fill="#3a3448"/><rect y="98" width="360" height="22" fill="#4a4258"/>' +
+          '<rect x="110" y="18" width="150" height="80" fill="#e6dccb"/><rect x="110" y="88" width="150" height="10" fill="#a57f5c"/><rect x="200" y="30" width="40" height="30" fill="#bfdde8" stroke="#fffdf8" stroke-width="3"/>' +
+          '<rect x="124" y="70" width="50" height="18" rx="4" fill="#c2492f"/><rect x="126" y="66" width="12" height="8" rx="2" fill="#b5654a"/>' +
+          '<circle cx="185" cy="40" r="60" fill="#fff6cf" opacity=".12"/>' +
+          fig(176, 98, 0.85, '#3f6f8f') + fig(214, 98, 0.85, '#8a6aa0') +
+          '<line x1="150" y1="6" x2="196" y2="22" stroke="#141c2c" stroke-width="2"/><rect x="194" y="18" width="12" height="6" rx="3" fill="#57524b"/>' +
+          '<rect x="24" y="50" width="3" height="62" fill="#2b2622"/><path d="M14 40 h24 l-4 14 h-16 z" fill="#57524b"/><path d="M38 44 L110 70 L110 30 Z" fill="#fff6cf" opacity=".14"/>' +
+          '<rect x="70" y="66" width="24" height="16" rx="2" fill="#2b2622"/><circle cx="96" cy="74" r="5" fill="#141c2c" stroke="#57524b" stroke-width="2"/><path d="M76 82 l-6 30 M82 82 v30 M88 82 l6 30" stroke="#2b2622" stroke-width="2"/>' +
+          seat(300, 100, 0.85, '#6f655c') + '<rect x="288" y="98" width="26" height="4" fill="#8a6a4f"/><path d="M290 102 l-2 14 M312 102 l2 14" stroke="#8a6a4f" stroke-width="2"/>' +
+          '<g transform="translate(326 78)"><rect width="22" height="14" fill="#2b2622"/><g class="sc-slate"><rect y="-5" width="22" height="5" fill="#fffdf8"/><path d="M3 -5 l3 5 M9 -5 l3 5 M15 -5 l3 5" stroke="#2b2622" stroke-width="2"/></g></g>')
+      },
+      // v0.83 방송인: 예능 스튜디오. ON AIR 불이 켜지고, MC석에서 진행하며 객석이 웃는다
+      music_onair: {
+        alt: '예능 스튜디오. 화려한 세트의 MC석에서 진행하고, 카메라 너머 방청객이 웃는다. 위에는 ON AIR 불빛.',
+        svg: svg120('<rect width="360" height="120" fill="#2a3550"/>' +
+          Array.from({ length: 9 }, (_, i) => '<rect x="' + (i * 40) + '" y="0" width="38" height="60" fill="' + ['#3f5a8a', '#4a3f7a', '#3f6f8f'][i % 3] + '"/>').join('') +
+          '<path d="M0 60 h360 v38 h-360 z" fill="#c2492f"/><rect y="94" width="360" height="26" fill="#1c2238"/>' +
+          '<rect x="150" y="6" width="60" height="16" rx="3" fill="#2b2622"/><rect class="sc-blinkA" x="153" y="9" width="54" height="10" rx="2" fill="#e04040"/><text x="180" y="17.5" font-size="8" font-weight="700" text-anchor="middle" fill="#fffdf8" font-family="sans-serif">ON AIR</text>' +
+          '<rect x="120" y="70" width="120" height="22" rx="4" fill="#f3d98a"/><rect x="120" y="70" width="120" height="5" fill="#e8b04a"/>' +
+          '<g class="sc-nod">' + seat(162, 72, 0.85, '#3f6f8f') + '</g>' + seat(198, 72, 0.85, '#a0574a') +
+          '<line x1="168" y1="58" x2="172" y2="54" stroke="#2b2622" stroke-width="2"/>' +
+          '<rect x="40" y="70" width="26" height="18" rx="2" fill="#141c2c"/><circle cx="68" cy="79" r="5" fill="#2b2622" stroke="#57524b" stroke-width="2"/><path d="M48 88 l-6 22 M53 88 v22 M58 88 l6 22" stroke="#141c2c" stroke-width="2"/>' +
+          '<rect x="296" y="70" width="26" height="18" rx="2" fill="#141c2c"/><circle cx="294" cy="79" r="5" fill="#2b2622" stroke="#57524b" stroke-width="2"/><path d="M304 88 l-6 22 M309 88 v22 M314 88 l6 22" stroke="#141c2c" stroke-width="2"/>' +
+          '<g class="sc-cheer">' + Array.from({ length: 12 }, (_, i) => '<circle cx="' + (16 + i * 30) + '" cy="110" r="5" fill="#0e1222"/><rect x="' + (10 + i * 30) + '" y="114" width="12" height="8" fill="#0e1222"/>').join('') + '</g>')
       },
       // 아이돌·음악: 무대, 조명이 흔들리고 응원봉 물결
       music: {
