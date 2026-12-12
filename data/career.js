@@ -3,16 +3,16 @@
 window.GAME_DATA.career = {
   // 대기업: 실제 회사 이름을 살짝 비튼 패러디 (14장 규칙 5, v0.86). 중소기업은 이름 없이 "중소기업".
   companies: [
-    { name: '삼송전자', group: '삼송그룹', industry: '반도체·전자' },
-    { name: '에스크하이닉스', industry: '반도체·전자' },
-    { name: '현다이자동차', industry: '자동차' },
-    { name: '기야자동차', industry: '자동차' },
-    { name: '까까오', industry: '플랫폼·IT' },
-    { name: '네이바', industry: '플랫폼·IT' },
-    { name: '쿠빵', industry: '플랫폼·IT' },
-    { name: '엘쥐화학', industry: '화학·정유' },
-    { name: '롯대마트', industry: '유통' },
-    { name: '신환은행', industry: '금융' }
+    { name: '사성전자', group: '사성그룹', industry: '반도체·전자' },
+    { name: 'SC로우닉스', industry: '반도체·전자' },
+    { name: '근대자동차', industry: '자동차' },
+    { name: '키위자동차', industry: '자동차' },
+    { name: '코코아', industry: '플랫폼·IT' },
+    { name: '네이웃', industry: '플랫폼·IT' },
+    { name: '로켓팡', industry: '플랫폼·IT' },
+    { name: '럭키화학', industry: '화학·정유' },
+    { name: '로또마트', industry: '유통' },
+    { name: '구한은행', industry: '금융' }
   ],
   smallCompanyName: '중소기업',
 
