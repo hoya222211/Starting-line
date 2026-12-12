@@ -242,8 +242,24 @@
     s.job.stageYears = 0;
     s.route = 'music';
     const st = MU.stages[stage];
-    const text = stage === 'debut' ? MU.text.debut : stage === 'star' ? MU.text.star : MU.text.pivot.replace('{stage}', st.name);
+    // v0.81: 데뷔하면 그룹이 생긴다 (이름·인원·팬덤·내 포지션)
+    if (stage === 'debut' && MU.group && !s.job.group) {
+      const G = MU.group, rng = LifeSim.createRng((s.seed * 97 + s.age * 13) >>> 0);
+      const talents = (s.birth && s.birth.talents) || [];
+      const pos = (G.positions.find(p => talents.includes(p[0])) || [null, G.noTalent])[1];
+      s.job.group = { name: rng.pick(G.names), size: rng.int(G.size[0], G.size[1]), fandom: rng.pick(G.fandoms), pos };
+    }
+    if (stage === 'star') s.flags.star = true;
+    const g = s.job.group;
+    const fill = t => g ? t.split('{group}').join(g.name).replace('{size}', g.size).replace('{pos}', g.pos).replace('{fandom}', g.fandom) : t;
+    const text = stage === 'debut' ? (g ? fill(MU.text.groupDebut) : MU.text.debut) : (stage === 'mid' || stage === 'hot') && g ? fill(MU.text[stage]) : stage === 'star' ? MU.text.star : MU.text.pivot.replace('{stage}', st.name);
     s.milestones.push({ age: s.age, icon: st.icon, text });
+  };
+
+  // 아이돌 인지도를 한 단계 올린다 (v0.81, 톱스타면 그대로)
+  LifeSim.musicUp = function (s, data) {
+    const order = data.music.idolStages, i = order.indexOf(s.job && s.job.stage);
+    if (i >= 0 && i < order.length - 1) LifeSim.setMusicStage(s, order[i + 1], data);
   };
 
   // 회사를 옮긴다: 직급·직무·연차는 그대로, 회사(와 규모)만 바뀐다
@@ -461,6 +477,8 @@
     s.flags.workYears = Number(s.flags.workYears || 0) + 1;   // 국민연금 가입 햇수로 쓴다
     if (j.kind === 'company' || j.kind === 'public') j.yearsInRank = (j.yearsInRank || 0) + 1;
     if (j.kind === 'pro' || j.kind === 'music') j.stageYears = (j.stageYears || 0) + 1;   // 지금 자리에서 일한 햇수
+    // v0.81: 신인 아이돌은 활동 3년이면 중견 (인지도가 저절로 조금 쌓인다)
+    if (j.kind === 'music' && j.stage === 'debut' && j.stageYears >= data.music.midAfter) { LifeSim.setMusicStage(s, 'mid', data); lines.push(s.milestones[s.milestones.length - 1].text); }
     const duty = LifeSim.dutyLevel(s, data);
     if (duty) lines.push(`${C.text.dutyLines[duty - 1]} ${LifeSim.applyEffects(s, C.duty.levels[duty], data).join(', ')}`);
     if (j.kind === 'public') {
@@ -511,7 +529,8 @@
     }
     if (j.kind === 'music') {
       const st = data.music.stages[j.stage];
-      return `${st.icon} ${st.name} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
+      const grp = j.group && data.music.idolStages.includes(j.stage) ? `${data.music.text.jobLine.replace('{group}', j.group.name).replace('{pos}', j.group.pos)} · ` : '';
+      return `${st.icon} ${grp}${st.name} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
     }
     return `🧺 ${C.text.survivalJob} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
   };

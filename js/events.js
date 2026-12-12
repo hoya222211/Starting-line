@@ -249,6 +249,7 @@
     // 음악 루트: 연습생이 되거나 음악 일의 단계가 바뀐다
     if (o.startMusic) LifeSim.startJob(s, { kind: 'music', stage: 'trainee' }, data);
     if (o.musicStage) LifeSim.setMusicStage(s, o.musicStage, data);
+    if (o.musicUp) LifeSim.musicUp(s, data);   // v0.81: 아이돌 인지도 한 단계
     // 재능 루트: 선수·작가·프로게이머가 되거나 단계가 바뀐다
     if (o.startPro) LifeSim.startJob(s, Object.assign({ kind: 'pro' }, o.startPro), data);
     if (o.proStage) LifeSim.setProStage(s, o.proStage, data);

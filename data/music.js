@@ -3,8 +3,10 @@
 window.GAME_DATA.music = {
   stages: {
     trainee:  { name: '연습생',           icon: '🎧', pay: 0 },
-    debut:    { name: '아이돌',           icon: '🎤', pay: 2000 },
-    star:     { name: '스타',             icon: '🌟', pay: 20000 },
+    debut:    { name: '신인 아이돌',      icon: '🎤', pay: 1500 },
+    mid:      { name: '중견 아이돌',      icon: '🎤', pay: 4000 },    // v0.81: 인지도 단계
+    hot:      { name: '대세 아이돌',      icon: '🔥', pay: 10000 },
+    star:     { name: '톱스타',           icon: '🌟', pay: 20000 },
     trainer:  { name: '보컬 트레이너',    icon: '🎙️', pay: 3000, grow: true },
     composer: { name: '작곡가',           icon: '🎼', pay: 4500, grow: true },
     teacher:  { name: '음악 학원 강사',   icon: '🎹', pay: 3000, grow: true },
@@ -17,10 +19,26 @@ window.GAME_DATA.music = {
   debutMaxTries: 3,    // 데뷔 평가 횟수 (넘으면 전향)
   comebackGap: 2,      // 컴백 간격
   agePressure: 30,     // 이 나이까지 히트가 없으면 나이 압박 이벤트
+  // v0.81: 아이돌 인지도 단계 (신인 → 중견 → 대세 → 톱스타). 컴백이 히트하면 한 단계 오르고, 신인은 활동 3년이면 저절로 중견
+  idolStages: ['debut', 'mid', 'hot', 'star'],
+  midAfter: 3,
+  // 데뷔하면 그룹이 생긴다. 이름은 모두 지어낸 것 (실제 그룹과 겹치지 않게 고른 말)
+  group: {
+    names: ['루미노트', '블루하모니카', '여름궤도', '파도우체국', '은하타자기', '새벽파일럿', '오렌지레일', '네온모래', '종이비행선', '달빛택배', '유성시계', '첫눈열차', '스노우볼러', '선셋메이트', '모노크롬틴', '하이파이브리지'],
+    fandoms: ['별꽃', '파랑새', '등대', '반딧불', '나침반', '은하수', '해바라기', '솜사탕', '종이학', '새벽달'],
+    size: [4, 7],
+    // 포지션: 재능 순서대로 (드러나지 않은 재능이어도 무대에서는 보인다)
+    positions: [['pitch', '메인보컬'], ['dance', '메인댄서'], ['looks', '비주얼']],
+    noTalent: '래퍼'
+  },
   text: {
     trainee: '기획사 연습생 계약',
     debut: '데뷔',
+    groupDebut: '{group}({size}인조) {pos}(으)로 데뷔. 팬덤 이름은 "{fandom}"',
+    mid: '{group}, 이름이 조금씩 알려졌다',
+    hot: '{group}, 대세 아이돌이 되었다',
     star: '히트곡으로 이름을 알렸다',
+    jobLine: '{group} {pos}',
     pivot: '{stage}(으)로 새 길을 시작했다',
     musicEnd: '무대에서 내려왔다',
     payNote: '음악 수입은 게임 값.'

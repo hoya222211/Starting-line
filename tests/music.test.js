@@ -53,14 +53,22 @@ test('데뷔 평가: 붙으면 가수(수입 게임 값), 떨어지면 2년 뒤,
   assert.ok(LifeSim.isEligible(ev(D, 'mu_pivot'), s), '세 번 떨어지면 전향 이벤트');
 });
 
-test('컴백에서 히트하면 스타, 30세 넘도록 히트가 없으면 나이 압박', () => {
+test('데뷔하면 그룹이 생기고, 컴백이 히트할 때마다 인지도가 한 단계씩 올라 톱스타가 된다 (v0.81)', () => {
   const { LifeSim, GAME_DATA: D } = load();
   const s = person(LifeSim, D, { age: 24 });
   LifeSim.startJob(s, { kind: 'music', stage: 'trainee' }, D);
   LifeSim.setMusicStage(s, 'debut', D);
+  const g = s.job.group;
+  assert.ok(D.music.group.names.includes(g.name) && g.size >= 4 && g.size <= 7 && g.pos);
+  assert.match(LifeSim.jobSummary(s, D), new RegExp(g.name));
   s.flags.comebackAt = 24;
-  const star = until(LifeSim, D, s, ev(D, 'mu_comeback'), '내가 쓴 곡', true);
-  assert.strictEqual(star.job.stage, 'star');
+  let star = s;
+  for (const want of ['mid', 'hot', 'star']) {
+    star = until(LifeSim, D, star, ev(D, 'mu_comeback'), '내가 쓴 곡', true);
+    assert.strictEqual(star.job.stage, want);
+    star.flags.comebackAt = star.age;
+  }
+  assert.strictEqual(star.job.group.name, g.name);
   assert.ok(star.flags.star);
   assert.strictEqual(LifeSim.judgeEnding(Object.assign(star, { age: 80 }), D.endings).id, 'stage_star');
   s.age = 31;

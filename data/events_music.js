@@ -72,7 +72,7 @@
 
   // 컴백 (데뷔한 아이돌, 2년마다)
   E.push({ id: 'mu_comeback', title: '컴백', ageMin: 17, ageMax: 50, route: [], forced: true, weight: 1, once: false,
-    condition: { musicStage: ['debut'], ageReached: 'comebackAt', flags: { not: ['pivotNow', 'inService'] } },
+    condition: { musicStage: ['debut', 'mid', 'hot'], ageReached: 'comebackAt', flags: { not: ['pivotNow', 'inService'] } },
     text: ['새 앨범 녹음이 끝났다. 회사는 타이틀곡을 두고 회의를 세 번 했다.',
       '컴백 티저가 올라갔다. 댓글 창을 새로고침하는 손이 멈추지 않았다.',
       '이번 곡은 직접 가사를 썼다. 녹음실에서 몇 번이나 다시 불렀다.',
@@ -80,7 +80,7 @@
       '오랜만의 앨범이었다. 쇼케이스 대기실에서 물만 몇 병을 비웠다.'],
     choices: [
       { label: '내가 쓴 곡으로 승부를 건다', setFlagAge: { comebackAt: 2 }, check: { id: 'check_music_hit',
-          onSuccess: { musicStage: 'star', setFlag: { star: true }, effects: { fame: 30, mental: 5 } },
+          onSuccess: { musicUp: true, effects: { fame: 15, mental: 5 } },
           onFail: { effects: { fame: 2, mental: -3 } } } },
       { label: '회사가 고른 안전한 곡으로 간다', setFlagAge: { comebackAt: 2 }, effects: { fame: 3 },
         result: '음원 차트 중간쯤에서 조용히 내려왔다.' }
@@ -88,7 +88,7 @@
 
   // 나이 압박 (30세가 넘도록 히트가 없을 때, 한 번)
   E.push({ id: 'mu_age_pressure', title: '서른의 무대', ageMin: 30, ageMax: 45, route: [], forced: true, weight: 1, once: true,
-    condition: { musicStage: ['debut'] },
+    condition: { musicStage: ['debut', 'mid'] },
     text: '음악 방송 대기실에서 신인 그룹이 깍듯하게 인사했다. 그 아이들은 나보다 열 살이 어렸다.',
     choices: [
       { label: '그래도 계속 노래한다', effects: { mental: -3, sense: 2 }, result: '작은 공연장의 객석이 반쯤 찼다. 그래도 노래했다.' },
@@ -117,7 +117,7 @@
 
   // 활동 중 이야기
   E.push({ id: 'mu_fan_letter', title: '팬레터', ageMin: 20, ageMax: 60, route: ['music'], weight: 6, once: true,
-    condition: { musicStage: ['debut', 'star', 'creator'] },
+    condition: { musicStage: ['debut', 'mid', 'hot', 'star', 'creator'] },
     text: '"힘든 날마다 당신 노래를 들었어요." 삐뚤빼뚤한 글씨였다.',
     choices: [
       { label: '답장을 쓴다', effects: { bond: 3, mental: 4 }, result: '답장을 쓰는 데 밤을 새웠다.' },
