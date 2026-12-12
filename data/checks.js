@@ -251,6 +251,35 @@ window.GAME_DATA.mentalPenalty = {
     successText: ['보낸 데모곡에 "이 곡으로 가죠"라는 답장이 왔다.', '크레딧에 처음으로 작곡가로 이름이 올랐다.'],
     failText: ['데모곡 열 곡이 답장 없이 돌아왔다.', '"요즘 트렌드와는 조금…"이라는 답을 들었다.']
   });
+  // v0.82 아이돌 활동 판정 (목표치는 게임 값)
+  const IDOL_LOOKS = [{ talent: 'looks', value: 2 }, { talent: 'dance', value: 2 }];
+  C.push({
+    id: 'check_idol_win', name: '음악 방송 1위', base: 15, stat: 'sense', minStat: 45, talent: 'pitch', extraTalents: IDOL_LOOKS,
+    planBonus: ['yo_music'], planLabel: '연습',
+    successText: ['1위 발표 순간, 멤버들이 한꺼번에 주저앉았다. 수상 소감은 울음에 묻혔다.', '트로피를 들고 팬덤 이름을 몇 번이나 외쳤다.'],
+    failText: ['2위. 대기실로 돌아오는 복도가 조용했다.', '점수 차는 생각보다 적었다. 다음이 있다고 서로 말했다.']
+  });
+  C.push({
+    id: 'check_idol_variety', name: '예능 한 장면', base: 13, stat: 'social', talent: 'speech', extraTalents: [{ talent: 'looks', value: 2 }],
+    successText: ['방송 다음 날, 내 장면만 따로 편집한 영상이 퍼져 있었다.', '"생각보다 웃긴 멤버"라는 말이 붙었다.'],
+    failText: ['편집으로 내 분량은 세 컷이 남았다.', '애써 던진 농담에 스튜디오가 잠깐 조용했다.']
+  });
+  C.push({
+    id: 'check_idol_settle', name: '정산 내역 요구', base: 13, stat: 'social', talent: 'speech',
+    successText: ['회사가 비용 내역을 한 줄씩 보여 주었다. 다음 달부터 정산이 시작됐다.'],
+    failText: ['"원래 다 그렇게 시작한다"는 말만 돌아왔다.']
+  });
+  C.push({
+    id: 'check_idol_award', name: '연말 시상식', base: 17, stat: 'sense', minStat: 55, talent: 'pitch', extraTalents: IDOL_LOOKS,
+    successText: ['본상 수상자로 그룹 이름이 불렸다. 무대 위에서 팬석을 한참 바라봤다.'],
+    failText: ['축하 무대만 하고 내려왔다. 그래도 객석의 응원봉은 우리 색이었다.']
+  });
+  C.push({
+    id: 'check_idol_move', name: '그룹 이름 지키기', base: 14, stat: 'social', talent: 'speech',
+    successText: ['새 회사와 함께 그룹 이름도 지켜 냈다. 팬들은 "다행이다"라는 글을 줄줄이 남겼다.'],
+    failText: ['그룹 이름은 옛 회사에 남았다. 우리는 새 이름으로 다시 시작해야 했다.']
+  });
+
   C.push({
     id: 'check_creator', name: '구독자 모으기', base: 13, stat: 'social', talent: 'speech',
     successText: ['거리 공연 영상이 하룻밤에 수십만 번 재생됐다.', '구독자 수가 매일 아침 조금씩 늘어 있었다.'],

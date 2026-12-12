@@ -64,7 +64,7 @@
       '평가실 문 앞에서 이름이 불리기를 기다렸다. 함께 들어온 동기 몇은 이미 회사를 떠났다.'],
     choices: [
       { label: '평가 무대에 선다', incFlag: { debutTries: 1 }, check: { id: 'check_music_debut',
-          onSuccess: { musicStage: 'debut', setFlagAge: { comebackAt: 2 }, effects: { fame: 15, mental: 5 } },
+          onSuccess: { musicStage: 'debut', setFlagAge: { comebackAt: 2, contractAt: 7, viralFrom: 3 }, effects: { fame: 15, mental: 5 } },
           onFail: { setFlagAge: { debutAt: 2 }, effects: { mental: -5 } } } },
       { label: '연습생을 그만둔다', setFlag: { pivotNow: true }, next: 'mu_pivot', effects: { mental: -2 },
         result: '숙소 짐을 싸는 데 한 시간도 걸리지 않았다.' }
@@ -73,6 +73,8 @@
   // 컴백 (데뷔한 아이돌, 2년마다)
   E.push({ id: 'mu_comeback', title: '컴백', ageMin: 17, ageMax: 50, route: [], forced: true, weight: 1, once: false,
     condition: { musicStage: ['debut', 'mid', 'hot'], ageReached: 'comebackAt', flags: { not: ['pivotNow', 'inService'] } },
+    // 컴백 뒤 활동기: 그해의 한 장면이 이어진다 (v0.82)
+    then: ['mu_festival', 'mu_local_event', 'mu_settlement', 'mu_variety', 'mu_fansign', 'mu_first_win', 'mu_rumor', 'mu_world_tour', 'mu_award', 'mu_cf', 'mu_fan_letter', 'mu_viral', 'mu_after_service'],
     text: ['새 앨범 녹음이 끝났다. 회사는 타이틀곡을 두고 회의를 세 번 했다.',
       '컴백 티저가 올라갔다. 댓글 창을 새로고침하는 손이 멈추지 않았다.',
       '이번 곡은 직접 가사를 썼다. 녹음실에서 몇 번이나 다시 불렀다.',
@@ -113,6 +115,131 @@
           onFail: { musicStage: 'teacher', result: '조회수는 오르지 않았다. 주중엔 학원 강의를 맡았다.' } } },
       { label: '음악을 내려놓고 일을 찾는다', changeRoute: 'survival', setFlag: PIVOT, effects: { mental: -3 },
         result: '이어폰으로 듣는 노래가 한동안 아팠다.' }
+    ] });
+
+  // ── 아이돌 활동 (v0.82): 데뷔한 아이돌의 생활. 판정 목표치·금액은 게임 값 ──
+  const IDOL = ['debut', 'mid', 'hot', 'star'];
+  const ON = { not: ['pivotNow', 'inService'] };
+  const CONTRACT = window.GAME_DATA.stats.society.idolContract;
+  E.push({ id: 'mu_festival', title: '대학 축제', ageMin: 19, ageMax: 40, route: [], weight: 16, once: true,
+    condition: { musicStage: ['debut', 'mid'], flags: ON },
+    text: '5월의 대학 축제. 무대 뒤 천막에서 순서를 기다리는데, 앞 무대의 함성이 땅을 울렸다.',
+    choices: [
+      { label: '떼창을 유도하는 곡으로 연다', effects: { fame: 3, social: 1, mental: 2 }, result: '후렴이 시작되자 운동장이 한목소리가 됐다. 그날 영상이 꽤 돌았다.' },
+      { label: '앵콜 곡까지 준비해 간다', effects: { fame: 2, sense: 1, health: -1 }, result: '앵콜이 두 번 나왔다. 돌아오는 차에서 다들 곯아떨어졌다.' }
+    ] });
+  E.push({ id: 'mu_local_event', title: '지역 행사', ageMin: 19, ageMax: 40, route: [], weight: 12, once: true,
+    condition: { musicStage: ['debut'], flags: ON },
+    text: '군민 체육대회 무대. 객석 맨 앞줄은 경로당 어르신들이었고, 무대 옆에서는 경품 추첨이 한창이었다.',
+    choices: [
+      { label: '트로트 한 소절을 준비해 간다', effects: { social: 2, fame: 1, mental: 2 }, result: '어르신들이 박수를 치며 따라 불렀다. 경품으로 받은 쌀 한 포대를 숙소까지 들고 왔다.' },
+      { label: '우리 곡으로 정면 승부한다', effects: { sense: 1, fame: 1 }, result: '반응은 조용했지만, 맨 뒤에서 응원봉 하나가 끝까지 흔들렸다.' }
+    ] });
+  E.push({ id: 'mu_settlement', title: '첫 정산서', ageMin: 19, ageMax: 40, route: [], weight: 18, once: true,
+    condition: { musicStage: ['debut'], flags: ON },
+    text: '데뷔하고 처음 받은 정산서. 맨 아래 금액은 0원이었다. 연습생 시절의 레슨비와 숙소비가 아직 남아 있다고 했다.',
+    choices: [
+      { label: '회사에 비용 내역을 보여 달라고 한다', check: { id: 'check_idol_settle',
+          onSuccess: { effects: { money: 500, mental: 2 } }, onFail: { effects: { mental: -3 } } } },
+      { label: '언젠가는 끝난다고 믿고 버틴다', effects: { mental: -2, bond: 1 }, result: '멤버들과 편의점 도시락을 나눠 먹으며 웃었다. 웃을 수밖에 없었다.' }
+    ] });
+  E.push({ id: 'mu_variety', title: '예능 출연', ageMin: 19, ageMax: 45, route: [], weight: 14, once: true,
+    condition: { musicStage: IDOL, flags: ON },
+    text: '처음으로 잡힌 예능 녹화. 작가는 "편하게, 하고 싶은 대로 하시면 돼요"라고 했다. 그 말이 제일 어려웠다.',
+    choices: [
+      { label: '몸을 던져 웃긴다', check: { id: 'check_idol_variety',
+          onSuccess: { effects: { fame: 8, mental: 3 } }, onFail: { effects: { mental: -2 } } } },
+      { label: '조용히 리액션만 한다', effects: { fame: 1 }, result: '방송에는 고개를 끄덕이는 내 모습이 몇 번 나왔다.' }
+    ] });
+  E.push({ id: 'mu_fansign', title: '팬사인회', ageMin: 19, ageMax: 50, route: [], weight: 14, once: true,
+    condition: { musicStage: IDOL, flags: ON },
+    text: '팬사인회. 한 팬이 데뷔 첫 주 음악 방송 사진을 코팅해 와서 내밀었다.',
+    choices: [
+      { label: '이름을 물어 하나하나 적어 준다', effects: { bond: 3, mental: 3 }, result: '세 시간 동안 이름 백 개를 외웠다. 손목은 아팠는데 이상하게 기운이 났다.' },
+      { label: '그 사진 이야기를 한참 나눈다', effects: { bond: 2, mental: 4 }, result: '"그때 그 무대 진짜 좋았어요." 그 말을 오래 기억했다.' }
+    ] });
+  E.push({ id: 'mu_hiatus', title: '공백기', ageMin: 19, ageMax: 40, route: [], weight: 10, once: true,
+    condition: { musicStage: ['debut', 'mid'], flags: ON },
+    text: '회사 사정으로 다음 앨범이 기약 없이 미뤄졌다. 연습실 예약표에 우리 그룹 이름이 비어 있었다.',
+    choices: [
+      { label: '멤버들과 개인 연습을 계속한다', effects: { sense: 2, mental: -2 }, result: '아무도 시키지 않았지만 매일 아침 같은 시간에 연습실 불을 켰다.' },
+      { label: '개인 계정에 커버 영상을 올린다', check: { id: 'check_creator',
+          onSuccess: { effects: { fame: 5 } }, onFail: { effects: { mental: -1 } } } },
+      { label: '잠시 고향 집에 내려간다', effects: { bond: 4, mental: 3 }, result: '엄마가 차려 준 밥을 먹고 열두 시간을 잤다.' }
+    ] });
+  E.push({ id: 'mu_first_win', title: '1위 후보', ageMin: 19, ageMax: 45, route: [], weight: 12, once: true,
+    condition: { musicStage: ['mid', 'hot'], flags: ON },
+    text: '음악 방송 1위 후보에 그룹 이름이 올랐다. 대기실의 공기가 이상하게 가벼웠다가 무거워졌다.',
+    choices: [
+      { label: '앵콜 무대를 미리 연습해 둔다', check: { id: 'check_idol_win',
+          onSuccess: { effects: { fame: 10, mental: 5 } }, onFail: { effects: { mental: 1 } } } },
+      { label: '결과는 생각하지 않고 무대만 본다', effects: { sense: 1, mental: 2, fame: 2 }, result: '1위는 다른 그룹이었다. 무대만큼은 오늘이 제일 좋았다.' }
+    ] });
+  // 역주행: 몇 년 전 수록곡이 짧은 영상으로 갑자기 퍼진다 (드물게)
+  E.push({ id: 'mu_viral', title: '역주행', ageMin: 21, ageMax: 40, route: [], weight: 8, once: true,
+    condition: { musicStage: ['debut', 'mid'], ageReached: 'viralFrom', flags: ON },
+    text: ['새벽에 매니저에게서 전화가 왔다. 3년 전 앨범의 수록곡이 짧은 영상으로 퍼져 차트에 다시 올라오고 있다고 했다.',
+      '누군가 우리 옛 무대 영상에 춤을 따라 추는 영상을 올렸고, 그게 하룻밤 사이에 번졌다.'],
+    choices: [
+      { label: '그 곡으로 다시 음악 방송에 선다', check: { id: 'check_idol_win',
+          onSuccess: { musicStage: 'hot', effects: { fame: 20, mental: 6 } }, onFail: { effects: { fame: 6, mental: 2 } } } },
+      { label: '반짝 관심이라 여기고 새 곡에 집중한다', effects: { fame: 4, sense: 1 }, result: '관심은 한 달쯤 머물다 지나갔다. 새 곡의 첫 주 성적이 조금 나아졌다.' }
+    ] });
+  // 군백기 뒤: 멤버들이 복무를 마치고 다시 모인 그룹 (남성)
+  E.push({ id: 'mu_after_service', title: '다시 모인 무대', ageMin: 23, ageMax: 40, route: [], weight: 30, once: true,
+    condition: { gender: 'm', musicStage: ['debut', 'mid'], flags: { has: ['served'], not: ['pivotNow', 'inService'] } },
+    text: '멤버 모두가 전역하고 다시 모인 첫 공연. 입대 전 마지막 곡의 전주가 나오자 객석이 먼저 노래를 시작했다.',
+    choices: [
+      { label: '그동안 쓴 곡들로 새 앨범을 낸다', check: { id: 'check_idol_win',
+          onSuccess: { musicStage: 'hot', effects: { fame: 18, mental: 6, bond: 2 } }, onFail: { effects: { fame: 5, bond: 2 } } } },
+      { label: '작은 공연장부터 차근차근 돈다', effects: { fame: 4, bond: 3, mental: 3 }, result: '공연장마다 기다려 준 얼굴들이 있었다. 객석은 조금씩 넓어졌다.' }
+    ] });
+  E.push({ id: 'mu_member_leave', title: '멤버의 탈퇴', ageMin: 20, ageMax: 40, route: [], weight: 3, once: true,
+    condition: { musicStage: IDOL, flags: ON },
+    text: '한 멤버가 건강 문제로 팀을 떠나기로 했다. 마지막 단체 연습이 끝나고 아무도 먼저 일어나지 못했다.',
+    choices: [
+      { label: '남은 멤버끼리 동선을 다시 짠다', groupLeave: true, effects: { mental: -3, sense: 1 }, result: '빈자리를 메우느라 안무를 처음부터 다시 외웠다.' },
+      { label: '팬들에게 손편지를 함께 쓴다', groupLeave: true, effects: { bond: 3, mental: -1 }, result: '떠나는 멤버의 이름도 편지 맨 아래에 함께 적었다.' }
+    ] });
+  E.push({ id: 'mu_rumor', title: '악성 댓글', ageMin: 19, ageMax: 50, route: [], weight: 10, once: true,
+    condition: { musicStage: IDOL, flags: ON },
+    text: '근거 없는 소문이 퍼지면서 댓글 창이 험해졌다. 회사는 "대응을 검토 중"이라고만 했다.',
+    choices: [
+      { label: '회사와 함께 법적으로 대응한다', effects: { mental: 2, money: -300 }, result: '고소장이 접수됐다는 공지가 올라가고, 댓글 창이 조금 조용해졌다.' },
+      { label: '휴대폰을 내려놓고 잠시 쉰다', effects: { mental: 4, fame: -2 }, result: '한 달 동안 앱을 지웠다. 산책길의 나무가 그렇게 많은 줄 몰랐다.' }
+    ] });
+  E.push({ id: 'mu_world_tour', title: '해외 투어', ageMin: 20, ageMax: 50, route: [], weight: 12, once: true,
+    condition: { musicStage: ['hot', 'star'], flags: ON },
+    text: '첫 해외 투어가 잡혔다. 열두 도시, 두 달. 공항마다 우리 팬덤 이름이 적힌 플래카드가 있었다.',
+    choices: [
+      { label: '도시마다 그 나라 말로 인사를 준비한다', effects: { money: 2000, fame: 5, health: -3, social: 2 }, result: '서툰 인사말에 객석이 웃고 환호했다.' },
+      { label: '체력을 아끼며 무대에만 집중한다', effects: { money: 2000, fame: 4, health: -1 }, result: '마지막 공연까지 한 번도 무대를 거르지 않았다.' }
+    ] });
+  E.push({ id: 'mu_award', title: '연말 시상식', ageMin: 20, ageMax: 50, route: [], weight: 10, once: true,
+    condition: { musicStage: ['hot', 'star'], flags: ON },
+    text: '연말 시상식 대기실. 몇 년 전 객석에서 다른 그룹을 보며 박수만 치던 자리였다.',
+    choices: [
+      { label: '무대를 직접 기획해 올린다', check: { id: 'check_idol_award',
+          onSuccess: { musicUp: true, effects: { fame: 10, mental: 5 } }, onFail: { effects: { mental: 1, fame: 2 } } } },
+      { label: '회사가 준비한 무대를 따른다', effects: { fame: 3 }, result: '무난한 무대였다. 시상식은 자정을 넘겨 끝났다.' }
+    ] });
+  E.push({ id: 'mu_cf', title: '광고 촬영', ageMin: 20, ageMax: 50, route: [], weight: 12, once: true,
+    condition: { musicStage: ['hot', 'star'], flags: ON },
+    text: '음료 광고 모델 제안이 왔다. 촬영장에서 같은 캔을 마흔 번쯤 땄다.',
+    choices: [
+      { label: '받은 돈으로 부모님께 선물을 한다', effects: { money: 2000, bond: 4 }, result: '부모님이 동네 마트에 붙은 내 광고 사진을 찍어 보냈다.' },
+      { label: '모아 둔다', effects: { money: 3000 }, result: '통장에 찍힌 숫자를 몇 번이나 다시 봤다.' }
+    ] });
+  // 7년 재계약 (표준전속계약서의 계약기간 상한)
+  E.push({ id: 'mu_contract', title: '7년, 재계약', ageMin: 22, ageMax: 50, route: [], forced: true, weight: 1, once: true,
+    condition: { musicStage: IDOL, ageReached: 'contractAt', flags: ON },
+    text: '데뷔 7년. 첫 전속계약이 끝나 간다. 회의실 탁자 위에 재계약서와 멤버 수만큼의 펜이 놓였다. (표준전속계약서의 계약기간은 ' + CONTRACT.years + '년을 넘을 수 없다 — ' + CONTRACT.source + ')',
+    choices: [
+      { label: '멤버 모두 함께 재계약한다', effects: { money: 1000, bond: 3, mental: 2 }, result: '사인을 마치고 멤버들과 회사 앞 고깃집에 갔다. 7년 전 데뷔 날 갔던 그 집이었다.' },
+      { label: '회사를 옮기되 그룹 이름은 지킨다', check: { id: 'check_idol_move',
+          onSuccess: { effects: { fame: 3, mental: 3 } }, onFail: { effects: { fame: -5, mental: -3 } } } },
+      { label: '그룹 활동을 마무리하고 다른 길을 찾는다', setFlag: { pivotNow: true }, next: 'mu_pivot', effects: { bond: 2 },
+        result: '마지막 단체 공연. 앵콜이 끝나도 아무도 무대에서 먼저 내려가지 않았다.' }
     ] });
 
   // 활동 중 이야기

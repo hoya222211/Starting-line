@@ -149,3 +149,34 @@ test('아이돌 (v0.42·v0.43): 길거리 캐스팅·초등 엔터사 오디션�
   assert.strictEqual(['looks', 'dance', 'pitch'].filter(t => r.talentsKnown.includes(t)).length, 3);
   assert.ok(!LifeSim.isEligible(ev(D, 'mu_street_cast'), Object.assign(r, { age: 15 })), '이미 연습생이면 캐스팅 없음');
 });
+
+test('아이돌 활동 이벤트 (v0.82): 7년 재계약, 멤버 탈퇴, 역주행', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = person(LifeSim, D, { age: 20 });
+  LifeSim.startJob(s, { kind: 'music', stage: 'trainee' }, D);
+  LifeSim.setMusicStage(s, 'debut', D);
+  Object.assign(s.flags, { contractAt: 27, viralFrom: 23 });
+  assert.ok(!LifeSim.isEligible(ev(D, 'mu_contract'), s));
+  assert.ok(!LifeSim.isEligible(ev(D, 'mu_viral'), s));
+  s.age = 27;
+  assert.ok(LifeSim.isEligible(ev(D, 'mu_contract'), s));
+  assert.ok(LifeSim.isEligible(ev(D, 'mu_viral'), s));
+  assert.match(String(ev(D, 'mu_contract').text), /7년/);
+  const size = s.job.group.size;
+  const leave = ev(D, 'mu_member_leave');
+  const r = LifeSim.applyChoice(s, leave, 0, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(r.job.group.size, size - 1);
+  s.flags.inService = true;
+  assert.ok(!LifeSim.isEligible(ev(D, 'mu_festival'), s));   // 복무 중엔 활동 없음
+});
+
+test('컴백 뒤에는 활동기의 한 장면이 이어진다 (v0.82)', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = person(LifeSim, D, { age: 22 });
+  LifeSim.startJob(s, { kind: 'music', stage: 'trainee' }, D);
+  LifeSim.setMusicStage(s, 'debut', D);
+  s.flags.comebackAt = 22;
+  const cb = ev(D, 'mu_comeback');
+  const r = LifeSim.applyChoice(s, cb, pick(LifeSim, cb, s, '안전한 곡').index, D, LifeSim.createRng(3)).state;
+  assert.ok(cb.then.includes(r.pendingEventId), r.pendingEventId);
+});

@@ -250,6 +250,7 @@
     if (o.startMusic) LifeSim.startJob(s, { kind: 'music', stage: 'trainee' }, data);
     if (o.musicStage) LifeSim.setMusicStage(s, o.musicStage, data);
     if (o.musicUp) LifeSim.musicUp(s, data);   // v0.81: 아이돌 인지도 한 단계
+    if (o.groupLeave && s.job && s.job.group && s.job.group.size > 2) s.job.group.size -= 1;   // v0.82: 멤버 탈퇴
     // 재능 루트: 선수·작가·프로게이머가 되거나 단계가 바뀐다
     if (o.startPro) LifeSim.startJob(s, Object.assign({ kind: 'pro' }, o.startPro), data);
     if (o.proStage) LifeSim.setProStage(s, o.proStage, data);
@@ -354,6 +355,11 @@
     if (choice.next) {
       const nx = data.events.find(e => e.id === choice.next);
       if (nx && LifeSim.isEligible(nx, s)) s.pendingEventId = nx.id;
+    }
+    // v0.82: 이벤트 뒤에 then 목록 중 하나가 이어진다 (컴백 → 활동기의 한 장면)
+    if (!s.pendingEventId && event.then && rng) {
+      const pool = event.then.map(id => data.events.find(e => e.id === id)).filter(e => e && LifeSim.isEligible(e, s));
+      if (pool.length) s.pendingEventId = rng.weighted(pool, e => e.weight || 1).id;
     }
     const resultText = LifeSim.tidyStats([texts.join(' '), parts.join(', ')].filter(Boolean).join(' '), data);
     s.history.push({ age: s.age, text: `⚡ ${title} — ${resultText}` });

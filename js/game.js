@@ -73,9 +73,11 @@
   }
 
   // 남은 해와 이미 멈춘 횟수로 이번 해 이벤트 확률을 정한다
-  function eventChance(s, period) {
-    if (s.stopsThisPeriod >= (period.maxStops || MAX_STOPS)) return 0;
-    const want = period.targetStops - s.stopsThisPeriod;
+  function eventChance(s, period, data) {
+    // v0.82: 활동 중인 아이돌은 멈춤이 더 있다 (컴백·재계약 같은 반드시 오는 일이 자리를 다 써서 아이돌 생활이 안 보였다)
+    const MU = data && data.music, extra = MU && s.job && s.job.kind === 'music' && MU.idolStages.includes(s.job.stage) ? MU.extraStops : 0;
+    if (s.stopsThisPeriod >= (period.maxStops || MAX_STOPS) + extra) return 0;
+    const want = period.targetStops + extra - s.stopsThisPeriod;
     if (want <= 0) return 0.1;                  // 목표를 채운 뒤에도 가끔은 일이 생긴다
     const end = period.spanGuess ? period.from + period.spanGuess : period.to;
     const remaining = Math.max(1, end - s.age + 1);
@@ -274,7 +276,7 @@
       forced = forced.filter(e => (e.priority || 0) === top);
       s.stopsThisPeriod += 1;
       out.event = rng.weighted(forced, e => e.weight || 1);
-    } else if (rng.next() < eventChance(s, period)) {
+    } else if (rng.next() < eventChance(s, period, data)) {
       const ev = LifeSim.pickEvent(s, data, rng);
       if (ev) {
         s.stopsThisPeriod += 1;
