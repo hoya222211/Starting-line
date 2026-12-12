@@ -188,3 +188,15 @@ test('그룹마다 팬덤 이름이 있다 (v0.88)', () => {
   const G = D.music.group;
   for (const n of [...G.names.m, ...G.names.f]) assert.ok(G.fandoms[n], n);
 });
+
+test('선수·프로게이머는 패러디 구단에 입단한다 (v0.90)', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = person(LifeSim, D, { age: 19 });
+  s.flags.sport = 'baseball';
+  LifeSim.startJob(s, { kind: 'pro', field: 'sports', stage: 'rookie' }, D);
+  assert.ok(D.pro.teams.baseball.includes(s.job.team), s.job.team);
+  assert.ok(LifeSim.jobSummary(s, D).includes(s.job.team));
+  const e = person(LifeSim, D, { age: 18 });
+  LifeSim.startJob(e, { kind: 'pro', field: 'esports', stage: 'semi' }, D);
+  assert.ok(D.pro.teams.esports.includes(e.job.team));
+});

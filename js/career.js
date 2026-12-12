@@ -193,6 +193,12 @@
       const st = F.stages[spec.stage];
       const sp = spec.field === 'sports' && s.flags.sport ? PR.sports.find(x => x.id === s.flags.sport) : null;
       s.milestones.push({ age: s.age, icon: sp ? sp.icon : st.icon, text: PR.text.start.replace('{field}', sp ? sp.name : F.name).replace('{stage}', st.name) });
+      // v0.90: 선수·프로게이머는 팀에 입단한다 (같은 판이면 늘 같은 팀)
+      const teams = PR.teams && PR.teams[sp ? sp.id : spec.field];
+      if (teams && F.athleteStages.includes(spec.stage)) {
+        s.job.team = LifeSim.createRng((s.seed * 31 + s.age * 7) >>> 0).pick(teams);
+        s.milestones.push({ age: s.age, icon: sp ? sp.icon : st.icon, text: PR.text.team.replace('{team}', s.job.team) });
+      }
       if (st.star) s.flags[F.starFlag] = true;
       LifeSim.autoWorkPlan(s, data);
     } else if (spec.kind === 'business') {
@@ -517,7 +523,8 @@
     if (j.kind === 'pro') {
       const st = data.pro.fields[j.field].stages[j.stage];
       const sp = j.field === 'sports' && state.flags.sport ? data.pro.sports.find(x => x.id === state.flags.sport) : null;
-      return `${st.icon} ${sp ? sp.name + ' ' : ''}${st.name} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
+      const team = j.team && data.pro.teamStages.includes(j.stage) ? j.team + ' ' : '';
+      return `${st.icon} ${team}${sp ? sp.name + ' ' : ''}${st.name} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
     }
     if (j.kind === 'business') {
       const st = data.business.stages[j.stage];
