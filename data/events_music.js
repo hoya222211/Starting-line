@@ -98,7 +98,7 @@
   // 전향 (데뷔 평가 3번 탈락, 또는 스스로 그만둘 때)
   const PIVOT = { pivotNow: false, musicPivot: true };
   E.push({ id: 'mu_pivot', title: '음악 다음의 길', ageMin: 19, ageMax: 60, route: [], forced: true, weight: 1, once: true,
-    condition: { jobKind: ['music'], anyOf: [{ counters: { debutTries: { min: 3 } } }, { flags: { has: ['pivotNow'] } }] },
+    condition: { jobKind: ['music'], anyOf: [{ musicStage: ['trainee'], counters: { debutTries: { min: 3 } } }, { flags: { has: ['pivotNow'] } }] },   // v0.79: 세 번째 평가에 붙으면 전향이 아니다
     text: '노래로 먹고사는 일은 생각보다 여러 모양이었다. 무엇을 할까?',
     choices: [
       { label: '보컬 트레이너가 된다', musicStage: 'trainer', setFlag: PIVOT, effects: { social: 2 },
