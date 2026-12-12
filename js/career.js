@@ -247,7 +247,8 @@
       const G = MU.group, rng = LifeSim.createRng((s.seed * 97 + s.age * 13) >>> 0);
       const talents = (s.birth && s.birth.talents) || [];
       const pos = (G.positions.find(p => talents.includes(p[0])) || [null, G.noTalent])[1];
-      s.job.group = { name: rng.pick(G.names[s.birth.gender] || G.names.m), size: rng.int(G.size[0], G.size[1]), fandom: rng.pick(G.fandoms), pos };
+      const name = rng.pick(G.names[s.birth.gender] || G.names.m);
+      s.job.group = { name, size: rng.int(G.size[0], G.size[1]), fandom: G.fandoms[name], pos };
     }
     if (stage === 'star') s.flags.star = true;
     if (stage === 'debut') { s.flags.idolDebut = true; if (s.flags.nextAt == null) s.flags.nextAt = Math.max(MU.nextAge, s.age + MU.nextAfter); }   // v0.83

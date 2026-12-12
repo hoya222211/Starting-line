@@ -182,3 +182,9 @@ test('컴백 뒤에는 활동기의 한 장면이 이어진다 (v0.82)', () => {
   const r = LifeSim.applyChoice(s, cb, pick(LifeSim, cb, s, '안전한 곡').index, D, LifeSim.createRng(3)).state;
   assert.ok(cb.then.includes(r.pendingEventId), r.pendingEventId);
 });
+
+test('그룹마다 팬덤 이름이 있다 (v0.88)', () => {
+  const { GAME_DATA: D } = load();
+  const G = D.music.group;
+  for (const n of [...G.names.m, ...G.names.f]) assert.ok(G.fandoms[n], n);
+});
