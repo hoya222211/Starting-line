@@ -265,7 +265,8 @@
       if (!j) return null;
       if (j.kind === 'public') return j.branch === 'police' ? 'police' : j.branch === 'civil' ? 'civil' : 'military';
       if (j.kind === 'pro') return { sports: 'sports', art: 'art', esports: 'esports' }[j.field] || null;
-      return { medical: 'medical', music: 'music', business: 'business', survival: 'survival' }[j.kind] || null;
+      if (j.kind === 'music') return { trainee: 'music_trainee', trainer: 'music_lesson', teacher: 'music_lesson', composer: 'music_composer', creator: 'music_creator' }[j.stage] || 'music';   // v0.80
+      return { medical: 'medical', business: 'business', survival: 'survival' }[j.kind] || null;
     },
     // ── 저녁의 집 (v0.77): 20세부터 하루 주기의 밤(60~90%)에 일터 대신 보이는 장면 ──
     // homeOf 는 지금 상태에서 그릴 것만 고른다 (그림과 따로 두어 테스트한다). housing 은 LifeSim.housingNow 값.
@@ -507,6 +508,67 @@
             '<rect x="6" y="84" width="4" height="24" fill="#fffdf8"/><rect x="350" y="84" width="4" height="24" fill="#fffdf8"/>' +
             '<g class="sc-home"><g transform="translate(0 112)">' + walker('#c2492f', 0.85) + '<g class="sc-ball"><circle cx="14" cy="-5" r="4" fill="#fffdf8" stroke="#2b2622" stroke-width="1"/></g></g></g>',
           lit: '<circle cx="20" cy="5" r="16" fill="#fffdf8" opacity=".35"/><circle cx="340" cy="5" r="16" fill="#fffdf8" opacity=".35"/><rect y="76" width="360" height="44" fill="#fffdf8" opacity=".12"/>'
+        })
+      },
+      // v0.80: 음악 일 단계마다 일터가 다르다 (jobOf 가 musicStage 로 고른다)
+      // 연습생: 거울 벽 연습실, 동기들과 안무 연습, 벽시계는 늦은 밤
+      music_trainee: {
+        alt: '기획사 연습실. 거울 벽 앞에서 동기들과 안무를 맞춘다. 벽시계는 늦은 밤. 바닥에는 물병과 가방.',
+        svg: svg120('<rect width="360" height="120" fill="#d9dde6"/><rect y="94" width="360" height="26" fill="#b48d67"/>' +
+          '<rect x="16" y="10" width="328" height="80" fill="#cfe3ec"/>' + [98, 180, 262].map(x => '<line x1="' + x + '" y1="10" x2="' + x + '" y2="90" stroke="#fffdf8" stroke-width="2"/>').join('') +
+          '<path d="M30 14 l30 72 M200 14 l30 72" stroke="#fffdf8" stroke-width="5" opacity=".35"/>' +
+          '<line x1="16" y1="66" x2="344" y2="66" stroke="#8a929a" stroke-width="2.5"/>' +
+          '<circle cx="320" cy="24" r="8" fill="#fffdf8" stroke="#6f655c" stroke-width="1.5"/><path d="M320 24 v-5 M320 24 l3 2" stroke="#2b2622" stroke-width="1.2"/>' +
+          [130, 180, 230].map((x, i) => '<g class="sc-dance' + (i % 2 ? ' sc-dance2' : '') + '">' + fig(x, 112, 0.95, ['#c2492f', '#2f5aa0', '#3f7a5a'][i]) + '</g>').join('') +
+          '<rect x="30" y="98" width="20" height="16" rx="3" fill="#2b2622"/><circle cx="40" cy="106" r="5" fill="#57524b"/>' +
+          '<rect x="290" y="100" width="5" height="13" rx="2" fill="#9fc3d6"/><rect x="298" y="102" width="5" height="11" rx="2" fill="#9fc3d6"/><rect x="310" y="104" width="22" height="10" rx="3" fill="#6f655c"/>')
+      },
+      // 보컬 트레이너·음악 학원 강사: 레슨실, 피아노 반주에 맞춰 학생이 노래하고 음표가 떠오른다
+      music_lesson: {
+        alt: '레슨실. 피아노 앞에 앉아 반주하고, 마이크 앞의 학생이 노래한다. 음표가 떠오르고 벽에는 악보.',
+        svg: svg120('<rect width="360" height="120" fill="#efe6d8"/><rect y="96" width="360" height="24" fill="#a57f5c"/>' +
+          '<rect x="200" y="16" width="70" height="40" fill="#fffdf8" stroke="#c9b9a4"/>' + [24, 30, 36, 42, 48].map(y => '<line x1="206" y1="' + y + '" x2="264" y2="' + y + '" stroke="#8a8078" stroke-width=".7"/>').join('') +
+          '<circle cx="216" cy="36" r="2" fill="#2b2622"/><circle cx="228" cy="30" r="2" fill="#2b2622"/><circle cx="242" cy="42" r="2" fill="#2b2622"/><circle cx="254" cy="33" r="2" fill="#2b2622"/>' +
+          '<rect x="300" y="18" width="40" height="34" fill="#bfdde8" stroke="#fffdf8" stroke-width="3"/>' +
+          '<rect x="30" y="50" width="86" height="46" rx="2" fill="#3a2e28"/><rect x="30" y="68" width="86" height="6" fill="#fffdf8"/>' + Array.from({ length: 12 }, (_, i) => '<rect x="' + (34 + i * 7) + '" y="68" width="3" height="3.5" fill="#2b2622"/>').join('') +
+          '<rect x="44" y="40" width="58" height="10" fill="#fffdf8" stroke="#c9b9a4" stroke-width=".8"/>' +
+          '<rect x="112" y="86" width="34" height="5" fill="#57524b"/><rect x="114" y="91" width="3" height="5" fill="#57524b"/><rect x="141" y="91" width="3" height="5" fill="#57524b"/>' +
+          '<g class="sc-nod">' + seat(128, 86, 0.85, '#3f6f8f') + '</g>' +
+          '<line x1="218" y1="70" x2="218" y2="110" stroke="#2b2622" stroke-width="2"/><line x1="210" y1="110" x2="226" y2="110" stroke="#2b2622" stroke-width="2"/><circle cx="218" cy="68" r="3" fill="#2b2622"/>' +
+          fig(234, 110, 0.9, '#e8b04a') +
+          '<g class="sc-note"><path d="M160 50 v-9 l6 -2 v9" stroke="#c2492f" stroke-width="1.4" fill="none"/><circle cx="158.5" cy="50" r="2" fill="#c2492f"/><circle cx="164.5" cy="48" r="2" fill="#c2492f"/></g>' + '<g class="sc-note"><path d="M186 40 v-9 l6 -2 v9" stroke="#2f5aa0" stroke-width="1.4" fill="none"/><circle cx="184.5" cy="40" r="2" fill="#2f5aa0"/><circle cx="190.5" cy="38" r="2" fill="#2f5aa0"/></g>' + '<g class="sc-note sc-note2"><circle cx="172" cy="46" r="2" fill="#3f7a5a"/><path d="M174 46 v-9" stroke="#3f7a5a" stroke-width="1.4"/></g>')
+      },
+      // 작곡가: 밤의 작업실, 모니터에 파형이 흐르고 헤드폰을 쓴 채 건반을 두드린다
+      music_composer: {
+        alt: '작곡 작업실. 흡음재를 붙인 벽 앞, 두 모니터에 파형이 흐르고 헤드폰을 쓴 채 건반을 친다.',
+        svg: svg120('<rect width="360" height="120" fill="#2a2838"/><rect y="96" width="360" height="24" fill="#3a3448"/>' +
+          Array.from({ length: 18 }, (_, i) => '<rect x="' + (8 + (i % 9) * 40) + '" y="' + (8 + Math.floor(i / 9) * 30) + '" width="34" height="26" fill="' + (i % 2 ? '#3a3650' : '#34304a') + '"/>').join('') +
+          '<circle cx="180" cy="50" r="70" fill="#8ad0f3" opacity=".07"/>' +
+          '<rect x="120" y="34" width="56" height="34" rx="2" fill="#141c2c"/><rect x="184" y="34" width="56" height="34" rx="2" fill="#141c2c"/>' +
+          '<path class="sc-ecg" d="M124 51 l6 -8 5 14 6 -18 5 20 6 -12 5 6 6 -10 5 8 4 -4" stroke="#8ad0f3" stroke-width="1.5" fill="none"/>' +
+          [0, 1, 2, 3, 4].map(i => '<rect x="' + (188 + i * 10) + '" y="' + (40 + i * 5) + '" width="8" height="3" fill="' + ['#f38ad0', '#f3d98a', '#8ad0f3', '#9fd88a', '#f38ad0'][i] + '"/>').join('') +
+          '<rect x="146" y="68" width="4" height="8" fill="#57524b"/><rect x="210" y="68" width="4" height="8" fill="#57524b"/>' +
+          '<rect x="80" y="76" width="200" height="6" fill="#57524b"/><rect x="88" y="82" width="4" height="14" fill="#57524b"/><rect x="268" y="82" width="4" height="14" fill="#57524b"/>' +
+          '<rect x="92" y="54" width="18" height="22" rx="2" fill="#141c2c"/><circle cx="101" cy="68" r="5" fill="#3a3650"/><rect x="250" y="54" width="18" height="22" rx="2" fill="#141c2c"/><circle cx="259" cy="68" r="5" fill="#3a3650"/>' +
+          '<rect x="140" y="72" width="80" height="5" fill="#fffdf8"/>' +
+          '<g class="sc-nod">' + seat(180, 104, 0.95, '#6f5a8a') + '<path d="M172 75 a8 8 0 0 1 16 0" stroke="#2b2622" stroke-width="2.5" fill="none"/><rect x="170" y="74" width="4" height="6" rx="1.5" fill="#2b2622"/><rect x="186" y="74" width="4" height="6" rx="1.5" fill="#2b2622"/></g>' +
+          '<rect x="150" y="100" width="60" height="5" rx="2" fill="#141c2c"/>')
+      },
+      // 버스킹·크리에이터: 저녁 거리에서 기타를 치고, 삼각대 휴대폰의 녹화 불빛이 깜빡인다. 사람들이 멈춰 선다
+      music_creator: {
+        alt: '저녁 거리 버스킹. 기타를 치며 노래하고, 삼각대에 세운 휴대폰이 녹화 중이다. 지나던 사람들이 멈춰 듣는다.',
+        svg: outdoor({
+          back: '<rect x="0" y="34" width="70" height="60" fill="#8a7a6a"/><rect x="74" y="20" width="60" height="74" fill="#9a8a78"/><rect x="226" y="28" width="64" height="66" fill="#8a7a6a"/><rect x="294" y="40" width="66" height="54" fill="#9a8a78"/>' +
+            windows(10, 42, 3, 3, 12, 8, 8, '#cfd8dc') + windows(84, 28, 3, 4, 12, 9, 6, '#cfd8dc') + windows(236, 36, 3, 3, 12, 9, 8, '#cfd8dc'),
+          body: '<rect y="94" width="360" height="26" fill="#a39a8e"/><path d="M0 94 h360" stroke="#8a8278" stroke-width="2"/>' +
+            '<rect x="140" y="96" width="18" height="16" rx="2" fill="#2b2622"/><circle cx="149" cy="104" r="4.5" fill="#57524b"/>' +
+            '<g class="sc-nod">' + fig(176, 112, 0.95, '#c2492f') + '<path d="M168 92 q8 -6 18 2 l-3 8 q-8 2 -13 -2 z" fill="#b5713a"/><line x1="184" y1="94" x2="196" y2="84" stroke="#6a4a30" stroke-width="2"/></g>' +
+            '<path d="M120 112 l6 -22 6 22 M126 90 v-4" stroke="#2b2622" stroke-width="1.5" fill="none"/><rect x="121" y="78" width="10" height="9" rx="1.5" fill="#2b2622"/><circle class="sc-blinkA" cx="129" cy="80" r="1.4" fill="#e04040"/>' +
+            '<g opacity=".95">' + fig(232, 114, 0.85, '#3f7a5a') + fig(252, 114, 0.8, '#e8b04a') + fig(96, 114, 0.85, '#8a6aa0') + '</g>' +
+            '<g class="sc-pass"><g transform="translate(0 116)">' + walker('#5d6e85', 0.8) + '</g></g>' +
+            '<g class="sc-note"><path d="M200 70 v-9 l6 -2 v9" stroke="#fff6cf" stroke-width="1.4" fill="none"/><circle cx="198.5" cy="70" r="2" fill="#fff6cf"/><circle cx="204.5" cy="68" r="2" fill="#fff6cf"/></g>' + '<g class="sc-note"><path d="M214 60 v-9 l6 -2 v9" stroke="#fff6cf" stroke-width="1.4" fill="none"/><circle cx="212.5" cy="60" r="2" fill="#fff6cf"/><circle cx="218.5" cy="58" r="2" fill="#fff6cf"/></g>',
+          lit: windows(10, 42, 3, 3, 12, 8, 8, '#f3d98a') + windows(84, 28, 3, 4, 12, 9, 6, '#f3d98a') + windows(236, 36, 3, 3, 12, 9, 8, '#f3d98a') +
+            '<circle cx="176" cy="70" r="40" fill="#f3d98a" opacity=".12"/>'
         })
       },
       // 아이돌·음악: 무대, 조명이 흔들리고 응원봉 물결

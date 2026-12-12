@@ -337,6 +337,13 @@ button { font: inherit; cursor: pointer; }
 .sc-wait { animation: scWait calc(9s / var(--spd)) linear infinite; }
 .sc-wait .sc-leg1, .sc-wait .sc-leg2 { animation: none; }
 @keyframes scWait { 0%, 66% { opacity: 1; } 68%, 88% { opacity: 0; } 92%, 100% { opacity: 1; } }
+/* v0.80 음악 일터: 연습실 안무, 떠오르는 음표 */
+.sc-dance { transform-box: fill-box; transform-origin: 50% 100%; animation: scDance calc(1.2s / var(--spd)) ease-in-out infinite alternate; }
+.sc-dance2 { animation-delay: calc(-.6s / var(--spd)); }
+@keyframes scDance { from { transform: translateX(-3px) rotate(-4deg); } to { transform: translateX(3px) translateY(-2px) rotate(4deg); } }
+.sc-note { animation: scNote calc(3s / var(--spd)) ease-out infinite; }
+.sc-note2 { animation-delay: calc(-1.5s / var(--spd)); }
+@keyframes scNote { from { transform: translateY(6px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-14px); opacity: 0; } }
 .sc-pass { transform: translateX(-40px); animation: scPass calc(14s / var(--spd)) linear infinite; }
 @keyframes scPass { from { transform: translateX(-40px); } to { transform: translateX(400px); } }
 .sc-code { animation: scCode calc(4s / var(--spd)) linear infinite; }
