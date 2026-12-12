@@ -267,6 +267,66 @@
       if (j.kind === 'pro') return { sports: 'sports', art: 'art', esports: 'esports' }[j.field] || null;
       return { medical: 'medical', music: 'music', business: 'business', survival: 'survival' }[j.kind] || null;
     },
+    // ── 저녁의 집 (v0.77): 20세부터 하루 주기의 밤(60~90%)에 일터 대신 보이는 장면 ──
+    // homeOf 는 지금 상태에서 그릴 것만 고른다 (그림과 따로 두어 테스트한다). housing 은 LifeSim.housingNow 값.
+    homeOf: function (s, housing) {
+      const f = s.family || {}, o = s.owned || {};
+      const kids = f.children || [];
+      const h = {
+        housing: housing,
+        view: housing === 'own' && o.home && o.home.id === 'apt_local' ? 'local' : housing === 'monthly' || housing === 'parents' ? 'villa' : 'city',
+        me: s.age,
+        spouse: f.spouse ? f.spouse.age : null,
+        kids: kids.map(c => c.age).filter(a => a < 30).slice(0, 3),   // 서른이 넘으면 따로 산다 (게임 단순화)
+        grown: kids.filter(c => c.age >= 30).length,
+        parents: housing === 'parents' ? ['father', 'mother'].filter(k => f[k] && f[k].alive).map(k => f[k].age) : [],
+        pets: (o.pets || []).map(p => p.type).slice(0, 2),
+        car: (o.items || []).filter(x => /^car_/.test(x.id)).map(x => x.id).pop() || null
+      };
+      // 다시 그릴지 정하는 열쇠: 아이는 나이 단계, 어른은 흰머리(60세) 여부만 본다
+      h.key = [housing, h.view, h.me >= 60, h.spouse === null ? '-' : h.spouse >= 60, h.kids.map(kidStage).join(''), h.grown,
+        h.parents.map(a => a >= 60).join(''), h.pets.join(''), h.car].join('|');
+      return h;
+    },
+    home: function (h) {
+      const T = this.homeText;
+      const L = HOME_LAYOUT[h.housing] || HOME_LAYOUT.monthly;
+      let people = '';
+      h.parents.forEach((a, i) => { people += sitter(L.parents[i], L.seatY, 0.8, i ? '#b5654a' : '#6f7a5a', a); });
+      const adults = L.me;
+      people += sitter(h.spouse === null ? adults[2] : adults[0], L.seatY, 0.8, '#3f6f8f', h.me);
+      if (h.spouse !== null) people += sitter(adults[1], L.seatY, 0.8, '#a0574a', h.spouse);
+      let floor = '';
+      h.kids.forEach((a, i) => { floor += kid(L.kids[i], 113, kidStage(a), ['#e8b04a', '#3f7a5a', '#8a6aa0'][i]); });
+      const dogs = h.pets.filter(p => p === 'dog').length, cats = h.pets.filter(p => p === 'cat').length;
+      for (let i = 0; i < dogs; i++) floor += dog(L.dog[i], 115, i ? '#6f5a48' : '#c89a62');
+      let catSvg = '';
+      for (let i = 0; i < cats; i++) catSvg += cat(L.cat[i][0], L.cat[i][1], i ? '#e0a060' : '#5f5a56');
+      const frame = h.grown ? photo(L.photo, h.grown) : '';
+      const svg = svg120(L.room(h.view) + frame + people + L.front + floor + catSvg + homeOutside(h.car) + '<rect width="360" height="120" fill="#141c2c" opacity=".12"/>');
+      // 설명 글 (스크린 리더)
+      const who = [T.me];
+      if (h.parents.length) who.push(T.parents[h.parents.length - 1]);
+      if (h.spouse !== null) who.push(T.spouse);
+      h.kids.forEach(a => who.push(T.kid[kidStage(a)]));
+      const pets = h.pets.map(p => T.pet[p]);
+      const alt = T.alt.replace('{place}', T.place[h.housing] || T.place.monthly)
+        .replace('{who}', who.length > 1 ? T.together.replace('{list}', who.join(', ')) : T.alone)
+        .replace('{pets}', pets.length ? ' ' + T.pets.replace('{list}', pets.join(', ')) : '')
+        .replace('{car}', h.car ? ' ' + T.car[h.car] : '')
+        .replace('{grown}', h.grown ? ' ' + T.grown : '');
+      return { svg: svg, alt: alt };
+    },
+    homeText: {
+      alt: '저녁, {place}. {who}{pets}{grown}{car}',
+      place: { parents: '부모님 집 거실', monthly: '작은 월셋방', jeonse: '전셋집 거실', own: '내 집 거실' },
+      me: '나', spouse: '배우자', parents: ['어머니나 아버지', '부모님'],
+      kid: ['아기', '어린 아이', '초등학생 아이', '십대 아이', '다 큰 아이'],
+      together: '{list}가 함께 있다.', alone: '혼자 보내는 조용한 저녁.',
+      pet: { dog: '강아지', cat: '고양이' }, pets: '{list}도 곁에 있다.',
+      grown: '벽에는 따로 사는 자식의 가족사진.',
+      car: { car_small: '집 앞에는 경차가 서 있다.', car_mid: '집 앞에는 중형차가 서 있다.' }
+    },
     // 개인실 (v0.69): 계급·직급 data 에 office: true 가 있으면 일터 대신 이 방. plate 는 명패 글자 (계급·직급 데이터의 plate).
     // style: company(회사) · public(공무원) · police(경찰) · military(군)
     office: function (style, plate, badge) {
@@ -734,6 +794,96 @@
       }
     }
   };
+
+  // ── 저녁의 집 그림 도우미 (v0.77) ──
+  // 아이 나이 단계: 0 아기 · 1 유아(1~6) · 2 초등(7~12) · 3 십대(13~19) · 4 다 큰 아이(20~29)
+  function kidStage(a) { return a < 1 ? 0 : a < 7 ? 1 : a < 13 ? 2 : a < 20 ? 3 : 4; }
+  // 앉은 사람, 60세가 넘으면 흰머리
+  function sitter(x, y, s, c, age) {
+    return seat(x, y, s, c) + (age >= 60 ? '<path d="M' + (x - 7 * s).toFixed(1) + ' ' + (y - 30.5 * s).toFixed(1) + ' a' + (7 * s).toFixed(1) + ' ' + (7 * s).toFixed(1) + ' 0 0 1 ' + (14 * s).toFixed(1) + ' 0" fill="#dcd6cc"/>' : '');
+  }
+  // 바닥의 아이: 아기는 바구니 침대에서 숨 쉬고, 유아는 블록, 초등은 스케치북, 십대는 휴대폰 불빛
+  function kid(x, y, st, c) {
+    if (st === 0) return '<rect x="' + (x - 11) + '" y="' + (y - 9) + '" width="22" height="9" rx="4" fill="#fffdf8" stroke="#c9b9a4"/>' +
+      '<circle cx="' + (x - 5) + '" cy="' + (y - 10) + '" r="3.2" fill="#e9c9a8"/><g class="sc-breathe"><rect x="' + (x - 2) + '" y="' + (y - 12) + '" width="10" height="4" rx="2" fill="' + c + '"/></g>';
+    const s = [0, 0.45, 0.58, 0.72, 0.82][st];
+    const prop = st === 1 ? '<rect x="' + (x + 6) + '" y="' + (y - 5) + '" width="5" height="5" fill="#c2492f"/><rect x="' + (x + 8) + '" y="' + (y - 10) + '" width="5" height="5" fill="#2f5aa0"/>'
+      : st === 2 ? '<rect x="' + (x + 4) + '" y="' + (y - 9) + '" width="9" height="7" fill="#fffdf8" stroke="#c9b9a4" stroke-width=".6"/>'
+      : st === 3 ? '<rect x="' + (x + 4) + '" y="' + (y - 18) + '" width="3" height="5" fill="#9fd0e8"/>' : '';
+    return seat(x, y, s, c) + prop;
+  }
+  // 엎드린 강아지 (꼬리를 흔든다)
+  function dog(x, y, c) {
+    return '<g><g class="sc-sway"><path d="M' + (x - 9) + ' ' + (y - 4) + ' q-5 -3 -6 -8" stroke="' + c + '" stroke-width="2" fill="none" stroke-linecap="round"/></g>' +
+      '<ellipse cx="' + x + '" cy="' + (y - 3) + '" rx="10" ry="4" fill="' + c + '"/><circle cx="' + (x + 10) + '" cy="' + (y - 6) + '" r="4" fill="' + c + '"/>' +
+      '<ellipse cx="' + (x + 8) + '" cy="' + (y - 7) + '" rx="1.6" ry="3" fill="#4a4038" opacity=".55"/><circle cx="' + (x + 14) + '" cy="' + (y - 5) + '" r="1" fill="#2b2622"/></g>';
+  }
+  // 앉은 고양이 (꼬리가 천천히 움직인다): 발이 (x, y)
+  function cat(x, y, c) {
+    return '<g><g class="sc-sway sc-sway2"><path d="M' + (x + 4) + ' ' + (y - 1) + ' q7 0 6 -9" stroke="' + c + '" stroke-width="2" fill="none" stroke-linecap="round"/></g>' +
+      '<path d="M' + (x - 5) + ' ' + y + ' q0 -10 5 -11 q5 1 5 11 z" fill="' + c + '"/><circle cx="' + x + '" cy="' + (y - 13) + '" r="3.6" fill="' + c + '"/>' +
+      '<path d="M' + (x - 3.4) + ' ' + (y - 15) + ' l.6 -3.4 2 2.2 z M' + (x + 3.4) + ' ' + (y - 15) + ' l-.6 -3.4 -2 2.2 z" fill="' + c + '"/></g>';
+  }
+  // 따로 사는 자식들의 가족사진 액자
+  function photo(p, n) {
+    let heads = '';
+    for (let i = 0; i < Math.min(n, 3) + 1; i++) heads += '<circle cx="' + (p[0] + 5 + i * 6) + '" cy="' + (p[1] + 9) + '" r="2.2" fill="#e9c9a8"/><rect x="' + (p[0] + 3 + i * 6) + '" y="' + (p[1] + 11) + '" width="4" height="5" fill="' + ['#3f6f8f', '#a0574a', '#e8b04a', '#3f7a5a'][i] + '"/>';
+    return '<rect x="' + p[0] + '" y="' + p[1] + '" width="' + (Math.min(n, 3) * 6 + 10) + '" height="19" fill="#fffdf8" stroke="#8a6a4f" stroke-width="2"/>' + heads;
+  }
+  // 창밖 밤 풍경: city 높은 아파트 · local 산과 낮은 불빛 · villa 빌라와 골목
+  function nightView(x, y, w, hh, view) {
+    const lit = (bx, by, n) => { let o = ''; for (let i = 0; i < n; i++) o += '<rect x="' + (bx + (i % 3) * 4) + '" y="' + (by + Math.floor(i / 3) * 5) + '" width="2" height="2.5" fill="#f3d98a"/>'; return o; };
+    let v = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" fill="#2a3550"/><circle cx="' + (x + w - 10) + '" cy="' + (y + 9) + '" r="4" fill="#f3e3b3"/>';
+    const b = y + hh;
+    if (view === 'city') v += '<rect x="' + (x + 4) + '" y="' + (b - 30) + '" width="14" height="30" fill="#3a4560"/>' + lit(x + 6, b - 27, 12) + '<rect x="' + (x + 22) + '" y="' + (b - 38) + '" width="14" height="38" fill="#323c56"/>' + lit(x + 24, b - 35, 15) + '<rect x="' + (x + 40) + '" y="' + (b - 24) + '" width="14" height="24" fill="#3a4560"/>' + lit(x + 42, b - 21, 9);
+    else if (view === 'local') v += '<path d="M' + x + ' ' + (b - 10) + ' q' + w * 0.3 + ' -20 ' + w * 0.6 + ' -6 q' + w * 0.2 + ' -8 ' + w * 0.4 + ' 0 v10 h-' + w + ' z" fill="#2f3a4c"/>' + '<rect x="' + (x + 8) + '" y="' + (b - 14) + '" width="12" height="14" fill="#3a4560"/>' + lit(x + 10, b - 11, 6);
+    else v += '<rect x="' + (x + 2) + '" y="' + (b - 18) + '" width="20" height="18" fill="#3a4560"/>' + lit(x + 6, b - 15, 6) + '<rect x="' + (x + 26) + '" y="' + (b - 22) + '" width="18" height="22" fill="#323c56"/>' + lit(x + 29, b - 19, 6);
+    return v + '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" fill="none" stroke="#fffdf8" stroke-width="3"/><line x1="' + (x + w / 2) + '" y1="' + y + '" x2="' + (x + w / 2) + '" y2="' + b + '" stroke="#fffdf8" stroke-width="2"/>';
+  }
+  // 천장 등과 불빛
+  function lamp(x) {
+    return '<circle cx="' + x + '" cy="30" r="46" fill="#f3d98a" opacity=".16"/><line x1="' + x + '" y1="0" x2="' + x + '" y2="16" stroke="#6f655c"/><path d="M' + (x - 9) + ' 24 q9 -12 18 0 z" fill="#e8b04a"/><circle cx="' + x + '" cy="25" r="2.5" fill="#fff6cf"/>';
+  }
+  // 오른쪽 바깥: 가로등 아래 집 앞 (차가 있으면 서 있다)
+  function homeOutside(car) {
+    let c = '';
+    if (car === 'car_small') c = '<path d="M297 104 v-8 q0 -3 3 -3 h4 l5 -7 h13 l4 7 h3 q3 0 3 3 v8 z" fill="#e8b04a"/><path d="M310 87 h11 l3 6 h-17 z" fill="#9fc3d6"/><circle cx="304" cy="104" r="3.5" fill="#2b2622"/><circle cx="325" cy="104" r="3.5" fill="#2b2622"/><rect x="330" y="97" width="2" height="2" fill="#fff6cf"/>';
+    if (car === 'car_mid') c = '<path d="M292 104 v-7 q0 -3 4 -4 l9 -2 l7 -7 h17 l8 7 l6 1 q4 1 4 4 v8 z" fill="#3f5a7a"/><path d="M314 86 h14 l6 6 h-26 z" fill="#9fc3d6"/><circle cx="302" cy="104" r="3.8" fill="#2b2622"/><circle cx="333" cy="104" r="3.8" fill="#2b2622"/><rect x="342" y="96" width="3" height="2" fill="#fff6cf"/>';
+    return '<rect x="284" width="76" height="120" fill="#232c44"/><circle cx="300" cy="16" r="1" fill="#f3e3b3"/><circle cx="326" cy="10" r="1.1" fill="#f3e3b3"/><circle cx="340" cy="30" r="1" fill="#f3e3b3"/>' +
+      '<rect x="284" y="104" width="76" height="16" fill="#4a4a52"/><path d="M290 112 h60" stroke="#f3e3b3" stroke-width="1" stroke-dasharray="6 5" opacity=".5"/>' +
+      '<circle cx="352" cy="60" r="26" fill="#f3d98a" opacity=".14"/><rect x="351" y="56" width="2.5" height="48" fill="#6f655c"/><path d="M346 58 h11 l-2 -4 h-7 z" fill="#8a8078"/><circle cx="352" cy="59" r="2" fill="#fff6cf"/>' +
+      c + '<rect x="279" width="7" height="120" fill="#8a7a68"/>';
+  }
+  // 사는 곳마다 방 배치. room(view) 은 벽·창·가구(사람 뒤), front 는 사람 앞 가구. 좌표는 사람·아이·강아지·고양이 자리
+  const HOME_LAYOUT = {
+    jeonse: { seatY: 96, me: [128, 162, 145], parents: [], kids: [86, 236, 258], dog: [184, 120], cat: [[200, 72], [70, 64]], photo: [228, 18],
+      room: v => '<rect width="284" height="120" fill="#e6dccb"/><rect y="98" width="284" height="22" fill="#a57f5c"/>' + nightView(18, 16, 60, 48, v) +
+        '<path d="M12 12 q8 26 2 56 h-4 v-56 z M84 12 q-8 26 -2 56 h4 v-56 z" fill="#7a8fa3" opacity=".9"/>' + lamp(150) +
+        '<rect x="214" y="86" width="56" height="14" fill="#8a6a4f"/><rect x="220" y="58" width="44" height="26" rx="2" fill="#2b2622"/><rect class="sc-tv" x="222" y="60" width="40" height="22" fill="#7fb0c8"/>' +
+        '<ellipse cx="150" cy="112" rx="70" ry="6" fill="#c9a679" opacity=".6"/><rect x="100" y="72" width="104" height="24" rx="6" fill="#7a8fa3"/>',
+      front: '<rect x="96" y="92" width="112" height="11" rx="4" fill="#8fa3b5"/><rect x="92" y="82" width="10" height="21" rx="4" fill="#6f8399"/><rect x="202" y="82" width="10" height="21" rx="4" fill="#6f8399"/>' },
+    own: null,
+    monthly: { seatY: 92, me: [196, 228, 205], parents: [], kids: [112, 140, 84], dog: [238, 104], cat: [[258, 88], [150, 50]], photo: [40, 30],
+      room: v => '<rect width="284" height="120" fill="#ece2d2"/><rect y="98" width="284" height="22" fill="#b89470"/>' + nightView(120, 16, 40, 34, v) + lamp(214) +
+        '<rect x="30" y="76" width="62" height="4" fill="#8a6a4f"/><rect x="34" y="80" width="3" height="20" fill="#8a6a4f"/><rect x="85" y="80" width="3" height="20" fill="#8a6a4f"/>' +
+        '<rect x="46" y="64" width="22" height="13" rx="1" fill="#2b2622"/><rect class="sc-tv" x="48" y="66" width="18" height="9" fill="#9fd0e8"/><rect x="72" y="70" width="8" height="6" rx="2" fill="#fffdf8"/>' +
+        '<rect x="170" y="94" width="104" height="10" fill="#8a6a4f"/><rect x="172" y="86" width="100" height="9" rx="3" fill="#fffdf8"/><rect x="174" y="80" width="18" height="8" rx="3" fill="#f3ead9"/>',
+      front: '<path d="M214 86 h58 v9 h-58 q-4 -4 0 -9 z" fill="#c2492f" opacity=".85"/>' },
+    parents: { seatY: 104, me: [178, 202, 178], parents: [118, 142], kids: [92, 238, 258], dog: [250, 120], cat: [[60, 60], [244, 70]], photo: [196, 18],
+      room: v => { let st = ''; for (let x = 6; x < 284; x += 14) st += '<rect x="' + x + '" width="5" height="98" fill="#e2cfa8" opacity=".45"/>'; return '<rect width="284" height="120" fill="#efe2c8"/>' + st + '<rect y="98" width="284" height="22" fill="#d8b47a"/>' + nightView(20, 16, 54, 44, v) +
+        '<rect x="128" y="2" width="44" height="5" rx="2" fill="#fffdf8"/><ellipse cx="150" cy="36" rx="70" ry="34" fill="#f3f0dc" opacity=".14"/>' +
+        '<rect x="226" y="70" width="48" height="30" fill="#7a5236"/><rect x="228" y="72" width="44" height="12" fill="#8a6244"/><rect x="232" y="50" width="32" height="20" rx="3" fill="#4a4038"/><rect class="sc-tv" x="235" y="53" width="22" height="14" fill="#7fb0c8"/>' +
+        '<rect x="140" y="18" width="22" height="16" fill="#fffdf8" stroke="#8a6a4f" stroke-width="2"/><path d="M143 31 l5 -7 4 5 3 -3 4 5 z" fill="#8fa38a"/>'; },
+      front: '<rect x="106" y="100" width="114" height="6" rx="2" fill="#8a5a3a"/><rect x="112" y="106" width="4" height="8" fill="#6a4228"/><rect x="210" y="106" width="4" height="8" fill="#6a4228"/>' +
+        '<ellipse cx="130" cy="99" rx="7" ry="2.5" fill="#fffdf8"/><ellipse cx="160" cy="99" rx="9" ry="3" fill="#fffdf8"/><circle cx="160" cy="97.5" r="3" fill="#e88a5a"/><ellipse cx="192" cy="99" rx="7" ry="2.5" fill="#fffdf8"/>' }
+  };
+  // 내 집: 전셋집 거실 + 화분과 책장 (내 집이라 오래 쓸 가구를 들였다)
+  HOME_LAYOUT.own = Object.assign({}, HOME_LAYOUT.jeonse, {
+    room: v => HOME_LAYOUT.jeonse.room(v) + '<rect x="250" y="20" width="26" height="38" fill="#8a6a4f"/><rect x="252" y="24" width="22" height="2" fill="#6a4a30"/><rect x="252" y="38" width="22" height="2" fill="#6a4a30"/>' +
+      '<rect x="253" y="27" width="3" height="10" fill="#c2492f"/><rect x="257" y="28" width="3" height="9" fill="#2f5aa0"/><rect x="261" y="26" width="3" height="11" fill="#e8b04a"/><rect x="254" y="41" width="3" height="10" fill="#3f7a5a"/><rect x="259" y="42" width="4" height="9" fill="#fffdf8"/>' +
+      '<rect x="2" y="88" width="10" height="10" fill="#b5654a"/><path d="M7 88 q-8 -10 -4 -18 q4 6 4 18 q2 -12 8 -16 q-2 10 -8 16" fill="#3f7a5a"/>',
+    photo: [200, 18]
+  });
 
   // 인생 창 360×120 SVG 틀
   function svg120(body) {

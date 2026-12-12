@@ -612,11 +612,16 @@
       key = 'office:' + style + plate;
     }
     if (a && a.stages) { const i = a.stages.findIndex(x => G.s.age <= x.to); a = a.stages[i < 0 ? a.stages.length - 1 : i]; key += i; }   // 나이 단계 (v0.54)
+    // v0.77: 20세부터 밤에는 저녁의 집 (복무 중엔 부대에 있으니 없다)
+    const home = G.s.age >= 20 && !(G.s.flags && G.s.flags.inService) && D.art.home ? D.art.homeOf(G.s, LifeSim.housingNow(G.s, D)) : null;
+    if (home) key += '|' + home.key;
     if (key === sceneKey) return;
     sceneKey = key;
-    scene.innerHTML = a ? a.svg : '';   // data/art.js 의 직접 그린 SVG (외부 입력 아님)
+    const night = home && D.art.home(home);
+    // data/art.js 의 직접 그린 SVG (외부 입력 아님)
+    scene.innerHTML = (a ? a.svg : '') + (night ? night.svg.replace('<svg ', '<svg class="sc-homeL" ') : '');
     scene.setAttribute('role', 'img');
-    scene.setAttribute('aria-label', a ? a.alt : '');
+    scene.setAttribute('aria-label', (a ? a.alt : '') + (night ? ' ' + night.alt : ''));
   }
   // 시간이 흐를 때만 움직이고, 배속에 맞춰 빨라진다 (너무 깜빡이지 않게 4배까지만)
   function sceneRun(on) {

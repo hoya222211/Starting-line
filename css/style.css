@@ -223,7 +223,13 @@ button { font: inherit; cursor: pointer; }
 
 /* 인생 창 (v0.53): 움직이는 장면. --spd 는 배속(최대 4), 하루 = 16초 ÷ 배속 */
 .scene { --spd: 1; --cycle: calc(16s / var(--spd)); margin: 0 18px 10px; aspect-ratio: 3 / 1; max-height: 150px; border-radius: 12px; overflow: hidden; }
+.scene { position: relative; }
 .scene svg { display: block; width: 100%; height: 100%; }
+/* 저녁의 집 (v0.77): 해가 지면 일터 위로 떠오르고 새벽이면 사라진다 (하루 주기와 같은 박자) */
+.scene .sc-homeL { position: absolute; inset: 0; opacity: 0; animation: scHomeL var(--cycle) linear infinite; }
+@keyframes scHomeL { 0%, 55% { opacity: 0; } 61%, 89% { opacity: 1; } 95%, 100% { opacity: 0; } }
+.sc-tv { animation: scTv calc(2.4s / var(--spd)) ease-in-out infinite alternate; }
+@keyframes scTv { from { opacity: .95; } to { opacity: .6; } }
 .head.scene-off .scene { display: none; }
 .scene.paused * { animation-play-state: paused !important; }
 .sc-sky { animation: scSky var(--cycle) linear infinite; }

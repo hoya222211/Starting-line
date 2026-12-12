@@ -31,6 +31,16 @@
     return s;
   };
 
+  // 실제로 사는 곳 (v0.77로 따로 뺌): 부모님이 모두 돌아가셨으면 부모님 집 대신, 집이 없으면 내 집 대신 월세로 본다
+  LifeSim.housingNow = function (s, data) {
+    let housing = s.life.housing;
+    const fam = s.family;
+    if (housing === 'parents' && fam && !fam.father.alive && !fam.mother.alive) housing = 'monthly';
+    if (housing === 'own' && !(s.owned && s.owned.home)) housing = 'monthly';
+    if (!data.life.housing[housing]) housing = 'monthly';
+    return housing;
+  };
+
   // 1년치 생활 설정 적용. income 은 올해 계획·직장에서 들어온 수입(이미 money 에 더해짐)
   // extraSpend 는 수입이 늘어 함께 는 씀씀이 (직장 연봉의 일부, 게임 값)
   // ownCosts: 상점·청약에서 이미 나간 돈의 설명 (js/shop.js ownedYear)
@@ -46,12 +56,7 @@
     }
     if (s.age < 20) return { state: s, line: null, flow };
 
-    // 사는 곳이 부모님 집인데 부모님이 모두 돌아가셨으면 월세로 본다
-    let housing = s.life.housing;
-    const fam = s.family;
-    if (housing === 'parents' && fam && !fam.father.alive && !fam.mother.alive) housing = 'monthly';
-    if (housing === 'own' && !(s.owned && s.owned.home)) housing = 'monthly';
-    if (!L.housing[housing]) housing = 'monthly';
+    const housing = LifeSim.housingNow(s, data);
     const H = L.housing[housing];
     const SP = L.spending[s.life.spending];
     flow.living = Math.round((L.baseLiving + H.cost + (extraSpend || 0)) * SP.mult);
