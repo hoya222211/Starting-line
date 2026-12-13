@@ -86,4 +86,50 @@
       { label: '제대로 불러 본다', effects: { sense: 2, social: 1 }, revealTalent: 'pitch', result: '친구들이 박수를 치다 말고 서로 쳐다봤다.' },
       { label: '랩으로 웃긴다', effects: { social: 2 }, revealTalent: 'speech', result: '다들 배를 잡고 웃었다.' }
     ] });
+
+  // ── v0.99: 중학교 이벤트 더하기 (5개 → 12개) ──
+  E.push({ id: 'mid_phone', title: '압수당한 휴대폰', ageMin: 14, ageMax: 16, route: [], condition: {}, weight: 6, once: true,
+    text: '수업 중에 휴대폰 진동이 울렸다. 선생님이 손바닥을 내밀었다.',
+    choices: [
+      { label: '순순히 내고 일주일을 버틴다', effects: { study: 2, mental: -1 }, result: '휴대폰 없는 일주일, 생각보다 책이 잘 읽혔다.' },
+      { label: '반성문을 웃기게 써서 협상한다', effects: { social: 2 }, revealTalent: 'speech', result: '반성문을 읽던 선생님이 웃음을 참다 결국 사흘로 줄여 주었다.' }
+    ] });
+  E.push({ id: 'mid_fight', title: '단짝과의 냉전', ageMin: 14, ageMax: 16, route: [], condition: {}, weight: 6, once: true,
+    text: '별것 아닌 일로 단짝과 말을 안 한 지 일주일. 급식실에서 자꾸 눈이 마주쳤다.',
+    choices: [
+      { label: '먼저 매점 빵을 내민다', effects: { bond: 3, social: 1 }, result: '빵을 반으로 가르자 둘 다 동시에 웃음이 터졌다.' },
+      { label: '자존심을 지킨다', effects: { mental: -2, sense: 1 }, result: '한 달 뒤 체육 시간에 어색하게 다시 말을 텄다.' }
+    ] });
+  E.push({ id: 'mid_festival', title: '학교 축제 무대', ageMin: 14, ageMax: 16, route: [], condition: {}, weight: 6, once: true,
+    text: '학교 축제 무대에 설 반 대표를 뽑았다. 누군가 내 이름을 불렀다.',
+    choices: [
+      { label: '춤으로 나간다', effects: { social: 2, health: 1 }, revealTalent: 'dance', result: '조명이 켜지자 연습 때보다 몸이 먼저 움직였다.' },
+      { label: '사회를 맡는다', effects: { social: 2 }, revealTalent: 'speech', result: '마이크를 잡자 강당이 웃음으로 찼다.' },
+      { label: '무대 뒤 소품을 만든다', effects: { sense: 2 }, revealTalent: 'aesthetic', result: '무대 배경 그림이 사진마다 걸렸다.' }
+    ] });
+  E.push({ id: 'mid_exam_cafe', title: '시험 기간', ageMin: 14, ageMax: 16, route: [], condition: {}, weight: 6, once: true,
+    text: '중간고사 일주일 전. 친구들이 스터디 카페에 같이 가자고 했다.',
+    choices: [
+      { label: '같이 가서 서로 문제를 낸다', effects: { study: 2, social: 1 }, result: '서로 낸 문제 중 두 개가 진짜 시험에 나왔다.' },
+      { label: '집에서 혼자 한다', effects: { study: 2, mental: -1 }, result: '조용했지만, 새벽 두 시까지 아무도 말리지 않았다.' },
+      { label: '시험 끝나고 놀 계획을 세운다', effects: { mental: 2, study: -1 }, result: '계획은 완벽했다. 시험 점수는 그렇지 못했다.' }
+    ] });
+  E.push({ id: 'mid_school_volunteer', title: '봉사 시간', ageMin: 14, ageMax: 16, route: [], condition: {}, weight: 5, once: true,
+    text: '봉사 시간을 채워야 했다. 요양원 말벗 봉사와 공원 쓰레기 줍기 중 하나를 골랐다.',
+    choices: [
+      { label: '요양원 말벗', effects: { social: 2, bond: 2 }, result: '할머니가 내 손을 잡고 젊은 시절 이야기를 세 번이나 들려주었다.' },
+      { label: '공원 쓰레기 줍기', effects: { health: 2 }, result: '봉투 세 개를 채우고 나니 공원 벤치가 달라 보였다.' }
+    ] });
+  E.push({ id: 'mid_crush', title: '전해 달라는 쪽지', ageMin: 14, ageMax: 16, route: [], condition: {}, weight: 6, once: true,
+    text: '친구가 접은 쪽지를 내밀며 옆 반 누구에게 전해 달라고 했다. 쪽지 끝이 살짝 떨렸다.',
+    choices: [
+      { label: '책임지고 전해 준다', effects: { social: 1, bond: 2 }, result: '다음 날 친구는 하루 종일 웃고 다녔다.' },
+      { label: '직접 전하라고 등을 떠민다', effects: { social: 2 }, result: '복도 끝에서 둘이 어색하게 웃는 걸 멀리서 지켜봤다.' }
+    ] });
+  E.push({ id: 'mid_bus_home', title: '막차', ageMin: 14, ageMax: 16, route: [], condition: {}, weight: 5, once: true,
+    text: '학원이 늦게 끝나 막차를 놓쳤다. 휴대폰 배터리는 3%였다.',
+    choices: [
+      { label: '걸어서 집까지 간다', effects: { health: 2, mental: -1 }, result: '한 시간을 걸었다. 처음 보는 동네 밤 풍경이 이상하게 좋았다.' },
+      { label: '편의점에서 충전하고 집에 전화한다', effects: { bond: 2 }, result: '데리러 온 차 안에서 잔소리 대신 따뜻한 우유를 받았다.' }
+    ] });
 })(window.GAME_DATA.events);

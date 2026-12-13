@@ -6,6 +6,8 @@
   const COLLECTION_KEY = 'hanbeon.collection.v1';
   const LIVES_KEY = 'hanbeon.lives.v1';
   const TITLES_KEY = 'hanbeon.titles.v1';
+  const RECENT_EVENTS_KEY = 'hanbeon.recentEvents.v1';
+  const RECENT_LIVES = 3;   // v0.99: 최근 몇 판의 이벤트를 기억할지
   const MAX_LIVES = 20;   // 첫 화면 '나의 지난 인생'에 남기는 최근 기록 수
   const VERSION = LifeSim.SAVE_VERSION;   // core.js 한 곳에서 관리
 
@@ -77,6 +79,22 @@
     const raw = st ? safe(() => st.getItem(LIVES_KEY), null) : null;
     const parsed = raw ? safe(() => JSON.parse(raw), null) : null;
     return parsed && Array.isArray(parsed.lives) ? parsed : { lives: [], total: 0 };
+  };
+
+  // v0.99: 최근 인생들에서 본 이벤트 — 다음 판에서 덜 나오게 (매판 같은 장면 줄이기)
+  LifeSim.loadRecentEvents = function (storage) {
+    const st = storage || defaultStorage();
+    const raw = st ? safe(() => st.getItem(RECENT_EVENTS_KEY), null) : null;
+    const lives = (raw && safe(() => JSON.parse(raw), null)) || [];
+    return Array.isArray(lives) ? [...new Set([].concat(...lives.filter(Array.isArray)))] : [];
+  };
+  LifeSim.recordRecentEvents = function (ids, storage) {
+    const st = storage || defaultStorage();
+    if (!st) return;
+    const raw = safe(() => st.getItem(RECENT_EVENTS_KEY), null);
+    const lives = (raw && safe(() => JSON.parse(raw), null)) || [];
+    const next = [ids.slice()].concat(Array.isArray(lives) ? lives : []).slice(0, RECENT_LIVES);
+    safe(() => st.setItem(RECENT_EVENTS_KEY, JSON.stringify(next)));
   };
 
   LifeSim.recordLife = function (entry, storage) {

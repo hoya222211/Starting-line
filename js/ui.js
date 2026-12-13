@@ -207,6 +207,7 @@
   function startNewLife() {
     const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
     G.s = LifeSim.newGame(seed, D);
+    G.s.recentEvents = LifeSim.loadRecentEvents();   // v0.99: 지난 판에서 본 장면은 덜 나온다
     G.rng = makeRng(G.s);
     showBirth();   // 기존 저장은 '인생 시작하기'를 누를 때 덮어쓴다
   }
@@ -900,6 +901,7 @@
     const b = G.s.birth;
     if (LifeSim.onlineEnabled()) LifeSim.onlinePostLife(LifeSim.lifeSummary(G.s, ending.id)).catch(() => {});
     if (D.titles && !ending.quiet) LifeSim.recordTitles(LifeSim.lifeTitles(G.s, D).all.map(t => t.id));
+    LifeSim.recordRecentEvents(G.s.seenEvents);
     LifeSim.recordLife({ age: G.s.age, id: ending.id, title: ending.title, birth: { gender: b.gender, region: b.region, wealth: b.wealth } });
     LifeSim.clearSave();
     showEnding(ending);

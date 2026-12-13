@@ -45,3 +45,21 @@ test('한부모가 아니면 문장은 그대로', () => {
   assert.equal(s.flags.singleAt, undefined);
   assert.equal(LifeSim.parentWords('부모님이 늦게 들어온다.', s, D), '부모님이 늦게 들어온다.');
 });
+
+test('지난 판에 본 이벤트는 다음 판에서 덜 나온다 (v0.99)', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const mem = new Map(); const st = { getItem: k => mem.get(k) || null, setItem: (k, v) => mem.set(k, v) };
+  LifeSim.recordRecentEvents(['a', 'b'], st);
+  LifeSim.recordRecentEvents(['c'], st);
+  LifeSim.recordRecentEvents(['d'], st);
+  LifeSim.recordRecentEvents(['e'], st);   // 최근 3판만 기억
+  assert.deepEqual(LifeSim.loadRecentEvents(st).sort(), ['c', 'd', 'e']);
+  // 두 이벤트만 나올 수 있을 때, 본 쪽은 1/6 정도만 뽑힌다
+  const s = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth: 'normal', debt: false, parent: 'warm', talents: [], rare: null }, 3, D);
+  s.age = 15;
+  const only = { events: D.events.filter(e => e.id === 'mid_karaoke' || e.id === 'mid_fight'), plans: D.plans };
+  s.recentEvents = ['mid_karaoke'];
+  let k = 0; const rng = LifeSim.createRng(9);
+  for (let i = 0; i < 600; i++) if (LifeSim.pickEvent(s, only, rng).id === 'mid_karaoke') k++;
+  assert.ok(k > 50 && k < 160, String(k));
+});

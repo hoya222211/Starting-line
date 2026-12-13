@@ -102,4 +102,60 @@
       { label: '목청 높여 판다', effects: { social: 2, money: 2 }, revealTalent: 'business', result: '"오늘만 이 가격!" 들고 온 물건이 한 시간 만에 다 팔렸다.' },
       { label: '사는 쪽이 재밌다', effects: { mental: 2 }, result: '천 원에 산 낡은 보드게임이 그해 최고의 장난감이 되었다.' }
     ] });
+
+  // ── v0.99: 매판 다른 어린 시절 (유년기 4 · 초등 5) ──
+  E.push({ id: 'ch_tooth', title: '흔들리는 앞니', ageMin: 6, ageMax: 7, route: [], condition: {}, weight: 7, once: true,
+    text: '앞니가 며칠째 흔들렸다. 혀로 밀 때마다 조금씩 더 기울었다.',
+    choices: [
+      { label: '실로 묶어 단번에 뺀다', effects: { mental: 2, health: 1 }, result: '"하나, 둘—" 셋을 세기도 전에 끝났다. 빠진 이는 지붕 위로 던졌다.' },
+      { label: '치과에 가자고 조른다', effects: { bond: 2 }, result: '치과 의자에서 받은 스티커가 이보다 소중했다.' }
+    ] });
+  E.push({ id: 'ch_bike', title: '보조 바퀴', ageMin: 5, ageMax: 7, route: [], condition: {}, weight: 7, once: true,
+    text: '자전거 보조 바퀴를 떼기로 한 날. 뒤에서 잡아 주던 손이 언제 놓였는지 몰랐다.',
+    choices: [
+      { label: '끝까지 페달을 밟는다', effects: { health: 2, mental: 1 }, revealTalent: 'athletic', result: '골목 끝까지 혼자 갔다. 돌아보니 아무도 잡고 있지 않았다.' },
+      { label: '무릎이 까져 울었다', effects: { mental: -1, bond: 2 }, result: '빨간약을 바른 무릎으로 다음 날 다시 탔다.' }
+    ] });
+  E.push({ id: 'ch_sea', title: '처음 본 바다', ageMin: 3, ageMax: 6, route: [], condition: {}, weight: 6, once: true,
+    text: '처음으로 바다에 갔다. 파도가 발등까지 왔다가 도망가기를 반복했다.',
+    choices: [
+      { label: '모래성을 쌓는다', effects: { sense: 2 }, revealTalent: 'aesthetic', result: '파도가 성을 무너뜨릴 때마다 더 크게 다시 쌓았다.' },
+      { label: '파도를 쫓아 뛴다', effects: { health: 2, mental: 1 }, result: '돌아오는 차 안에서 모래 묻은 채로 곯아떨어졌다.' }
+    ] });
+  E.push({ id: 'ch_blocks_count', title: '계단 숫자 세기', ageMin: 4, ageMax: 6, route: [], condition: {}, weight: 5, once: true,
+    text: '아파트 계단을 오를 때마다 숫자를 셌다. 오늘은 백을 넘겨 보기로 했다.',
+    choices: [
+      { label: '거꾸로도 세어 본다', effects: { study: 2 }, revealTalent: 'math', result: '"백, 아흔아홉…" 집 앞에 도착할 때까지 틀리지 않았다.' },
+      { label: '숫자에 노래를 붙인다', effects: { sense: 2 }, revealTalent: 'pitch', result: '그날부터 계단 노래가 생겼다.' }
+    ] });
+  E.push({ id: 'el_diary', title: '개학 전날의 일기', ageMin: 8, ageMax: 12, route: [], condition: {}, weight: 7, once: true,
+    text: '개학 전날 밤. 방학 일기장은 7월 말에서 멈춰 있었다.',
+    choices: [
+      { label: '날씨를 지어내며 몰아 쓴다', effects: { study: 1, mental: -1 }, revealTalent: 'language', result: '한 달 치 날씨가 모두 "맑음"이었다. 선생님은 빨간 펜으로 해님을 그려 주었다.' },
+      { label: '솔직하게 빈칸으로 낸다', effects: { mental: 2, study: -1 }, result: '"솔직해서 좋다"는 말과 함께 반성문 한 장을 받았다.' }
+    ] });
+  E.push({ id: 'el_garden', title: '학급 텃밭', ageMin: 8, ageMax: 11, route: [], condition: {}, weight: 6, once: true,
+    text: '학교 뒤뜰 텃밭에서 우리 반 방울토마토를 키우게 되었다. 물 주기 당번표가 붙었다.',
+    choices: [
+      { label: '아침마다 물을 준다', effects: { health: 1, bond: 2 }, result: '여름 방학 직전, 첫 토마토를 반 친구들과 나눠 먹었다.' },
+      { label: '관찰 일지를 그림으로 그린다', effects: { sense: 2 }, revealTalent: 'aesthetic', result: '관찰 일지가 복도 게시판에 걸렸다.' }
+    ] });
+  E.push({ id: 'el_umbrella', title: '갑자기 내린 비', ageMin: 8, ageMax: 12, route: [], condition: {}, weight: 6, once: true,
+    text: '하교 시간에 소나기가 쏟아졌다. 교문 앞은 우산을 든 어른들로 붐볐다.',
+    choices: [
+      { label: '친구 우산에 같이 들어간다', effects: { social: 2 }, result: '어깨 한쪽씩 젖은 채로 집까지 수다를 떨었다.' },
+      { label: '그냥 뛰어간다', effects: { health: 1, mental: 1 }, result: '흠뻑 젖은 채 웃으며 현관문을 열었다.' }
+    ] });
+  E.push({ id: 'el_relay_pick', title: '피구 대장', ageMin: 9, ageMax: 12, route: [], condition: {}, weight: 6, once: true,
+    text: '체육 시간, 피구 편을 가르는데 대장을 맡게 되었다. 아직 이름이 불리지 않은 친구가 몇 남았다.',
+    choices: [
+      { label: '잘 피하는 애부터 고른다', effects: { reflex: 2 }, revealTalent: 'reflex', result: '우리 편은 마지막 한 명까지 버텼다.' },
+      { label: '맨 마지막까지 남은 친구를 먼저 부른다', effects: { social: 2, bond: 2 }, result: '그 친구는 그날 공을 두 번이나 받아 냈다.' }
+    ] });
+  E.push({ id: 'el_slime', title: '슬라임 장사', ageMin: 9, ageMax: 12, route: [], condition: {}, weight: 5, once: true,
+    text: '반에 슬라임 열풍이 불었다. 내가 만든 슬라임을 사겠다는 친구가 생겼다.',
+    choices: [
+      { label: '색을 섞어 신제품을 만든다', effects: { sense: 1, social: 1 }, revealTalent: 'business', result: '"한정판"이라고 써 붙이자 쉬는 시간마다 줄이 생겼다. 선생님이 장사를 금지할 때까지.' },
+      { label: '그냥 친구들에게 나눠 준다', effects: { bond: 2, social: 1 }, result: '책상 서랍이 고맙다는 쪽지로 가득 찼다.' }
+    ] });
 })(window.GAME_DATA.events);
