@@ -57,6 +57,6 @@
     }
     const parts = LifeSim.applyEffects(s, effects, data);
     s.recentNotices = (s.recentNotices || []).concat([notice.id]).slice(-RECENT);
-    return { state: s, text: [notice.text, parts.join(', ')].filter(Boolean).join(' ') };
+    return { state: s, text: [LifeSim.parentWords(notice.text, s, data), parts.join(', ')].filter(Boolean).join(' ') };
   };
 })(window);

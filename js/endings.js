@@ -28,7 +28,7 @@
         state.birth.debt ? `${born} (빚 있음)` : born,
         `잠겨 있던 계획 ${state.record.lockedPlanCount}개`,
         `형편 때문에 오른 목표치 합계 +${state.record.wealthPenaltyTotal}`
-      ].concat(changes)
+      ].concat(changes).concat(state.record.singleAt != null && state.birth.single ? [`${state.record.singleAt}세, ${data.family.single.record.replace('{with}', data.family.who[state.birth.single])}`] : [])
     };
   };
 

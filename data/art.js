@@ -359,7 +359,7 @@
         spouse: f.spouse ? f.spouse.age : null,
         kids: kids.map(c => c.age).filter(a => a < 30).slice(0, 3),   // 서른이 넘으면 따로 산다 (게임 단순화)
         grown: kids.filter(c => c.age >= 30).length,
-        parents: housing === 'parents' ? ['father', 'mother'].filter(k => f[k] && f[k].alive).map(k => f[k].age) : [],
+        parents: housing === 'parents' ? ['father', 'mother'].filter(k => f[k] && f[k].alive && !f[k].apart).map(k => f[k].age) : [],
         pets: (o.pets || []).map(p => p.type).slice(0, 2),
         car: (o.items || []).filter(x => /^car_/.test(x.id)).map(x => x.id).pop() || null
       };

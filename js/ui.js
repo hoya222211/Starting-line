@@ -433,7 +433,7 @@
     const W = D.family.who;
     box.append(el('h3', 'panel-title', '👨‍👩‍👧 가족'));
     const ul = el('ul', 'family');
-    const person = (name, p) => ul.append(el('li', p.alive === false ? 'muted' : '', p.alive === false ? `🕯️ ${name}` : `${name} ${p.age}세`));
+    const person = (name, p) => ul.append(el('li', p.alive === false ? 'muted' : '', p.alive === false ? `🕯️ ${name}` : `${name} ${p.age}세${p.apart ? ` (${D.family.single.apartTag})` : ''}`));
     person(W.father, f.father);
     person(W.mother, f.mother);
     if (f.spouse) person('배우자', f.spouse);
@@ -835,8 +835,8 @@
       const b = el('button', `choice${c.locked ? ' locked' : ''}`);
       b.append(el('span', 'emoji', c.locked ? '🔒' : c.choice.check ? '🎲' : '▸'));
       const txt = el('span', '');
-      txt.append(el('span', '', c.choice.label));
-      if (c.locked) txt.append(el('span', 'why', c.reason));
+      txt.append(el('span', '', ev.parentWords === false ? c.choice.label : LifeSim.parentWords(c.choice.label, G.s, D)));
+      if (c.locked) txt.append(el('span', 'why', LifeSim.parentWords(c.reason, G.s, D)));
       b.append(txt);
       if (c.locked) b.disabled = true;
       else b.addEventListener('click', () => choose(ev, c.index));

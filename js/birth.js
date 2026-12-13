@@ -32,7 +32,11 @@
       if (rng.next() < t.chance) { rare = t.id; break; }
     }
 
-    return { gender, region, wealth, debt, parent, talents, rare };
+    // v0.98: 한부모 가정으로 자라는지 (통계 비율), 함께 사는 쪽은 모자·부자 가구 비율로
+    const SP = data.stats.singleParent;
+    const single = SP && rng.next() < SP.rate ? (rng.next() < SP.motherLed ? 'mother' : 'father') : null;
+
+    return { gender, region, wealth, debt, parent, talents, rare, single };
   };
 
   LifeSim.createCharacter = function (birth, seed, data) {
@@ -51,7 +55,7 @@
     if (birth.rare === 'iron_mental') stats.mental = LifeSim.clamp(stats.mental + 25, 0, 100);
 
     const pa = b.parentAge;
-    return {
+    const c = {
       version: LifeSim.SAVE_VERSION,
       seed,
       age: 0,
@@ -84,5 +88,8 @@
       alive: true,
       ending: null
     };
+    // 부모님이 따로 살게 되는 나이 (게임 값). 그 해에 이벤트가 나온다
+    if (birth.single) c.flags.singleAt = rng.int(data.family.single.ageMin, data.family.single.ageMax);
+    return c;
   };
 })(window);

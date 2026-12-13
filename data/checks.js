@@ -318,6 +318,12 @@ window.GAME_DATA.mentalPenalty = {
     successText: ['태극마크가 달린 유니폼을 받았다.', '올스타 투표 1위 기사가 떴다.'],
     failText: ['대표팀 명단 발표, 내 포지션에는 다른 이름이 있었다.', '좋은 시즌이었지만 한 끗이 모자랐다.']
   });
+  // v0.98: 한부모 아동양육비 신청 (형편 보정 없음, 목표치는 게임 값)
+  C.push({
+    id: 'check_child_aid', name: '아동양육비 신청', base: 9, stat: 'social',
+    successText: ['담당 공무원이 빠진 서류를 하나하나 짚어 주었다.'],
+    failText: ['소득 기준을 아주 조금 넘었다.']
+  });
   // v0.94: 체육 루트 이벤트 판정 (목표치는 게임 값)
   C.push({
     id: 'check_sp_salary', name: '연봉 조정 신청', base: 14, stat: 'social', talent: 'speech',

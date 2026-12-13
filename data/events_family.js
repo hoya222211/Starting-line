@@ -51,6 +51,35 @@
         result: '처음으로 학원비 걱정 없이 학원에 다녔다.' }
     ] });
 
+  // ── v0.98 한부모 가정 ({with}: 함께 사는 부모, {apart}: 따로 사는 부모) ──
+  const SP = window.GAME_DATA.stats.singleParent;
+  E.push({ id: 'fam_single', title: '따로 살게 된 날', ageMin: 3, ageMax: 12, route: [], forced: true, weight: 1, once: true,
+    condition: { ageReached: 'singleAt', flags: { not: ['singleParent'] } },
+    text: '부모님이 식탁에 마주 앉아 나를 불렀다. 앞으로는 따로 살게 되었다고 했다. 이삿짐이 나가던 날, {apart}는 내 키에 맞춰 무릎을 굽히고 오래 안아 주었다.',
+    choices: [
+      { label: '괜찮다고 말한다', singleParent: true, effects: { mental: -3, bond: 2 }, result: '{with}는 내 말을 듣고 한참 창밖을 봤다.' },
+      { label: '왜냐고 묻는다', singleParent: true, effects: { bond: 3, mental: -1 }, result: '{with}는 "어른들 사이의 일이고, 네 잘못은 하나도 없다"고 했다.' },
+      { label: '방에 들어가 그림을 그린다', singleParent: true, effects: { sense: 2, mental: -2 }, result: '그날 그린 그림에는 사람이 셋이었다.' }
+    ] });
+  E.push({ id: 'fam_child_aid', title: '주민센터 서류', ageMin: 8, ageMax: 17, route: [], weight: 12, once: true,
+    condition: { wealth: ['normal', 'poor'], flags: { has: ['singleParent'] } },
+    text: `{with}가 주민센터에서 받아 온 서류를 식탁에 펼쳤다. 한부모가족 아동양육비, 자녀 한 명에 한 달 ${SP.aid}만원. 한부모 가족이 키우는 아이 한 명에 드는 돈은 한 달 평균 ${SP.childCost}만원이었다. (${SP.source})`,
+    choices: [
+      { label: '서류 챙기는 걸 돕는다', check: { id: 'check_child_aid',
+        onSuccess: { setFlag: { childAid: true }, effects: { mental: 2, bond: 3 }, result: '석 달 뒤 통장에 첫 지원금이 들어왔다. {with}는 그날 저녁 치킨을 시켰다.' },
+        onFail: { effects: { mental: -1, bond: 2 }, result: '{with}는 "그래도 알아본 게 어디냐"며 서류를 서랍에 넣었다.' } } },
+      { label: '할머니 댁에 도움을 청하자고 한다', setFlag: { childAid: true }, effects: { bond: 3, social: 1 }, result: '주말마다 할머니 댁에서 반찬통을 한가득 받아 왔다.' },
+      { label: '용돈은 줄여도 괜찮다고 말한다', effects: { bond: 4, mental: -1 }, result: '{with}는 대답 대신 내 머리를 한 번 쓰다듬었다.' }
+    ] });
+  E.push({ id: 'fam_apart_call', title: '오랜만의 문자', ageMin: 25, ageMax: 60, route: [], weight: 5, once: true,
+    condition: { apartAlive: true, flags: { has: ['singleParent'] } },
+    text: '몇 년 만에 {apart}에게서 문자가 왔다. "잘 지내니. 시간 되면 밥 한번 먹자."',
+    choices: [
+      { label: '만나러 간다', effects: { bond: 4, mental: 1 }, result: '마주 앉으니 {apart}의 손등에 주름이 많았다. 이야기는 생각보다 길어졌다.' },
+      { label: '짧게 답장한다', effects: { bond: 1 }, result: '"응, 잘 지내"라고 보냈다. 며칠 뒤 답이 왔다. "그래, 다행이다."' },
+      { label: '답하지 않는다', effects: { mental: 1 }, result: '문자는 그대로 남아 있었다. 지우지도 않았다.' }
+    ] });
+
   // ── 부모님 빚 (20세 전후, 빚 있는 집) ──
   E.push({ id: 'fam_parents_debt', title: '부모님의 빚', ageMin: 20, ageMax: 23, route: [], weight: 6, once: true,
     condition: { debt: true, parentsAlive: true },
@@ -109,7 +138,7 @@
     ] });
 
   // ── 육아 (v0.48): 아이가 생긴 뒤 한 번. 통계는 data/stats.js society.births ──
-  E.push({ id: 'fam_childcare', title: '어린이집 대기 번호', ageMin: 28, ageMax: 48, route: [], weight: 25, once: true,
+  E.push({ id: 'fam_childcare', title: '어린이집 대기 번호', parentWords: false, ageMin: 28, ageMax: 48, route: [], weight: 25, once: true,
     condition: { counters: { childCount: { min: 1 } } },
     text: (B => `어린이집 대기 명단에 우리 아이는 서른일곱 번째였다. 복직은 석 달 뒤였다. (${B.year}년 합계출산율 ${B.tfr}, 출생아 ${B.births} — ${B.source})`)(window.GAME_DATA.stats.society.births),
     choices: [

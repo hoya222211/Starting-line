@@ -91,6 +91,8 @@
     // 음악 루트: 지금 음악 일의 단계
     if (cond.musicStage && !(state.job && state.job.kind === 'music' && cond.musicStage.includes(state.job.stage))) return false;
     // 플래그에 적힌 나이가 됐는지 (예: 데뷔 평가 나이 debutAt). 플래그가 없으면 아니다.
+    // v0.98: 따로 사는 부모님이 살아 계실 때
+    if (cond.apartAlive) { const k = LifeSim.apartParent(state); if (!k || !state.family[k].alive) return false; }
     if (cond.ageReached && !(state.flags[cond.ageReached] != null && state.age >= state.flags[cond.ageReached])) return false;
     if (cond.anyOf &&!cond.anyOf.some(c => LifeSim.matchesCondition(c, state))) return false;
     return true;
@@ -134,15 +136,51 @@
       const br = state.job && state.job.kind === 'public' && data.public ? data.public.branches[state.job.branch] : null;
       t = t.replace('{promoWord}', br ? br.promoWord : '승진 심사');
     }
-    return t;
+    return event.parentWords === false ? t : LifeSim.parentWords(t, state, data);
   };
 
   // 화면에 보일 이벤트 본문 (v0.30). text 가 배열이면 이번 판에 그 이벤트가 나온 횟수에 따라 다음 문장을 쓴다
   // (승진 심사·번아웃처럼 여러 번 나오는 이벤트가 매번 같은 문장이 되지 않게)
   LifeSim.eventText = function (event, state) {
-    if (!Array.isArray(event.text)) return event.text;
     const n = (state.eventTimes && state.eventTimes[event.id]) || 0;
-    return event.text[n % event.text.length];
+    const t = Array.isArray(event.text) ? event.text[n % event.text.length] : event.text;
+    return event.parentWords === false ? t : LifeSim.parentWords(t, state);
+  };
+
+  // ── v0.98 한부모 가정 ──
+  // 따로 사는 쪽 ('father' | 'mother'), 아니면 null
+  LifeSim.apartParent = function (state) {
+    if (!state.flags || !state.flags.singleParent || !state.birth.single) return null;
+    return state.birth.single === 'mother' ? 'father' : 'mother';
+  };
+  LifeSim.becomeSingle = function (s, data) {
+    const F = data.family, apart = s.birth.single === 'mother' ? 'father' : 'mother';
+    s.flags.singleParent = true;
+    s.family[apart].apart = true;
+    s.record.singleAt = s.age;
+    s.milestones.push({ age: s.age, icon: '🏠', text: F.single.milestone });
+  };
+  // 한부모 가정이 된 뒤의 문장: 따로 사는 부모를 함께 사는 부모로, '부모님'은 그 한 분으로 바꾼다.
+  // {with}·{apart} 자리에는 함께 사는·따로 사는 부모님. 어머니·아버지·엄마·아빠는 모두 모음으로 끝나 조사가 그대로 맞는다.
+  LifeSim.parentWords = function (text, state, data) {
+    if (!text || !state.birth || !state.birth.single) return text;
+    data = data || root.GAME_DATA;
+    const F = data.family, C = F.single.casual, fam = state.family;
+    const withP = state.birth.single, apart = withP === 'mother' ? 'father' : 'mother';
+    // 따로 살게 된 날 이벤트는 아직 한부모가 되기 전에 보이므로 자리 표시는 늘 바꾼다
+    if (text.includes('{with}') || text.includes('{apart}')) return text.split('{with}').join(F.who[withP]).split('{apart}').join(F.who[apart]);
+    if (!state.flags.singleParent) return text;
+    // '부모님'이 가리킬 분: 함께 사는 분, 그분이 먼저 떠나셨으면 따로 사는 분
+    const home = fam && !fam[withP].alive && fam[apart].alive ? apart : withP;
+    const away = home === 'father' ? 'mother' : 'father';
+    const H = F.who[home];
+    let t = text;
+    // 할아버지·시어머니 같은 낱말은 그대로 둔다
+    const word = w => new RegExp('(?<![할시])' + w, 'g');
+    t = t.replace(word(F.who[away]), H).replace(word(C[away]), C[home]);
+    t = t.replace(/부모님 중 한 분은/g, H + '는');
+    t = t.replace(/부모님(이랑|이|은|을|과)(?=[\s.,!?"'”’]|$)/g, (m, p) => H + { '이랑': '랑', '이': '가', '은': '는', '을': '를', '과': '와' }[p]);
+    return t.split('부모님').join(H);
   };
 
   LifeSim.pickEvent = function (state, data, rng) {
@@ -264,7 +302,8 @@
       if (s.birth.talents.includes(rt) && !s.talentsKnown.includes(rt)) s.talentsKnown.push(rt);
     }
     if (o.setPlan) s.plan = o.setPlan;
-    if (o.wealthShift) Object.assign(s, LifeSim.shiftWealth(s, o.wealthShift, o.wealthNote || '', data));
+    if (o.singleParent) LifeSim.becomeSingle(s, data);
+    if (o.wealthShift) Object.assign(s, LifeSim.shiftWealth(s, o.wealthShift, LifeSim.parentWords(o.wealthNote || '', s, data), data));
     if (o.clearDebt) s.debtNow = false;
     if (o.marry && s.family) {
       s.flags.married = true;
@@ -365,7 +404,8 @@
       const pool = event.then.map(id => data.events.find(e => e.id === id)).filter(e => e && LifeSim.isEligible(e, s));
       if (pool.length) s.pendingEventId = rng.weighted(pool, e => e.weight || 1).id;
     }
-    const resultText = LifeSim.tidyStats([texts.join(' '), parts.join(', ')].filter(Boolean).join(' '), data);
+    const said = event.parentWords === false ? texts.join(' ') : LifeSim.parentWords(texts.join(' '), s, data);
+    const resultText = LifeSim.tidyStats([said, parts.join(', ')].filter(Boolean).join(' '), data);
     s.history.push({ age: s.age, text: `⚡ ${title} — ${resultText}` });
     return { state: s, resultText, check };
   };

@@ -1,0 +1,47 @@
+// v0.98 한부모 가정
+const test = require('node:test');
+const assert = require('node:assert');
+const { load } = require('./load');
+
+function child(LifeSim, D, single) {
+  const birth = { gender: 'f', region: 'metro', wealth: 'normal', debt: false, parent: 'kind', talents: [], rare: null, single };
+  const s = LifeSim.createCharacter(birth, 7, D);
+  return s;
+}
+
+test('한부모로 태어나면 정해진 나이에 따로 살게 된 날 이벤트가 나오고, 그 뒤 문장의 부모가 바뀐다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = child(LifeSim, D, 'mother');
+  const F = D.family.single;
+  assert.ok(s.flags.singleAt >= F.ageMin && s.flags.singleAt <= F.ageMax);
+  const ev = D.events.find(e => e.id === 'fam_single');
+  s.age = s.flags.singleAt - 1;
+  assert.ok(!LifeSim.isEligible(ev, s));
+  s.age = s.flags.singleAt;
+  assert.ok(LifeSim.isEligible(ev, s));
+  assert.ok(LifeSim.eventText(ev, s).includes('아버지는 내 키에'));   // 따로 사는 쪽
+  const r = LifeSim.applyChoice(s, ev, 1, D, LifeSim.createRng(1));
+  const t = r.state;
+  assert.ok(t.flags.singleParent && t.family.father.apart && !t.family.mother.apart);
+  assert.ok(r.resultText.startsWith('어머니는'));
+  // 기존 문장: 아버지·아빠 → 어머니·엄마, 부모님 → 어머니 (조사 맞춤), 할아버지는 그대로
+  assert.equal(LifeSim.parentWords('아버지가 케이크를 사 왔다. 아빠 최고.', t, D), '어머니가 케이크를 사 왔다. 엄마 최고.');
+  assert.equal(LifeSim.parentWords('부모님이 늦게 들어온다. 부모님은 바쁘다. 부모님 중 한 분은 출근했다.', t, D), '어머니가 늦게 들어온다. 어머니는 바쁘다. 어머니는 출근했다.');
+  assert.equal(LifeSim.parentWords('할아버지 댁', t, D), '할아버지 댁');
+  // 출발선 기록에 한 줄
+  assert.ok(LifeSim.buildStartRecord(t, D).lines.some(l => l.includes('따로 살게 됨 (어머니와 함께)')));
+  // 따로 사는 분이 살아 계시면 어른이 되어 연락이 올 수 있다
+  t.age = 30;
+  const call = D.events.find(e => e.id === 'fam_apart_call');
+  assert.ok(LifeSim.isEligible(call, t));
+  assert.ok(LifeSim.eventText(call, t).includes('아버지에게서'));
+  t.family.father.alive = false;
+  assert.ok(!LifeSim.isEligible(call, t));
+});
+
+test('한부모가 아니면 문장은 그대로', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = child(LifeSim, D, null);
+  assert.equal(s.flags.singleAt, undefined);
+  assert.equal(LifeSim.parentWords('부모님이 늦게 들어온다.', s, D), '부모님이 늦게 들어온다.');
+});

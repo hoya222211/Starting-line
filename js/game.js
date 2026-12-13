@@ -57,7 +57,7 @@
     const scenes = C.byAge[s.age] || [];
     const parentLines = C.byParent[s.birth.parent] || [];
     const useParent = !scenes.length || (parentLines.length && rng.next() < C.parentChance);
-    const text = LifeSim.pickFresh(s, useParent ? [parentLines, scenes] : [scenes, parentLines], rng);
+    const text = LifeSim.parentWords(LifeSim.pickFresh(s, useParent ? [parentLines, scenes] : [scenes, parentLines], rng), s, data);
     return { text, line: [text, parts.join(', ')].filter(Boolean).join(' ') };
   }
 
@@ -98,10 +98,11 @@
       p.age += 1;
       if (p.age >= 100 || rng.next() < LifeSim.deathChance(p.age, F.parentHealth)) {
         p.alive = false;
-        const pool = s.age < 20 ? F.parentDeath.child : (s.stats.bond >= F.closeBond ? F.parentDeath.close : F.parentDeath.distant);
+        // v0.98: 따로 살던 부모님은 따로 쓴 문장으로
+        const pool = p.apart ? F.parentDeath.apart : s.age < 20 ? F.parentDeath.child : (s.stats.bond >= F.closeBond ? F.parentDeath.close : F.parentDeath.distant);
         const text = rng.pick(pool).split('{who}').join(F.who[key]);
         lines.push(text);
-        s.milestones.push({ age: s.age, icon: '🕯️', text: `${F.who[key]}께서 돌아가셨다` });
+        s.milestones.push({ age: s.age, icon: '🕯️', text: `${p.apart ? F.single.apartDied : ''}${F.who[key]}께서 돌아가셨다` });
         // 두 분 모두 돌아가시면 상속 (빚이 있으면 상속 포기 이벤트)
         if (!fam.father.alive && !fam.mother.alive) {
           if (s.debtNow) s.flags.inheritDebt = true;
@@ -175,14 +176,17 @@
     const B = data.birth;
     // 부모님이 두 분 다 돌아가셨으면 용돈·독립 지원이 없다 (v0.36). 남은 재산은 상속 이벤트로 받는다.
     const parentsAlive = !s.family || s.family.father.alive || s.family.mother.alive;
+    // v0.98: 한부모 가정은 한 사람 벌이 (지원을 받으면 조금 낫다, 게임 값)
+    const SF = data.family.single;
+    const oneIncome = s.flags.singleParent ? (s.flags.childAid ? SF.moneyAid : SF.money) : 1;
     if (s.age >= 8 && s.age <= 19 && parentsAlive) {
-      const a = B.allowance[s.wealthNow];
+      const a = Math.round(B.allowance[s.wealthNow] * oneIncome);
       s.stats.money += a;
       if (a) line += `, 용돈 +${LifeSim.won(a)}`;
     }
     if (s.age === 20 && !s.flags.independent) {
       s.flags.independent = true;
-      let support = parentsAlive ? B.independence[s.wealthNow] : 0;
+      let support = parentsAlive ? Math.round(B.independence[s.wealthNow] * oneIncome) : 0;
       if (parentsAlive && s.birth.rare === 'gold_spoon') support += B.goldSpoonBonus;
       s.stats.money += support;
       const msg = !parentsAlive ? B.independenceText.alone : support > 0 ? B.independenceText.some.replace('{n}', LifeSim.won(support)) : B.independenceText.none;

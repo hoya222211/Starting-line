@@ -133,7 +133,7 @@
           onSuccess: { effects: { money: 2000, mental: 5 }, result: '아이를 업고 가게 문을 열었다.' },
           onFail: { bizMult: -0.3, effects: { money: -2000, mental: -4 }, result: '첫 해는 버티는 것만으로 벅찼다.' } } }
     ] });
-  E.push({ id: 'cr_leave_m', title: '육아휴직', ageMin: 24, ageMax: 46, route: ['company'], weight: 4, once: true,
+  E.push({ id: 'cr_leave_m', title: '육아휴직', parentWords: false, ageMin: 24, ageMax: 46, route: ['company'], weight: 4, once: true,
     condition: { gender: 'm', jobKind: ['company'], counters: { childCount: { min: 1 } } },
     text: '육아휴직 신청서를 출력해 책상 서랍에 일주일째 넣어 두었다. 팀장은 "남자가?"라는 표정을 숨기지 않았다.',
     choices: [
