@@ -42,6 +42,51 @@ window.GAME_DATA.family = {
   },
   closeBond: 50,              // 관계가 이 값 이상이면 close 문장
 
+  // v1.04: 자녀의 학교·직장·용돈. 모든 수치는 게임 값 (통계 아님)
+  kids: {
+    order: ['첫째', '둘째', '셋째', '넷째'],
+    schoolAge: 19,
+    // 주사위(1~20) + 우리 집 형편(순자산) + 관계 + 내 학업 → 점수가 min 이상인 첫 단계
+    wealthBonus: [{ min: 30000, add: 5 }, { min: 5000, add: 2 }, { min: 0, add: 0 }, { min: -1e12, add: -2 }],
+    bondBonus: { min: 60, add: 2 },
+    studyBonus: { min: 70, add: 1 },
+    schools: [
+      { id: 'top', name: '한국대', min: 25, years: 4, jobAdd: 5 },
+      { id: 'mid', name: '명륜관대', min: 22, years: 4, jobAdd: 4 },
+      { id: 'low', name: '궁민대', min: 19, years: 4, jobAdd: 3 },
+      { id: 'local', name: '지방 4년제 대학', min: 13, years: 4, jobAdd: 2 },
+      { id: 'college', name: '전문대', min: 8, years: 2, jobAdd: 1 },
+      { id: 'none', name: '', min: -99, years: 0, jobAdd: 0 }
+    ],
+    // 졸업하고 1~3년 뒤 첫 직장. 주사위 + 학교 가점 → min 이상인 첫 자리 (pro 는 한국대만)
+    jobs: [
+      { id: 'pro', min: 24, onlyTop: true, names: ['의사', '약사', '변호사'], allowance: 600 },
+      { id: 'large', min: 19, allowance: 360 },
+      { id: 'public', min: 15, name: '공무원', allowance: 240 },
+      { id: 'small', min: 9, name: '중소기업', allowance: 180 },
+      { id: 'free', min: 6, name: '프리랜서', allowance: 120, joinText: '💻 {who}가 프리랜서로 일을 시작했다.' },
+      { id: 'seek', min: -99, name: '구직 중', allowance: 0, hard: true }
+    ],
+    hardChance: 0.03,     // 해마다 일이 힘들어질 확률 (실직·폐업 등)
+    recoverChance: 0.35,  // 힘든 시기에서 벗어날 확률
+    // 용돈: 내가 60세 이상이고 직장 수입이 없을 때. 관계에 따라 배율
+    allowanceAge: 60,
+    allowanceBond: [{ min: 60, mult: 1 }, { min: 30, mult: 0.7 }, { min: -1, mult: 0.3 }],
+    text: {
+      school: '🎓 {who}가 {school}에 들어갔다.',
+      noSchool: '🧰 {who}는 대학 대신 바로 일을 배우기로 했다.',
+      job: '💼 {who}가 {job}에 취직했다.',
+      pro: '🩺 {who}가 {job} 면허를 땄다.',
+      seek: '📮 {who}가 졸업했다. 아직 일자리를 찾고 있다.',
+      hard: '🌧️ {who}가 일을 그만두고 힘든 시기를 보내고 있다. 용돈은 됐다고 했다.',
+      recover: '🌤️ {who}가 다시 일을 시작했다. ({job})',
+      allowance: '👨‍👩‍👧 자녀 용돈 +{n}',
+      allowanceStop: '👨‍👩‍👧 자녀가 힘들어 올해는 용돈이 없다',
+      milestoneSchool: '{who} {school} 입학',
+      milestoneJob: '{who} {job} 취직',
+      tag: { hard: '힘든 시기' }
+    }
+  },
   childLineChance: 0.15,      // 자녀가 있을 때 그 해 가족 이야기가 나올 확률
   childLines: [
     { min: 0, max: 0, lines: ['아이가 태어났다. 손가락 열 개, 발가락 열 개를 몇 번이고 세었다.'] },

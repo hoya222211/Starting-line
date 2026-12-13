@@ -115,6 +115,7 @@
     }
     if (fam.spouse) fam.spouse.age += 1;
     for (const c of fam.children) c.age += 1;
+    if (F.kids) fam.children.forEach((c, i) => lines.push(...LifeSim.kidYear(s, c, i, data, rng)));
     if (fam.children.length && rng.next() < F.childLineChance) {
       const youngest = Math.min.apply(null, fam.children.map(c => c.age));
       const group = F.childLines.find(g => youngest >= g.min && youngest <= g.max);
@@ -235,13 +236,24 @@
         }
       }
     }
+    // v1.04: 일을 그만둔 60세 이상이면 자녀들이 용돈을 보낸다 (힘든 자녀는 보내지 않는다)
+    let kidMoney = 0;
+    if (data.family.kids && !s.job && !jobNet) {
+      kidMoney = LifeSim.kidAllowance(s, data);
+      const KT = data.family.kids.text;
+      // 금액이 바뀐 해에만 한 줄 (해마다 같은 줄이 반복되지 않게)
+      const changed = kidMoney !== Number(s.flags.kidMoneyLast || 0);
+      s.flags.kidMoneyLast = kidMoney;
+      if (kidMoney) { s.stats.money += kidMoney; if (changed) line += ` ${KT.allowance.replace('{n}', LifeSim.won(kidMoney))}`; }
+      else if (changed && s.family.children.some(c => c.job && c.hard)) line += ` ${KT.allowanceStop}`;
+    }
     // 상점·청약 (v0.11): 유지비·대출·청약 납입, 물건·반려동물 효과와 수명, 청약 추첨
     let own = { costs: [], lines: [] };
     if (data.shop && LifeSim.ownedYear) own = LifeSim.ownedYear(s, data, rng);
     if (data.life) {
       const plan = s.plan && data.plans.find(p => p.id === s.plan);
       const planIncome = (!s.job && !jobNet && !s.flags.inService && period.hasPlan && plan && s.age >= 20 && plan.growth.money > 0 && !(plan.incomeUntil && s.age > plan.incomeUntil)) ? plan.growth.money : 0;
-      const lr = LifeSim.applyLifeYear(s, data, rng, planIncome + jobNet + pension, Math.max(0, Math.round(jobNet * (data.career ? data.career.incomeSpend : 0))), own.costs);
+      const lr = LifeSim.applyLifeYear(s, data, rng, planIncome + jobNet + pension + kidMoney, Math.max(0, Math.round(jobNet * (data.career ? data.career.incomeSpend : 0))), own.costs);
       s = lr.state;
       s.lastFlow = lr.line ? { age: s.age, line: lr.line, flow: lr.flow } : null;
       out.moneyLine = lr.line;

@@ -152,6 +152,71 @@
     return event.parentWords === false ? LifeSim.landWords(t, state) : LifeSim.parentWords(t, state);
   };
 
+  // ── v1.04 자녀의 학교·직장·용돈 ──
+  function kidName(i, data) { const o = data.family.kids.order; return o[i] || `${i + 1}째`; }
+  function pickJob(s, c, data, rng, minJob) {
+    const K = data.family.kids;
+    const sc = K.schools.find(x => x.id === c.school) || K.schools[K.schools.length - 1];
+    const roll = rng.int(1, 20) + sc.jobAdd;
+    const j = K.jobs.find(x => roll >= x.min && !(x.onlyTop && c.school !== 'top') && !(minJob && x.hard)) || K.jobs[K.jobs.length - 2];
+    c.job = j.id;
+    c.jobName = j.names ? rng.pick(j.names) : j.id === 'large' ? rng.pick(data.career.companies).name : j.name;
+    c.hard = !!j.hard;
+    return j;
+  }
+  // 한 해: 19세에 학교, 졸업 뒤 첫 직장, 그 뒤로 가끔 힘든 시기와 회복. 반환은 기록 문장들
+  LifeSim.kidYear = function (s, c, i, data, rng) {
+    const K = data.family.kids, T = K.text, who = kidName(i, data), out = [];
+    const net = LifeSim.netWorth ? LifeSim.netWorth(s) : s.stats.money;
+    if (c.age >= K.schoolAge && !c.school) {
+      let roll = rng.int(1, 20) + K.wealthBonus.find(w => net >= w.min).add;
+      if (s.stats.bond >= K.bondBonus.min) roll += K.bondBonus.add;
+      if (s.stats.study >= K.studyBonus.min) roll += K.studyBonus.add;
+      const sc = K.schools.find(x => roll >= x.min);
+      c.school = sc.id;
+      c.schoolName = sc.name;
+      c.jobAt = c.age + sc.years + rng.int(1, 3);
+      if (sc.name) {
+        out.push(T.school.replace('{who}', who).replace('{school}', sc.name));
+        s.milestones.push({ age: s.age, icon: '🎓', text: T.milestoneSchool.replace('{who}', who).replace('{school}', sc.name) });
+      } else out.push(T.noSchool.replace('{who}', who));
+    } else if (c.school && !c.job && c.age >= c.jobAt) {
+      const j = pickJob(s, c, data, rng);
+      if (j.hard) out.push(T.seek.replace('{who}', who));
+      else {
+        out.push((j.joinText || (j.id === 'pro' ? T.pro : T.job)).replace('{who}', who).replace('{job}', c.jobName));
+        s.milestones.push({ age: s.age, icon: '💼', text: T.milestoneJob.replace('{who}', who).replace('{job}', c.jobName) });
+      }
+    } else if (c.job && c.age < 60) {
+      if (!c.hard && rng.next() < K.hardChance) { c.hard = true; out.push(T.hard.replace('{who}', who)); }
+      else if (c.hard && rng.next() < K.recoverChance) {
+        pickJob(s, c, data, rng, true);
+        out.push(T.recover.replace('{who}', who).replace('{job}', c.jobName));
+      }
+    }
+    return out;
+  };
+  // 올해 자녀들이 보내는 용돈 (만원). 60세 미만·힘든 자녀·일이 없는 자녀는 0
+  LifeSim.kidAllowance = function (s, data) {
+    const K = data.family.kids;
+    if (!K || s.age < K.allowanceAge) return 0;
+    const mult = K.allowanceBond.find(b => s.stats.bond >= b.min).mult;
+    let sum = 0;
+    for (const c of s.family.children) {
+      if (!c.job || c.hard || c.age >= 70) continue;
+      const j = K.jobs.find(x => x.id === c.job);
+      sum += j ? j.allowance : 0;
+    }
+    return Math.round(sum * mult);
+  };
+  // 가족 카드에 붙는 한 줄: "한국대 · 샘송전자"
+  LifeSim.kidInfo = function (c, data) {
+    const K = data.family.kids, parts = [];
+    if (c.schoolName) parts.push(c.schoolName);
+    if (c.jobName) parts.push(c.hard && c.job !== 'seek' ? K.text.tag.hard : c.jobName);
+    return parts.join(' · ');
+  };
+
   // ── v0.98 한부모 가정 ──
   // 따로 사는 쪽 ('father' | 'mother'), 아니면 null
   LifeSim.apartParent = function (state) {

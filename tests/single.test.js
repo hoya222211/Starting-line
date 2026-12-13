@@ -89,3 +89,27 @@ test('다문화 가정 (v1.03): 어머니의 나라와 말이 문장에 들어�
   t.birth.multi = null;
   assert.ok(!LifeSim.isEligible(q, t));
 });
+
+test('자녀 (v1.04): 19세에 학교, 졸업 뒤 직장, 60세 넘어 일이 없으면 용돈 — 힘든 자녀는 보내지 않는다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth: 'normal', debt: false, parent: 'warm', talents: [], rare: null }, 4, D);
+  s.age = 50; s.stats.bond = 70;
+  const c = { age: 19 };
+  s.family.children.push(c);
+  const rng = LifeSim.createRng(5);
+  LifeSim.kidYear(s, c, 0, D, rng);
+  assert.ok(c.school && c.jobAt > 19);
+  c.age = c.jobAt;
+  LifeSim.kidYear(s, c, 0, D, rng);
+  assert.ok(c.job && c.jobName);
+  // 직업을 정해 놓고 용돈 계산
+  c.job = 'large'; c.hard = false;
+  assert.equal(LifeSim.kidAllowance(s, D), 0);   // 아직 60세 전
+  s.age = 65;
+  assert.equal(LifeSim.kidAllowance(s, D), 360);
+  s.stats.bond = 20;
+  assert.equal(LifeSim.kidAllowance(s, D), Math.round(360 * 0.3));
+  c.hard = true;
+  assert.equal(LifeSim.kidAllowance(s, D), 0);
+  assert.ok(LifeSim.kidInfo(c, D).includes('힘든 시기'));
+});

@@ -439,7 +439,11 @@
     person(W.father, f.father);
     person(W.mother, f.mother);
     if (f.spouse) person('배우자', f.spouse);
-    f.children.forEach((c, i) => person(`자녀 ${i + 1}`, c));
+    f.children.forEach((c, i) => {
+      person(`자녀 ${i + 1}`, c);
+      const info = D.family.kids && LifeSim.kidInfo(c, D);   // v1.04: 학교·직장
+      if (info) ul.lastChild.append(el('span', 'small muted', ` · ${info}`));
+    });
     // 반려동물 (v0.11)
     if (G.s.owned && D.shop) for (const p of G.s.owned.pets) {
       const d = D.shop.pets.find(x => x.id === p.type);
