@@ -3,11 +3,12 @@
 // 통계를 지어내지 않는다: 숫자가 필요한 장면은 쓰지 않거나 게임 안의 값만 쓴다.
 (function (E) {
   // ── 10대 ──
-  E.push({ id: 'mm_tanghulu', title: '설탕 코팅 유행', ageMin: 12, ageMax: 17, route: [], condition: {}, weight: 5, once: true,
-    text: '학교 앞에 과일에 설탕을 입힌 간식 가게가 세 곳이나 생겼다. 반 단톡방은 인증 사진으로 가득했다.',
+  E.push({ id: 'mm_dubai_cookie', title: '두쫀쿠 대란', ageMin: 12, ageMax: 30, route: [], condition: {}, weight: 5, once: true,
+    text: '피스타치오 크림에 카다이프를 넣은 ‘두바이 쫀득쿠키’, 줄여서 두쫀쿠가 유행이다. 동네 빵집 앞에 오픈 전부터 줄이 섰고, 단톡방은 "구함" 메시지로 가득했다.',
     choices: [
-      { label: '줄 서서 사 먹고 인증한다', effects: { social: 2, health: -1 }, result: '와그작. 이가 시렸지만 단톡방 반응은 뜨거웠다. 석 달 뒤 가게 두 곳이 문을 닫았다.' },
-      { label: '집에서 직접 만들어 본다', effects: { sense: 1, mental: 1 }, revealTalent: 'business', result: '냄비 하나를 버렸다. 대신 반 친구들에게 개당 500원에 팔 궁리를 했다.' }
+      { label: '아침 일찍 줄 서서 산다', effects: { social: 2, health: -1 }, result: '한 시간 기다려 두 개를 샀다. 반을 가르는 영상을 찍느라 쿠키가 식었다. 단톡방 반응은 뜨거웠다.' },
+      { label: '레시피를 찾아 직접 만든다', effects: { sense: 1, mental: 1 }, revealTalent: 'business', result: '카다이프를 볶다가 냄비 하나를 태웠다. 그래도 친구들이 "파는 거보다 낫다"며 하나에 얼마냐고 물었다.' },
+      { label: '유행이 지나가길 기다린다', effects: { mental: 1 }, result: '석 달 뒤, 줄이 사라진 빵집에서 여유롭게 하나를 샀다. 맛있었다. 조금 억울했다.' }
     ] });
   E.push({ id: 'mm_mbti', title: '너 T야?', ageMin: 14, ageMax: 22, route: [], condition: {}, weight: 6, once: true,
     text: '친구가 속상한 이야기를 털어놓았다. 해결책을 말하려는 순간 친구가 물었다. "너 혹시 T야?"',
@@ -41,7 +42,7 @@
       { label: '접이식 의자를 펴고 기다린다', effects: { money: -50, mental: 2, health: -1 }, result: '아홉 시 반, 문이 열리자마자 달렸다. 내 앞에서 품절됐다. 줄에서 사귄 친구는 남았다.' },
       { label: '줄을 보고 그냥 해장국을 먹으러 간다', effects: { mental: 2, health: 1 }, result: '해장국은 줄 없이 들어갔다. 오늘의 승자는 나였다.' }
     ] });
-  E.push({ id: 'mm_wedding_gift', title: '축의금 얼마?', ageMin: 24, ageMax: 45, route: [], condition: {}, weight: 6, once: true,
+  E.push({ id: 'mm_wedding_gift', title: '축의금 얼마?', ageMin: 28, ageMax: 45, route: [], condition: {}, weight: 6, once: true,
     text: '대학 동기의 청첩장이 왔다. 연락은 3년 만이었다. 축의금 봉투를 앞에 두고 검색창에 "애매한 사이 축의금"을 쳤다.',
     choices: [
       { label: '식장에 가서 밥도 먹는다', effects: { money: -10, social: 2, bond: 1 }, result: '뷔페 갈비가 맛있었다. 신랑 신부가 "와 줘서 고맙다"며 진심으로 웃었다.' },
@@ -80,11 +81,22 @@
       { label: 'AI 초안을 받아 꼼꼼히 고친다', effects: { study: 2, mental: -1 }, result: '초안은 십 분 만에 나왔다. 틀린 숫자를 고치는 데 세 시간이 걸렸다.' },
       { label: '그대로 올린다', effects: { mental: 2, fame: -1 }, result: '보고서에 존재하지 않는 회의 날짜가 적혀 있었다. 그 주 회의 안건이 되었다.' }
     ] });
-  E.push({ id: 'mm_dinner', title: '회식 메뉴 투표', ageMin: 22, ageMax: 59, route: [], condition: { jobKind: ['company', 'public'] }, weight: 5, once: true,
-    text: '회식 장소를 투표로 정하자고 했다. 선택지는 삼겹살, 삼겹살, 그리고 \'점심 회식\'.',
+  // 회식 메뉴: 두 윗사람의 취향을 다 맞추는 답이 하나 있다. 한쪽만 맞추면 다음 날 다른 쪽에게 털린다
+  E.push({ id: 'mm_dinner_small', title: '회식 장소 정하기', ageMin: 22, ageMax: 59, route: [], condition: { companySize: 'small' }, weight: 5, once: true,
+    text: '이번 회식 장소를 막내인 내가 정하게 됐다. 사장님은 늘 "회식은 소고기지"라고 하고, 부장님은 점심마다 "요즘 회가 땡긴다"고 한다. 단톡방에 "장소 정해지면 공지해"가 올라왔다.',
     choices: [
-      { label: '점심 회식에 한 표', effects: { mental: 2, social: 1 }, result: '점심 회식이 이겼다. 오후 한 시 반, 모두가 너무 밝은 얼굴로 자리에 앉았다.' },
-      { label: '삼겹살로 분위기를 맞춘다', effects: { social: 2, health: -1 }, result: '2차 노래방에서 부장님의 18번을 세 번 들었다.' }
+      { label: '동네 한우집을 예약한다', effects: { mental: -4, social: 1 }, result: '사장님은 연신 "고기 잘 골랐네"였다. 다음 날 아침, 부장님이 내 자리로 와서 말했다. "회 먹고 싶다고 몇 번을 말했는데. 센스가 없어, 센스가." 오전 내내 결재가 반려됐다.' },
+      { label: '바닷가 느낌 횟집을 예약한다', effects: { mental: -4, social: 1 }, result: '부장님은 소주잔을 세 번이나 채워 줬다. 다음 날 아침, 사장님이 지나가며 말했다. "회는 배가 안 차. 막내가 회사 사정을 너무 아는 거 아니야?" 그 말이 하루 종일 귀에 남았다.' },
+      { label: '육회와 물회도 파는 한우집을 찾는다', effects: { social: 3, mental: 2 }, result: '사장님은 등심을, 부장님은 물회를 시켰다. 둘이 동시에 "여기 누가 찾았어?" 다음 날 단톡방에 "막내 센스 굿"이 올라왔다.' },
+      { label: '점심 회식을 제안한다', effects: { mental: -2 }, result: '"점심에 무슨 회식이야." 둘이 처음으로 의견이 맞았다. 결국 저녁에, 둘이 고른 곳으로 갔다.' }
+    ] });
+  E.push({ id: 'mm_dinner_large', title: '회식 메뉴 투표', ageMin: 22, ageMax: 59, route: [], condition: { companySize: 'large' }, weight: 5, once: true,
+    text: '팀 회식 장소를 정하는 투표를 내가 맡았다. 부장님은 "회식은 삼겹살에 2차는 노래방"이 신념이고, 과장님은 아이 하원 때문에 "늦어도 9시엔 나가야 해요"라고 했다.',
+    choices: [
+      { label: '삼겹살 1차, 노래방 2차로 공지한다', effects: { mental: -4, social: 1 }, result: '부장님은 노래방에서 18번을 두 번 불렀다. 다음 날 아침, 과장님이 조용히 메신저를 보냈다. "9시라고 했잖아요. 어제 하원 도우미 연장비만 3만원 나왔어요." 그 주 내 보고서는 과장님 손에서 세 번 돌아왔다.' },
+      { label: '깔끔하게 점심 회식으로 한다', effects: { mental: -4, social: 1 }, result: '과장님은 엄지를 들어 줬다. 다음 날 아침 회의에서 부장님이 말했다. "요즘 애들은 회식도 점심에 하냐. 팀워크는 저녁에 생기는 거야." 회의가 40분 길어졌다.' },
+      { label: '6시 반 삼겹살, 1차만 공지하고 8시 반에 정리한다', effects: { social: 3, mental: 2 }, result: '부장님은 삼겹살을 직접 구웠고, 과장님은 8시 40분에 웃으며 먼저 일어났다. 부장님이 말했다. "이번 회식 깔끔하네. 누가 짰어?"' },
+      { label: '투표를 "아무거나"로 올린다', effects: { mental: -2 }, result: '"아무거나"가 1위를 했다. 결국 부장님이 정했다. 삼겹살, 그리고 노래방.' }
     ] });
 
   // ── 생활 ──

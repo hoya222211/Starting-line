@@ -50,6 +50,8 @@
     // 직장 (기획서 7-3): 승진 심사 때인지, 다음 직급, 직업 종류
     if (cond.promoDue != null && LifeSim.promoDue(state, root.GAME_DATA) !== cond.promoDue) return false;
     if (cond.nextRank && !cond.nextRank.includes(LifeSim.nextRankId(state, root.GAME_DATA))) return false;
+    // v1.0: 회사 규모 ('large' 대기업 | 'small' 중소기업)
+    if (cond.companySize && !(state.job && state.job.kind === 'company' && state.job.size === cond.companySize)) return false;
     if (cond.jobKind && !cond.jobKind.includes(state.job ? state.job.kind : 'none')) return false;
     // 공직: 갈래(장교·부사관·경찰·공무원), 계급 정년(진급 심사를 다 떨어짐)
     if (cond.branch && !(state.job && state.job.kind === 'public' && cond.branch.includes(state.job.branch))) return false;
