@@ -80,6 +80,66 @@
       { label: '답하지 않는다', effects: { mental: 1 }, result: '문자는 그대로 남아 있었다. 지우지도 않았다.' }
     ] });
 
+
+  // ── v1.03 다문화 가정 ({country}·{lang}: 어머니의 나라와 말) ──
+  // 원칙: 편견은 상황으로만, 결과는 선택과 판정으로. 어머니의 나라와 말은 자산으로 그린다.
+  const MC = window.GAME_DATA.stats.multicultural;
+  E.push({ id: 'mc_lullaby', title: '두 개의 자장가', ageMin: 1, ageMax: 4, route: [], weight: 9, once: true, parentWords: false,
+    condition: { multicultural: true, motherHome: true },
+    text: '잠들기 전, 어머니는 {lang}로 된 자장가를 불러 주었다. 아버지는 같은 곡조에 한국어 가사를 붙여 따라 불렀다.',
+    choices: [
+      { label: '{lang} 자장가를 따라 흥얼거린다', effects: { sense: 2, bond: 2 }, revealTalent: 'pitch', result: '처음 따라 부른 말이 {lang}였다. 어머니가 영상을 찍어 {country}의 할머니에게 보냈다.' },
+      { label: '두 노래를 번갈아 조른다', effects: { study: 1, bond: 2 }, revealTalent: 'language', result: '"하나 더!"를 두 나라 말로 할 줄 알게 되었다.' }
+    ] });
+  E.push({ id: 'mc_two_lang', title: '엄마 나라 말 해 봐', ageMin: 6, ageMax: 10, route: [], weight: 9, once: true, parentWords: false,
+    condition: { multicultural: true },
+    text: '쉬는 시간, 짝꿍이 어머니가 {country} 사람이라는 걸 알고 눈을 반짝였다. "{lang}로 내 이름 말해 봐!"',
+    choices: [
+      { label: '자랑스럽게 말해 준다', effects: { social: 3, mental: 1 }, revealTalent: 'language', result: '반 아이들이 줄을 섰다. 그날 나는 우리 반 통역사였다.' },
+      { label: '부끄러워 모른다고 한다', effects: { mental: -2 }, result: '집에 와서 어머니에게 물었다. "엄마 나라 말, 나 계속 배워도 돼?" 어머니는 오래 웃었다.' }
+    ] });
+  E.push({ id: 'mc_notice', title: '가정통신문', ageMin: 8, ageMax: 12, route: [], weight: 7, once: true, parentWords: false,
+    condition: { multicultural: true, motherHome: true },
+    text: '학교 가정통신문에 어려운 한자어가 가득했다. 식탁에서 어머니가 번역기를 켰다가 끄고, 나를 쳐다봤다.',
+    choices: [
+      { label: '한 줄씩 쉬운 말로 읽어 드린다', effects: { study: 2, bond: 3 }, result: '"현장 체험 학습 동의서"는 "소풍 가도 돼요?"라는 뜻이었다. 어머니가 웃으며 서명했다.' },
+      { label: '다문화가족지원센터의 통역 서비스를 알려 드린다', effects: { social: 2, bond: 1 }, result: '센터 선생님이 {lang}로 설명해 주었다. 어머니는 그곳 한국어 반에도 등록했다.' }
+    ] });
+  E.push({ id: 'mc_question', title: '"너 외국인이야?"', ageMin: 9, ageMax: 15, route: [], weight: 8, once: true, parentWords: false,
+    condition: { multicultural: true },
+    text: '새 학기, 뒷자리 아이가 수업 시간 내내 내 얼굴을 보더니 물었다. "너 외국인이야? 한국말 잘하네."',
+    choices: [
+      { label: '웃으며 차근차근 이야기한다', check: { id: 'check_mc_talk',
+        onSuccess: { effects: { social: 3, mental: 2 }, result: '"나 여기서 태어났어. 엄마는 {country}에서 오셨고." 그 아이는 다음 날 {country} 음식이 뭐가 맛있냐고 물어 왔다.' },
+        onFail: { effects: { mental: -2 }, result: '말을 다 하기도 전에 그 아이는 다른 친구에게 고개를 돌렸다. 집에 오는 길이 조금 길었다.' } } },
+      { label: '선생님께 이야기한다', effects: { mental: 1, social: 1 }, result: '다음 주, 반 전체가 세계 여러 나라 음식을 소개하는 수업을 했다. {country} 음식 차례에 모두 나를 쳐다봤다.' },
+      { label: '대꾸하지 않는다', effects: { mental: -2, sense: 1 }, result: '그날 일기장에 한 줄을 적었다. "나는 한국 사람이고, 엄마 나라도 좋아한다."' }
+    ] });
+  E.push({ id: 'mc_motherland', title: '어머니의 고향', ageMin: 8, ageMax: 16, route: [], weight: 7, once: true, parentWords: false,
+    condition: { multicultural: true, motherHome: true },
+    text: '방학이다. 어머니가 {country}의 외가에 다녀오자고 했다. 항공권 가격을 보던 어머니의 손이 잠깐 멈췄다.',
+    choices: [
+      { label: '외가에서 한 달을 보낸다', lockedIf: { wealth: ['poor'] }, lockedReason: '네 식구 항공권 값이 몇 달 치 생활비였다',
+        effects: { sense: 2, bond: 4, social: 1 }, result: '처음 보는 사촌들이 내 이름을 {lang}로 불렀다. 돌아오는 비행기에서 어머니는 창밖만 봤다.' },
+      { label: '영상 통화로 외가 식구들과 인사한다', effects: { bond: 3 }, result: '화면 너머 할머니가 내 키를 재는 시늉을 했다. 다음엔 꼭 오라고 했다.' }
+    ] });
+  E.push({ id: 'mc_work', title: '두 언어를 하는 사람', ageMin: 22, ageMax: 45, route: [], weight: 6, once: true, parentWords: false,
+    condition: { multicultural: true },
+    text: '{country} 쪽과 일하게 된 팀에서 {lang}를 하는 사람을 급히 찾았다. 누군가 내 이름을 말했다.',
+    choices: [
+      { label: '손을 든다', check: { id: 'check_mc_bilingual',
+        onSuccess: { effects: { fame: 4, social: 2, money: 300 }, result: '첫 화상 회의에서 상대 쪽 대표가 내 발음을 듣고 웃음을 터뜨렸다. "고향 사람 같네요." 그 일은 내 이름으로 기억되었다.' },
+        onFail: { effects: { mental: -1, study: 2 }, result: '집에서 쓰던 말과 일하는 말은 달랐다. 그날 밤부터 어머니에게 업무 용어를 배우기 시작했다.' } } },
+      { label: '"생활 회화 정도예요"라며 사양한다', effects: { mental: 1 }, result: '대신 통역 업체 연락처를 넘겨주었다. 퇴근길에 어머니에게 전화해 {lang}로 수다를 떨었다.' }
+    ] });
+  E.push({ id: 'mc_vote', title: '어머니의 첫 투표', ageMin: 20, ageMax: 50, route: [], weight: 5, once: true,
+    condition: { multicultural: true, motherHome: true }, parentWords: false,
+    text: '귀화하고 처음 맞는 선거 날, 어머니가 신분증을 몇 번이나 확인하고 현관을 나섰다. 나도 따라나섰다.',
+    choices: [
+      { label: '투표소 앞에서 사진을 찍어 드린다', effects: { bond: 4, mental: 2 }, result: '어머니는 그 사진을 {country}의 가족 단톡방에 올렸다. 답장이 백 개 넘게 달렸다.' },
+      { label: '같이 국밥을 먹으며 누구를 뽑았는지 묻는다', effects: { bond: 3, social: 1 }, result: '"비밀투표야." 어머니는 한국 사람보다 더 단호하게 말했다.' }
+    ] });
+
   // ── 부모님 빚 (20세 전후, 빚 있는 집) ──
   E.push({ id: 'fam_parents_debt', title: '부모님의 빚', ageMin: 20, ageMax: 23, route: [], weight: 6, once: true,
     condition: { debt: true, parentsAlive: true },

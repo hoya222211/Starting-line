@@ -94,6 +94,9 @@
     if (cond.musicStage && !(state.job && state.job.kind === 'music' && cond.musicStage.includes(state.job.stage))) return false;
     // 플래그에 적힌 나이가 됐는지 (예: 데뷔 평가 나이 debutAt). 플래그가 없으면 아니다.
     // v0.98: 따로 사는 부모님이 살아 계실 때
+    if (cond.multicultural && !state.birth.multi) return false;
+    // 어머니가 함께 사실 때 (살아 계시고 따로 살지 않음)
+    if (cond.motherHome && !(state.family && state.family.mother.alive && !state.family.mother.apart)) return false;
     if (cond.apartAlive) { const k = LifeSim.apartParent(state); if (!k || !state.family[k].alive) return false; }
     if (cond.ageReached && !(state.flags[cond.ageReached] != null && state.age >= state.flags[cond.ageReached])) return false;
     if (cond.anyOf &&!cond.anyOf.some(c => LifeSim.matchesCondition(c, state))) return false;
@@ -138,7 +141,7 @@
       const br = state.job && state.job.kind === 'public' && data.public ? data.public.branches[state.job.branch] : null;
       t = t.replace('{promoWord}', br ? br.promoWord : '승진 심사');
     }
-    return event.parentWords === false ? t : LifeSim.parentWords(t, state, data);
+    return event.parentWords === false ? LifeSim.landWords(t, state, data) : LifeSim.parentWords(t, state, data);
   };
 
   // 화면에 보일 이벤트 본문 (v0.30). text 가 배열이면 이번 판에 그 이벤트가 나온 횟수에 따라 다음 문장을 쓴다
@@ -146,7 +149,7 @@
   LifeSim.eventText = function (event, state) {
     const n = (state.eventTimes && state.eventTimes[event.id]) || 0;
     const t = Array.isArray(event.text) ? event.text[n % event.text.length] : event.text;
-    return event.parentWords === false ? t : LifeSim.parentWords(t, state);
+    return event.parentWords === false ? LifeSim.landWords(t, state) : LifeSim.parentWords(t, state);
   };
 
   // ── v0.98 한부모 가정 ──
@@ -164,9 +167,20 @@
   };
   // 한부모 가정이 된 뒤의 문장: 따로 사는 부모를 함께 사는 부모로, '부모님'은 그 한 분으로 바꾼다.
   // {with}·{apart} 자리에는 함께 사는·따로 사는 부모님. 어머니·아버지·엄마·아빠는 모두 모음으로 끝나 조사가 그대로 맞는다.
-  LifeSim.parentWords = function (text, state, data) {
-    if (!text || !state.birth || !state.birth.single) return text;
+  // v1.03: 어머니의 나라 (다문화 가정이면 { id, name, lang })
+  LifeSim.motherland = function (state, data) {
     data = data || root.GAME_DATA;
+    const MC = data.stats.multicultural, id = state.birth && state.birth.multi;
+    return id ? MC.mothers.concat(MC.others).find(m => m.id === id) || null : null;
+  };
+  LifeSim.landWords = function (text, state, data) {
+    const land = text && LifeSim.motherland(state, data);
+    return land ? text.split('{country}').join(land.name).split('{lang}').join(land.lang) : text;
+  };
+  LifeSim.parentWords = function (text, state, data) {
+    data = data || root.GAME_DATA;
+    text = LifeSim.landWords(text, state, data);
+    if (!text || !state.birth || !state.birth.single) return text;
     const F = data.family, C = F.single.casual, fam = state.family;
     const withP = state.birth.single, apart = withP === 'mother' ? 'father' : 'mother';
     // 따로 살게 된 날 이벤트는 아직 한부모가 되기 전에 보이므로 자리 표시는 늘 바꾼다
@@ -409,7 +423,7 @@
       const pool = event.then.map(id => data.events.find(e => e.id === id)).filter(e => e && LifeSim.isEligible(e, s));
       if (pool.length) s.pendingEventId = rng.weighted(pool, e => e.weight || 1).id;
     }
-    const said = event.parentWords === false ? texts.join(' ') : LifeSim.parentWords(texts.join(' '), s, data);
+    const said = event.parentWords === false ? LifeSim.landWords(texts.join(' '), s, data) : LifeSim.parentWords(texts.join(' '), s, data);
     const resultText = LifeSim.tidyStats([said, parts.join(', ')].filter(Boolean).join(' '), data);
     s.history.push({ age: s.age, text: `⚡ ${title} — ${resultText}` });
     return { state: s, resultText, check };

@@ -1,6 +1,8 @@
 // 가족 (기획서 4-5). 금액·확률은 게임 밸런스 값.
 window.GAME_DATA.family = {
   who: { father: '아버지', mother: '어머니' },
+  // v1.03: 다문화 가정
+  multi: { birthRow: '어머니가 {country}에서 오셨다', record: '어머니의 나라: {country}' },
   // v0.98: 한부모 가정. 나이·배율은 게임 값
   single: {
     ageMin: 3, ageMax: 10,          // 부모님이 따로 살게 되는 나이

@@ -32,6 +32,28 @@ window.GAME_DATA.stats.singleParent = {
   year: 2025
 };
 
+// v1.03: 다문화 가정 — 국가데이터처 「2024년 다문화 인구동태 통계」 (2025-11)
+window.GAME_DATA.stats.multicultural = {
+  rate: 0.056,   // 전체 출생아 중 다문화 출생 (1만 3,416명 / 23만 8,317명)
+  // 다문화 출생아 어머니의 출신 국적 (%). 나머지 47.1%는 통계에 나라별 값이 없어 others 중 같은 확률로 (게임 값)
+  mothers: [
+    { id: 'vietnam', name: '베트남', lang: '베트남어', p: 30.0 },
+    { id: 'china', name: '중국', lang: '중국어', p: 12.2 },
+    { id: 'thailand', name: '태국', lang: '태국어', p: 5.4 },
+    { id: 'japan', name: '일본', lang: '일본어', p: 5.3 }
+  ],
+  others: [
+    { id: 'philippines', name: '필리핀', lang: '필리핀어' },
+    { id: 'cambodia', name: '캄보디아', lang: '크메르어' },
+    { id: 'mongolia', name: '몽골', lang: '몽골어' },
+    { id: 'uzbekistan', name: '우즈베키스탄', lang: '우즈베크어' },
+    { id: 'usa', name: '미국', lang: '영어' },
+    { id: 'russia', name: '러시아', lang: '러시아어' }
+  ],
+  source: '국가데이터처 「2024년 다문화 인구동태 통계」',
+  year: 2025
+};
+
 window.GAME_DATA.stats.salary = {
   monthly: {
     large: { 20: 384, 30: 562, 40: 748, 50: 797 },

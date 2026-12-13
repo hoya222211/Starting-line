@@ -224,6 +224,7 @@
       ['지역', label(B.regions, b.region)],
       ['가정 형편', B.wealthLabels[b.wealth], b.wealth === 'poor' ? 'tag-poor' : b.wealth === 'rich' ? 'tag-rich' : ''],
       ['부모님', label(B.parents, b.parent)],
+      ...(b.multi ? [['가족', LifeSim.landWords(D.family.multi.birthRow, G.s, D)]] : []),
       ['빚', b.debt ? '있음' : '없음', b.debt ? 'tag-poor' : ''],
       ['재능', B.talentUnknown],
       ['특성', b.rare ? label(B.rares, b.rare) : '—']
@@ -836,7 +837,7 @@
       const b = el('button', `choice${c.locked ? ' locked' : ''}`);
       b.append(el('span', 'emoji', c.locked ? '🔒' : c.choice.check ? '🎲' : '▸'));
       const txt = el('span', '');
-      txt.append(el('span', '', ev.parentWords === false ? c.choice.label : LifeSim.parentWords(c.choice.label, G.s, D)));
+      txt.append(el('span', '', ev.parentWords === false ? LifeSim.landWords(c.choice.label, G.s, D) : LifeSim.parentWords(c.choice.label, G.s, D)));
       if (c.locked) txt.append(el('span', 'why', LifeSim.parentWords(c.reason, G.s, D)));
       b.append(txt);
       if (c.locked) b.disabled = true;

@@ -318,6 +318,11 @@ window.GAME_DATA.mentalPenalty = {
     successText: ['태극마크가 달린 유니폼을 받았다.', '올스타 투표 1위 기사가 떴다.'],
     failText: ['대표팀 명단 발표, 내 포지션에는 다른 이름이 있었다.', '좋은 시즌이었지만 한 끗이 모자랐다.']
   });
+  // v1.03: 다문화 가정 (형편 보정 없음, 목표치는 게임 값)
+  C.push({ id: 'check_mc_talk', name: '내 이야기 하기', base: 10, stat: 'social', talent: 'speech',
+    successText: ['내 이야기를 끝까지 들어 준 건 그 아이가 처음이었다.'], failText: ['말이 꼬였다.'] });
+  C.push({ id: 'check_mc_bilingual', name: '통역 맡기', base: 12, stat: 'study', talent: 'language',
+    successText: ['두 언어 사이를 오가는 게 이상하게 편했다.'], failText: ['전문 용어 앞에서 말문이 막혔다.'] });
   // v0.98: 한부모 아동양육비 신청 (형편 보정 없음, 목표치는 게임 값)
   C.push({
     id: 'check_child_aid', name: '아동양육비 신청', base: 9, stat: 'social',

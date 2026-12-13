@@ -36,7 +36,17 @@
     const SP = data.stats.singleParent;
     const single = SP && rng.next() < SP.rate ? (rng.next() < SP.motherLed ? 'mother' : 'father') : null;
 
-    return { gender, region, wealth, debt, parent, talents, rare, single };
+    // v1.03: 다문화 가정 (통계 비율). 게임은 다른 나라에서 온 분을 어머니로 단순화한다 (통계가 어머니 출신국 기준)
+    const MC = data.stats.multicultural;
+    let multi = null;
+    if (MC && rng.next() < MC.rate) {
+      const known = MC.mothers.reduce((a, m) => a + m.p, 0);
+      let r = rng.next() * 100;
+      const hit = MC.mothers.find(m => (r -= m.p) < 0);
+      multi = hit ? hit.id : MC.others[Math.min(MC.others.length - 1, Math.floor((r / (100 - known)) * MC.others.length))].id;
+    }
+
+    return { gender, region, wealth, debt, parent, talents, rare, single, multi };
   };
 
   LifeSim.createCharacter = function (birth, seed, data) {

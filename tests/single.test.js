@@ -63,3 +63,29 @@ test('지난 판에 본 이벤트는 다음 판에서 덜 나온다 (v0.99)', ()
   for (let i = 0; i < 600; i++) if (LifeSim.pickEvent(s, only, rng).id === 'mid_karaoke') k++;
   assert.ok(k > 50 && k < 160, String(k));
 });
+
+test('다문화 가정 (v1.03): 어머니의 나라와 말이 문장에 들어가고, 한부모여도 어머니 이야기는 그대로', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth: 'poor', debt: false, parent: 'warm', talents: [], rare: null, single: 'father', multi: 'vietnam' }, 7, D);
+  s.age = 2;
+  const lul = D.events.find(e => e.id === 'mc_lullaby');
+  assert.ok(LifeSim.isEligible(lul, s));
+  assert.ok(LifeSim.eventText(lul, s).includes('베트남어로 된 자장가'));
+  assert.ok(LifeSim.buildStartRecord(s, D).lines.includes('어머니의 나라: 베트남'));
+  // 따로 살게 된 뒤: 어머니가 함께 있어야 하는 장면은 나오지 않고, 학교 장면은 나온다
+  LifeSim.becomeSingle(s, D);
+  s.age = 9;
+  assert.ok(!LifeSim.isEligible(D.events.find(e => e.id === 'mc_notice'), s));
+  const q = D.events.find(e => e.id === 'mc_question');
+  assert.ok(LifeSim.isEligible(q, s));
+  const r = LifeSim.applyChoice(s, q, 1, D, LifeSim.createRng(1));
+  assert.ok(r.resultText.includes('베트남 음식'));
+  // 빠듯한 집은 외가 방문이 잠긴다 (영상 통화는 열림)
+  const t = LifeSim.createCharacter({ gender: 'm', region: 'metro', wealth: 'poor', debt: false, parent: 'warm', talents: [], rare: null, multi: 'china' }, 8, D);
+  t.age = 10;
+  const v = LifeSim.visibleChoices(D.events.find(e => e.id === 'mc_motherland'), t);
+  assert.ok(v[0].locked && !v[1].locked);
+  // 다문화가 아니면 나오지 않는다
+  t.birth.multi = null;
+  assert.ok(!LifeSim.isEligible(q, t));
+});
