@@ -3,7 +3,7 @@
 window.GAME_DATA.career = {
   // 대기업: 실제 회사 이름을 살짝 비튼 패러디 (14장 규칙 5, v0.86). 중소기업은 이름 없이 "중소기업".
   companies: [
-    { name: '사성전자', group: '사성그룹', industry: '반도체·전자' },
+    { name: '샘송전자', group: '샘송그룹', industry: '반도체·전자' },
     { name: 'SC로우닉스', industry: '반도체·전자' },
     { name: '근대자동차', industry: '자동차' },
     { name: '키위자동차', industry: '자동차' },
