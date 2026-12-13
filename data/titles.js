@@ -27,6 +27,9 @@ window.GAME_DATA.titles = [
   // ── 희귀 ──
   { id: 'star', name: '🌟 이름이 불리던 사람', desc: '아이돌·선수·작가·프로게이머로 스타가 되었다', rank: 4,
     condition: { anyOf: [{ flags: { has: ['star'] } }, { flags: { has: ['sportsStar'] } }, { flags: { has: ['artStar'] } }, { flags: { has: ['esportsStar'] } }] } },
+  // v0.96 체육: 한 구단
+  { id: 'retired_number', name: '🎽 영구결번', desc: '한 구단의 상징이 되어 등번호가 영구결번되었다', rank: 5, condition: { flags: { has: ['retiredNumber'] } } },
+  { id: 'one_club', name: '🧣 원클럽맨', desc: '한 구단에서만 10년 넘게 뛰었다', rank: 3, condition: { flags: { has: ['oneClub'] } } },
   // v0.83 아이돌
   { id: 'idol_viral', name: '📈 역주행의 주인공', desc: '잊힌 노래가 다시 불려 대세 아이돌이 되었다', rank: 4, condition: { flags: { has: ['viralHit'] } } },
   { id: 'idol_second', name: '🎬 두 번째 막', desc: '아이돌 다음에 솔로·배우·방송인으로 다시 섰다', rank: 3, condition: { flags: { has: ['secondAct'] } } },

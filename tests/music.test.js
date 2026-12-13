@@ -212,3 +212,21 @@ test('트레이드·이적하면 같은 종목의 다른 팀으로 옮긴다 (v0
   assert.ok(D.pro.teams.soccer.includes(s.job.team) && s.job.team !== before);
   assert.equal(s.flags.teamMoves, 1);
 });
+
+test('한 구단 10년이면 원클럽맨, 스타로 12년이면 은퇴할 때 영구결번 (v0.96)', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = person(LifeSim, D, { age: 19 });
+  s.flags.sport = 'baseball';
+  LifeSim.startJob(s, { kind: 'pro', field: 'sports', stage: 'rookie' }, D);
+  s.flags.sportsStar = true;
+  s.flags.clubYears = 11;
+  s.age = 33;
+  LifeSim.careerYear(s, D);   // 한 해 더 뛰면 12년
+  assert.ok(s.flags.oneClub && s.flags.retiredNumberDue);
+  s.flags.proPivotNow = true;
+  const ev = D.events.find(e => e.id === 'sp_jersey');
+  assert.ok(LifeSim.isEligible(ev, s));
+  const r = LifeSim.applyChoice(s, ev, 0, D, LifeSim.createRng(1)).state;
+  assert.ok(r.flags.retiredNumber && r.milestones.some(m => m.text === s.job.team + ' 등번호 영구결번'));
+  assert.equal(r.pendingEventId, 'sp_pivot');
+});

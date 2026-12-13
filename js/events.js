@@ -255,6 +255,8 @@
     if (o.startPro) LifeSim.startJob(s, Object.assign({ kind: 'pro' }, o.startPro), data);
     if (o.proStage) LifeSim.setProStage(s, o.proStage, data);
     if (o.teamMove) LifeSim.moveTeam(s, data, o.teamMove === true ? null : o.teamMove);   // v0.94
+    // v0.96 영구결번: 칭호 표시 + 인생 핀
+    if (o.jersey && s.job && s.job.team) { s.flags.retiredNumber = true; s.milestones.push({ age: s.age, icon: '🎽', text: data.pro.text.jersey.replace('{team}', s.job.team) }); }
     if (o.getJob) LifeSim.startJob(s, o.getJob.role === 'fromFlag' ? Object.assign({}, o.getJob, { role: s.flags.jobRole }) : o.getJob, data);
     if (o.promote) LifeSim.promoteJob(s, data);
     if (o.promoteFail) LifeSim.promoteFail(s, data);
@@ -353,9 +355,10 @@
     s.eventTimes = s.eventTimes || {};   // 예전 저장본에는 없다
     s.eventTimes[event.id] = (s.eventTimes[event.id] || 0) + 1;
     // 바로 이어지는 이벤트 (예: 대학 진학 → 학과 선택). 화면은 '계속'을 누르면 이것을 보여준다.
+    // next 는 id 하나 또는 목록 (v0.96: 목록이면 지금 나올 수 있는 첫 번째)
     if (choice.next) {
-      const nx = data.events.find(e => e.id === choice.next);
-      if (nx && LifeSim.isEligible(nx, s)) s.pendingEventId = nx.id;
+      const nx = [].concat(choice.next).map(id => data.events.find(e => e.id === id)).find(e => e && LifeSim.isEligible(e, s));
+      if (nx) s.pendingEventId = nx.id;
     }
     // v0.82: 이벤트 뒤에 then 목록 중 하나가 이어진다 (컴백 → 활동기의 한 장면)
     if (!s.pendingEventId && event.then && rng) {

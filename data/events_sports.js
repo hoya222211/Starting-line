@@ -255,10 +255,20 @@
     text: ['몸이 예전 같지 않았다. 후배들의 스피드를 따라가기가 점점 벅찼다.',
       '한 시즌을 더 뛰었다. 경기가 끝난 다음 날 아침이 점점 길어졌다.'],
     choices: [
-      { label: '은퇴를 받아들인다', setFlag: { proPivotNow: true }, next: 'sp_pivot', effects: { mental: 2 },
+      { label: '은퇴를 받아들인다', setFlag: { proPivotNow: true }, next: ['sp_jersey', 'sp_pivot'], effects: { mental: 2 },
         result: '은퇴식 날, 관중석에서 가족이 손을 흔들었다.' },
       { label: '1년만 더 뛴다', showIf: { counters: { retireDelay: { max: 0 } } }, incFlag: { retireDelay: 1 }, setFlagAge: { retireAt: 1 },
         effects: { health: -3 }, result: '마지막 시즌이라고 생각하니 공 하나하나가 소중했다.' }
+    ] });
+  // v0.96: 한 구단의 상징 — 은퇴하는 날 영구결번식 (원클럽 스타만)
+  E.push({ id: 'sp_jersey', title: '영구결번식', ageMin: 20, ageMax: 50, route: ['sports'], weight: 1, once: true,
+    condition: { flags: { has: ['retiredNumberDue', 'proPivotNow'] } },
+    text: '은퇴 경기가 끝나고 전광판이 꺼졌다. 다시 불이 켜지자 경기장 가운데에 내 등번호가 걸린 액자가 서 있었다. 구단이 이 번호를 다시는 쓰지 않기로 했다고 했다.',
+    choices: [
+      { label: '관중석을 한 바퀴 돌며 인사한다', jersey: true, effects: { fame: 8, mental: 5, bond: 3 }, next: 'sp_pivot',
+        result: '마지막 바퀴는 걷는 것보다 우는 시간이 더 길었다.' },
+      { label: '가족을 그라운드로 부른다', jersey: true, effects: { fame: 6, bond: 6, mental: 4 }, next: 'sp_pivot',
+        result: '아이가 액자 속 번호를 손가락으로 따라 그렸다.' }
     ] });
   // 은퇴·방출 뒤의 길
   const DONE = { proPivotNow: false };

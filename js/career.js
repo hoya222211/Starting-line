@@ -119,6 +119,8 @@
     if (!team) return;
     s.job.team = team;
     s.flags.teamMoves = (s.flags.teamMoves || 0) + 1;
+    s.flags.clubYears = 0;   // 한 구단 햇수는 처음부터
+    s.flags.retiredNumberDue = false;
     s.milestones.push({ age: s.age, icon: '🔁', text: PR.text.moved.replace('{team}', team) });
   };
 
@@ -498,6 +500,13 @@
     s.flags.workYears = Number(s.flags.workYears || 0) + 1;   // 국민연금 가입 햇수로 쓴다
     if (j.kind === 'company' || j.kind === 'public') j.yearsInRank = (j.yearsInRank || 0) + 1;
     if (j.kind === 'pro' || j.kind === 'music') j.stageYears = (j.stageYears || 0) + 1;   // 지금 자리에서 일한 햇수
+    // v0.96: 한 구단에서 뛴 햇수 → 원클럽맨, 스타였다면 은퇴할 때 영구결번
+    if (j.kind === 'pro' && j.field === 'sports' && data.pro.fields.sports.athleteStages.includes(j.stage)) {
+      const OC = data.pro.oneClub;
+      s.flags.clubYears = Number(s.flags.clubYears || 0) + 1;
+      if (!s.flags.teamMoves && s.flags.clubYears >= OC.years) s.flags.oneClub = true;
+      if (s.flags.oneClub && s.flags.sportsStar && s.flags.clubYears >= OC.numberYears) s.flags.retiredNumberDue = true;
+    }
     // v0.81: 신인 아이돌은 활동 3년이면 중견 (인지도가 저절로 조금 쌓인다)
     if (j.kind === 'music' && j.stage === 'debut' && j.stageYears >= data.music.midAfter) { LifeSim.setMusicStage(s, 'mid', data); lines.push(s.milestones[s.milestones.length - 1].text); }
     const duty = LifeSim.dutyLevel(s, data);
