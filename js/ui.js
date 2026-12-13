@@ -912,6 +912,9 @@
     const sc = el('div', 'screen');
     sc.append(el('p', 'muted small', `${s.age}세에 생을 마쳤습니다`));
     sc.append(el('h2', 'ending-title', ending.title));
+    // 엔딩 그림 (v0.95). 영아·아동 사망 엔딩에는 두지 않는다.
+    const art = endingArt(s, ending);
+    if (art) { const fig = el('div', 'ending-art'); fig.setAttribute('role', 'img'); fig.setAttribute('aria-label', art.alt); fig.innerHTML = art.svg; sc.append(fig); }
     // 칭호 (v0.23): 대표 칭호 + 배지 3개까지. 영아·아동 사망 엔딩에는 두지 않는다.
     if (D.titles && !ending.quiet) {
       const T = LifeSim.lifeTitles(s, D), TT = D.titleText;
@@ -979,12 +982,18 @@
   }
 
   // ── 엔딩 공유 카드 (v0.20) ──
+  function endingArt(s, ending) {
+    return !ending.quiet && D.art && D.art.endingScene ? D.art.endingScene(ending.id, s, LifeSim.housingNow(s, D)) : null;
+  }
+
   function shareBox(s, ending) {
     const S = D.share;
     const box = el('div', 'share-box');
     const make = button(S.button, 'btn ghost', async () => {
       make.disabled = true;
       const info = LifeSim.shareCardInfo(s, ending, D);
+      const art = endingArt(s, ending);
+      if (art) info.art = art.svg;   // v0.95
       const canvas = await drawShareCard(info);
       const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
       const file = new File([blob], S.file, { type: 'image/png' });
@@ -1010,7 +1019,15 @@
   }
 
   // 1080×1350 (인스타 세로 비율) 카드를 그린다
+  // v0.95: 그림을 넣어 글이 아래 질문 줄을 넘으면 줄여서 다시 그린다
   async function drawShareCard(info) {
+    // 넘치면: 큰 사건 줄을 하나 줄여 보고 → 그래도 넘치면 그림 없이
+    const tries = info.art ? [info, Object.assign({}, info, { events: info.events.slice(-2) }), Object.assign({}, info, { art: null })] : [info];
+    let c;
+    for (const x of tries) { c = await drawShareCardOnce(x); if (!c.overflow) break; }
+    return c;
+  }
+  async function drawShareCardOnce(info) {
     const W = 1080, H = 1350, P = 90;
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
@@ -1041,6 +1058,17 @@
 
     write('출발선', 64, 800, col('--ink'), 8);
     g.fillStyle = col('--accent'); g.fillRect(P, y, 150, 8); y += 50;
+    // 엔딩 그림 (v0.95): 3:1 띠로. 못 읽으면 건너뛴다.
+    if (info.art) {
+      try {
+        const img = new Image();
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(info.art.replace('<svg ', '<svg width="900" height="300" '));
+        await img.decode();
+        // 3:1 그림의 가운데를 900×180 띠로 잘라 그린다
+        g.save(); g.beginPath(); g.roundRect ? g.roundRect(P, y, W - P * 2, 180, 20) : g.rect(P, y, W - P * 2, 180); g.clip();
+        g.drawImage(img, 0, 60, 900, 180, P, y, W - P * 2, 180); g.restore(); y += 200;
+      } catch (e) { /* 그림 없이 */ }
+    }
     write(info.born, 36, 500, col('--ink-soft'), 6);
     write(info.died, 36, 500, col('--ink-soft'), info.badge ? 6 : 40);
     // 계급장 (v0.62): SVG 를 그림으로 읽어 칭호 위에 그린다. 못 읽으면 건너뛴다.
@@ -1058,6 +1086,7 @@
     info.events.forEach(t => write(t, 32, 400, col('--ink'), 4, 1));
     y += 26;
     write(info.record, 30, 400, col('--ink-soft'), 0, 2);
+    c.overflow = y > H - P - 140;
 
     // 아래쪽: 질문과 주소
     g.fillStyle = col('--line'); g.fillRect(P, H - P - 130, W - P * 2, 2);

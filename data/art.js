@@ -220,7 +220,7 @@
     // ── 인생 창 (v0.53): 늘 위에 떠 있는 움직이는 장면. 360×120, 움직임은 css/style.css 의 .sc-* 클래스 ──
     // 해·달·하늘은 --cycle(하루), 나머지는 --spd(배속) 에 맞춰 움직인다. 없는 시기는 위 periods 그림을 쓴다.
     // stages 가 있으면 나이(to 세까지)에 따라 장면이 바뀐다 (v0.54).
-    text: { toggle: '🖼️', toggleLabel: '그림 창 접기/펴기', officeAlt: { company: '{plate} 명패가 놓인 임원실. 높은 층 창밖으로 빌딩 숲이 보이고, 벽 화면에 실적 그래프가 오른다.', military: '{plate} 명패가 놓인 지휘관실. 베레모를 쓴 전투복 차림으로 작전 지도와 부대기 앞에 앉아 있다.', police: '{plate} 명패가 놓인 집무실. 정모를 쓴 근무복 차림, 벽에는 관할 지도와 CCTV 상황판, 경찰기와 태극기.', public: '{plate} 명패가 놓인 집무실. 청렴 액자와 법령집 책장 앞, 결재 서류가 쌓인 책상에서 일한다.' } },
+    text: { toggle: '🖼️', toggleLabel: '그림 창 접기/펴기', endingAlt: { plateCompany: '대표이사', plateRetire: '명예 퇴임', lonely: '불이 꺼진 늦은 밤의 대표이사실. 넓은 책상 앞에 혼자 앉아 있다.' }, officeAlt: { company: '{plate} 명패가 놓인 임원실. 높은 층 창밖으로 빌딩 숲이 보이고, 벽 화면에 실적 그래프가 오른다.', military: '{plate} 명패가 놓인 지휘관실. 베레모를 쓴 전투복 차림으로 작전 지도와 부대기 앞에 앉아 있다.', police: '{plate} 명패가 놓인 집무실. 정모를 쓴 근무복 차림, 벽에는 관할 지도와 CCTV 상황판, 경찰기와 태극기.', public: '{plate} 명패가 놓인 집무실. 청렴 액자와 법령집 책장 앞, 결재 서류가 쌓인 책상에서 일한다.' } },
     // 계급장 (v0.61): 칭호의 insignia → 작은 SVG. 실제 규정 도안이 아니라 모양만 단순하게 옮긴 그림이다.
     insignia: function (ins) {
       const SIL = '#c9ced6', GOLD = '#d4a43a', EDGE = '#6b7380';
@@ -259,6 +259,85 @@
     },
     // 하는 일별 인생 창 (v0.68): 20~59세에 일이 있으면 시기 장면 대신 일터를 보여 준다. 회사원은 시기 장면(사무실)을 그대로 쓴다.
     // jobOf 는 지금 상태에서 장면 이름을 고른다 (군 복무 중이면 부대). 그림은 모두 직접 그린 SVG, 사람은 얼굴 없는 실루엣.
+    // v0.95 엔딩 그림: 그 인생에 맞는 장면 하나. 맞는 그림이 있으면 다시 쓰고(일터·집·시기), 없으면 새로 그린 것.
+    // 영아·아동 사망 엔딩(quiet)은 그림을 두지 않는다. 돌려주는 값 { svg, alt } 또는 null
+    endingScene: function (id, s, housing) {
+      const A = window.GAME_DATA.art, T = A.text.endingAlt;
+      const job = k => A.jobScenes[k], per = k => A.periods[k];
+      const own = A.endings[id];
+      if (own) return own;
+      const pick = {
+        stage_star: job('music'), arena_name: job('sports'), canvas_time: job('art'), last_game: job('esports'),
+        white_coat: job('medical'), song_goes_on: job('music_lesson'),
+        endless_exam: per('high'), endured: job('survival'), quiet_wealth: per('twilight'), default: per('senior')
+      }[id];
+      if (pick) return pick.stages ? pick.stages[pick.stages.length - 1] : pick;
+      if (id === 'exec_room') return { svg: A.office('company', T.plateCompany), alt: A.text.officeAlt.company.replace('{plate}', T.plateCompany) };
+      // 성공했지만 혼자: 같은 임원실, 불 꺼진 밤
+      if (id === 'lonely_success') return { svg: A.office('company', T.plateCompany).replace('</svg>', '<rect width="360" height="120" fill="#141c2c" opacity=".55"/></svg>'), alt: T.lonely };
+      if (id === 'uniform') {
+        const br = s.flags && s.flags.publicCareer, style = br === 'police' ? 'police' : br === 'civil' ? 'public' : 'military';
+        return { svg: A.office(style, T.plateRetire), alt: A.text.officeAlt[style].replace('{plate}', T.plateRetire) };
+      }
+      if ((id === 'warm_family' || id === 'ordinary_happy') && A.home) {
+        const h = A.home(A.homeOf(s, housing || 'own'));
+        return { svg: svg120('<rect width="360" height="120" fill="#2a3550"/>' + h.svg.replace(/^<svg[^>]*>|<\/svg>$/g, '')), alt: h.alt };
+      }
+      return null;
+    },
+    // 엔딩 전용으로 새로 그린 장면 (v0.95)
+    endings: {
+      // 불꽃처럼: 밤 도시 위로 마지막 불꽃놀이
+      blaze: {
+        alt: '밤의 도시 위로 큰 불꽃이 터지고, 옥상 난간에 한 사람이 서서 올려다본다.',
+        svg: svg120('<rect width="360" height="120" fill="#1c2238"/>' +
+          [[70, 30, '#f0b048'], [180, 22, '#e2604a'], [290, 34, '#f3d98a']].map(([x, y, c]) => Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return '<line x1="' + x + '" y1="' + y + '" x2="' + (x + Math.cos(a) * 18).toFixed(1) + '" y2="' + (y + Math.sin(a) * 18).toFixed(1) + '" stroke="' + c + '" stroke-width="2" stroke-linecap="round"/>'; }).join('') + '<circle cx="' + x + '" cy="' + y + '" r="3" fill="' + c + '"/>').join('') +
+          Array.from({ length: 10 }, (_, i) => '<rect x="' + (i * 38) + '" y="' + (70 - (i * 37 % 25)) + '" width="34" height="' + (50 + (i * 37 % 25)) + '" fill="#2b3350"/>').join('') +
+          Array.from({ length: 24 }, (_, i) => '<rect x="' + (8 + (i * 47) % 350) + '" y="' + (80 + (i * 13) % 30) + '" width="4" height="5" fill="#f3d98a" opacity=".7"/>').join('') +
+          '<rect x="140" y="98" width="80" height="22" fill="#141c2c"/><rect x="140" y="96" width="80" height="3" fill="#57524b"/>' + fig(182, 96, 0.8, '#c2492f'))
+      },
+      // 늦게 핀 꽃: 창가 화분에 핀 꽃 한 송이와 물뿌리개
+      late_bloom: {
+        alt: '아침 햇살이 드는 창가, 오래 기른 화분에 꽃 한 송이가 피었다. 옆에는 물뿌리개.',
+        svg: svg120('<rect width="360" height="120" fill="#f6ead8"/><rect x="110" y="10" width="140" height="78" fill="#cfe7f0" stroke="#fffdf8" stroke-width="5"/><line x1="180" y1="10" x2="180" y2="88" stroke="#fffdf8" stroke-width="4"/>' +
+          '<circle cx="225" cy="32" r="12" fill="#f6c453"/><path d="M110 10 L250 88" stroke="#fff6cf" stroke-width="30" opacity=".25"/>' +
+          '<rect x="90" y="88" width="180" height="8" fill="#b0855e"/><rect y="96" width="360" height="24" fill="#e6d3b8"/>' +
+          '<path d="M164 88 l-4 -22 h40 l-4 22 z" fill="#c2492f"/><path d="M180 66 q-2 -18 0 -30" stroke="#4f8a5b" stroke-width="3" fill="none"/>' +
+          '<path d="M180 52 q-14 -4 -16 -12 q12 0 16 10 z M180 58 q14 -4 16 -12 q-12 0 -16 10 z" fill="#5a9a62"/>' +
+          Array.from({ length: 6 }, (_, i) => { const a = i * Math.PI / 3; return '<ellipse cx="' + (180 + Math.cos(a) * 7).toFixed(1) + '" cy="' + (30 + Math.sin(a) * 7).toFixed(1) + '" rx="6" ry="4" transform="rotate(' + (i * 60) + ' ' + (180 + Math.cos(a) * 7).toFixed(1) + ' ' + (30 + Math.sin(a) * 7).toFixed(1) + ')" fill="#e98aa6"/>'; }).join('') + '<circle cx="180" cy="30" r="4" fill="#f6c453"/>' +
+          '<path d="M222 88 v-14 h22 v14 z" fill="#6aa0b8"/><path d="M244 78 l14 -8" stroke="#6aa0b8" stroke-width="3"/><path d="M222 78 q-8 0 -6 -8" stroke="#6aa0b8" stroke-width="2" fill="none"/>')
+      },
+      // 개천에서 난 용: 작은 개천 위로 구름 같은 용이 솟아오른다
+      dragon: {
+        alt: '작은 개천과 돌다리 위로, 구름을 닮은 용 한 마리가 해를 향해 솟아오른다.',
+        svg: svg120('<rect width="360" height="120" fill="#cfe7f0"/><circle cx="300" cy="26" r="14" fill="#f6c453"/>' +
+          '<path d="M0 92 q60 -10 120 0 t120 0 t120 0 v28 h-360 z" fill="#8fbf7a"/><path d="M0 104 q90 -10 180 0 t180 0 v16 h-360 z" fill="#6aa0b8"/><path d="M20 108 h30 M120 110 h40 M240 107 h30" stroke="#cfe7f0" stroke-width="2"/>' +
+          '<path d="M150 104 q20 -14 40 0" stroke="#8a8a8a" stroke-width="6" fill="none"/>' +
+          '<path d="M70 96 C90 60 140 90 160 60 S220 30 250 40 S290 30 286 20" stroke="#4f8a5b" stroke-width="9" fill="none" stroke-linecap="round"/>' +
+          '<path d="M70 96 C90 60 140 90 160 60 S220 30 250 40 S290 30 286 20" stroke="#8fd19e" stroke-width="3" fill="none" stroke-dasharray="4 6"/>' +
+          '<circle cx="287" cy="19" r="7" fill="#4f8a5b"/><circle cx="290" cy="17" r="1.5" fill="#fffdf8"/><path d="M283 13 l-4 -8 M289 12 l2 -9" stroke="#c9a23a" stroke-width="2"/>' +
+          '<ellipse cx="120" cy="62" rx="22" ry="7" fill="#fffdf8" opacity=".8"/><ellipse cx="220" cy="54" rx="18" ry="6" fill="#fffdf8" opacity=".8"/>')
+      },
+      // 시대의 아이콘: 조명 아래 트로피와 꽃가루
+      icon: {
+        alt: '어두운 무대 한가운데 조명이 비추고, 단상 위 트로피 옆에 한 사람이 서 있다. 꽃가루가 흩날린다.',
+        svg: svg120('<rect width="360" height="120" fill="#241c30"/><path d="M150 0 h60 l40 120 h-140 z" fill="#fff6cf" opacity=".14"/>' +
+          '<rect x="140" y="92" width="80" height="28" fill="#4a3f5e"/><rect x="140" y="92" width="80" height="4" fill="#c9a23a"/>' +
+          '<path d="M196 70 h16 v6 q0 10 -8 12 v4 h5 v3 h-14 v-3 h5 v-4 q-8 -2 -8 -12 z" fill="#e8c45a"/>' + fig(166, 92, 0.85, '#3f6f8f') +
+          Array.from({ length: 26 }, (_, i) => '<rect x="' + ((i * 53) % 350) + '" y="' + ((i * 29) % 80) + '" width="4" height="2" transform="rotate(' + (i * 37 % 90) + ' ' + ((i * 53) % 350) + ' ' + ((i * 29) % 80) + ')" fill="' + ['#e2604a', '#f3d98a', '#8fd19e', '#7fb3e0'][i % 4] + '"/>').join(''))
+      },
+      // 아무도 모르는 마지막: 달빛이 드는 조용한 방, 책상 위 달력과 찻잔 (사람은 그리지 않는다)
+      unknown_end: {
+        alt: '달빛이 드는 조용한 방. 책상 위에 달력과 식은 찻잔, 창가에 작은 화분이 있다.',
+        svg: svg120('<rect width="360" height="120" fill="#2a3044"/><rect x="200" y="14" width="80" height="60" fill="#3f4a6a" stroke="#4a4258" stroke-width="4"/><circle cx="252" cy="34" r="9" fill="#f3e3b3"/>' +
+          '<path d="M200 74 L150 120 H230 L280 74 Z" fill="#f3e3b3" opacity=".08"/>' +
+          '<rect x="60" y="78" width="120" height="6" fill="#6f5a48"/><rect x="66" y="84" width="5" height="30" fill="#6f5a48"/><rect x="169" y="84" width="5" height="30" fill="#6f5a48"/>' +
+          '<rect x="80" y="52" width="30" height="26" fill="#e6e1d6"/><rect x="80" y="52" width="30" height="6" fill="#a0574a"/><circle cx="98" cy="68" r="4" fill="none" stroke="#c2492f" stroke-width="1.2"/>' +
+          '<rect x="134" y="68" width="12" height="10" rx="2" fill="#d9dde2"/><path d="M146 71 q5 0 4 4 q-1 2 -4 2" stroke="#d9dde2" stroke-width="1.5" fill="none"/>' +
+          '<path d="M262 74 l-3 -10 h14 l-3 10 z" fill="#8a6a4f"/><path d="M266 64 q-4 -8 0 -12 q4 4 0 12 z" fill="#4f8a5b"/>' +
+          '<rect y="114" width="360" height="6" fill="#20263a"/>')
+      }
+    },
     jobOf: function (s) {
       if (s.flags && s.flags.inService) return 'military';
       const j = s.job;
