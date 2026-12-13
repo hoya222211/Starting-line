@@ -235,7 +235,7 @@
     condition: { musicStage: IDOL, ageReached: 'contractAt', flags: ON },
     text: '데뷔 7년. 첫 전속계약이 끝나 간다. 회의실 탁자 위에 재계약서와 멤버 수만큼의 펜이 놓였다. (표준전속계약서의 계약기간은 ' + CONTRACT.years + '년을 넘을 수 없다 — ' + CONTRACT.source + ')',
     choices: [
-      { label: '멤버 모두 함께 재계약한다', effects: { money: 1000, bond: 3, mental: 2 }, result: '사인을 마치고 멤버들과 회사 앞 고깃집에 갔다. 7년 전 데뷔 날 갔던 그 집이었다.' },
+      { label: '멤버 모두 함께 재계약한다', setFlag: { stayTogether: true }, effects: { money: 1000, bond: 3, mental: 2 }, result: '사인을 마치고 멤버들과 회사 앞 고깃집에 갔다. 7년 전 데뷔 날 갔던 그 집이었다.' },
       { label: '회사를 옮기되 그룹 이름은 지킨다', check: { id: 'check_idol_move',
           onSuccess: { effects: { fame: 3, mental: 3 } }, onFail: { effects: { fame: -5, mental: -3 } } } },
       { label: '그룹 활동을 마무리하고 다른 길을 찾는다', setFlag: { pivotNow: true }, next: 'mu_next', effects: { bond: 2 },

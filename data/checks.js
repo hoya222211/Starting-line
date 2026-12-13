@@ -342,6 +342,11 @@ window.GAME_DATA.mentalPenalty = {
     successText: ['개막전 선발 명단 맨 위에 내 이름이 있었다.'],
     failText: ['이번 시즌도 벤치였다. 그래도 몸은 늘 준비해 두었다.']
   });
+  // v0.97: 종목별 기록 경쟁 (목표치는 게임 값)
+  C.push({ id: 'check_sp_kingBaseball', name: '홈런 경쟁', base: 16, stat: 'health', minStat: 50, talent: 'athletic', planBonus: ['yo_train', 'th_career'], planLabel: '훈련에 매진', successText: ['마지막 경기 9회, 담장을 넘어가는 공을 끝까지 바라봤다. 홈런왕.'], failText: ['한 개 차이로 2위였다. 그래도 팬들은 기립 박수를 쳤다.'] });
+  C.push({ id: 'check_sp_kingSoccer', name: '득점왕 경쟁', base: 16, stat: 'health', minStat: 50, talent: 'athletic', planBonus: ['yo_train', 'th_career'], planLabel: '훈련에 매진', successText: ['추가 시간, 골망이 출렁였다. 득점왕 트로피가 내 손에 들렸다.'], failText: ['골대를 두 번 맞혔다. 득점 2위로 시즌을 마쳤다.'] });
+  C.push({ id: 'check_sp_kingBasketball', name: '트리플더블', base: 16, stat: 'health', minStat: 50, talent: 'athletic', planBonus: ['yo_train', 'th_career'], planLabel: '훈련에 매진', successText: ['경기 종료 30초 전, 마지막 어시스트가 들어갔다. 시즌 세 번째 트리플더블.'], failText: ['어시스트 하나가 모자랐다. 대신 팀은 20점 차로 이겼다.'] });
+  C.push({ id: 'check_sp_kingVolleyball', name: '블로킹 1위 경쟁', base: 16, stat: 'health', minStat: 50, talent: 'athletic', planBonus: ['yo_train', 'th_career'], planLabel: '훈련에 매진', successText: ['마지막 세트 매치포인트를 내 블로킹으로 끝냈다. 블로킹상 수상.'], failText: ['마지막 경기에서 손끝이 조금 모자랐다. 블로킹 2위.'] });
   // v0.11: 상무 지원, 아시안게임·올림픽 메달 (목표치는 게임 값)
   C.push({
     id: 'check_sangmu', name: '상무 선발', base: 15, stat: 'health', minStat: 45, talent: 'athletic',

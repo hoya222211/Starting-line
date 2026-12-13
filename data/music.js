@@ -29,6 +29,7 @@ window.GAME_DATA.music = {
   midAfter: 3,
   nextAge: 30,         // v0.83: 이 나이(데뷔가 늦으면 데뷔 + 5년)에 '그룹 다음' 갈림길
   nextAfter: 5,
+  longYears: 10,       // v0.97: 이만큼 활동하면 장수 그룹 (게임 값)
   extraStops: 3,       // v0.82: 활동 중인 아이돌은 한 시기 멈춤이 이만큼 더 (게임 값)
   // 데뷔하면 그룹이 생긴다. 실제 그룹과 똑같은 이름은 쓰지 않는다
   group: {

@@ -30,6 +30,16 @@ window.GAME_DATA.titles = [
   // v0.96 체육: 한 구단
   { id: 'retired_number', name: '🎽 영구결번', desc: '한 구단의 상징이 되어 등번호가 영구결번되었다', rank: 5, condition: { flags: { has: ['retiredNumber'] } } },
   { id: 'one_club', name: '🧣 원클럽맨', desc: '한 구단에서만 10년 넘게 뛰었다', rank: 3, condition: { flags: { has: ['oneClub'] } } },
+  // v0.97 종목별 기록
+  { id: 'king_baseball', name: '⚾ 홈런왕', desc: '야구에서 한 시즌 홈런 1위에 올랐다', rank: 4, condition: { flags: { has: ['kingBaseball'] } } },
+  { id: 'king_soccer', name: '⚽ 득점왕', desc: '축구에서 한 시즌 득점 1위에 올랐다', rank: 4, condition: { flags: { has: ['kingSoccer'] } } },
+  { id: 'king_basketball', name: '🏀 트리플더블 머신', desc: '농구에서 트리플더블을 해냈다', rank: 4, condition: { flags: { has: ['kingBasketball'] } } },
+  { id: 'king_volleyball', name: '🏐 철벽', desc: '배구에서 한 시즌 블로킹 1위에 올랐다', rank: 4, condition: { flags: { has: ['kingVolleyball'] } } },
+  { id: 'esports_one_team', name: '🖱️ 원팀 프로게이머', desc: '이적 없이 한 팀에서만 프로 생활을 마쳤다', rank: 3, condition: { flags: { has: ['oneTeamGamer'] } } },
+  // v0.97 아이돌: 오래 함께한 그룹
+  { id: 'idol_national', name: '👑 국민 그룹', desc: '톱스타 그룹으로 10년 넘게 무대를 지켰다', rank: 5, condition: { flags: { has: ['nationalGroup'] } } },
+  { id: 'idol_long', name: '💿 장수 그룹', desc: '한 그룹으로 10년 넘게 활동했다', rank: 3, condition: { flags: { has: ['longIdol'] } } },
+  { id: 'idol_whole', name: '🫶 완전체', desc: '한 명도 떠나지 않고 7년 재계약을 함께했다', rank: 3, condition: { flags: { has: ['stayTogether'], not: ['memberLeft'] } } },
   // v0.83 아이돌
   { id: 'idol_viral', name: '📈 역주행의 주인공', desc: '잊힌 노래가 다시 불려 대세 아이돌이 되었다', rank: 4, condition: { flags: { has: ['viralHit'] } } },
   { id: 'idol_second', name: '🎬 두 번째 막', desc: '아이돌 다음에 솔로·배우·방송인으로 다시 섰다', rank: 3, condition: { flags: { has: ['secondAct'] } } },

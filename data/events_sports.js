@@ -216,6 +216,35 @@
           onFail: { effects: { mental: -2, fame: 2 } } } },
       { label: '국내에 남아 팀의 상징이 된다', effects: { fame: 3, bond: 3 }, result: '팬들이 "영원한 우리 선수"라는 걸개를 걸었다.' }
     ] });
+  // v0.97: 종목별 기록 경쟁 — 홈런왕·득점왕·트리플더블·블로킹
+  E.push({ id: 'sp_record_baseball', title: '홈런 경쟁', ageMin: 21, ageMax: 36, route: ['sports'], weight: 18, once: true,
+    condition: { pro: { field: 'sports', stage: ['regular', 'star'] }, flagIs: { sport: 'baseball' } },
+    text: '시즌 마지막 열 경기. 홈런 1위와 내 차이는 두 개였다. 기자들이 경기마다 숫자를 세기 시작했다.',
+    choices: [
+      { label: '마지막까지 큰 스윙을 한다', check: { id: 'check_sp_kingBaseball', onSuccess: { setFlag: { kingBaseball: true }, effects: { fame: 8, mental: 4 } }, onFail: { effects: { fame: 2, health: -1 } } } },
+      { label: '팀 승리에 맞춰 짧게 친다', effects: { social: 2, bond: 2 }, result: '경기가 끝나고 동료들이 하나둘 어깨를 쳤다.' }
+    ] });
+  E.push({ id: 'sp_record_soccer', title: '득점왕 경쟁', ageMin: 21, ageMax: 36, route: ['sports'], weight: 18, once: true,
+    condition: { pro: { field: 'sports', stage: ['regular', 'star'] }, flagIs: { sport: 'soccer' } },
+    text: '리그 마지막 라운드. 득점 1위와 나는 한 골 차였다. 감독이 페널티킥 키커를 나로 바꿨다.',
+    choices: [
+      { label: '끝까지 골문을 노린다', check: { id: 'check_sp_kingSoccer', onSuccess: { setFlag: { kingSoccer: true }, effects: { fame: 8, mental: 4 } }, onFail: { effects: { fame: 2, health: -1 } } } },
+      { label: '동료에게 더 좋은 기회를 내준다', effects: { social: 2, bond: 2 }, result: '경기가 끝나고 동료들이 하나둘 어깨를 쳤다.' }
+    ] });
+  E.push({ id: 'sp_record_basketball', title: '트리플더블', ageMin: 21, ageMax: 36, route: ['sports'], weight: 18, once: true,
+    condition: { pro: { field: 'sports', stage: ['regular', 'star'] }, flagIs: { sport: 'basketball' } },
+    text: '3쿼터가 끝났을 때 득점·리바운드·어시스트가 모두 두 자릿수 바로 앞이었다. 벤치가 술렁였다.',
+    choices: [
+      { label: '기록을 노리고 4쿼터에 나선다', check: { id: 'check_sp_kingBasketball', onSuccess: { setFlag: { kingBasketball: true }, effects: { fame: 8, mental: 4 } }, onFail: { effects: { fame: 2, health: -1 } } } },
+      { label: '승부가 기울었으니 후배에게 시간을 준다', effects: { social: 2, bond: 2 }, result: '경기가 끝나고 동료들이 하나둘 어깨를 쳤다.' }
+    ] });
+  E.push({ id: 'sp_record_volleyball', title: '블로킹 1위 경쟁', ageMin: 21, ageMax: 36, route: ['sports'], weight: 18, once: true,
+    condition: { pro: { field: 'sports', stage: ['regular', 'star'] }, flagIs: { sport: 'volleyball' } },
+    text: '정규 리그 막바지, 블로킹 1위와 세트당 0.02개 차이였다. 상대 공격수 영상만 밤새 돌려 봤다.',
+    choices: [
+      { label: '네트 앞을 끝까지 지킨다', check: { id: 'check_sp_kingVolleyball', onSuccess: { setFlag: { kingVolleyball: true }, effects: { fame: 8, mental: 4 } }, onFail: { effects: { fame: 2, health: -1 } } } },
+      { label: '무리하지 않고 팀 수비에 맞춘다', effects: { social: 2, bond: 2 }, result: '경기가 끝나고 동료들이 하나둘 어깨를 쳤다.' }
+    ] });
   E.push({ id: 'sp_mvp', title: '시즌 MVP 후보', ageMin: 22, ageMax: 36, route: ['sports'], weight: 8, once: true,
     condition: { pro: { field: 'sports', stage: PLAY } },
     text: '시즌이 끝나고 MVP 후보 세 명이 발표되었다. 그중 하나가 나였다.',

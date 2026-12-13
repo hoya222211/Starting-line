@@ -29,6 +29,14 @@
   // 준프로 입단 테스트 (아카데미·혼자 연습 다음 해, 2번까지, 18세까지)
   const TRY = { onSuccess: { startPro: { field: 'esports', stage: 'semi' }, effects: { mental: 5, fame: 2 } },
     onFail: { setFlagAge: { tryoutAt: 1 }, effects: { mental: -3 } } };
+  // v0.97: 이적 제안 (다른 팀으로 옮기면 원팀 기록은 처음부터)
+  E.push({ id: 'es_offer', title: '이적 제안', ageMin: 18, ageMax: 27, route: ['esports'], weight: 10, once: true,
+    condition: { pro: { field: 'esports', stage: ['pro', 'star'] } },
+    text: '스토브리그가 열리자 다른 팀 단장에게서 메시지가 왔다. "연봉 두 배, 주전 보장."',
+    choices: [
+      { label: '새 팀으로 옮긴다', teamMove: true, effects: { money: 2000, bond: -2 }, result: '새 팀 숙소의 모니터는 더 컸다. 첫 연습 경기에서 옛 동료들과 마주쳤다.' },
+      { label: '지금 팀과 재계약한다', effects: { bond: 3, mental: 2 }, result: '팬들이 "끝까지 함께"라는 응원 문구를 경기장에 걸었다.' }
+    ] });
   E.push({ id: 'es_tryout', title: '입단 테스트', ageMin: 16, ageMax: 18, route: [], forced: true, weight: 1, once: false,
     condition: { ageReached: 'tryoutAt', counters: { tryoutTries: { max: 1 } }, flags: { not: ['proField'] },
       anyOf: [{ flagIs: { esTried: 'academy' } }, { flagIs: { esTried: 'solo' } }] },

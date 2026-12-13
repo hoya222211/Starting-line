@@ -500,7 +500,17 @@
     s.flags.workYears = Number(s.flags.workYears || 0) + 1;   // 국민연금 가입 햇수로 쓴다
     if (j.kind === 'company' || j.kind === 'public') j.yearsInRank = (j.yearsInRank || 0) + 1;
     if (j.kind === 'pro' || j.kind === 'music') j.stageYears = (j.stageYears || 0) + 1;   // 지금 자리에서 일한 햇수
+    // v0.97: 아이돌로 활동한 햇수 → 장수 그룹, 톱스타였다면 국민 그룹
+    if (j.kind === 'music' && data.music.idolStages.includes(j.stage)) {
+      s.flags.idolYears = Number(s.flags.idolYears || 0) + 1;
+      if (s.flags.idolYears >= data.music.longYears) { s.flags.longIdol = true; if (s.flags.star) s.flags.nationalGroup = true; }
+    }
     // v0.96: 한 구단에서 뛴 햇수 → 원클럽맨, 스타였다면 은퇴할 때 영구결번
+    // v0.97: 프로게이머도 한 팀 햇수 → 원팀 프로게이머 (현역이 짧아 기준이 낮다)
+    if (j.kind === 'pro' && j.field === 'esports' && data.pro.fields.esports.athleteStages.includes(j.stage)) {
+      s.flags.clubYears = Number(s.flags.clubYears || 0) + 1;
+      if (!s.flags.teamMoves && s.flags.clubYears >= data.pro.oneClub.esportsYears) s.flags.oneTeamGamer = true;
+    }
     if (j.kind === 'pro' && j.field === 'sports' && data.pro.fields.sports.athleteStages.includes(j.stage)) {
       const OC = data.pro.oneClub;
       s.flags.clubYears = Number(s.flags.clubYears || 0) + 1;

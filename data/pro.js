@@ -67,7 +67,7 @@ window.GAME_DATA.pro = {
     esports: ['T2', '밀레니얼', '두화생명 e스포츠', 'KTX 롤스터', '디마이너스 키위', 'DRY', '어심 레드포스', '부울경 피어엑스', 'NO저축은행 브리온', '광서 프릭스']
   },
   teamStages: ['rookie', 'regular', 'star', 'coach', 'manager', 'semi', 'pro'],   // 직업 줄에 팀 이름을 붙이는 단계
-  oneClub: { years: 10, numberYears: 12 },   // v0.96: 한 구단 10년이면 원클럽맨, 스타로 12년이면 은퇴 때 영구결번 (게임 값)
+  oneClub: { years: 10, numberYears: 12, esportsYears: 6 },   // v0.96: 한 구단 10년이면 원클럽맨, 스타로 12년이면 은퇴 때 영구결번 (게임 값)
   extraStops: 3,    // v0.94: 현역 선수는 한 시기 멈춤이 이만큼 더 (게임 값)
   promoGap: 2,      // 승격 심사에 떨어지면 몇 년 뒤 다시
   starGap: 3,       // 주전이 되고 몇 년 뒤 스타 판정

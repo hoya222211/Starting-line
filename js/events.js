@@ -250,7 +250,7 @@
     if (o.startMusic) LifeSim.startJob(s, { kind: 'music', stage: 'trainee' }, data);
     if (o.musicStage) LifeSim.setMusicStage(s, o.musicStage, data);
     if (o.musicUp) LifeSim.musicUp(s, data);   // v0.81: 아이돌 인지도 한 단계
-    if (o.groupLeave && s.job && s.job.group && s.job.group.size > 2) s.job.group.size -= 1;   // v0.82: 멤버 탈퇴
+    if (o.groupLeave && s.job && s.job.group && s.job.group.size > 2) { s.job.group.size -= 1; s.flags.memberLeft = true; }   // v0.82: 멤버 탈퇴
     // 재능 루트: 선수·작가·프로게이머가 되거나 단계가 바뀐다
     if (o.startPro) LifeSim.startJob(s, Object.assign({ kind: 'pro' }, o.startPro), data);
     if (o.proStage) LifeSim.setProStage(s, o.proStage, data);
