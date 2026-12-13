@@ -318,6 +318,30 @@ window.GAME_DATA.mentalPenalty = {
     successText: ['태극마크가 달린 유니폼을 받았다.', '올스타 투표 1위 기사가 떴다.'],
     failText: ['대표팀 명단 발표, 내 포지션에는 다른 이름이 있었다.', '좋은 시즌이었지만 한 끗이 모자랐다.']
   });
+  // v0.94: 체육 루트 이벤트 판정 (목표치는 게임 값)
+  C.push({
+    id: 'check_sp_salary', name: '연봉 조정 신청', base: 14, stat: 'social', talent: 'speech',
+    successText: ['조정위원회는 내 손을 들어 주었다.', '숫자로 정리한 내 기록이 말을 대신했다.'],
+    failText: ['조정위원회는 구단 제시액을 택했다. 라커룸 공기가 조금 어색해졌다.']
+  });
+  C.push({
+    id: 'check_sp_overseas', name: '해외 리그 테스트', base: 19, stat: 'health', minStat: 60, talent: 'athletic',
+    planBonus: ['yo_train', 'th_career'], planLabel: '훈련에 매진',
+    successText: ['낯선 언어로 된 계약서에 서명했다. 통역이 "축하합니다"를 두 번 말했다.'],
+    failText: ['테스트는 좋았다는 말과 함께 계약은 다음으로 미뤄졌다.']
+  });
+  C.push({
+    id: 'check_sp_mvp', name: '시즌 MVP', base: 18, stat: 'health', minStat: 55, talent: 'athletic',
+    planBonus: ['yo_train', 'th_career'], planLabel: '훈련에 매진',
+    successText: ['시상식에서 내 이름이 불렸다. 소감은 반쯤 잊어버렸다.'],
+    failText: ['MVP는 다른 팀 선수에게 갔다. 박수는 진심이었다.']
+  });
+  C.push({
+    id: 'check_sp_bench', name: '주전 경쟁', base: 15, stat: 'health', minStat: 45, talent: 'athletic',
+    planBonus: ['yo_train', 'th_career'], planLabel: '훈련에 매진',
+    successText: ['개막전 선발 명단 맨 위에 내 이름이 있었다.'],
+    failText: ['이번 시즌도 벤치였다. 그래도 몸은 늘 준비해 두었다.']
+  });
   // v0.11: 상무 지원, 아시안게임·올림픽 메달 (목표치는 게임 값)
   C.push({
     id: 'check_sangmu', name: '상무 선발', base: 15, stat: 'health', minStat: 45, talent: 'athletic',

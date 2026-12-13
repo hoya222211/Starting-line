@@ -75,7 +75,10 @@
   // 남은 해와 이미 멈춘 횟수로 이번 해 이벤트 확률을 정한다
   function eventChance(s, period, data) {
     // v0.82: 활동 중인 아이돌은 멈춤이 더 있다 (컴백·재계약 같은 반드시 오는 일이 자리를 다 써서 아이돌 생활이 안 보였다)
-    const MU = data && data.music, extra = MU && s.job && s.job.kind === 'music' && MU.idolStages.includes(s.job.stage) ? MU.extraStops : 0;
+    const MU = data && data.music, PR = data && data.pro, j = s.job;
+    // 활동 중인 아이돌(v0.82)·현역 선수(v0.94)는 한 시기 멈춤이 더 많다
+    const extra = MU && j && j.kind === 'music' && MU.idolStages.includes(j.stage) ? MU.extraStops
+      : PR && PR.extraStops && j && j.kind === 'pro' && j.field === 'sports' && PR.fields.sports.athleteStages.includes(j.stage) ? PR.extraStops : 0;
     if (s.stopsThisPeriod >= (period.maxStops || MAX_STOPS) + extra) return 0;
     const want = period.targetStops + extra - s.stopsThisPeriod;
     if (want <= 0) return 0.1;                  // 목표를 채운 뒤에도 가끔은 일이 생긴다

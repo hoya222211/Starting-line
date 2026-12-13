@@ -109,6 +109,19 @@
   };
 
   // 재능 루트: 단계를 바꾼다 (1군·스타·은퇴 뒤 코치 등). 선수 단계에서 다른 길로 가면 '전향' 문구
+  // v0.94: 다른 팀으로 옮긴다 (트레이드·FA·이적). to 가 없으면 같은 종목의 다른 팀 하나
+  LifeSim.moveTeam = function (s, data, to) {
+    const PR = data.pro;
+    if (!s.job || s.job.kind !== 'pro' || !PR.teams) return;
+    const list = PR.teams[s.job.field === 'sports' ? s.flags.sport : s.job.field] || [];
+    const pool = list.filter(t => t !== s.job.team);
+    const team = to || (pool.length ? LifeSim.createRng((s.seed * 53 + s.age * 11) >>> 0).pick(pool) : null);
+    if (!team) return;
+    s.job.team = team;
+    s.flags.teamMoves = (s.flags.teamMoves || 0) + 1;
+    s.milestones.push({ age: s.age, icon: '🔁', text: PR.text.moved.replace('{team}', team) });
+  };
+
   LifeSim.setProStage = function (s, stage, data) {
     const PR = data.pro;
     if (!s.job || s.job.kind !== 'pro') return;

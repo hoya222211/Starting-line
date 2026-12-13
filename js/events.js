@@ -254,6 +254,7 @@
     // 재능 루트: 선수·작가·프로게이머가 되거나 단계가 바뀐다
     if (o.startPro) LifeSim.startJob(s, Object.assign({ kind: 'pro' }, o.startPro), data);
     if (o.proStage) LifeSim.setProStage(s, o.proStage, data);
+    if (o.teamMove) LifeSim.moveTeam(s, data, o.teamMove === true ? null : o.teamMove);   // v0.94
     if (o.getJob) LifeSim.startJob(s, o.getJob.role === 'fromFlag' ? Object.assign({}, o.getJob, { role: s.flags.jobRole }) : o.getJob, data);
     if (o.promote) LifeSim.promoteJob(s, data);
     if (o.promoteFail) LifeSim.promoteFail(s, data);

@@ -159,9 +159,88 @@
     condition: { pro: { field: 'sports', stage: ['regular', 'star'] } },
     text: '에이전트가 계약서 두 장을 내밀었다. 하나는 고향 팀, 하나는 돈을 더 주는 팀이었다.',
     choices: [
-      { label: '돈을 더 주는 팀으로 간다', effects: { money: 8000, bond: -3 }, result: '새 유니폼은 어색했지만 통장은 든든했다.' },
+      { label: '돈을 더 주는 팀으로 간다', teamMove: true, effects: { money: 8000, bond: -3 }, result: '새 유니폼은 어색했지만 통장은 든든했다.' },
       { label: '고향 팀에 남는다', effects: { money: 3000, bond: 4, fame: 3 }, result: '팬들이 경기장에 "의리"라고 쓴 현수막을 걸었다.' }
     ] });
+  // ── v0.94: 선수 생활 이벤트 ──
+  const PLAY = ['regular', 'star'];
+  E.push({ id: 'sp_first_record', title: '첫 기록', ageMin: 18, ageMax: 30, route: ['sports'], weight: 14, once: true,
+    condition: { pro: { field: 'sports', stage: ATH } },
+    text: '프로 첫 기록이 나온 날, 전광판에 내 이름이 크게 떴다. 공은 구단 직원이 챙겨 주었다.',
+    choices: [
+      { label: '기념구를 부모님께 보낸다', effects: { bond: 4, mental: 2 }, result: '택배를 받은 엄마가 사진을 찍어 가족 단톡방에 올렸다.' },
+      { label: '라커에 걸어 두고 다음 경기를 준비한다', effects: { health: 1, mental: 2 }, result: '그날 밤 하이라이트 영상을 열 번쯤 돌려 봤다.' }
+    ] });
+  E.push({ id: 'sp_trade', title: '트레이드', ageMin: 21, ageMax: 36, route: ['sports'], weight: 10, once: true,
+    condition: { pro: { field: 'sports', stage: ATH } },
+    text: '훈련을 마치고 나오는데 단장이 불렀다. "트레이드가 결정됐어. 내일부터 저쪽 팀이야."',
+    choices: [
+      { label: '새 팀에서 다시 증명한다', teamMove: true, effects: { mental: -2, health: 1 }, result: '짐을 싸며 라커 이름표를 떼었다. 새 팀 동료들이 박수로 맞아 주었다.' },
+      { label: '정든 팬들에게 인사 글을 남기고 떠난다', teamMove: true, effects: { bond: 3, mental: -1 }, result: '"고마웠습니다"라는 글에 댓글이 수천 개 달렸다.' }
+    ] });
+  E.push({ id: 'sp_salary', title: '연봉 협상', ageMin: 21, ageMax: 38, route: ['sports'], weight: 10, once: true,
+    condition: { pro: { field: 'sports', stage: PLAY } },
+    text: '구단이 내민 연봉 계약서의 숫자는 기대보다 한 자리 작아 보였다.',
+    choices: [
+      { label: '구단 제시액에 사인한다', effects: { money: 1000, mental: -1 }, result: '협상은 십 분 만에 끝났다. 대신 남은 시즌에 집중하기로 했다.' },
+      { label: '연봉 조정을 신청한다', check: { id: 'check_sp_salary',
+          onSuccess: { effects: { money: 3000, mental: 3 } }, onFail: { effects: { money: 800, mental: -2 } } } }
+    ] });
+  E.push({ id: 'sp_allstar', title: '올스타 팬 투표', ageMin: 20, ageMax: 38, route: ['sports'], weight: 8, once: true,
+    condition: { pro: { field: 'sports', stage: PLAY } },
+    text: '올스타 팬 투표 중간 집계에 내 이름이 포지션 2위로 올라 있었다.',
+    choices: [
+      { label: 'SNS에 투표를 부탁한다', effects: { fame: 4, social: 2 }, result: '팬들이 만든 투표 독려 영상이 돌았다. 결국 1위로 올스타전에 나갔다.' },
+      { label: '경기력으로 보여 준다', effects: { fame: 2, health: 1 }, result: '2위로 끝났지만 감독 추천으로 올스타전 벤치에 앉았다.' }
+    ] });
+  E.push({ id: 'sp_captain', title: '주장 완장', ageMin: 27, ageMax: 38, route: ['sports'], weight: 8, once: true,
+    condition: { pro: { field: 'sports', stage: PLAY } },
+    text: '감독이 새 시즌 주장 완장을 내밀었다. "후배들이 너를 보고 있어."',
+    choices: [
+      { label: '주장을 맡는다', effects: { social: 3, mental: -2, fame: 2 }, result: '경기보다 회의가 더 길어진 날도 있었다. 그래도 팀 분위기는 좋아졌다.' },
+      { label: '경기에만 집중하겠다고 고사한다', effects: { health: 1, mental: 1 }, result: '감독은 잠시 웃더니 다른 선수에게 완장을 건넸다.' }
+    ] });
+  E.push({ id: 'sp_derby', title: '라이벌전', ageMin: 19, ageMax: 38, route: ['sports'], weight: 8, once: true,
+    condition: { pro: { field: 'sports', stage: PLAY } },
+    text: '시즌 마지막 라이벌전. 경기장이 매진되었고 응원가가 경기 전부터 울렸다.',
+    choices: [
+      { label: '몸을 아끼지 않는다', effects: { fame: 4, health: -2 }, result: '마지막 순간 결정적인 장면을 만들었다. 다음 날 신문 1면이었다.' },
+      { label: '평소처럼 침착하게 간다', effects: { mental: 2, fame: 1 }, result: '큰 실수 없이 경기를 마쳤다. 감독이 어깨를 두드렸다.' }
+    ] });
+  E.push({ id: 'sp_overseas', title: '해외 진출 제안', ageMin: 23, ageMax: 31, route: ['sports'], weight: 8, once: true,
+    condition: { pro: { field: 'sports', stage: ['star'] } },
+    text: '해외 리그 스카우트가 경기장을 찾았다는 기사가 났다. 에이전트의 전화가 쉬지 않았다.',
+    choices: [
+      { label: '해외 리그에 도전한다', check: { id: 'check_sp_overseas',
+          onSuccess: { teamMove: '해외 리그 구단', setFlag: { overseas: true }, effects: { fame: 12, money: 10000, bond: -3 } },
+          onFail: { effects: { mental: -2, fame: 2 } } } },
+      { label: '국내에 남아 팀의 상징이 된다', effects: { fame: 3, bond: 3 }, result: '팬들이 "영원한 우리 선수"라는 걸개를 걸었다.' }
+    ] });
+  E.push({ id: 'sp_mvp', title: '시즌 MVP 후보', ageMin: 22, ageMax: 36, route: ['sports'], weight: 8, once: true,
+    condition: { pro: { field: 'sports', stage: PLAY } },
+    text: '시즌이 끝나고 MVP 후보 세 명이 발표되었다. 그중 하나가 나였다.',
+    choices: [
+      { label: '시상식에 간다', check: { id: 'check_sp_mvp',
+          onSuccess: { setFlag: { seasonMvp: true }, effects: { fame: 10, mental: 4, money: 1000 } },
+          onFail: { effects: { fame: 3, mental: 1 } } } }
+    ] });
+  E.push({ id: 'sp_bench', title: '벤치의 시간', ageMin: 30, ageMax: 38, route: ['sports'], weight: 8, once: true,
+    condition: { pro: { field: 'sports', stage: ['regular'] } },
+    text: '개막 명단 발표. 내 자리에 스물두 살 신인의 이름이 있었다.',
+    choices: [
+      { label: '주전 경쟁을 다시 한다', check: { id: 'check_sp_bench',
+          onSuccess: { effects: { fame: 3, health: -1, mental: 3 } }, onFail: { effects: { mental: -2 } } } },
+      { label: '출전 기회를 찾아 이적한다', teamMove: true, effects: { mental: 1 }, result: '새 팀 감독은 "경험이 필요하다"며 나를 선발로 냈다.' },
+      { label: '벤치에서 후배를 돕는다', effects: { social: 3, bond: 2 }, result: '신인이 결승점을 낸 날, 제일 먼저 뛰어나가 안아 준 게 나였다.' }
+    ] });
+  E.push({ id: 'sp_young_fan', title: '어린 팬의 편지', ageMin: 19, ageMax: 40, route: ['sports'], weight: 6, once: true,
+    condition: { pro: { field: 'sports', stage: ATH } },
+    text: '구단 사무실로 삐뚤빼뚤한 글씨의 편지가 왔다. "커서 선수님처럼 될 거예요."',
+    choices: [
+      { label: '사인볼과 답장을 보낸다', effects: { mental: 3, bond: 2 }, result: '몇 주 뒤 그 아이가 사인볼을 들고 관중석에 앉아 있었다.' },
+      { label: '편지를 라커에 붙여 둔다', effects: { mental: 2 }, result: '힘든 날마다 그 글씨를 한 번씩 봤다.' }
+    ] });
+
   E.push({ id: 'sp_slump', title: '슬럼프', ageMin: 20, ageMax: 40, route: ['sports'], weight: 8, once: true,
     condition: { pro: { field: 'sports', stage: ATH } },
     text: '열 경기째 기록이 없었다. 기사 댓글창을 여는 손가락이 떨렸다.',

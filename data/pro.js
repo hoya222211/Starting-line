@@ -67,11 +67,13 @@ window.GAME_DATA.pro = {
     esports: ['T2', '밀레니얼', '두화생명 e스포츠', 'KTX 롤스터', '디마이너스 키위', 'DRY', '어심 레드포스', '부울경 피어엑스', 'NO저축은행 브리온', '광서 프릭스']
   },
   teamStages: ['rookie', 'regular', 'star', 'coach', 'manager', 'semi', 'pro'],   // 직업 줄에 팀 이름을 붙이는 단계
+  extraStops: 3,    // v0.94: 현역 선수는 한 시기 멈춤이 이만큼 더 (게임 값)
   promoGap: 2,      // 승격 심사에 떨어지면 몇 년 뒤 다시
   starGap: 3,       // 주전이 되고 몇 년 뒤 스타 판정
   text: {
     start: '{field} 루트: {stage}',
     team: '{team} 입단',
+    moved: '{team}(으)로 이적',
     stage: '{stage}',
     pivot: '{stage}(으)로 새 길을 시작했다',
     end: '현역에서 완전히 내려왔다',

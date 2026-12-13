@@ -200,3 +200,15 @@ test('선수·프로게이머는 패러디 구단에 입단한다 (v0.90)', () =
   LifeSim.startJob(e, { kind: 'pro', field: 'esports', stage: 'semi' }, D);
   assert.ok(D.pro.teams.esports.includes(e.job.team));
 });
+
+test('트레이드·이적하면 같은 종목의 다른 팀으로 옮긴다 (v0.94)', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = person(LifeSim, D, { age: 19 });
+  s.flags.sport = 'soccer';
+  LifeSim.startJob(s, { kind: 'pro', field: 'sports', stage: 'rookie' }, D);
+  const before = s.job.team;
+  s.age = 24;
+  LifeSim.moveTeam(s, D);
+  assert.ok(D.pro.teams.soccer.includes(s.job.team) && s.job.team !== before);
+  assert.equal(s.flags.teamMoves, 1);
+});
