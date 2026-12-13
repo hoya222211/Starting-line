@@ -7,7 +7,17 @@ window.GAME_DATA.majors = {
     science: { name: '이과', icon: '🔬' }
   },
   // 수업 연한: 4년제·전문대, 의치한약수는 학과의 years 를 쓴다
-  yearsByTier: { top: 4, mid: 4, low: 4, regional: 4, college: 2 },
+  yearsByTier: { top: 4, mid: 4, low: 4, national: 4, regional: 4, college: 2 },
+  // v1.05: 단계마다 패러디 학교 여러 개 (14장 규칙 5). 한 판에서는 시드로 하나씩 정해진다.
+  // 첫 이름은 기획자가 고른 대표 이름. 서울은 캠퍼스 동네 이름, 지방 거점 국립대도 동네 이름, 지방 사립대는 지어낸 이름
+  universities: {
+    top: ['한국대', '신촌대', '안암대'],
+    mid: ['명륜관대', '흑석대', '회기대', '왕십리대'],
+    low: ['궁민대', '군자대', '상도대', '월계대'],
+    national: ['금정국립대', '산격국립대', '용봉국립대', '궁동국립대'],
+    regional: ['한빛대', '새솔대', '늘봄대', '푸른내대'],
+    college: ['전문대']
+  },
   militaryYears: 2,   // 남성 병역 (졸업 나이에 더함)
   list: [
     // ── 문과 ──

@@ -174,11 +174,12 @@
       if (s.stats.study >= K.studyBonus.min) roll += K.studyBonus.add;
       const sc = K.schools.find(x => roll >= x.min);
       c.school = sc.id;
-      c.schoolName = sc.name;
+      const names = data.majors.universities[sc.id];
+      c.schoolName = names ? rng.pick(names) : '';
       c.jobAt = c.age + sc.years + rng.int(1, 3);
-      if (sc.name) {
-        out.push(T.school.replace('{who}', who).replace('{school}', sc.name));
-        s.milestones.push({ age: s.age, icon: '🎓', text: T.milestoneSchool.replace('{who}', who).replace('{school}', sc.name) });
+      if (c.schoolName) {
+        out.push(T.school.replace('{who}', who).replace('{school}', c.schoolName));
+        s.milestones.push({ age: s.age, icon: '🎓', text: T.milestoneSchool.replace('{who}', who).replace('{school}', c.schoolName) });
       } else out.push(T.noSchool.replace('{who}', who));
     } else if (c.school && !c.job && c.age >= c.jobAt) {
       const j = pickJob(s, c, data, rng);
@@ -238,8 +239,18 @@
     const MC = data.stats.multicultural, id = state.birth && state.birth.multi;
     return id ? MC.mothers.concat(MC.others).find(m => m.id === id) || null : null;
   };
+  // v1.05: 이번 판의 학교 이름 (단계별 목록에서 시드로 하나)
+  LifeSim.uniName = function (state, tier, data) {
+    data = data || root.GAME_DATA;
+    const list = data.majors.universities[tier];
+    return list ? list[(state.seed >>> 0) % list.length] : '';
+  };
+  // 문장 자리 표시: {country}·{lang} (어머니의 나라), {uni:단계} (이번 판의 학교 이름)
   LifeSim.landWords = function (text, state, data) {
-    const land = text && LifeSim.motherland(state, data);
+    if (!text) return text;
+    data = data || root.GAME_DATA;
+    if (text.includes('{uni:')) text = text.replace(/\{uni:(\w+)\}/g, (m, t) => LifeSim.uniName(state, t, data));
+    const land = LifeSim.motherland(state, data);
     return land ? text.split('{country}').join(land.name).split('{lang}').join(land.lang) : text;
   };
   LifeSim.parentWords = function (text, state, data) {
@@ -408,7 +419,8 @@
       const years = m.years || M.yearsByTier[s.flags.uniTier] || 4;
       s.flags.gradAge = s.age + years + (s.birth.gender === 'm' ? M.militaryYears : 0);
     }
-    if (o.milestone) s.milestones.push({ age: s.age, icon: o.milestone.icon, text: o.milestone.text });
+    if (o.milestone) s.milestones.push({ age: s.age, icon: o.milestone.icon, text: LifeSim.landWords(o.milestone.text, s, data) });
+    if (o.setFlag && o.setFlag.uniTier) s.flags.uniName = LifeSim.uniName(s, o.setFlag.uniTier, data);   // v1.05
     // 청약 당첨 (v0.11): 계약하면 집과 대출이 생긴다, 포기하면 가입 기간이 처음부터
     if (o.buyHome && data.shop) parts.push(LifeSim.buyHome(s, o.buyHome, data));
     if (o.subForfeit && data.shop) parts.push(LifeSim.forfeitSub(s, data));

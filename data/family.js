@@ -50,13 +50,15 @@ window.GAME_DATA.family = {
     wealthBonus: [{ min: 30000, add: 5 }, { min: 5000, add: 2 }, { min: 0, add: 0 }, { min: -1e12, add: -2 }],
     bondBonus: { min: 60, add: 2 },
     studyBonus: { min: 70, add: 1 },
+    // 학교 이름은 나와 같은 목록(data/majors.js universities)에서 하나 (v1.05)
     schools: [
-      { id: 'top', name: '한국대', min: 25, years: 4, jobAdd: 5 },
-      { id: 'mid', name: '명륜관대', min: 22, years: 4, jobAdd: 4 },
-      { id: 'low', name: '궁민대', min: 19, years: 4, jobAdd: 3 },
-      { id: 'local', name: '지방 4년제 대학', min: 13, years: 4, jobAdd: 2 },
-      { id: 'college', name: '전문대', min: 8, years: 2, jobAdd: 1 },
-      { id: 'none', name: '', min: -99, years: 0, jobAdd: 0 }
+      { id: 'top', min: 25, years: 4, jobAdd: 5 },
+      { id: 'mid', min: 22, years: 4, jobAdd: 4 },
+      { id: 'low', min: 19, years: 4, jobAdd: 3 },
+      { id: 'national', min: 15, years: 4, jobAdd: 3 },
+      { id: 'regional', min: 12, years: 4, jobAdd: 2 },
+      { id: 'college', min: 8, years: 2, jobAdd: 1 },
+      { id: 'none', min: -99, years: 0, jobAdd: 0 }
     ],
     // 졸업하고 1~3년 뒤 첫 직장. 주사위 + 학교 가점 → min 이상인 첫 자리 (pro 는 한국대만)
     jobs: [

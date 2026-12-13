@@ -8,7 +8,7 @@ function student(LifeSim, GAME_DATA, wealth) {
   s.age = 19; s.periodId = 'high'; s.plan = 'hi_self'; s.stats.study = 45;
   return s;
 }
-const tierOf = (m) => m >= 8 ? 'top' : m >= 4 ? 'mid' : m >= 0 ? 'low' : m >= -4 ? 'regional' : m >= -8 ? 'college' : 'none';
+const tierOf = (m) => m >= 8 ? 'top' : m >= 4 ? 'mid' : m >= 0 ? 'low' : m >= -2 ? 'national' : m >= -4 ? 'regional' : m >= -8 ? 'college' : 'none';
 
 test('판정에 선택지 보너스를 더할 수 있다', () => {
   const { LifeSim, GAME_DATA } = load();
@@ -112,7 +112,7 @@ test('실력 기준: 학업 37 이면 주사위 20 이 나와도 서울 4년제�
   const r = LifeSim.applyChoice(s, ev, 0, GAME_DATA, lucky(LifeSim));
   assert.ok(r.check.total >= r.check.target, '점수로는 서울 4년제');
   assert.strictEqual(r.state.flags.suneungTier, 'regional');
-  assert.strictEqual(r.check.short.need, 55);
+  assert.strictEqual(r.check.short.need, 42);   // v1.05: 바로 위 단계는 지방 거점 국립대
   assert.strictEqual(r.check.short.have, 37);
   const def = GAME_DATA.checks.find(c => c.id === 'check_suneung');
   assert.ok(def.failText.includes(r.check.text), '단계가 내려가면 실패 쪽 문장');
@@ -148,4 +148,24 @@ test('서울 4년제 상·중·하 (v0.25): 공채 불리함이 다르고, 서�
   assert.strictEqual(r.state.flags.suneungTier, 'mid');
   assert.strictEqual(r.check.success, true);
   assert.strictEqual(r.check.short.need, 70);
+});
+
+test('대학 세분화 (v1.05): 단계마다 학교 이름, 지방은 거점 국립대·사립대, 지방에서 자라면 지역인재 전형', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const ev = D.events.find(e => e.id === 'hi_decision');
+  const s = student(LifeSim, D, 'normal');
+  s.age = 20; s.flags.suneungDone = true; s.flags.suneungTier = 'regional'; s.flags.suneungTries = 1;
+  s.birth.region = 'capital';
+  const labels = () => LifeSim.visibleChoices(ev, s).map(v => LifeSim.landWords(v.choice.label, s, D));
+  assert.ok(!labels().some(l => l.includes('지역인재')), '수도권에서 자랐으면 지역인재 전형이 없다');
+  s.birth.region = 'rural';
+  const local = LifeSim.visibleChoices(ev, s).find(v => v.choice.label.includes('지역인재'));
+  const r = LifeSim.applyChoice(s, ev, local.index, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(r.flags.uniTier, 'national');
+  assert.ok(D.majors.universities.national.includes(r.flags.uniName));
+  assert.ok(r.milestones.some(m => m.text.startsWith(r.flags.uniName)));
+  assert.ok(labels().every(l => !l.includes('{')));
+  // 공채에서 거점 국립대는 서울 하위권과 같은 −2
+  const chk = D.checks.find(c => c.id === 'check_job_large');
+  assert.strictEqual(chk.extraMods.find(m => m.if.flagIs.uniTier === 'national').add, 2);
 });

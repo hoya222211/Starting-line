@@ -37,6 +37,7 @@ window.GAME_DATA.mentalPenalty = {
     extraMods: [
       { if: { flagIs: { uniTier: 'mid' } }, add: 1, reason: '서류에서 학교 이름이 한 번 더 읽혔다' },
       { if: { flagIs: { uniTier: 'low' } }, add: 2, reason: '학교 이름에서 서류가 한 번 걸러졌다' },
+      { if: { flagIs: { uniTier: 'national' } }, add: 2, reason: '지방대라는 이유로 서류에서 한 번 걸러졌다' },
       { if: { flagIs: { uniTier: 'regional' } }, add: 3, reason: '지방대 출신이라 서류 통과가 어려웠다' },
       { if: { flagIs: { uniTier: 'college' } }, add: 4, reason: '전문대 졸업장으로는 공채 문턱이 높았다' }
     ],
@@ -77,6 +78,7 @@ window.GAME_DATA.mentalPenalty = {
     planBonus: ['yo_job', 'th_career', 'md_work', 'yo_selfdev', 'th_selfdev'], planLabel: '일에 몰두', roleBonus: true,
     extraMods: [
       { if: { flagIs: { uniTier: 'low' } }, add: 1, reason: '경력보다 출신 학교를 먼저 묻는 면접관이 있었다' },
+      { if: { flagIs: { uniTier: 'national' } }, add: 1, reason: '경력보다 출신 학교를 먼저 묻는 면접관이 있었다' },
       { if: { flagIs: { uniTier: 'regional' } }, add: 1, reason: '경력보다 출신 학교를 먼저 묻는 면접관이 있었다' },
       { if: { flagIs: { uniTier: 'college' } }, add: 2, reason: '이력서 학력란에서 서류가 멈췄다' }
     ],
