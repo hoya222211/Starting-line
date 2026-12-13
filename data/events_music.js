@@ -172,7 +172,7 @@
     text: '음악 방송 1위 후보에 그룹 이름이 올랐다. 대기실의 공기가 이상하게 가벼웠다가 무거워졌다.',
     choices: [
       { label: '앵콜 무대를 미리 연습해 둔다', check: { id: 'check_idol_win',
-          onSuccess: { effects: { fame: 10, mental: 5 } }, onFail: { effects: { mental: 1 } } } },
+          onSuccess: { musicUp: true, effects: { fame: 10, mental: 5 } }, onFail: { effects: { mental: 1 } } } },
       { label: '결과는 생각하지 않고 무대만 본다', effects: { sense: 1, mental: 2, fame: 2 }, result: '1위는 다른 그룹이었다. 무대만큼은 오늘이 제일 좋았다.' }
     ] });
   // 역주행: 몇 년 전 수록곡이 짧은 영상으로 갑자기 퍼진다 (드물게)

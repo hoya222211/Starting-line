@@ -241,7 +241,7 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['"조금만 더 다듬자"는 말을 또 들었다.', '데뷔조 명단에 같은 방 동기의 이름만 있었다.']
   });
   C.push({
-    id: 'check_music_hit', name: '음원 차트', extraTalents: [{ talent: 'looks', value: 2 }, { talent: 'dance', value: 2 }], base: 19, stat: 'sense', minStat: 55, talent: 'pitch',
+    id: 'check_music_hit', name: '음원 차트', extraTalents: [{ talent: 'looks', value: 2 }, { talent: 'dance', value: 2 }], base: 17, stat: 'sense', minStat: 55, talent: 'pitch',
     planBonus: ['yo_music'], planLabel: '연습',
     successText: ['새벽 한 시, 실시간 차트 1위 알림이 떴다.', '거리 카페마다 내 노래가 흘러나왔다.'],
     failText: ['차트 100위 안에 일주일 머물다 사라졌다.', '"노래는 좋은데"로 시작하는 댓글이 많았다.']
