@@ -133,3 +133,32 @@ test('미대 (v0.40): 입시 미술을 했거나 미술 선생님 권유를 받�
   assert.ok(GAME_DATA.career.roles.some(x => x.id === 'design'));
   assert.strictEqual(GAME_DATA.majors.list.find(m => m.id === 'design').jobBonus.design, 3);
 });
+
+test('과학기술원 (v1.07): 이과 상위권에서 열리고, 의대는 없고, 연구 직무 가점, 남성은 전문연구요원', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const ev = D.events.find(e => e.id === 'hi_decision');
+  const s = student(LifeSim, D, { track: 'science', gender: 'm' });
+  s.age = 20; s.stats.study = 85; Object.assign(s.flags, { suneungDone: true, suneungTier: 'top', suneungTries: 1, track: 'science' });
+  const vis = LifeSim.visibleChoices(ev, s);
+  const top = vis.find(v => v.choice.setFlag && v.choice.setFlag.sciInst === 'top');
+  assert.ok(top && vis.some(v => v.choice.setFlag && v.choice.setFlag.sciInst === 'mid'));
+  const r = LifeSim.applyChoice(s, ev, top.index, D, LifeSim.createRng(1)).state;
+  assert.ok(D.majors.universities.sci_top.includes(r.flags.uniName));
+  const maj = D.events.find(e => e.id === 'uni_major');
+  const labels = LifeSim.visibleChoices(maj, r).map(v => v.choice.label);
+  assert.ok(!labels.some(l => /의예과|의대/.test(l)) && labels.length > 0, '과기원엔 의치한약수가 없다');
+  // 학업 80 미만이면 한국대급은 닫힌다
+  s.stats.study = 70;
+  assert.ok(!LifeSim.visibleChoices(ev, s).some(v => v.choice.setFlag && v.choice.setFlag.sciInst === 'top'));
+  // 연구 직무 가점
+  Object.assign(r.flags, { major: 'cs', jobRole: 'research' });
+  const res = LifeSim.resolveCheck(D.checks.find(c => c.id === 'check_job_large'), r, LifeSim.createRng(2), D);
+  assert.ok(res.mods.some(m => m.label === '과학기술원 출신' && m.value === 3));
+  // 전문연구요원
+  const en = D.events.find(e => e.id === 'mil_enlist');
+  r.flags.rotcAsked = true; r.age = 22;
+  const ra = LifeSim.visibleChoices(en, r).find(v => v.choice.label.includes('전문연구요원'));
+  assert.ok(ra);
+  const after = LifeSim.applyChoice(r, en, ra.index, D, LifeSim.createRng(3)).state;
+  assert.ok(after.flags.served && !after.flags.inService);
+});

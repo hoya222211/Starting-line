@@ -38,6 +38,9 @@
       const v = m && m.jobBonus && m.jobBonus[state.flags.jobRole];
       if (v) mods.push({ label: `${m.name} 학과 가점`, value: v });
     }
+    // 과학기술원 출신 (v1.07): 연구·개발·생산 직무 가점
+    const sci = check.roleBonus && state.flags.sciInst && state.flags.jobRole && data.majors && data.majors.sciInst && data.majors.sciInst[state.flags.sciInst];
+    if (sci && sci.jobBonus[state.flags.jobRole]) mods.push({ label: sci.label, value: sci.jobBonus[state.flags.jobRole] });
     if (check.majorBonus && state.flags.major && check.majorBonus[state.flags.major]) {
       const mj = data.majors && data.majors.list.find(x => x.id === state.flags.major);
       mods.push({ label: mj ? `${mj.name} 전공` : '전공', value: check.majorBonus[state.flags.major] });

@@ -96,7 +96,11 @@
     text: '우편함에 입영 통지서가 들어 있었다. 날짜는 생각보다 가까웠다.',
     choices: [
       { label: '덤덤하게 입대한다', enlist: true, effects: { mental: -2 }, result: '훈련소 앞에서 머리를 짧게 자르고 손을 흔들었다.' },
-      { label: '가족과 마지막 저녁을 먹고 간다', enlist: true, effects: { bond: 3, mental: -1 }, result: '엄마는 훈련소 정문이 닫힐 때까지 그 자리에 서 있었다.' }
+      { label: '가족과 마지막 저녁을 먹고 간다', enlist: true, effects: { bond: 3, mental: -1 }, result: '엄마는 훈련소 정문이 닫힐 때까지 그 자리에 서 있었다.' },
+      // v1.07 전문연구요원 (실제 병역 제도): 과학기술원 학생은 대학원과 연구실 근무로 복무를 대신할 수 있다 (게임 단순화: 졸업 나이 그대로)
+      { label: '전문연구요원으로 대학원에 남는다', showIf: { flags: { has: ['sciInst'] } },
+        setFlag: { served: true, researchAgent: true }, effects: { study: 3, mental: -2 },
+        milestone: { icon: '🧪', text: '전문연구요원 편입' }, result: '입영 통지서 대신 연구실 출입증을 받았다. 실험은 주말에도 돌아갔다.' }
     ] });
   E.push({ id: 'mil_life', title: '복무 중', ageMin: 20, ageMax: 28, route: [], weight: 12, once: true,
     condition: { flags: { has: ['inService'] } },

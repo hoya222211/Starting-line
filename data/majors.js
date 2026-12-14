@@ -16,7 +16,15 @@ window.GAME_DATA.majors = {
     low: ['궁민대', '순실대', '충녕대'],
     national: ['지방 거점 국립대'],
     regional: ['지방 사립대'],
-    college: ['전문대']
+    college: ['전문대'],
+    // v1.07 과학기술원 (이과만). 서울 상위권 단계에서 열린다. 한국대급 두 곳은 패러디, 나머지 셋은 실제 이름 그대로 (기획자 결정)
+    sci_top: ['가이스트', '보스텍'],
+    sci_mid: ['유니스트', '지스트', '디지스트']
+  },
+  // 과학기술원 (v1.07): 학업 기준과 공채 직무 가점 (게임 값). 출신 학교 보정은 서울 상위권과 같은 0
+  sciInst: {
+    top: { minStudy: 80, label: '과학기술원 출신', jobBonus: { research: 3, dev: 2, production: 1 } },
+    mid: { minStudy: 0, label: '과학기술원 출신', jobBonus: { research: 2, dev: 1, production: 1 } }
   },
   militaryYears: 2,   // 남성 병역 (졸업 나이에 더함)
   list: [

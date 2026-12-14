@@ -71,6 +71,13 @@
       { label: '{uni:top}(서울 상위권)에 진학한다', showIf: { flagIs: { suneungTier: 'top' } },
         setFlag: { university: true, uniTier: 'top', uniDecided: true }, changeRoute: 'study', next: 'uni_major',
         milestone: { icon: '🎓', text: '{uni:top} 입학' }, result: '입학식 날, 학교 이름이 박힌 점퍼를 입은 신입생들로 정문이 붐볐다.' },
+      // 과학기술원 (v1.07): 이과 + 서울 상위권 단계. 한국대급은 학업 80 이상. 공채 연구·개발 가점, 남성은 전문연구요원
+      { label: '{uni:sci_top}(과학기술원)에 진학한다', showIf: { flagIs: { suneungTier: 'top', track: 'science' }, study: { min: window.GAME_DATA.majors.sciInst.top.minStudy } },
+        setFlag: { university: true, uniTier: 'top', sciInst: 'top', uniDecided: true }, changeRoute: 'study', next: 'uni_major',
+        milestone: { icon: '🔬', text: '{uni:sci_top} 입학' }, result: '기숙사 방 책상 위에 전공 서적보다 두꺼운 실험 노트가 먼저 놓였다.' },
+      { label: '{uni:sci_mid}(과학기술원)에 진학한다', showIf: { flagIs: { suneungTier: 'top', track: 'science' } },
+        setFlag: { university: true, uniTier: 'top', sciInst: 'mid', uniDecided: true }, changeRoute: 'study', next: 'uni_major',
+        milestone: { icon: '🔬', text: '{uni:sci_mid} 입학' }, result: '캠퍼스는 도시에서 조금 떨어져 있었다. 밤에도 연구동 불이 꺼지지 않았다.' },
       { label: '{uni:mid}(서울 중위권)에 진학한다', showIf: { flagIs: { suneungTier: 'mid' } },
         setFlag: { university: true, uniTier: 'mid', uniDecided: true }, changeRoute: 'study', next: 'uni_major',
         milestone: { icon: '🎓', text: '{uni:mid} 입학' }, result: '입학식 날, 캠퍼스가 생각보다 넓었다.' },
@@ -131,8 +138,8 @@
       // (문·이과를 고르기 전의 옛 저장이면 일반 학과를 모두 보여준다)
       // 미대: 입시 미술(artPrep) 또는 미술 선생님 권유(artTrack)
       showIf: m.medical
-        ? { flagIs: { track: m.track, uniTier: 'top' }, study: { min: m.minStudy } }
-        : m.art ? { anyOf: [{ flags: { has: ['artPrep'] } }, { flags: { has: ['artTrack'] } }] }
+        ? { flagIs: { track: m.track, uniTier: 'top' }, study: { min: m.minStudy }, flags: { not: ['sciInst'] } }
+        : m.art ? { anyOf: [{ flags: { has: ['artPrep'] } }, { flags: { has: ['artTrack'] } }], flags: { not: ['sciInst'] } }
         : { anyOf: [{ flagIs: { track: m.track } }, { flags: { not: ['track'] } }] },
       major: m.id,
       setFlag: m.art ? { artTrack: true } : undefined,

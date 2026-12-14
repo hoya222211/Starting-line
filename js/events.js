@@ -420,7 +420,7 @@
       s.flags.gradAge = s.age + years + (s.birth.gender === 'm' ? M.militaryYears : 0);
     }
     if (o.milestone) s.milestones.push({ age: s.age, icon: o.milestone.icon, text: LifeSim.landWords(o.milestone.text, s, data) });
-    if (o.setFlag && o.setFlag.uniTier) s.flags.uniName = LifeSim.uniName(s, o.setFlag.uniTier, data);   // v1.05
+    if (o.setFlag && o.setFlag.uniTier) s.flags.uniName = LifeSim.uniName(s, o.setFlag.sciInst ? `sci_${o.setFlag.sciInst}` : o.setFlag.uniTier, data);   // v1.05, 과기원 v1.07
     // 청약 당첨 (v0.11): 계약하면 집과 대출이 생긴다, 포기하면 가입 기간이 처음부터
     if (o.buyHome && data.shop) parts.push(LifeSim.buyHome(s, o.buyHome, data));
     if (o.subForfeit && data.shop) parts.push(LifeSim.forfeitSub(s, data));
