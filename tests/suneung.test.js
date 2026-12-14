@@ -150,21 +150,18 @@ test('서울 4년제 상·중·하 (v0.25): 공채 불리함이 다르고, 서�
   assert.strictEqual(r.check.short.need, 70);
 });
 
-test('대학 세분화 (v1.05): 단계마다 학교 이름, 지방은 거점 국립대·사립대, 지방에서 자라면 지역인재 전형', () => {
+test('대학 세분화 (v1.05): 단계마다 학교 이름, 지방은 거점 국립대·사립대', () => {
   const { LifeSim, GAME_DATA: D } = load();
   const ev = D.events.find(e => e.id === 'hi_decision');
   const s = student(LifeSim, D, 'normal');
-  s.age = 20; s.flags.suneungDone = true; s.flags.suneungTier = 'regional'; s.flags.suneungTries = 1;
-  s.birth.region = 'capital';
-  const labels = () => LifeSim.visibleChoices(ev, s).map(v => LifeSim.landWords(v.choice.label, s, D));
-  assert.ok(!labels().some(l => l.includes('지역인재')), '수도권에서 자랐으면 지역인재 전형이 없다');
-  s.birth.region = 'rural';
-  const local = LifeSim.visibleChoices(ev, s).find(v => v.choice.label.includes('지역인재'));
-  const r = LifeSim.applyChoice(s, ev, local.index, D, LifeSim.createRng(1)).state;
+  s.age = 20; s.flags.suneungDone = true; s.flags.suneungTier = 'national'; s.flags.suneungTries = 1;
+  const go = LifeSim.visibleChoices(ev, s).find(v => v.choice.label.includes('국립대'));
+  const r = LifeSim.applyChoice(s, ev, go.index, D, LifeSim.createRng(1)).state;
   assert.strictEqual(r.flags.uniTier, 'national');
   assert.ok(D.majors.universities.national.includes(r.flags.uniName));
   assert.ok(r.milestones.some(m => m.text.startsWith(r.flags.uniName)));
-  assert.ok(labels().every(l => !l.includes('{')));
+  assert.ok(LifeSim.visibleChoices(ev, s).every(v => !LifeSim.landWords(v.choice.label, s, D).includes('{')));
+  assert.ok(!D.events.some(e => (e.choices || []).some(ch => /지역인재/.test(ch.label))), '지역인재 전형은 없다 (v1.06)');
   // 공채에서 거점 국립대는 서울 하위권과 같은 −2
   const chk = D.checks.find(c => c.id === 'check_job_large');
   assert.strictEqual(chk.extraMods.find(m => m.if.flagIs.uniTier === 'national').add, 2);

@@ -49,7 +49,7 @@
     { minMargin: 4, minStat: 62, setFlag: { suneungTier: 'mid' }, result: '서울의 중위권 대학, {uni:mid}에 갈 수 있는 점수였다.' },
     { minMargin: 0, minStat: 55, setFlag: { suneungTier: 'low' }, result: '서울의 하위권 대학, {uni:low}에 갈 수 있는 점수였다.' },
     { minMargin: -2, minStat: 42, setFlag: { suneungTier: 'national' }, result: '지방 거점 국립대, {uni:national}에 갈 수 있는 점수였다.' },
-    { minMargin: -4, minStat: 35, setFlag: { suneungTier: 'regional' }, result: '지방 사립대, {uni:regional}에 갈 수 있는 점수였다.' },
+    { minMargin: -4, minStat: 35, setFlag: { suneungTier: 'regional' }, result: '지방 사립대에 갈 수 있는 점수였다.' },
     { minMargin: -8, minStat: 20, setFlag: { suneungTier: 'college' }, result: '전문대에 갈 수 있는 점수였다.' },
     { minMargin: -999, setFlag: { suneungTier: 'none' }, result: '갈 수 있는 학교가 마땅치 않았다.' }
   ];
@@ -80,13 +80,9 @@
       { label: '{uni:national}(지방 거점 국립대)에 진학한다', showIf: { flagIs: { suneungTier: 'national' } },
         setFlag: { university: true, uniTier: 'national', uniDecided: true }, changeRoute: 'study', next: 'uni_major',
         milestone: { icon: '🎓', text: '{uni:national} 입학' }, result: '등록금 고지서를 받아 든 부모님 얼굴이 조금 펴졌다. 국립대였다.' },
-      // 지역인재 전형: 지방에서 자랐으면 사립대 점수로도 집 근처 거점 국립대에 갈 수 있다 (실제 제도, 문턱은 게임 값)
-      { label: '지역인재 전형으로 {uni:national}에 진학한다', showIf: { flagIs: { suneungTier: 'regional' }, region: ['metro', 'rural'] },
-        setFlag: { university: true, uniTier: 'national', uniDecided: true, localTalent: true }, changeRoute: 'study', next: 'uni_major',
-        milestone: { icon: '🎓', text: '{uni:national} 입학 (지역인재 전형)' }, result: '고향 버스 터미널에서 학교까지 두 정거장이었다. 동네 친구 셋이 같은 과였다.' },
-      { label: '{uni:regional}(지방 사립대)에 진학한다', showIf: { flagIs: { suneungTier: 'regional' } },
+      { label: '지방 사립대에 진학한다', showIf: { flagIs: { suneungTier: 'regional' } },
         setFlag: { university: true, uniTier: 'regional', uniDecided: true }, changeRoute: 'study', next: 'uni_major',
-        milestone: { icon: '🎓', text: '{uni:regional} 입학' }, result: '기숙사 창문 너머로 낯선 도시의 불빛이 보였다.' },
+        milestone: { icon: '🎓', text: '지방 사립대 입학' }, result: '기숙사 창문 너머로 낯선 도시의 불빛이 보였다.' },
       { label: '전문대에 진학한다', showIf: { flagIs: { suneungTier: 'college' } },
         setFlag: { university: true, uniTier: 'college', uniDecided: true }, changeRoute: 'study', next: 'uni_major',
         milestone: { icon: '🎓', text: '전문대 입학' }, result: '실습실 기계 소리가 생각보다 마음에 들었다.' },
