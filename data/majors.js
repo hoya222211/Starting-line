@@ -7,7 +7,7 @@ window.GAME_DATA.majors = {
     science: { name: '이과', icon: '🔬' }
   },
   // 수업 연한: 4년제·전문대, 의치한약수는 학과의 years 를 쓴다
-  yearsByTier: { top: 4, mid: 4, low: 4, national: 4, regional: 4, college: 2 },
+  yearsByTier: { top: 4, mid: 4, low: 4, national: 4, regional: 4, college: 2, kyodae: 4 },
   // v1.05: 단계마다 패러디 학교 여러 개 (14장 규칙 5). 한 판에서는 시드로 하나씩 정해진다.
   // v1.06: 서울은 기획자가 고른 이름, 지방 거점 국립대·사립대는 학교 이름 없이 (학교마다 차이가 커서)
   universities: {
@@ -17,6 +17,7 @@ window.GAME_DATA.majors = {
     national: ['지방 거점 국립대'],
     regional: ['지방 사립대'],
     college: ['전문대'],
+    kyodae: ['교대'],
     // v1.07 과학기술원 (이과만). 서울 상위권 단계에서 열린다. 한국대급 두 곳은 패러디, 나머지 셋은 실제 이름 그대로 (기획자 결정)
     sci_top: ['가이스트', '보스텍'],
     sci_mid: ['유니스트', '지스트', '디지스트']
@@ -50,6 +51,8 @@ window.GAME_DATA.majors = {
       result: '회로 기판 위 납땜 연기가 익숙해졌다.' },
     { id: 'science',    name: '자연과학부',   icon: '🧪', track: 'science', jobBonus: { research: 3 },
       result: '실험 결과가 교과서와 다르게 나와 하루 종일 붙잡고 있었다.' },
+    { id: 'elem_edu', name: '초등교육과', icon: '🍎', track: null, hidden: true, jobBonus: {},   // v1.08 교대 (학과 선택에는 안 나온다)
+      result: '교생 실습 첫날, 아이들이 "선생님!" 하고 부르는 소리에 두 번 돌아봤다.' },
     // ── 미대 (v0.40): 문·이과 상관없이, 고등학교 '입시 미술' 계획을 했거나 미술 선생님 권유를 받아들였으면 열린다 ──
     // 미술 판정 가점은 data/checks.js majorBonus. 디자인과는 회사 공채 디자인 직무 +3·마케팅 +1 (게임 값, v0.41)
     { id: 'painting',   name: '회화과',       icon: '🖼️', track: 'any', art: true, jobBonus: {},

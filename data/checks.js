@@ -508,6 +508,25 @@ window.GAME_DATA.mentalPenalty = {
     successText: ['진급 발표 날, 동기들이 축하 문자를 보내왔다.', '계급장을 새로 다는 손이 조금 떨렸다.'],
     failText: ['명단에 내 이름은 없었다. "다음 기회에"라는 말이 무거웠다.', '평정 순위가 한 자리 차이로 갈렸다.']
   });
+  // 교원 (v1.08, 목표치 게임 값)
+  C.push({
+    id: 'check_teacher_exam', name: '초등 임용시험', base: 13, stat: 'study', minStat: 50, talent: 'language',
+    planBonus: ['yo_study'], planLabel: '시험 공부',
+    wealthMod: { rich: 0, normal: 1, poor: 2 },
+    wealthReason: { normal: '스터디 카페 대신 학교 도서관에서 버텼다', poor: '과외를 하며 공부해야 했다' },
+    successText: ['합격자 발표 화면에서 수험번호를 찾고 한참 숨을 참았다.', '발령 문자를 받고 학교 이름을 지도 앱에 검색했다.'],
+    failText: ['수업 시연에서 시간 배분이 어긋났다.', '1차는 붙었는데 면접에서 말이 꼬였다.']
+  });
+  C.push({
+    id: 'check_teacher_talk', name: '학부모 상담', base: 11, stat: 'social', talent: 'speech',
+    successText: ['어머니는 고개를 끄덕이며 수첩에 무언가를 적었다.'],
+    failText: ['"우리 애는 집에서는 안 그래요." 대화는 거기서 멈췄다.']
+  });
+  C.push({
+    id: 'check_teacher_protect', name: '교권보호위원회', base: 11, stat: 'social',
+    successText: ['학교가 함께 나서 주었다. 혼자가 아니라는 게 무엇보다 컸다.'],
+    failText: ['절차는 길었고, 결론은 흐릿했다. 그래도 기록은 남았다.']
+  });
   // 공무원 역량평가 (v0.63): 과장급(4급)·고위공무원단(3급) 자리로 가는 관문. 목표치는 승진 심사와 같게 지금 계급의 promoBase (게임 값)
   C.push({
     id: 'check_gate_g4', name: '과장급 역량평가', base: 10, rankBase: true, stat: 'social', talent: 'speech',

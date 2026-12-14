@@ -37,8 +37,16 @@ window.GAME_DATA.public = {
       { id: 'g5', name: '5급', post: '사무관', pay: '5급', years: 8, promoBase: 18, maxTries: 2 },
       { id: 'g4', name: '4급', post: '과장', pay: '4급', years: 8, promoBase: 22, maxTries: 2 },
       { id: 'g3', name: '3급', post: '국장', office: true, plate: '국장', pay: '3급' }
+    ] },
+    // v1.08 초등교사: 교대 → 임용시험. 호봉은 4년제 졸업 교사의 흔한 첫 호봉(9호봉)부터. 교감·교장은 승진 심사 (햇수·목표치 게임 값)
+    teacher: { name: '초등학교', icon: '🍎', payTable: 'teacherPay', promoWord: '승진 심사', hobongStart: 9, ranks: [
+      { id: 'tch', name: '교사', post: '담임', pay: '교원', years: 22, promoBase: 23, maxTries: 2 },
+      { id: 'vp', name: '교감', post: '교무 총괄', pay: '교원', years: 5, promoBase: 21, maxTries: 2 },
+      { id: 'prin', name: '교장', post: '학교장', office: true, plate: '교장', pay: '교원' }
     ] }
   },
+  // 교대 (v1.08): 수능 서울 중위권 단계 이상이면 열린다 (게임 값)
+  kyodaeTiers: ['top', 'mid'],
   militaryHobong: 2,     // 병역을 마친 남성의 호봉 가산 (게임 단순화)
   minStudyAcademy: 90,   // 사관학교·경찰대 (문·이과 모두)
   // v0.58: 수능 단계도 넘어야 한다 (게임 값). 경찰대는 서울 중위권 이상, 사관학교는 서울 하위권 이상
@@ -59,6 +67,7 @@ window.GAME_DATA.public = {
   text: {
     commissioned: '{branch} {rank} 임관',
     passed: '{branch} {rank} 합격',
+    teacherPassed: '{branch} {rank} 임용',
     promoted: '{rank} 진급',
     discharged: '전역',
     payNote: '봉급(기본급)만, 수당 제외. 호봉 = 1 + 근무 햇수(병역 +2), 표의 마지막 호봉에서 멈추고 승진 때 호봉 재획정은 생략(게임 단순화).',

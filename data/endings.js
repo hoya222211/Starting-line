@@ -124,6 +124,17 @@
     ],
     summary: '가장 늦게까지 불을 켜 두던 사람.'
   });
+  // v1.08: 초등교사로 오래 일했거나 교감·교장이 됨 (제복과 명패보다 먼저)
+  E.push({
+    id: 'chalk', order: 8.4, title: '🍎 분필 가루',
+    condition: { flagIs: { publicCareer: 'teacher' }, anyOf: [{ flagIn: { rank_teacher: ['vp', 'prin'] } }, { counters: { publicYears: { min: 15 } } }] },
+    scene: [
+      '장례식장 방명록에 서툰 글씨로 "선생님"이라고 쓴 이름이 여럿 있었다.',
+      '서랍 속 상자에는 해마다 받은 손 편지가 학년별로 묶여 있었다.',
+      '어느 해 졸업 사진 속에서 그 사람만 눈을 감고 있었다. 아이들은 그 사진을 가장 좋아했다.'
+    ],
+    summary: '수천 번의 3월을 맞으며, 남의 아이들을 내 반 아이로 키웠다.'
+  });
   // v0.9: 공직 (장교·부사관·경찰·공무원) — 최고 계급에 올랐거나 20년 넘게 일함
   E.push({
     id: 'uniform', order: 8.5, title: '🎖️ 제복과 명패',
@@ -244,6 +255,7 @@ window.GAME_DATA.endingHints = {
   last_game: '프로게이머로 정상에 선다면…',
   exec_room: '회사에서 임원까지 오른다면…',
   uniform: '제복을 입고 오래, 또는 가장 높이 간다면…',
+  chalk: '교실에서 오래 아이들을 만난다면…',
   white_coat: '흰 가운을 입게 된다면…',
   song_goes_on: '음악을 하다 다른 길로 가도, 노래를 놓지 않는다면…',
   ordinary_happy: '큰돈은 없어도 사람들과 가깝게 산다면…',

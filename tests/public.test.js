@@ -249,3 +249,27 @@ test('임명·역량평가 (v0.63): 공무원 4급은 승진 심사 대신 역�
   assert.match(p.milestones[p.milestones.length - 1].text, /총경 \(경찰서장\)/);
   assert.ok(LifeSim.isEligible(ev(D, 'pub_police_chief'), p));
 });
+
+test('교대 → 임용시험 → 초등교사 (v1.08): 서울 중위권 이상에서 열리고, 9호봉부터 교원 봉급표', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth: 'normal', debt: false, parent: 'warm', talents: [], rare: null }, 11, D);
+  s.age = 20; s.stats.study = 70; Object.assign(s.flags, { suneungDone: true, suneungTier: 'low', suneungTries: 1, track: 'liberal' });
+  const dec = D.events.find(e => e.id === 'hi_decision');
+  assert.ok(!LifeSim.visibleChoices(dec, s).some(v => v.choice.label.includes('교대')), '하위권 단계면 교대가 없다');
+  s.flags.suneungTier = 'mid';
+  const go = LifeSim.visibleChoices(dec, s).find(v => v.choice.label.includes('교대'));
+  let r = LifeSim.applyChoice(s, dec, go.index, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(r.flags.major, 'elem_edu');
+  assert.ok(!LifeSim.isEligible(D.events.find(e => e.id === 'uni_major'), r), '학과 고르기는 건너뛴다');
+  r.age = r.flags.gradAge;
+  assert.ok(!LifeSim.isEligible(D.events.find(e => e.id === 'job_season'), r), '교대 졸업생에게 공채 시즌은 없다');
+  const ex = D.events.find(e => e.id === 'tc_exam');
+  assert.ok(LifeSim.isEligible(ex, r));
+  const lucky = Object.assign(LifeSim.createRng(1), { int: (a, b) => b });
+  r = LifeSim.applyChoice(r, ex, 0, D, lucky).state;
+  assert.strictEqual(r.job.branch, 'teacher');
+  const pay = LifeSim.salaryOf ? LifeSim.salaryOf(r, D) : LifeSim.jobPay(r, D);
+  assert.strictEqual(pay.hobong, 9);
+  assert.strictEqual(pay.gross, Math.round(D.stats.teacherPay.rows[8][0] * 12 / 10000));
+  assert.ok(!LifeSim.isEligible(ex, Object.assign({}, r, { age: r.age + 1 })), '교사가 되면 시험은 끝');
+});

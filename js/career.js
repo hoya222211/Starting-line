@@ -98,7 +98,8 @@
     let max = 0;
     table.rows.forEach((row, i) => { if (row[col] != null) max = i + 1; });
     const mil = state.birth.gender === 'm' && state.flags.served ? data.public.militaryHobong : 0;
-    return Math.min(max, 1 + (j.years || 0) + mil);
+    const start = data.public.branches[j.branch].hobongStart || 1;   // 교원은 9호봉부터 (v1.08)
+    return Math.min(max, start + (j.years || 0) + mil);
   };
 
   // 장사의 그해 운: 시드와 나이로 정해지는 값 (같은 판을 다시 불러와도 같게). 0.6~1.4
@@ -240,7 +241,7 @@
         s.flags.served = true;
         delete s.flags.serviceEnd;
       }
-      const word = spec.branch === 'civil' ? P.text.passed : P.text.commissioned;
+      const word = spec.branch === 'teacher' ? P.text.teacherPassed : spec.branch === 'civil' ? P.text.passed : P.text.commissioned;
       s.milestones.push({ age: s.age, icon: br.icon, text: word.replace('{branch}', br.name).replace('{rank}', br.ranks[s.job.rank].name) });
     }
     if (spec.kind === 'company' || spec.kind === 'medical' || spec.kind === 'public') LifeSim.autoWorkPlan(s, data);
