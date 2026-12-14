@@ -613,7 +613,7 @@
     // v0.69: 임원·고위 공직(계급 데이터에 office)은 명패가 놓인 개인실
     const rk = G.s.age >= 20 && G.s.job && (LifeSim.rankList(G.s.job, D) || [])[G.s.job.rank];
     if (rk && rk.office && D.art.office) {
-      const j = G.s.job, style = j.kind === 'company' ? 'company' : j.branch === 'police' ? 'police' : j.branch === 'civil' || j.branch === 'teacher' ? 'public' : 'military';
+      const j = G.s.job, style = j.kind === 'company' ? 'company' : j.branch === 'police' ? 'police' : j.branch === 'civil' || j.branch === 'teacher' || j.branch === 'teacherSec' ? 'public' : 'military';
       const plate = rk.plate || rk.name;
       a = { svg: D.art.office(style, plate, rk.badge), alt: D.art.text.officeAlt[style].replace('{plate}', plate) };
       key = 'office:' + style + plate;

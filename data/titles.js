@@ -16,8 +16,8 @@ window.GAME_DATA.titles = [
   { id: 'rank_supt', name: '👮 경정', desc: '경찰로 경정까지', rank: 3, insignia: { kind: 'police', n: 3 }, condition: { flagIn: { rank_police: ['supt'] } } },
   { id: 'rank_g3', name: '🏛️ 3급 부이사관', desc: '공무원으로 3급까지', rank: 5, insignia: { kind: 'plate', label: '3급' }, condition: { flagIn: { rank_civil: ['g3'] } } },
   { id: 'rank_g4', name: '🏛️ 4급 서기관', desc: '공무원으로 4급까지', rank: 4, insignia: { kind: 'plate', label: '4급' }, condition: { flagIn: { rank_civil: ['g4'] } } },
-  { id: 'rank_prin', name: '🍎 교장 선생님', desc: '초등교사로 교장까지', rank: 4, insignia: { kind: 'plate', label: '교장' }, condition: { flagIn: { rank_teacher: ['prin'] } } },
-  { id: 'rank_vp', name: '🍎 교감 선생님', desc: '초등교사로 교감까지', rank: 3, insignia: { kind: 'plate', label: '교감' }, condition: { flagIn: { rank_teacher: ['vp'] } } },
+  { id: 'rank_prin', name: '🍎 교장 선생님', desc: '교사로 교장까지', rank: 4, insignia: { kind: 'plate', label: '교장' }, condition: { anyOf: [{ flagIn: { rank_teacher: ['prin'] } }, { flagIn: { rank_teacherSec: ['prin'] } }] } },
+  { id: 'rank_vp', name: '🍎 교감 선생님', desc: '교사로 교감까지', rank: 3, insignia: { kind: 'plate', label: '교감' }, condition: { anyOf: [{ flagIn: { rank_teacher: ['vp'] } }, { flagIn: { rank_teacherSec: ['vp'] } }] } },
   { id: 'rank_g5', name: '🏛️ 5급 사무관', desc: '공무원으로 5급까지', rank: 3, insignia: { kind: 'plate', label: '5급' }, condition: { flagIn: { rank_civil: ['g5'] } } },
 
   // ── 전설 ──

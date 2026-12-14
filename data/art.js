@@ -268,7 +268,7 @@
       if (own) return own;
       const pick = {
         stage_star: job('music'), arena_name: job('sports'), canvas_time: job('art'), last_game: job('esports'),
-        white_coat: job('medical'), song_goes_on: job('music_lesson'), chalk: per('elementary'),
+        white_coat: job('medical'), song_goes_on: job('music_lesson'), chalk: per(s && s.flags && s.flags.publicCareer === 'teacherSec' ? 'middle' : 'elementary'),
         endless_exam: per('high'), endured: job('survival'), quiet_wealth: per('twilight'), default: per('senior')
       }[id];
       if (pick) return pick.stages ? pick.stages[pick.stages.length - 1] : pick;
@@ -342,7 +342,7 @@
       if (s.flags && s.flags.inService) return 'military';
       const j = s.job;
       if (!j) return null;
-      if (j.kind === 'public') return j.branch === 'police' ? 'police' : j.branch === 'civil' ? 'civil' : j.branch === 'teacher' ? 'elementary' : 'military';   // 초등교사는 학교 운동장 (v1.08)
+      if (j.kind === 'public') return j.branch === 'police' ? 'police' : j.branch === 'civil' ? 'civil' : j.branch === 'teacher' ? 'elementary' : j.branch === 'teacherSec' ? 'middle' : 'military';   // 초등교사는 학교 운동장 (v1.08), 중·고등 교사는 교실 (v1.09)
       if (j.kind === 'pro') return { sports: 'sports', art: 'art', esports: 'esports' }[j.field] || null;
       if (j.kind === 'music') return { trainee: 'music_trainee', trainer: 'music_lesson', teacher: 'music_lesson', academy: 'music_lesson', composer: 'music_composer', creator: 'music_creator', actor: 'music_set', broadcaster: 'music_onair' }[j.stage] || 'music';   // v0.80·v0.83 (솔로는 무대)
       return { medical: 'medical', business: 'business', survival: 'survival' }[j.kind] || null;

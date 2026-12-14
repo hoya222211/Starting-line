@@ -40,7 +40,18 @@ window.GAME_DATA.majors = {
       result: '답사 일정표에 절 이름이 줄줄이 적혀 있었다.' },
     { id: 'philosophy', name: '철학과',       icon: '🤔', track: 'liberal', jobBonus: { hr: 1, planning: 1, exam: 1 },
       result: '"그래서 철학 하면 뭐 먹고 사냐"는 질문을 처음 들었다.' },
+    // ── 사범대 (v1.09): 졸업하면 중등 임용시험. 공채에 지원해도 되지만 가점은 작다 ──
+    { id: 'edu_korean',  name: '국어교육과', icon: '📖', track: 'liberal', edu: true, jobBonus: { pr: 1, hr: 1 },
+      result: '첫 전공 수업에서 교수님이 "여러분은 가르칠 사람입니다"라고 말했다.' },
+    { id: 'edu_english', name: '영어교육과', icon: '🔤', track: 'liberal', edu: true, jobBonus: { marketing: 1, sales: 1 },
+      result: '원어민 교수의 첫 수업은 출석 부르기부터 영어였다.' },
+    { id: 'edu_social',  name: '사회교육과', icon: '🗺️', track: 'liberal', edu: true, jobBonus: { hr: 1, planning: 1 },
+      result: '첫 답사 버스에서 지도책을 펴 든 동기가 있었다.' },
     // ── 이과 ──
+    { id: 'edu_math',    name: '수학교육과', icon: '📐', track: 'science', edu: true, jobBonus: { finance: 1, dev: 1 },
+      result: '증명 문제 하나를 칠판 세 개에 걸쳐 풀었다.' },
+    { id: 'edu_science', name: '과학교육과', icon: '🔭', track: 'science', edu: true, jobBonus: { research: 1, production: 1 },
+      result: '실험실 열쇠 당번표에 내 이름이 먼저 올라갔다.' },
     { id: 'cs',         name: '컴퓨터공학과', icon: '💻', track: 'science', jobBonus: { dev: 3, planning: 1 },
       result: '첫 과제에서 세미콜론 하나 때문에 밤을 새웠다.' },
     { id: 'chem',       name: '화학공학과',   icon: '⚗️', track: 'science', jobBonus: { production: 3, research: 2 },

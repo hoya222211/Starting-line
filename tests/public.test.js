@@ -273,3 +273,26 @@ test('교대 → 임용시험 → 초등교사 (v1.08): 서울 중위권 이상�
   assert.strictEqual(pay.gross, Math.round(D.stats.teacherPay.rows[8][0] * 12 / 10000));
   assert.ok(!LifeSim.isEligible(ex, Object.assign({}, r, { age: r.age + 1 })), '교사가 되면 시험은 끝');
 });
+
+test('사범대 → 중등 임용시험 → 중·고등 교사 (v1.09): 4년제 교육과, 공채 시즌 없이 중등 시험', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth: 'normal', debt: false, parent: 'warm', talents: [], rare: null }, 12, D);
+  s.age = 20; s.stats.study = 75; Object.assign(s.flags, { university: true, uniTier: 'national', uniDecided: true, track: 'science' });
+  const maj = D.events.find(e => e.id === 'uni_major');
+  const vis = LifeSim.visibleChoices(maj, s);
+  const go = vis.find(v => v.choice.label === '수학교육과');
+  assert.ok(go && !vis.some(v => v.choice.label === '국어교육과'), '계열에 맞는 교육과만');
+  let r = LifeSim.applyChoice(s, maj, go.index, D, LifeSim.createRng(1)).state;
+  assert.ok(r.flags.sabeom && r.flags.teacherTrack);
+  r.age = r.flags.gradAge;
+  assert.ok(!LifeSim.isEligible(D.events.find(e => e.id === 'job_season'), r));
+  const ex = D.events.find(e => e.id === 'tc_exam');
+  const labels = LifeSim.visibleChoices(ex, r).map(v => v.choice.label);
+  assert.ok(labels.includes('중등 임용시험을 본다') && !labels.includes('초등 임용시험을 본다'));
+  const idx = LifeSim.visibleChoices(ex, r).find(v => v.choice.label === '중등 임용시험을 본다').index;
+  r = LifeSim.applyChoice(r, ex, idx, D, Object.assign(LifeSim.createRng(1), { int: (a, b) => b })).state;
+  assert.strictEqual(r.job.branch, 'teacherSec');
+  // 전문대에서는 교육과가 없다
+  s.flags.uniTier = 'college';
+  assert.ok(!LifeSim.visibleChoices(maj, s).some(v => /교육과/.test(v.choice.label)));
+});

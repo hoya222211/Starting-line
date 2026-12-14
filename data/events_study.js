@@ -95,7 +95,7 @@
         milestone: { icon: '🎓', text: '전문대 입학' }, result: '실습실 기계 소리가 생각보다 마음에 들었다.' },
       // 교대 (v1.08): 문·이과 모두, 서울 중위권 단계 이상. 학과는 초등교육과로 바로 정해진다. 졸업하면 임용시험 (events_teacher.js)
       { label: '교대에 진학한다 (초등교사)', showIf: { flagIn: { suneungTier: window.GAME_DATA.public.kyodaeTiers } },
-        setFlag: { university: true, uniTier: 'kyodae', kyodae: true, uniDecided: true }, major: 'elem_edu', changeRoute: 'study',
+        setFlag: { university: true, uniTier: 'kyodae', kyodae: true, teacherTrack: true, uniDecided: true }, major: 'elem_edu', changeRoute: 'study',
         milestone: { icon: '🍎', text: '교대 입학' }, result: '입학식 날, 선배들이 동요를 개사한 응원가를 불러 주었다.' },
       // 사관학교·경찰대: 학업 90 이상 + 수능 단계 (v0.58), 문·이과 모두 (기획서 7-3-2). 4년 뒤 임관 (events_public.js)
       { label: '사관학교에 진학한다', showIf: { study: { min: window.GAME_DATA.public.minStudyAcademy }, flagIn: { suneungTier: window.GAME_DATA.public.academyTiers.officer } },
@@ -143,10 +143,11 @@
       // 미대: 입시 미술(artPrep) 또는 미술 선생님 권유(artTrack)
       showIf: m.medical
         ? { flagIs: { track: m.track, uniTier: 'top' }, study: { min: m.minStudy }, flags: { not: ['sciInst'] } }
+        : m.edu ? { flagIs: { track: m.track }, flagIn: { uniTier: window.GAME_DATA.public.sabeomTiers }, flags: { not: ['sciInst'] } }
         : m.art ? { anyOf: [{ flags: { has: ['artPrep'] } }, { flags: { has: ['artTrack'] } }], flags: { not: ['sciInst'] } }
         : { anyOf: [{ flagIs: { track: m.track } }, { flags: { not: ['track'] } }] },
       major: m.id,
-      setFlag: m.art ? { artTrack: true } : undefined,
+      setFlag: m.art ? { artTrack: true } : m.edu ? { sabeom: true, teacherTrack: true } : undefined,
       milestone: { icon: m.icon, text: `${m.name} 입학` },
       result: m.result
     })) });
@@ -171,7 +172,7 @@
   // 먼저 직무를 고르고(학과 가점이 그 직무에 붙는다), 이어서 job_apply 에서 회사에 지원한다.
   const CR = window.GAME_DATA.career;
   E.push({ id: 'job_season', title: '공채 시즌', ageMin: 20, ageMax: 40, route: ['study'], forced: true,
-    condition: { graduated: true, flags: { has: ['university'], not: ['employed', 'medical', 'jobTried', 'rotcPending', 'kyodae'] } }, weight: 1, once: true,
+    condition: { graduated: true, flags: { has: ['university'], not: ['employed', 'medical', 'jobTried', 'rotcPending', 'kyodae', 'sabeom'] } }, weight: 1, once: true,
     text: '하반기 공채가 시작됐다. 자기소개서 첫 줄을 쓰는 데만 사흘이 걸렸다. 어느 직무로 지원할까?',
     choices: CR.roles.map(r => ({
       label: `${r.icon} ${r.name}`, setFlag: { jobTried: true, jobRole: r.id }, next: 'job_apply', result: r.pick

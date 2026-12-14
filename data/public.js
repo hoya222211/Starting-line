@@ -43,8 +43,16 @@ window.GAME_DATA.public = {
       { id: 'tch', name: '교사', post: '담임', pay: '교원', years: 22, promoBase: 23, maxTries: 2 },
       { id: 'vp', name: '교감', post: '교무 총괄', pay: '교원', years: 5, promoBase: 21, maxTries: 2 },
       { id: 'prin', name: '교장', post: '학교장', office: true, plate: '교장', pay: '교원' }
+    ] },
+    // v1.09 중·고등 교사: 사범대 → 중등 임용시험. 계급·봉급은 초등교사와 같다
+    teacherSec: { name: '중·고등학교', icon: '📐', payTable: 'teacherPay', promoWord: '승진 심사', hobongStart: 9, ranks: [
+      { id: 'tch', name: '교사', post: '담임·교과', pay: '교원', years: 22, promoBase: 23, maxTries: 2 },
+      { id: 'vp', name: '교감', post: '교무 총괄', pay: '교원', years: 5, promoBase: 21, maxTries: 2 },
+      { id: 'prin', name: '교장', post: '학교장', office: true, plate: '교장', pay: '교원' }
     ] }
   },
+  // 사범대 (v1.09): 4년제(전문대·교대·과기원 제외)에서 교육과를 고르면. 졸업하면 중등 임용시험
+  sabeomTiers: ['top', 'mid', 'low', 'national', 'regional'],
   // 교대 (v1.08): 수능 서울 중위권 단계 이상이면 열린다 (게임 값)
   kyodaeTiers: ['top', 'mid'],
   militaryHobong: 2,     // 병역을 마친 남성의 호봉 가산 (게임 단순화)

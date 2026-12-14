@@ -124,10 +124,10 @@
     ],
     summary: '가장 늦게까지 불을 켜 두던 사람.'
   });
-  // v1.08: 초등교사로 오래 일했거나 교감·교장이 됨 (제복과 명패보다 먼저)
+  // v1.08: 교사(초등 v1.08·중고등 v1.09)로 오래 일했거나 교감·교장이 됨 (제복과 명패보다 먼저)
   E.push({
     id: 'chalk', order: 8.4, title: '🍎 분필 가루',
-    condition: { flagIs: { publicCareer: 'teacher' }, anyOf: [{ flagIn: { rank_teacher: ['vp', 'prin'] } }, { counters: { publicYears: { min: 15 } } }] },
+    condition: { flagIn: { publicCareer: ['teacher', 'teacherSec'] }, anyOf: [{ flagIn: { rank_teacher: ['vp', 'prin'] } }, { flagIn: { rank_teacherSec: ['vp', 'prin'] } }, { counters: { publicYears: { min: 15 } } }] },
     scene: [
       '장례식장 방명록에 서툰 글씨로 "선생님"이라고 쓴 이름이 여럿 있었다.',
       '서랍 속 상자에는 해마다 받은 손 편지가 학년별로 묶여 있었다.',

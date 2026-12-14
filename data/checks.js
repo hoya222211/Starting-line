@@ -517,6 +517,15 @@ window.GAME_DATA.mentalPenalty = {
     successText: ['합격자 발표 화면에서 수험번호를 찾고 한참 숨을 참았다.', '발령 문자를 받고 학교 이름을 지도 앱에 검색했다.'],
     failText: ['수업 시연에서 시간 배분이 어긋났다.', '1차는 붙었는데 면접에서 말이 꼬였다.']
   });
+  // 중등 임용은 초등보다 훨씬 좁은 문 (목표치·학업 기준 게임 값)
+  C.push({
+    id: 'check_teacher_sec', name: '중등 임용시험', base: 18, stat: 'study', minStat: 60, talent: 'language',
+    planBonus: ['yo_study'], planLabel: '시험 공부',
+    wealthMod: { rich: 0, normal: 1, poor: 2 },
+    wealthReason: { normal: '노량진 단과 대신 인강으로 버텼다', poor: '과외를 하며 공부해야 했다' },
+    successText: ['최종 합격자 명단에서 내 과목 칸에 이름이 하나 있었다. 내 이름이었다.', '교육청 발령 문자에 적힌 학교 이름을 몇 번이나 소리 내 읽었다.'],
+    failText: ['우리 과목 선발 인원은 올해도 한 자릿수였다.', '1차 커트라인보다 0.3점이 모자랐다.']
+  });
   C.push({
     id: 'check_teacher_talk', name: '학부모 상담', base: 11, stat: 'social', talent: 'speech',
     successText: ['어머니는 고개를 끄덕이며 수첩에 무언가를 적었다.'],
