@@ -144,10 +144,10 @@ test('공무원 보수는 2026 봉급표: 9급 1호봉 2,133,000원 × 12, 근�
   s.job.years = 4;
   assert.strictEqual(LifeSim.salaryOf(s, D).hobong, 5);
   assert.match(LifeSim.jobSummary(s, D), /9급 5호봉/);
-  // 병역을 마친 남성은 +2호봉, 마지막 호봉에서 멈춘다 (9급 31호봉)
+  // 병역을 마친 남성은 +1호봉 (군필 2호봉 시작, v1.11), 마지막 호봉에서 멈춘다 (9급 31호봉)
   const m = person(LifeSim, D, 'm', 70); m.age = 26; m.flags.served = true;
   LifeSim.startJob(m, { kind: 'public', branch: 'civil', rank: 0 }, D);
-  assert.strictEqual(LifeSim.salaryOf(m, D).hobong, 3);
+  assert.strictEqual(LifeSim.salaryOf(m, D).hobong, 2);
   m.job.years = 60;
   assert.strictEqual(LifeSim.salaryOf(m, D).hobong, 31);
   // 5급 공채 1호봉

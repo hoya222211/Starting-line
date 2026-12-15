@@ -56,7 +56,7 @@ window.GAME_DATA.public = {
   sabeomTiers: ['top', 'mid', 'low', 'national', 'regional'],
   // 교대 (v1.08): 수능 서울 중위권 단계 이상이면 열린다 (게임 값)
   kyodaeTiers: ['top', 'mid'],
-  militaryHobong: 2,     // 병역을 마친 남성의 호봉 가산 (게임 단순화)
+  militaryHobong: 1,     // 병역을 마친 남성의 호봉 가산: 복무 18개월 → 1호봉 (v1.11, 남는 개월은 게임 단순화로 버림)
   minStudyAcademy: 90,   // 사관학교·경찰대 (문·이과 모두)
   // v0.58: 수능 단계도 넘어야 한다 (게임 값). 경찰대는 서울 중위권 이상, 사관학교는 서울 하위권 이상
   academyTiers: { police: ['top', 'mid'], officer: ['top', 'mid', 'low'] },
