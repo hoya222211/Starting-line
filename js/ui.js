@@ -476,7 +476,7 @@
         have.push(`${d.icon} ${d.name}${left != null ? ` (${T.carLeft.replace('{n}', Math.max(1, left))})` : ''}`);
       }
       for (const p of o.pets) { const d = D.shop.pets.find(x => x.id === p.type); have.push(`${d.icon} ${p.name}`); }
-      if (o.home) have.push(`${o.home.icon} ${o.home.name}`);
+      if (o.home) have.push(T.homeValue.replace('{icon}', o.home.icon).replace('{name}', o.home.name).replace('{price}', LifeSim.won(o.home.price)).replace('{paid}', LifeSim.won(o.home.paid || o.home.price)));   // 시세 (v1.15)
     }
     ownedRow.append(el('div', 'small muted', have.length ? have.join(' · ') : T.nothingOwned));
     box.append(ownedRow);

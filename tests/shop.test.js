@@ -184,3 +184,27 @@ test('새 물건·경험 (v1.14): 나이·가족 조건, 아이 학원은 자녀
   const K = D.family.kids;
   assert.strictEqual(Math.min(K.academyBonus.max, Math.floor(6 / K.academyBonus.per)), 3);
 });
+
+test('집 개편 (v1.15): 종류 5개, 집값이 움직이고, 팔기·갈아타기', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = adult(LifeSim, D, 60000);
+  let l = LifeSim.shopList(s, D);
+  assert.strictEqual(l.home.map(h => h.id).join(), ['villa', 'officetel', 'apt_local', 'apt_capital', 'apt_seoul'].join());
+  let t = LifeSim.buy(s, 'villa', D).state;
+  assert.strictEqual(t.owned.home.paid, 15000);
+  l = LifeSim.shopList(t, D);
+  assert.ok(l.home.find(h => h.id === 'villa').locked, '같은 집은 다시 못 산다');
+  assert.ok(l.home.find(h => h.id === 'sell_home'), '팔기가 보인다');
+  // 갈아타기: 빌라를 팔고 수도권 아파트로
+  const u = LifeSim.buy(t, 'apt_capital', D);
+  assert.strictEqual(u.state.owned.home.id, 'apt_capital');
+  assert.match(u.text, /빌라 매도/);
+  // 팔기: 월세로, 대출이 없어진다
+  const v = LifeSim.buy(u.state, 'sell_home', D).state;
+  assert.ok(!v.owned.home && !v.owned.loan && v.life.housing === 'monthly');
+  // 집값: 서울 핵심지는 30년 동안 대체로 오르고 빌라는 대체로 내린다 (게임 값)
+  const rng = LifeSim.createRng(7);
+  const w = { ...LifeSim.buy(adult(LifeSim, D, 60000), 'apt_seoul', D).state };
+  for (let i = 0; i < 30; i++) { w.age++; LifeSim.ownedYear(w, D, rng); }
+  assert.ok(w.owned.home.price > 150000);
+});

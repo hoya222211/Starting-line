@@ -354,7 +354,7 @@
       const kids = f.children || [];
       const h = {
         housing: housing,
-        view: housing === 'own' && o.home && o.home.id === 'apt_local' ? 'local' : housing === 'monthly' || housing === 'parents' ? 'villa' : 'city',
+        view: housing === 'own' && o.home && o.home.id === 'apt_local' ? 'local' : housing === 'monthly' || housing === 'parents' || (housing === 'own' && o.home && o.home.id === 'villa') ? 'villa' : 'city',
         me: s.age,
         spouse: f.spouse ? f.spouse.age : null,
         kids: kids.map(c => c.age).filter(a => a < 30).slice(0, 3),   // 서른이 넘으면 따로 산다 (게임 단순화)

@@ -66,6 +66,25 @@
     const L = data.shop.loan;
     return Math.round(price * (sub ? L.subDownRatio : L.downRatio));
   }
+  // 지금 집을 팔면 손에 남는 돈 (v1.15): 시세 − 남은 대출 − 비용
+  LifeSim.homeSale = function (s, data) {
+    const o = s.owned;
+    if (!o || !o.home) return null;
+    const loan = o.loan ? o.loan.left : 0, fee = Math.round(o.home.price * data.shop.sellFee);
+    return { price: o.home.price, loan, fee, net: o.home.price - loan - fee };
+  };
+  // 집을 판다: 대출을 갚고 남은 돈을 받는다. 사는 곳은 월세로. 기록 문장을 돌려준다
+  LifeSim.sellHome = function (s, data) {
+    const T = data.shop.text, h = s.owned.home, sale = LifeSim.homeSale(s, data);
+    if (!sale) return null;
+    s.stats.money += sale.net;
+    s.owned.home = null; s.owned.loan = null;
+    s.life.housing = 'monthly';
+    s.milestones.push({ age: s.age, icon: '🏷️', text: fill(T.homeSoldMilestone, { name: h.name }) });
+    return fill(T.homeSold, { name: h.name, price: LifeSim.won(sale.price), paid: LifeSim.won(h.paid || h.price), loan: LifeSim.won(sale.loan),
+      fee: LifeSim.won(sale.fee), net: (sale.net >= 0 ? '+' : '') + LifeSim.won(sale.net) });
+  };
+
   // 집을 사려면 모자란 계약금 (0 이면 살 수 있다). kind: 'sub' 또는 집 id
   LifeSim.homeDownShort = function (s, data, kind) {
     const home = kind === 'sub' ? subHome(s, data) : data.shop.homes.find(h => h.id === kind);
@@ -96,11 +115,17 @@
     for (const h of S.homes) {
       const down = downOf(h.price, false, data);
       let reason = null;
+      // 집이 있으면 갈아타기: 지금 집을 판 돈을 계약금에 먼저 쓴다 (v1.15)
+      const sale = LifeSim.homeSale(s, data);
       if (young) reason = ageReason;
-      else if (s.owned.home) reason = T.hasHome;
-      else if (s.stats.money < down) reason = fill(T.noDown, { n: LifeSim.won(down) });
-      out.home.push({ id: h.id, icon: h.icon, name: h.name, price: h.price, desc: `계약금 ${LifeSim.won(down)}`, locked: !!reason, reason });
+      else if (s.owned.home && s.owned.home.id === h.id) reason = T.sameHome;
+      else if (s.stats.money + (sale ? sale.net : 0) < down) reason = fill(T.noDown, { n: LifeSim.won(down) });
+      const desc = sale ? fill(T.swapDesc, { down: LifeSim.won(down), net: LifeSim.won(sale.net) }) : `계약금 ${LifeSim.won(down)}`;
+      out.home.push({ id: h.id, icon: h.icon, name: h.name, price: h.price, desc, locked: !!reason, reason });
     }
+    const sale = !young && LifeSim.homeSale(s, data);
+    if (sale) out.home.push({ id: 'sell_home', icon: '🏷️', name: T.sellName, price: Math.max(0, sale.net), locked: false,
+      desc: fill(T.sellDesc, { price: LifeSim.won(sale.price), loan: LifeSim.won(sale.loan), fee: LifeSim.won(sale.fee) }) });
     for (const p of S.pets) {
       for (const a of S.adopt) {
         const price = a.price[p.id];
@@ -145,7 +170,10 @@
         const parts = LifeSim.applyEffects(s, item.effects, data);
         lines.push([fill(T.did, { icon: item.icon, name: item.name, price: LifeSim.won(item.price) })].concat(parts).join(' '));
       }
+    } else if (id === 'sell_home') {
+      lines.push(LifeSim.sellHome(s, data));
     } else if (S.homes.some(h => h.id === id)) {
+      if (s.owned.home) lines.push(LifeSim.sellHome(s, data));   // 갈아타기: 먼저 판다
       lines.push(LifeSim.buyHome(s, id, data));
     } else {
       const [type, how] = id.split(':');
@@ -186,7 +214,8 @@
     }
     s.stats.money -= pay;
     const loan = home.price - down;
-    s.owned.home = { id: home.id, name: home.name, icon: home.icon, price: home.price };
+    // price 는 지금 시세(해마다 움직인다), paid 는 산 값, grow 는 집값 움직임을 따를 집 종류
+    s.owned.home = { id: home.id, name: home.name, icon: home.icon, price: home.price, paid: home.price, grow: sub ? (data.shop.subGrow[s.birth.region] || 'apt_local') : home.id };
     s.flags.homeOwner = true;   // 칭호용 (v0.23)
     s.owned.loan = loan > 0 ? { left: loan, principal: loan } : null;
     s.life.housing = 'own';
@@ -252,6 +281,14 @@
     if (upkeep && !s.flags.inService) { s.stats.money -= upkeep; costs.push(`${T.flowUpkeep} -${LifeSim.won(upkeep)}`); }
 
     // 대출 상환: 원금 ÷ 기간 + 남은 원금의 이자 (게임 값)
+    // 집값 (v1.15): 집 종류별 평균에 해마다 흔들림 (게임 값)
+    if (s.owned.home) {
+      const gid = s.owned.home.grow || (s.owned.home.id === 'sub' ? S.subGrow[s.birth.region] : s.owned.home.id);   // 예전 저장본은 grow 가 없다
+      const g = S.homes.find(h => h.id === gid) || { grow: 0, swing: 0 };
+      const r = g.grow + (rng ? (rng.next() * 2 - 1) * g.swing : 0);
+      s.owned.home.price = Math.max(1000, Math.round(s.owned.home.price * (1 + r)));
+      if (!s.owned.home.paid) s.owned.home.paid = s.owned.home.price;
+    }
     if (s.owned.loan) {
       const L = S.loan;
       const part = Math.min(s.owned.loan.left, Math.ceil(s.owned.loan.principal / L.years));

@@ -77,10 +77,19 @@ window.GAME_DATA.shop = {
   ],
 
   // 집: 계약금(downRatio)을 내고 나머지는 주택담보대출. 대출은 loanYears 년 동안 원금을 나눠 갚고, 남은 원금에 이자(rate)
+  // v1.15: 집 종류 5개. grow 는 해마다 집값이 오르는 평균, swing 은 해마다 흔들리는 폭 (모두 게임 값 — 실제 시세·전망이 아니다).
+  // 서울 핵심지는 오르고 지방·빌라는 제자리인 지역 격차를 단순하게 보여 준다
   homes: [
-    { id: 'apt_local', icon: '🏠', name: '지방 아파트', price: 30000 },
-    { id: 'apt_capital', icon: '🏙️', name: '수도권 아파트', price: 70000 }
+    { id: 'villa', icon: '🏘️', name: '빌라', price: 15000, grow: -0.005, swing: 0.02 },
+    { id: 'officetel', icon: '🏢', name: '오피스텔', price: 20000, grow: -0.005, swing: 0.02 },
+    { id: 'apt_local', icon: '🏠', name: '지방 아파트', price: 30000, grow: 0, swing: 0.025 },
+    { id: 'apt_capital', icon: '🏙️', name: '수도권 아파트', price: 70000, grow: 0.01, swing: 0.035 },
+    { id: 'apt_seoul', icon: '🌆', name: '서울 핵심지 아파트', price: 150000, grow: 0.02, swing: 0.045 }
   ],
+  // 청약으로 받은 새 아파트의 집값 움직임 (태어난 지역 기준, 게임 단순화)
+  subGrow: { capital_school: 'apt_capital', capital: 'apt_capital', metro: 'apt_local', rural: 'apt_local' },
+  // 집을 팔 때 드는 비용 (중개수수료·세금을 합친 게임 값)
+  sellFee: 0.015,
   // 청약은 계약금 10%(실제 분양 계약금과 비슷), 나머지는 중도금·잔금 대출로 본다 (게임 단순화)
   // 차 값 (v1.12): 해마다 15%씩 떨어지고 15% 아래로는 안 내려간다. 폐차는 찻값과 상관없이 scrap 만원 (게임 값)
   carValue: { yearly: 0.85, floor: 0.15, scrap: 30 },
@@ -123,6 +132,13 @@ window.GAME_DATA.shop = {
     owned: '가지고 있다',
     usedThisYear: '올해는 이미 했다',
     hasHome: '이미 내 집이 있다',
+    sameHome: '지금 사는 집이다',
+    swapDesc: '갈아타기 · 계약금 {down} (지금 집 판 돈 {net} 먼저 씀)',
+    sellName: '지금 집 팔기 → 월세로',
+    sellDesc: '시세 {price} − 남은 대출 {loan} − 비용 {fee}',
+    homeSold: '🏷️ {name} 매도 (시세 {price} · 산 값 {paid} · 대출 상환 {loan} · 비용 {fee} → {net})',
+    homeSoldMilestone: '집을 팔았다 ({name})',
+    homeValue: '{icon} {name} 시세 {price} (산 값 {paid})',
     maxPets: '반려동물은 {n}마리까지',
     bought: '🛍️ {icon} {name} 구입 (-{price})',
     did: '🛍️ {icon} {name} (-{price})',
@@ -137,7 +153,7 @@ window.GAME_DATA.shop = {
     homeBought: '🏠 {name} 계약 (집값 {price} · 계약금 {down} · 대출 {loan})',
     homeMilestone: '내 집 마련 ({name})',
     loanDone: '🎉 주택담보대출을 다 갚았다.',
-    sections: { car: '차 (하나만 · 바꾸면 타던 차는 중고로)', goods: '오래 쓰는 물건', exp: '경험 (해마다 한 번)', home: '집 (계약금 30% + 대출)', pets: '반려동물' },
+    sections: { car: '차 (하나만 · 바꾸면 타던 차는 중고로)', goods: '오래 쓰는 물건', exp: '경험 (해마다 한 번)', home: '집 (계약금 30% + 대출 · 집값은 해마다 움직인다)', pets: '반려동물' },
     ownedTitle: '가진 것',
     nothingOwned: '아직 산 것이 없다.',
     flowUpkeep: '유지비·돌봄비',
