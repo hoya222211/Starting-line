@@ -37,6 +37,12 @@
     } catch (e) { /* 소리가 안 나도 게임은 계속 */ }
   };
 
+  // 휴대폰 진동 (v1.16). 효과음을 꺼 두었거나 진동을 못 하는 기기면 아무것도 하지 않는다
+  LifeSim.buzz = function (pattern) {
+    if (!pattern || !load().sfx || !root.navigator || typeof root.navigator.vibrate !== 'function') return;
+    try { root.navigator.vibrate(pattern); } catch (e) { /* 진동이 안 돼도 게임은 계속 */ }
+  };
+
   function bgm() {
     const d = data();
     if (!bgmEl && has && d) { bgmEl = new root.Audio(d.bgm.file); bgmEl.loop = true; bgmEl.volume = d.bgm.volume; }

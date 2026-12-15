@@ -87,6 +87,16 @@
     };
   };
 
+  // 주사위 굴림 연출 (v1.16): 얼마나 굴릴지, 아슬아슬했는지, 20·1인지, 어떤 진동을 줄지 (화면은 ui.js)
+  LifeSim.diceReveal = function (c, conf) {
+    const margin = c.total - c.target;
+    // 실력 기준 미달(short)은 주사위와 상관없이 떨어지므로 아슬아슬로 치지 않는다
+    const close = !c.short && Math.abs(margin) <= conf.closeMargin;
+    const nat = c.roll === 20 ? 'nat20' : c.roll === 1 ? 'nat1' : null;
+    const buzz = conf.buzz[nat] || (close ? conf.buzz.close : c.success ? conf.buzz.ok : null);
+    return { ms: close ? conf.closeMs : conf.ms, close, nat, margin, buzz };
+  };
+
   // 형편 때문에 오른 목표치를 출발선 기록에 더한다
   LifeSim.applyCheckRecord = function (state, result) {
     const s = LifeSim.clone(state);

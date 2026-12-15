@@ -867,39 +867,85 @@
     addLog(G.s.history[G.s.history.length - 1].text, true, true);
     dock.innerHTML = '';
     const card = el('div', 'card');
+    const after = () => {
+      card.append(button('계속', 'btn', resumeAfterEvent));
+      card.lastChild.style.marginTop = '12px';
+      scrollToBottom();
+    };
+    dock.append(card);
     if (r.check) {
-      LifeSim.sfx('dice');
-      const ok = r.check.success;
-      setTimeout(() => LifeSim.sfx(ok ? 'success' : 'fail'), 450);
-      card.append(checkView(r.check, !!ev.choices[index].check.tiers));
+      const box = checkView(r.check, !!ev.choices[index].check.tiers);
+      card.append(box);
       // 판정 뒤에 이어진 결과와 수치 변화도 보여준다 (1차 리뷰 minor #8)
       const rest = r.resultText.replace(r.check.text, '').trim();
-      if (rest) card.append(el('p', 'small', rest));
-    } else card.append(el('p', '', r.resultText));
-    card.append(button('계속', 'btn', resumeAfterEvent));
-    card.lastChild.style.marginTop = '12px';
-    dock.append(card);
+      rollDice(box, r.check, () => { if (rest) card.append(el('p', 'small fade-in', rest)); after(); });
+    } else { card.append(el('p', '', r.resultText)); after(); }
     scrollToBottom();
+  }
+
+  // 주사위 굴림 연출 (v1.16): 숫자가 돌다가 멈춘다. 아슬아슬하면 더 오래, 점점 느리게. 20은 금빛, 1은 흔들림.
+  // 결과는 이미 정해져 저장된 뒤라 연출 중에 새로고침해도 달라지지 않는다. 카드를 누르면 바로 보인다.
+  function rollDice(box, c, done) {
+    const conf = D.sound.dice;
+    const a = LifeSim.diceReveal(c, conf);
+    const die = box.querySelector('.die'), num = box.querySelector('.roll-n'), sum = box.querySelector('.roll-sum');
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer = null, over = false;
+    const finish = () => {
+      if (over) return;
+      over = true;
+      clearTimeout(timer);
+      die.textContent = num.textContent = c.roll;
+      die.classList.remove('spin');
+      if (a.nat) die.classList.add(a.nat);
+      sum.textContent = sum.dataset.v;
+      const note = a.nat ? conf.text[a.nat] : a.close ? conf.text[c.success ? 'closeOk' : 'closeNo'] : '';
+      if (note) box.querySelector('.dice-note').textContent = note;
+      box.classList.add('shown');
+      if (a.close) box.classList.add('close');
+      LifeSim.sfx(c.success ? 'success' : 'fail');
+      LifeSim.buzz(a.buzz);
+      done();
+    };
+    if (still) return finish();
+    LifeSim.sfx('dice');
+    die.classList.add('spin');
+    box.querySelector('.dice-note').textContent = conf.text.skip;
+    box.addEventListener('click', finish);
+    const start = Date.now();
+    const tick = () => {
+      const p = (Date.now() - start) / a.ms;
+      if (p >= 1) return finish();
+      die.textContent = 1 + Math.floor(Math.random() * 20); // 보여 주기용 숫자 (결과와 상관없다)
+      timer = setTimeout(tick, 45 + (a.close ? 320 : 140) * p * p);
+    };
+    tick();
   }
 
   // 기획서 6-2 형식의 판정 카드 (v0.6: 출발선의 불리함은 내 점수에서 빼서 보여준다)
   function checkView(c, tiered) {
     const box = el('div', 'check');
     box.append(el('p', 'event-title', `🎲 ${c.name} 판정`));
+    // 굴리는 동안 보정과 목표치는 미리 보이고, 주사위 눈과 합계·결과만 감춘다 (v1.16)
+    box.append(el('div', 'die', '?'), el('p', 'dice-note small muted', ''));
     const minus = c.targetMods.reduce((a, m) => a + m.value, 0);
     const r1 = el('div', 'row');
-    const left = el('span', '', [`주사위 ${c.roll}`].concat(c.mods.map(m => `${m.label} ${m.value > 0 ? '+' : ''}${m.value}`)).join(' + '));
+    const left = el('span', '', '주사위 ');
+    left.append(el('b', 'roll-n', '?'));
+    if (c.mods.length) left.append(' + ' + c.mods.map(m => `${m.label} ${m.value > 0 ? '+' : ''}${m.value}`).join(' + '));
     for (const m of c.targetMods) {
       left.append(` − ${m.value} `);
       left.append(el('span', 'target-reason', `(${m.reason})`));
     }
-    r1.append(left, el('b', '', `= ${c.total - minus}`));
+    const sum = el('b', 'roll-sum', '= ?');
+    sum.dataset.v = `= ${c.total - minus}`;
+    r1.append(left, sum);
     const r2 = el('div', 'row');
     r2.append(el('span', '', '목표치'), el('b', '', `${c.base}`));
     box.append(r1, r2);
     const verdict = tiered ? `▸ ${c.text}` : (c.success ? `▸ 성공. ${c.text}` : `▸ 실패. ${c.text.replace(/^실패\.\s*/, '')}`);
-    box.append(el('p', `verdict ${c.success ? 'ok' : 'no'}`, verdict));
-    if (c.short && D.minStatText) box.append(el('p', 'muted small', fill(D.minStatText, c.short)));
+    box.append(el('p', `verdict reveal ${c.success ? 'ok' : 'no'}`, verdict));
+    if (c.short && D.minStatText) box.append(el('p', 'muted small reveal', fill(D.minStatText, c.short)));
     return box;
   }
 

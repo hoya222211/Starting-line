@@ -67,3 +67,22 @@ test('수능 형편 이유: 학원을 다니면 "인강 하나로" 대신 학원
   s.plan = 'none'; s.flags.retaking = 'academy';
   assert.strictEqual(why(s), '주말 특강과 입시 컨설팅은 엄두를 못 냈다');
 });
+
+// v1.16 주사위 굴림 연출: 아슬아슬·20·1·진동
+test('v1.16 diceReveal: 목표치와 2 이내면 아슬아슬(더 오래), 20·1은 따로, 실력 미달은 아슬아슬 아님', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const conf = GAME_DATA.sound.dice;
+  const r = (roll, total, target, extra = {}) => LifeSim.diceReveal(Object.assign({ roll, total, target, success: total >= target }, extra), conf);
+  const near = r(10, 15, 14);
+  assert.strictEqual(near.close, true);
+  assert.strictEqual(near.ms, conf.closeMs);
+  assert.strictEqual(r(10, 12, 14).close, true);           // 2 모자람
+  assert.strictEqual(r(10, 11, 14).close, false);          // 3 모자람
+  assert.strictEqual(r(10, 20, 14).ms, conf.ms);
+  assert.strictEqual(r(10, 14, 14, { success: false, short: { need: 50 } }).close, false);
+  assert.strictEqual(r(20, 25, 14).nat, 'nat20');
+  assert.strictEqual(r(20, 25, 14).buzz.join(), conf.buzz.nat20.join());
+  assert.strictEqual(r(1, 4, 14).nat, 'nat1');
+  assert.strictEqual(r(8, 20, 14).buzz.join(), conf.buzz.ok.join());
+  assert.strictEqual(r(8, 5, 14).buzz, null);              // 크게 떨어지면 진동 없음
+});

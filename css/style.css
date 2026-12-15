@@ -109,6 +109,22 @@ button { font: inherit; cursor: pointer; }
 .check .verdict { margin-top: 8px; font-weight: 800; }
 .check .verdict.ok { color: var(--good); }
 .check .verdict.no { color: var(--bad); }
+/* 주사위 굴림 연출 (v1.16) */
+.check .die { width: 56px; height: 56px; margin: 8px auto 4px; border: 2px solid var(--ink); border-radius: 13px; background: var(--card); display: grid; place-items: center; font-size: 26px; font-weight: 800; box-shadow: 0 3px 0 var(--line); }
+.check .die.spin { animation: dieSpin .28s linear infinite; }
+.check .die.nat20 { border-color: #b8860b; background: linear-gradient(140deg, #fff4c2, #f2c94c); color: #7a5600; animation: dieGold 1.2s ease-out; box-shadow: 0 0 0 4px rgba(242, 201, 76, .35), 0 0 18px rgba(242, 201, 76, .8); }
+.check .die.nat1 { border-color: var(--bad); color: var(--bad); animation: dieShake .55s; }
+.check .dice-note { text-align: center; min-height: 1.4em; margin: 0 0 6px; }
+.check.shown .dice-note { color: var(--ink); font-weight: 700; }
+.check:not(.shown) { cursor: pointer; }
+.check:not(.shown) .reveal { visibility: hidden; }
+.check.shown .reveal, .fade-in { animation: fade .35s ease-out; }
+.check.close.shown .verdict { animation: diePop .5s ease-out; }
+@keyframes dieSpin { 0% { transform: rotate(-10deg) translateY(-2px); } 50% { transform: rotate(10deg) translateY(2px); } 100% { transform: rotate(-10deg) translateY(-2px); } }
+@keyframes dieGold { 0% { transform: scale(.7) rotate(-20deg); } 60% { transform: scale(1.25) rotate(6deg); } 100% { transform: none; } }
+@keyframes dieShake { 0%, 100% { transform: none; } 20% { transform: translateX(-7px) rotate(-6deg); } 40% { transform: translateX(6px) rotate(5deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+@keyframes diePop { 0% { transform: scale(.85); opacity: 0; } 60% { transform: scale(1.08); } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .check .die, .check .verdict { animation: none !important; } }
 
 /* ── 엔딩 ── */
 .ending-title { font-size: 24px; font-weight: 800; margin: 0; }
