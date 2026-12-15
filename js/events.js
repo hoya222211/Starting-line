@@ -24,6 +24,8 @@
     if (cond.hiddenTalent && !cond.hiddenTalent.some(t => (b.talents || []).includes(t))) return false;
     // 재능을 모두 가졌는지 (v0.42: 외모·춤·음감 → 초등 엔터사 오디션)
     if (cond.hiddenTalentAll && !cond.hiddenTalentAll.every(t => (b.talents || []).includes(t))) return false;
+    // kidAge: [최소, 최대] 나이의 아이가 있다 (v1.14)
+    if (cond.kidAge && !((state.family && state.family.children) || []).some(c => c.age >= cond.kidAge[0] && c.age <= cond.kidAge[1])) return false;
     if (cond.parentsAlive && state.family && !state.family.father.alive && !state.family.mother.alive) return false;
     if (cond.route && !cond.route.includes(state.route)) return false;
     if (cond.ageMin != null && state.age < cond.ageMin) return false;
@@ -172,6 +174,7 @@
       let roll = rng.int(1, 20) + K.wealthBonus.find(w => net >= w.min).add;
       if (s.stats.bond >= K.bondBonus.min) roll += K.bondBonus.add;
       if (s.stats.study >= K.studyBonus.min) roll += K.studyBonus.add;
+      if (K.academyBonus && c.academy) roll += Math.min(K.academyBonus.max, Math.floor(c.academy / K.academyBonus.per));   // 학원·과외 (v1.14)
       const sc = K.schools.find(x => roll >= x.min);
       c.school = sc.id;
       const names = data.majors.universities[sc.id];

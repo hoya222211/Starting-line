@@ -34,6 +34,21 @@ window.GAME_DATA.shop = {
       yearly: { study: 1 }, desc: '매년 학업 +1' },
     { id: 'massage', cat: 'goods', icon: '💺', name: '안마의자', price: 400, life: 10,
       yearly: { health: 1, mental: 1 }, desc: '매년 체력·멘탈 +1' },
+    // v1.14 새 물건
+    { id: 'robot', cat: 'goods', icon: '🤖', name: '로봇청소기', price: 80, life: 6,
+      yearly: { mental: 1 }, desc: '매년 멘탈 +1 (바닥이 늘 깨끗하다)' },
+    { id: 'dishwasher', cat: 'goods', icon: '🍽️', name: '식기세척기', price: 150, life: 10, needs: { flags: { has: ['married'] } },
+      lockedReason: '설거지를 두고 다툴 식구가 없다', yearly: { bond: 1 }, desc: '매년 관계 +1 (설거지 당번 다툼이 사라진다)' },
+    { id: 'bike', cat: 'goods', icon: '🚲', name: '자전거', price: 60, life: 8,
+      yearly: { health: 1 }, desc: '매년 체력 +1' },
+    { id: 'camping', cat: 'goods', icon: '⛺', name: '캠핑 장비', price: 300, life: 12,
+      yearly: { bond: 1, mental: 1 }, desc: '매년 관계·멘탈 +1' },
+    { id: 'tablet', cat: 'goods', icon: '📱', name: '태블릿', price: 100, life: 5,
+      yearly: { study: 1 }, desc: '매년 학업 +1 (인강·전자책)' },
+    { id: 'glasses', cat: 'goods', icon: '👓', name: '돋보기안경', price: 10, life: 4, needs: { ageMin: 50 },
+      lockedReason: '아직은 글씨가 잘 보인다', yearly: { study: 1 }, desc: '매년 학업 +1 (신문 글씨가 다시 보인다)' },
+    { id: 'hearing', cat: 'goods', icon: '🦻', name: '보청기', price: 300, life: 6, needs: { ageMin: 60 },
+      lockedReason: '60세부터', yearly: { social: 2 }, desc: '매년 사회성 +2 (대화를 놓치지 않는다)' },
 
     { id: 'dinner', cat: 'exp', icon: '🍽️', name: '가족·친구와 외식', price: 50,
       effects: { bond: 2, mental: 1 }, desc: '관계 +2, 멘탈 +1' },
@@ -46,7 +61,19 @@ window.GAME_DATA.shop = {
     { id: 'parents_trip', cat: 'exp', icon: '🧳', name: '부모님 효도 여행', price: 500, needs: { parentsAlive: true },
       lockedReason: '함께 갈 부모님이 계시지 않는다', effects: { bond: 6, mental: 2 }, desc: '관계 +6, 멘탈 +2' },
     { id: 'luxury', cat: 'exp', icon: '👜', name: '명품 가방', price: 800,
-      effects: { mental: 3, social: 2 }, desc: '멘탈 +3, 사회성 +2' }
+      effects: { mental: 3, social: 2 }, desc: '멘탈 +3, 사회성 +2' },
+    // v1.14 새 경험
+    { id: 'local_trip', cat: 'exp', icon: '🚞', name: '국내여행', price: 80, needs: { flags: { not: ['inService'] } },
+      lockedReason: '복무 중에는 갈 수 없다', effects: { mental: 3, bond: 1 }, desc: '멘탈 +3, 관계 +1' },
+    { id: 'concert', cat: 'exp', icon: '🎤', name: '콘서트', price: 20, needs: { flags: { not: ['inService'] } },
+      lockedReason: '복무 중에는 갈 수 없다', effects: { mental: 2, sense: 2 }, desc: '멘탈·감성 +2' },
+    { id: 'photo', cat: 'exp', icon: '📸', name: '가족사진 촬영', price: 40, needs: { anyOf: [{ flags: { has: ['married'] } }, { parentsAlive: true }] },
+      lockedReason: '함께 찍을 가족이 없다', effects: { bond: 3 }, desc: '관계 +3' },
+    { id: 'cruise', cat: 'exp', icon: '🛳️', name: '크루즈 여행', price: 800, needs: { ageMin: 60 },
+      lockedReason: '60세부터', effects: { mental: 6, bond: 3, health: -1 }, desc: '멘탈 +6, 관계 +3 (배멀미 체력 -1)' },
+    // 아이 학원·과외: 8~18세 아이마다 한 해가 쌓이고, 아이가 19세에 대학을 정할 때 가점 (data/family.js kids.academyBonus)
+    { id: 'academy', cat: 'exp', icon: '📚', name: '아이 학원·과외', price: 600, needs: { kidAge: [8, 18] }, kidAcademy: true,
+      lockedReason: '학원에 다닐 나이의 아이가 없다', effects: { bond: -1, mental: -1 }, desc: '아이 대학 판정 가점 (2년마다 +1, 최대 +3) · 관계·멘탈 -1' }
   ],
 
   // 집: 계약금(downRatio)을 내고 나머지는 주택담보대출. 대출은 loanYears 년 동안 원금을 나눠 갚고, 남은 원금에 이자(rate)

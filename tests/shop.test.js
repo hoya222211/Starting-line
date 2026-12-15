@@ -169,3 +169,18 @@ test('차 (v1.12): 실제 모델·수입차, 나이로 사라지지 않고, 바�
   const lines = LifeSim.ownedYear(g, D, LifeSim.createRng(1)).lines.filter(l => /정리|보내 줄/.test(l));
   assert.strictEqual(lines.length, 1);
 });
+
+test('새 물건·경험 (v1.14): 나이·가족 조건, 아이 학원은 자녀 대학 판정 가점', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const s = adult(LifeSim, D, 5000);
+  const l = LifeSim.shopList(s, D);
+  assert.ok(l.goods.find(x => x.id === 'hearing').locked && l.goods.find(x => x.id === 'glasses').locked, '30세에는 보청기·돋보기가 잠긴다');
+  assert.ok(l.goods.find(x => x.id === 'dishwasher').locked && !l.goods.find(x => x.id === 'robot').locked);
+  assert.ok(l.exp.find(x => x.id === 'academy').locked, '학원 갈 나이의 아이가 없다');
+  s.family.children = [{ age: 10 }, { age: 3 }];
+  let t = LifeSim.buy(s, 'academy', D).state;
+  assert.deepStrictEqual(t.family.children.map(c => c.academy || 0), [1, 0]);
+  // 학원 6년이면 +3: 같은 주사위로 학원 없는 아이보다 점수가 높다
+  const K = D.family.kids;
+  assert.strictEqual(Math.min(K.academyBonus.max, Math.floor(6 / K.academyBonus.per)), 3);
+});

@@ -50,6 +50,8 @@ window.GAME_DATA.family = {
     wealthBonus: [{ min: 30000, add: 5 }, { min: 5000, add: 2 }, { min: 0, add: 0 }, { min: -1e12, add: -2 }],
     bondBonus: { min: 60, add: 2 },
     studyBonus: { min: 70, add: 1 },
+    // 상점의 '아이 학원·과외' (v1.14): 2년마다 +1, 최대 +3 (게임 값)
+    academyBonus: { per: 2, max: 3 },
     // 학교 이름은 나와 같은 목록(data/majors.js universities)에서 하나 (v1.05)
     schools: [
       { id: 'top', min: 25, years: 4, jobAdd: 5 },

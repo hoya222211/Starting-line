@@ -140,6 +140,8 @@
         lines.unshift(fill(T.bought, { icon: item.icon, name: item.name, price: LifeSim.won(item.price) }));
       } else {
         s.owned.exp[item.id] = s.age;
+        // 아이 학원·과외 (v1.14): 8~18세 아이마다 학원 다닌 해를 센다
+        if (item.kidAcademy) for (const c of (s.family && s.family.children) || []) if (item.needs.kidAge && c.age >= item.needs.kidAge[0] && c.age <= item.needs.kidAge[1]) c.academy = (c.academy || 0) + 1;
         const parts = LifeSim.applyEffects(s, item.effects, data);
         lines.push([fill(T.did, { icon: item.icon, name: item.name, price: LifeSim.won(item.price) })].concat(parts).join(' '));
       }
