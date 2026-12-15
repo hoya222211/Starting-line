@@ -39,6 +39,7 @@ window.GAME_DATA.public = {
       { id: 'g3', name: '3급', post: '국장', office: true, plate: '국장', pay: '3급' }
     ] },
     // v1.08 초등교사: 교대 → 임용시험. 호봉은 4년제 졸업 교사의 흔한 첫 호봉(9호봉)부터. 교감·교장은 승진 심사 (햇수·목표치 게임 값)
+    // 교원 정년은 62세 (교육공무원법 제47조) — 퇴임은 events_teacher.js tc_retire
     teacher: { name: '초등학교', icon: '🍎', payTable: 'teacherPay', promoWord: '승진 심사', hobongStart: 9, ranks: [
       { id: 'tch', name: '교사', post: '담임', pay: '교원', years: 22, promoBase: 23, maxTries: 2 },
       { id: 'vp', name: '교감', post: '교무 총괄', pay: '교원', years: 5, promoBase: 21, maxTries: 2 },

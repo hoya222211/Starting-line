@@ -268,7 +268,7 @@
       if (own) return own;
       const pick = {
         stage_star: job('music'), arena_name: job('sports'), canvas_time: job('art'), last_game: job('esports'),
-        white_coat: job('medical'), song_goes_on: job('music_lesson'), chalk: per(s && s.flags && s.flags.publicCareer === 'teacherSec' ? 'middle' : 'elementary'),
+        white_coat: job('medical'), song_goes_on: job('music_lesson'), chalk: job(s && s.flags && s.flags.publicCareer === 'teacherSec' ? 'teacher_sec' : 'teacher_elem'),
         endless_exam: per('high'), endured: job('survival'), quiet_wealth: per('twilight'), default: per('senior')
       }[id];
       if (pick) return pick.stages ? pick.stages[pick.stages.length - 1] : pick;
@@ -342,7 +342,7 @@
       if (s.flags && s.flags.inService) return 'military';
       const j = s.job;
       if (!j) return null;
-      if (j.kind === 'public') return j.branch === 'police' ? 'police' : j.branch === 'civil' ? 'civil' : j.branch === 'teacher' ? 'elementary' : j.branch === 'teacherSec' ? 'middle' : 'military';   // 초등교사는 학교 운동장 (v1.08), 중·고등 교사는 교실 (v1.09)
+      if (j.kind === 'public') return j.branch === 'police' ? 'police' : j.branch === 'civil' ? 'civil' : j.branch === 'teacher' ? 'teacher_elem' : j.branch === 'teacherSec' ? 'teacher_sec' : 'military';   // 교사는 교실 — 칠판이 초등·중고등 다르다 (v1.10)
       if (j.kind === 'pro') return { sports: 'sports', art: 'art', esports: 'esports' }[j.field] || null;
       if (j.kind === 'music') return { trainee: 'music_trainee', trainer: 'music_lesson', teacher: 'music_lesson', academy: 'music_lesson', composer: 'music_composer', creator: 'music_creator', actor: 'music_set', broadcaster: 'music_onair' }[j.stage] || 'music';   // v0.80·v0.83 (솔로는 무대)
       return { medical: 'medical', business: 'business', survival: 'survival' }[j.kind] || null;
@@ -1092,4 +1092,13 @@
       `<circle class="sc-glow" cx="337" cy="80" r="16" fill="#f3d98a"/>` +
       `</svg>`;
   }
+
+// v1.09·v1.10 교사의 일터: 중등 교실 장면에서 칠판만 바꾼다 — 초등은 사과로 더하기·빼기, 중·고등은 함수 그래프
+(function () {
+  const A = window.GAME_DATA.art, base = A.scenes.middle.svg;
+  const CHALK = /<path class="sc-chalk"[^>]*\/>/;
+  if (!CHALK.test(base)) return;
+  A.jobScenes.teacher_elem = { alt: '초등학교 교실. 칠판에 사과 그림으로 더하기와 빼기가 쓰여 있고, 선생님이 판서하는 사이 아이들이 쪽지를 주고받는다.', svg: base.replace(CHALK, "<circle cx=\"76\" cy=\"30\" r=\"4.2\" fill=\"#d9534f\"/><path d=\"M76 26 l1 -3\" stroke=\"#8a6a4f\" stroke-width=\"1.2\"/><ellipse cx=\"78.4\" cy=\"24.6\" rx=\"1.8\" ry=\"1\" fill=\"#7cb35f\"/><circle cx=\"87\" cy=\"30\" r=\"4.2\" fill=\"#d9534f\"/><path d=\"M87 26 l1 -3\" stroke=\"#8a6a4f\" stroke-width=\"1.2\"/><ellipse cx=\"89.4\" cy=\"24.6\" rx=\"1.8\" ry=\"1\" fill=\"#7cb35f\"/><text x=\"95\" y=\"34\" font-size=\"10\" font-family=\"sans-serif\" fill=\"#e7efe3\">+</text><circle cx=\"108\" cy=\"30\" r=\"4.2\" fill=\"#d9534f\"/><path d=\"M108 26 l1 -3\" stroke=\"#8a6a4f\" stroke-width=\"1.2\"/><ellipse cx=\"110.4\" cy=\"24.6\" rx=\"1.8\" ry=\"1\" fill=\"#7cb35f\"/><text x=\"116\" y=\"34\" font-size=\"10\" font-family=\"sans-serif\" fill=\"#e7efe3\">= 3</text><circle cx=\"76\" cy=\"52\" r=\"4.2\" fill=\"#d9534f\"/><path d=\"M76 48 l1 -3\" stroke=\"#8a6a4f\" stroke-width=\"1.2\"/><ellipse cx=\"78.4\" cy=\"46.6\" rx=\"1.8\" ry=\"1\" fill=\"#7cb35f\"/><circle cx=\"87\" cy=\"52\" r=\"4.2\" fill=\"#d9534f\"/><path d=\"M87 48 l1 -3\" stroke=\"#8a6a4f\" stroke-width=\"1.2\"/><ellipse cx=\"89.4\" cy=\"46.6\" rx=\"1.8\" ry=\"1\" fill=\"#7cb35f\"/><circle cx=\"98\" cy=\"52\" r=\"4.2\" fill=\"#d9534f\"/><path d=\"M98 48 l1 -3\" stroke=\"#8a6a4f\" stroke-width=\"1.2\"/><ellipse cx=\"100.4\" cy=\"46.6\" rx=\"1.8\" ry=\"1\" fill=\"#7cb35f\"/><path d=\"M93 47 l10 10\" stroke=\"#e7efe3\" stroke-width=\"1.6\"/><text x=\"106\" y=\"56\" font-size=\"10\" font-family=\"sans-serif\" fill=\"#e7efe3\">− 1 = 2</text>") };
+  A.jobScenes.teacher_sec = { alt: '중·고등학교 교실. 칠판에 포물선과 접선 그래프, 미분 문제가 쓰여 있고, 선생님이 판서하는 사이 뒷자리에서 쪽지가 오간다.', svg: base.replace(CHALK, "<path d=\"M70 58 L182 58 M92 62 L92 18\" stroke=\"#e7efe3\" stroke-width=\"1.2\" fill=\"none\"/><path d=\"M74 22 Q104 86 136 22\" stroke=\"#e7efe3\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M78 62 L150 18\" stroke=\"#f3e3b3\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\" fill=\"none\"/><text x=\"140\" y=\"30\" font-size=\"7\" font-family=\"sans-serif\" fill=\"#e7efe3\">y = x² − 4x</text><text x=\"140\" y=\"42\" font-size=\"7\" font-family=\"sans-serif\" fill=\"#e7efe3\">f'(a) = ?</text>") };
+})();
 })();

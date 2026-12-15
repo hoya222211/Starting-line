@@ -510,7 +510,7 @@ window.GAME_DATA.mentalPenalty = {
   });
   // 교원 (v1.08, 목표치 게임 값)
   C.push({
-    id: 'check_teacher_exam', name: '초등 임용시험', base: 13, stat: 'study', minStat: 50, talent: 'language',
+    id: 'check_teacher_exam', name: '초등 임용시험', base: 16, stat: 'study', minStat: 50, talent: 'language',
     planBonus: ['yo_study'], planLabel: '시험 공부',
     wealthMod: { rich: 0, normal: 1, poor: 2 },
     wealthReason: { normal: '스터디 카페 대신 학교 도서관에서 버텼다', poor: '과외를 하며 공부해야 했다' },
@@ -519,7 +519,7 @@ window.GAME_DATA.mentalPenalty = {
   });
   // 중등 임용은 초등보다 훨씬 좁은 문 (목표치·학업 기준 게임 값)
   C.push({
-    id: 'check_teacher_sec', name: '중등 임용시험', base: 18, stat: 'study', minStat: 60, talent: 'language',
+    id: 'check_teacher_sec', name: '중등 임용시험', base: 15, stat: 'study', minStat: 55, talent: 'language',
     planBonus: ['yo_study'], planLabel: '시험 공부',
     wealthMod: { rich: 0, normal: 1, poor: 2 },
     wealthReason: { normal: '노량진 단과 대신 인강으로 버텼다', poor: '과외를 하며 공부해야 했다' },

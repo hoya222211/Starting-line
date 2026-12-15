@@ -296,3 +296,15 @@ test('사범대 → 중등 임용시험 → 중·고등 교사 (v1.09): 4년제 
   s.flags.uniTier = 'college';
   assert.ok(!LifeSim.visibleChoices(maj, s).some(v => /교육과/.test(v.choice.label)));
 });
+
+test('임용시험은 붙을 때까지 (v1.10): 접는 길은 세 번 떨어진 뒤에야, 교원 정년 퇴임은 62세', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const ex = D.events.find(e => e.id === 'tc_exam');
+  const quit = (tries) => LifeSim.visibleChoices(ex, { flags: { kyodae: true, teacherTrack: true, tcTries: tries } })
+    .some(v => v.choice.label.includes('접고'));
+  assert.ok(!quit(2) && quit(3));
+  assert.ok(ex.ageMax >= 55);
+  const tc = D.events.find(e => e.id === 'tc_retire'), pub = D.events.find(e => e.id === 'pub_retire');
+  assert.strictEqual(tc.ageMin, 62);
+  assert.ok(!pub.condition.branch.includes('teacher') && !pub.condition.branch.includes('teacherSec'));
+});

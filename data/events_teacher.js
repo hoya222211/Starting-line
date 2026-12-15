@@ -5,13 +5,18 @@
   const TEACH2 = { getJob: { kind: 'public', branch: 'teacherSec', rank: 0 }, effects: { mental: 8, bond: 3 } };
   const S = { flags: { has: ['sabeom'] } };
   // 졸업하면 해마다 임용시험 (떨어지면 다음 해에 다시)
-  E.push({ id: 'tc_exam', title: '임용시험', ageMin: 22, ageMax: 45, route: [], forced: true, priority: 1, weight: 1, once: false,
+  const TX = window.GAME_DATA.stats.teacherExam;
+  const tx = (t) => t + ' (2027학년도 경쟁률 ' + TX.elem + ', ' + TX.sec + ' — ' + TX.source + ')';
+  // 붙을 때까지 해마다 다시 본다 (나이 제한 없음, 게임은 55세까지). 접는 길은 세 번 떨어진 뒤에야 보인다 (v1.10)
+  E.push({ id: 'tc_exam', title: '임용시험', ageMin: 22, ageMax: 55, route: [], forced: true, priority: 1, weight: 1, once: false,
     // teacherTrack: 교대·사범대 모두 (진로 결정·학과 고르기에서 켜진다)
     condition: { graduated: true, jobKind: ['none', 'survival'], flags: { has: ['teacherTrack'], not: ['inService'] },
       anyOf: [{ flags: { not: ['tcExamAt'] } }, { ageReached: 'tcExamAt' }] },
     text: ['임용시험 날 아침. 교생 실습 때 아이들이 써 준 편지를 가방 안쪽에 넣었다.',
       '두 번째 임용시험. 수업 시연 연습을 하느라 거울 앞에서 혼자 판서를 했다.',
-      '또 한 번의 임용시험. 동기들 단톡방에는 벌써 담임 반 사진이 올라오고 있었다.'],
+      '또 한 번의 임용시험. 동기들 단톡방에는 벌써 담임 반 사진이 올라오고 있었다.',
+      '올해도 임용시험. 기출문제집 귀퉁이가 다 닳아 있었다. 이번엔 될 것 같은 날도, 아닐 것 같은 날도 있었다.',
+      '몇 번째인지 세지 않기로 한 임용시험. 시험장 복도에서 처음 보는 스물두 살 수험생이 길을 물었다.'].map(tx),
     choices: [
       { label: '초등 임용시험을 본다', showIf: { flags: { not: ['sabeom'] } }, incFlag: { tcTries: 1 }, setFlagAge: { tcExamAt: 1 },
         check: { id: 'check_teacher_exam', onSuccess: TEACH, onFail: { effects: { mental: -4 } } } },
@@ -23,7 +28,7 @@
       { label: '기간제 교사로 일하면서 시험을 본다', showIf: { flags: { has: ['sabeom'] }, counters: { tcTries: { min: 1 } } }, incFlag: { tcTries: 1 }, setFlagAge: { tcExamAt: 1 },
         effects: { money: 1500, mental: -2, social: 1 },
         check: { id: 'check_teacher_sec', bonus: [{ label: '기간제로 쌓은 수업 경험', value: 1 }], onSuccess: TEACH2, onFail: { effects: { mental: -3 } } } },
-      { label: '교사의 길을 접고 다른 일을 찾는다', showIf: { counters: { tcTries: { min: 2 } } },
+      { label: '교사의 길을 접고 다른 일을 찾는다', showIf: { counters: { tcTries: { min: 3 } } },
         setFlag: { kyodae: false, sabeom: false, teacherTrack: false, teacherQuit: true }, changeRoute: 'study', effects: { mental: 2 },
         result: '지도서와 교구를 후배에게 물려주었다. 다른 길도 결국 사람을 가르치는 일일지 모른다고 생각했다.' }
     ] });
@@ -90,6 +95,15 @@
     choices: [
       { label: '밥 한번 먹자고 답한다', effects: { bond: 3, mental: 4 }, result: '식당에서 마주 앉은 어른의 얼굴 위로 열두 살 아이 얼굴이 겹쳐 보였다.' },
       { label: '축하 답장을 길게 쓴다', effects: { mental: 3 }, result: '답장을 보내고 옛 학급 사진을 한참 찾아봤다.' }
+    ] });
+
+  // 교원 정년 62세 (v1.10, 교육공무원법)
+  E.push({ id: 'tc_retire', title: '정년 퇴임', ageMin: 62, ageMax: 70, route: [], forced: true, weight: 1, once: true,
+    condition: { branch: ['teacher', 'teacherSec'] },
+    text: '마지막 종례. 칠판에 "그동안 고마웠다"고 쓰고, 지우개를 들었다가 그냥 내려놓았다.',
+    choices: [
+      { label: '퇴직금을 받고 쉰다', retire: true, effects: { mental: 4, bond: 2 }, result: '다음 날 아침 8시 40분, 습관처럼 시계를 봤다.' },
+      { label: '방과후 강사로 아이들을 계속 만난다', retire: true, changeRoute: 'survival', effects: { social: 2 }, result: '출석부 대신 이름표 스티커를 챙겼다. 아이들은 여전히 "선생님"이라고 불렀다.' }
     ] });
 
   // ── 중·고등 교사 (v1.09) ──
