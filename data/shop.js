@@ -3,14 +3,27 @@
 window.GAME_DATA.shop = {
   fromAge: 20,
 
-  // cat: goods(오래 쓰는 물건: 가지고 있는 동안 매년 yearly, upkeep 은 매년 유지비, life 년 뒤 수명이 다함)
+  // cat: car(차, v1.12: 실제 모델 이름 — 기획자 결정. 값·효과는 게임 값. 나이로 사라지지 않고 사고·고장 이벤트(events_car.js)로만 바뀐다)
+  //      body 는 저녁 집 그림의 차 모양(mini·sedan·suv·van·sport), imported 는 수입차
+  //      goods(오래 쓰는 물건: 가지고 있는 동안 매년 yearly, upkeep 은 매년 유지비, life 년 쯤 뒤 수명이 다함 — 살 때 ±20% 흔들림)
   //      exp(한 번의 경험: 그 자리에서 effects, 해마다 한 번)
   // group: 같은 group 은 하나만 가진다 (새로 사면 바꾼다). needs: 이벤트 조건과 같은 형식
   items: [
-    { id: 'car_small', cat: 'goods', group: 'car', icon: '🚗', name: '경차', price: 1500, upkeep: 150, life: 12,
-      yearly: { mental: 1 }, desc: '매년 멘탈 +1, 유지비 150' },
-    { id: 'car_mid', cat: 'goods', group: 'car', icon: '🚙', name: '중형차', price: 3500, upkeep: 250, life: 14,
-      yearly: { mental: 1, social: 1 }, desc: '매년 멘탈·사회성 +1, 유지비 250' },
+    { id: 'car_morning', cat: 'car', group: 'car', icon: '🚗', name: '기아 모닝', price: 1400, upkeep: 120, body: 'mini', color: '#e8b04a', yearly: { mental: 1 }, needs: { flags: { not: ['licenseReturned'] } }, lockedReason: '운전면허를 반납했다', desc: '매년 멘탈 +1, 유지비 120' },
+    { id: 'car_casper', cat: 'car', group: 'car', icon: '🚗', name: '현대 캐스퍼', price: 1600, upkeep: 130, body: 'mini', color: '#7fae6a', yearly: { mental: 1 }, needs: { flags: { not: ['licenseReturned'] } }, lockedReason: '운전면허를 반납했다', desc: '매년 멘탈 +1, 유지비 130' },
+    { id: 'car_avante', cat: 'car', group: 'car', icon: '🚗', name: '현대 아반떼', price: 2300, upkeep: 170, body: 'sedan', color: '#c9ccd1', yearly: { mental: 1 }, needs: { flags: { not: ['licenseReturned'] } }, lockedReason: '운전면허를 반납했다', desc: '매년 멘탈 +1, 유지비 170' },
+    { id: 'car_sonata', cat: 'car', group: 'car', icon: '🚗', name: '현대 쏘나타', price: 3000, upkeep: 220, body: 'sedan', color: '#3f5a7a', yearly: { mental: 1, social: 1 }, needs: { flags: { not: ['licenseReturned'] } }, lockedReason: '운전면허를 반납했다', desc: '매년 멘탈 +1·사회성 +1, 유지비 220' },
+    { id: 'car_grandeur', cat: 'car', group: 'car', icon: '🚗', name: '현대 그랜저', price: 4200, upkeep: 280, body: 'sedan', color: '#2b2f36', yearly: { mental: 1, social: 2 }, needs: { flags: { not: ['licenseReturned'] } }, lockedReason: '운전면허를 반납했다', desc: '매년 멘탈 +1·사회성 +2, 유지비 280' },
+    { id: 'car_tucson', cat: 'car', group: 'car', icon: '🚗', name: '현대 투싼', price: 3000, upkeep: 220, body: 'suv', color: '#8a9aa8', yearly: { mental: 1, bond: 1 }, needs: { flags: { not: ['licenseReturned'] } }, lockedReason: '운전면허를 반납했다', desc: '매년 멘탈 +1·관계 +1, 유지비 220' },
+    { id: 'car_santafe', cat: 'car', group: 'car', icon: '🚗', name: '현대 싼타페', price: 3800, upkeep: 260, body: 'suv', color: '#5a6a5a', yearly: { mental: 1, bond: 1, health: 1 }, needs: { flags: { not: ['licenseReturned'] } }, lockedReason: '운전면허를 반납했다', desc: '매년 멘탈 +1·관계 +1·체력 +1, 유지비 260' },
+    { id: 'car_palisade', cat: 'car', group: 'car', icon: '🚗', name: '현대 팰리세이드', price: 4800, upkeep: 320, body: 'suv', color: '#e6e2da', yearly: { mental: 1, bond: 2 }, needs: { flags: { not: ['licenseReturned'] } }, lockedReason: '운전면허를 반납했다', desc: '매년 멘탈 +1·관계 +2, 유지비 320' },
+    { id: 'car_carnival', cat: 'car', group: 'car', icon: '🚗', name: '기아 카니발', price: 4100, upkeep: 300, body: 'van', color: '#4a4f58', yearly: { bond: 2, mental: 1 }, needs: { flags: { not: ['licenseReturned'] } }, lockedReason: '운전면허를 반납했다', desc: '매년 관계 +2·멘탈 +1, 유지비 300' },
+    { id: 'car_ioniq5', cat: 'car', group: 'car', icon: '🚗', name: '현대 아이오닉 5', price: 5000, upkeep: 110, body: 'suv', color: '#b9c4b0', yearly: { mental: 1 }, needs: { flags: { not: ['licenseReturned'] } }, lockedReason: '운전면허를 반납했다', desc: '매년 멘탈 +1, 유지비 110' },
+    { id: 'car_g80', cat: 'car', group: 'car', icon: '🚗', name: '제네시스 G80', price: 6000, upkeep: 380, body: 'sedan', color: '#1f2a3a', yearly: { mental: 1, social: 2 }, needs: { flags: { not: ['licenseReturned'] } }, lockedReason: '운전면허를 반납했다', desc: '매년 멘탈 +1·사회성 +2, 유지비 380' },
+    { id: 'car_modely', cat: 'car', group: 'car', icon: '🚗', name: '테슬라 모델 Y', price: 5300, upkeep: 130, body: 'suv', color: '#d8dbe0', yearly: { mental: 2 }, imported: true, needs: { flags: { not: ['licenseReturned'] } }, lockedReason: '운전면허를 반납했다', desc: '매년 멘탈 +2, 유지비 130 · 수입차 (수리비가 비싸다)' },
+    { id: 'car_bmw5', cat: 'car', group: 'car', icon: '🚗', name: 'BMW 5시리즈', price: 7300, upkeep: 450, body: 'sedan', color: '#2f4f7a', yearly: { mental: 2, social: 2 }, imported: true, needs: { flags: { not: ['licenseReturned'] } }, lockedReason: '운전면허를 반납했다', desc: '매년 멘탈 +2·사회성 +2, 유지비 450 · 수입차 (수리비가 비싸다)' },
+    { id: 'car_eclass', cat: 'car', group: 'car', icon: '🚗', name: '벤츠 E-클래스', price: 7800, upkeep: 480, body: 'sedan', color: '#9aa0a6', yearly: { mental: 2, social: 2 }, imported: true, needs: { flags: { not: ['licenseReturned'] } }, lockedReason: '운전면허를 반납했다', desc: '매년 멘탈 +2·사회성 +2, 유지비 480 · 수입차 (수리비가 비싸다)' },
+    { id: 'car_911', cat: 'car', group: 'car', icon: '🚗', name: '포르쉐 911', price: 17000, upkeep: 900, body: 'sport', color: '#b8322a', yearly: { mental: 3, social: 1 }, imported: true, needs: { flags: { not: ['licenseReturned'] } }, lockedReason: '운전면허를 반납했다', desc: '매년 멘탈 +3·사회성 +1, 유지비 900 · 수입차 (수리비가 비싸다)' },
     { id: 'piano', cat: 'goods', icon: '🎹', name: '디지털 피아노', price: 300, life: 20,
       yearly: { sense: 1 }, desc: '매년 감성 +1' },
     { id: 'pc', cat: 'goods', icon: '💻', name: '게이밍 컴퓨터', price: 250, life: 6,
@@ -42,6 +55,12 @@ window.GAME_DATA.shop = {
     { id: 'apt_capital', icon: '🏙️', name: '수도권 아파트', price: 70000 }
   ],
   // 청약은 계약금 10%(실제 분양 계약금과 비슷), 나머지는 중도금·잔금 대출로 본다 (게임 단순화)
+  // 차 값 (v1.12): 해마다 15%씩 떨어지고 15% 아래로는 안 내려간다. 폐차는 찻값과 상관없이 scrap 만원 (게임 값)
+  carValue: { yearly: 0.85, floor: 0.15, scrap: 30 },
+  // 예전 저장본의 차 (경차·중형차) → 비슷한 급의 새 모델
+  carRename: { car_small: 'car_casper', car_mid: 'car_sonata' },
+  // 물건 수명 흔들림 (v1.12): 같은 해에 산 물건이 같은 해에 한꺼번에 끝나지 않게
+  lifeJitter: 0.2,
   loan: { downRatio: 0.3, subDownRatio: 0.1, years: 25, rate: 0.03 },
 
   // 반려동물: 입양 방법별 값, 매년 돌봄비·효과, 수명(년)
@@ -80,16 +99,18 @@ window.GAME_DATA.shop = {
     maxPets: '반려동물은 {n}마리까지',
     bought: '🛍️ {icon} {name} 구입 (-{price})',
     did: '🛍️ {icon} {name} (-{price})',
-    replaced: '타던 차는 중고로 넘겼다',
+    replaced: '타던 {name}는 중고로 넘겼다 (+{price})',
     adopted: '{icon} 새 가족 — {kind} "{name}" ({how}, -{price})',
     adoptedMilestone: '{kind} "{name}" 입양',
     petGone: '🕯️ {icon} {name}, {years}년을 함께한 가족이 곁을 떠났다. 한동안 산책 시간이면 현관을 바라보았다.',
     petMilestone: '반려동물 "{name}" 떠남',
     itemGone: '{icon} 오래 쓴 {name}, 이제 보내 줄 때가 됐다.',
+    itemsGone: '📦 오래 쓴 물건들을 정리했다 — {list}.',
+    carLeft: '남은 수명 약 {n}년',
     homeBought: '🏠 {name} 계약 (집값 {price} · 계약금 {down} · 대출 {loan})',
     homeMilestone: '내 집 마련 ({name})',
     loanDone: '🎉 주택담보대출을 다 갚았다.',
-    sections: { goods: '오래 쓰는 물건', exp: '경험 (해마다 한 번)', home: '집 (계약금 30% + 대출)', pets: '반려동물' },
+    sections: { car: '차 (하나만 · 바꾸면 타던 차는 중고로)', goods: '오래 쓰는 물건', exp: '경험 (해마다 한 번)', home: '집 (계약금 30% + 대출)', pets: '반려동물' },
     ownedTitle: '가진 것',
     nothingOwned: '아직 산 것이 없다.',
     flowUpkeep: '유지비·돌봄비',

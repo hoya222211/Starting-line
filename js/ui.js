@@ -468,14 +468,20 @@
     ownedRow.append(el('div', 'life-label', T.ownedTitle));
     const have = [];
     if (o) {
-      for (const it of o.items) { const d = D.shop.items.find(x => x.id === it.id); if (d) have.push(`${d.icon} ${d.name}`); }
+      for (const it of o.items) {
+        const d = D.shop.items.find(x => x.id === it.id);
+        if (!d) continue;
+        // 오래 쓰는 물건은 남은 수명 (v1.12), 차는 수명이 없다
+        const left = d.life ? (it.life || d.life) - (G.s.age - it.age) : null;
+        have.push(`${d.icon} ${d.name}${left != null ? ` (${T.carLeft.replace('{n}', Math.max(1, left))})` : ''}`);
+      }
       for (const p of o.pets) { const d = D.shop.pets.find(x => x.id === p.type); have.push(`${d.icon} ${p.name}`); }
       if (o.home) have.push(`${o.home.icon} ${o.home.name}`);
     }
     ownedRow.append(el('div', 'small muted', have.length ? have.join(' · ') : T.nothingOwned));
     box.append(ownedRow);
     const list = LifeSim.shopList(G.s, D);
-    for (const key of ['exp', 'goods', 'pets', 'home']) {
+    for (const key of ['exp', 'car', 'goods', 'pets', 'home']) {
       const row = el('div', 'life-row');
       row.append(el('div', 'life-label', T.sections[key]));
       for (const x of list[key]) {

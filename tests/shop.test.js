@@ -9,7 +9,7 @@ function adult(LifeSim, D, money, region) {
   s.age = 30; s.stats.money = money; s.stats.mental = 50; s.stats.health = 50; s.stats.sense = 30;
   return s;
 }
-const all = (l) => [].concat(l.goods, l.exp, l.home, l.pets);
+const all = (l) => [].concat(l.car, l.goods, l.exp, l.home, l.pets);
 
 test('20세 전에는 살 수 없고, 돈이 모자라면 잠긴다', () => {
   const { LifeSim, GAME_DATA: D } = load();
@@ -17,9 +17,9 @@ test('20세 전에는 살 수 없고, 돈이 모자라면 잠긴다', () => {
   assert.ok(all(LifeSim.shopList(kid, D)).every(x => x.locked));
   const poor = adult(LifeSim, D, 100);
   const l = LifeSim.shopList(poor, D);
-  assert.ok(l.goods.find(x => x.id === 'car_small').locked);
+  assert.ok(l.car.find(x => x.id === 'car_casper').locked);
   assert.ok(!l.exp.find(x => x.id === 'dinner').locked);
-  assert.strictEqual(LifeSim.buy(poor, 'car_small', D).text, null);
+  assert.strictEqual(LifeSim.buy(poor, 'car_casper', D).text, null);
 });
 
 test('물건: 사면 돈이 빠지고 매년 효과, 수명이 다하면 사라진다. 차는 하나만', () => {
@@ -32,12 +32,12 @@ test('물건: 사면 돈이 빠지고 매년 효과, 수명이 다하면 사라�
   const t = LifeSim.clone(s); t.age += 1;
   LifeSim.ownedYear(t, D, LifeSim.createRng(1));
   assert.strictEqual(t.stats.sense, before + 1);
-  t.age = s.age + 20;
+  t.age = s.age + 30;   // 수명 20년 ±20%
   const r = LifeSim.ownedYear(t, D, LifeSim.createRng(1));
   assert.ok(!t.owned.items.length && r.lines.length, '수명이 다했다');
-  s = LifeSim.buy(s, 'car_small', D).state;
-  s = LifeSim.buy(s, 'car_mid', D).state;
-  assert.deepStrictEqual(s.owned.items.map(x => x.id).filter(x => x.startsWith('car')), ['car_mid']);
+  s = LifeSim.buy(s, 'car_casper', D).state;
+  s = LifeSim.buy(s, 'car_sonata', D).state;
+  assert.deepStrictEqual(s.owned.items.map(x => x.id).filter(x => x.startsWith('car')), ['car_sonata']);
 });
 
 test('경험은 해마다 한 번, 부모님이 안 계시면 효도 여행이 잠긴다', () => {
@@ -131,4 +131,41 @@ test('청약 통장 (v0.49): 65세에 저절로 해지되어 잔액이 내 돈�
   const g = LifeSim.getLifeOptions(s, D).find(x => x.key === 'subscription');
   assert.ok(!g.unlocked && g.reason.includes('65'));
   assert.strictEqual(LifeSim.setLife(s, 'subscription', 'm10', D).life.subscription, 'none');
+});
+
+test('차 (v1.12): 실제 모델·수입차, 나이로 사라지지 않고, 바꾸면 중고값을 받는다. 같은 해 끝난 물건은 한 줄', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const cars = LifeSim.shopList(adult(LifeSim, D, 0), D).car;
+  assert.ok(cars.some(c => c.name === '현대 캐스퍼') && cars.some(c => c.name === '현대 팰리세이드') && D.shop.items.filter(i => i.imported).length >= 3);
+  let s = adult(LifeSim, D, 20000);
+  s = LifeSim.buy(s, 'car_sonata', D).state;
+  assert.strictEqual(s.flags.car, 'car_sonata');
+  const t = LifeSim.clone(s); t.age += 40;
+  LifeSim.ownedYear(t, D, LifeSim.createRng(1));
+  assert.ok(t.owned.items.some(x => x.id === 'car_sonata'), '차는 수명으로 사라지지 않는다');
+  s.age += 2;
+  const value = LifeSim.carOf(s, D).value, money = s.stats.money;
+  s = LifeSim.buy(s, 'car_palisade', D).state;
+  assert.strictEqual(s.stats.money, money - 4800 + value);
+  assert.deepStrictEqual(s.owned.items.filter(x => /^car_/.test(x.id)).map(x => x.id), ['car_palisade']);
+  // 전손 이벤트: 차가 없어지고 플래그도 지운다
+  const ev = D.events.find(e => e.id === 'car_total');
+  assert.ok(LifeSim.isEligible(ev, s));
+  const r = LifeSim.applyChoice(s, ev, 0, D, LifeSim.createRng(1)).state;
+  assert.ok(!r.owned.items.some(x => /^car_/.test(x.id)) && !r.flags.car);
+  // 오래 탄 차: 10년 뒤 정비소 견적서
+  s.age += 11;
+  assert.ok(LifeSim.isEligible(D.events.find(e => e.id === 'car_fix_bill'), s));
+  // 예전 저장본의 경차는 캐스퍼로
+  const old = adult(LifeSim, D, 0); old.owned = { items: [{ id: 'car_small', age: 25 }], exp: {}, pets: [], home: null, loan: null };
+  LifeSim.ensureOwned(old);
+  assert.strictEqual(old.owned.items[0].id, 'car_casper');
+  assert.strictEqual(old.flags.car, 'car_casper');
+  // 같은 해에 산 물건 셋이 같은 해에 끝나면 한 줄
+  let g = adult(LifeSim, D, 5000);
+  for (const id of ['pc', 'gym', 'massage']) g = LifeSim.buy(g, id, D).state;
+  for (const o of g.owned.items) o.life = 6;
+  g.age += 6;
+  const lines = LifeSim.ownedYear(g, D, LifeSim.createRng(1)).lines.filter(l => /정리|보내 줄/.test(l));
+  assert.strictEqual(lines.length, 1);
 });

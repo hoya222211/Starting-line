@@ -250,6 +250,8 @@
     if (!text) return text;
     data = data || root.GAME_DATA;
     if (text.includes('{uni:')) text = text.replace(/\{uni:(\w+)\}/g, (m, t) => LifeSim.uniName(state, t, data));
+    // {car}: 지금 타는 차 이름 (v1.12)
+    if (text.includes('{car}') && data.shop && LifeSim.carOf) { const c = state.owned && LifeSim.carOf(state, data); text = text.split('{car}').join(c ? c.d.name : '차'); }
     const land = LifeSim.motherland(state, data);
     return land ? text.split('{country}').join(land.name).split('{lang}').join(land.lang) : text;
   };
@@ -304,6 +306,11 @@
       const back = Math.round(-effects.money * INS.cover);
       s.stats.money += back;
       parts.push(`${INS.backText} +${LifeSim.won(back)}`);
+    }
+    // 차 (v1.12): car: { lose: 중고값 비율 또는 'scrap', fix: 찻값 대비 수리비 비율, min: 최소 수리비 }
+    if (o.car && data.shop) {
+      if (o.car.fix) { const t = LifeSim.fixCar(s, data, o.car.fix, o.car.min); if (t) parts.push(t); }
+      if (o.car.lose != null) { const t = LifeSim.loseCar(s, data, o.car.lose); if (t) parts.push(t); }
     }
     if (o.setFlag) Object.assign(s.flags, o.setFlag);
     if (o.incFlag) for (const [k, v] of Object.entries(o.incFlag)) s.flags[k] = Number(s.flags[k] || 0) + v;

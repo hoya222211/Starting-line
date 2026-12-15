@@ -393,7 +393,7 @@
       const alt = T.alt.replace('{place}', T.place[h.housing] || T.place.monthly)
         .replace('{who}', who.length > 1 ? T.together.replace('{list}', who.join(', ')) : T.alone)
         .replace('{pets}', pets.length ? ' ' + T.pets.replace('{list}', pets.join(', ')) : '')
-        .replace('{car}', h.car ? ' ' + T.car[h.car] : '')
+        .replace('{car}', h.car && carData(h.car) ? ' ' + T.car.replace('{name}', carData(h.car).name) : '')
         .replace('{grown}', h.grown ? ' ' + T.grown : '');
       return { svg: svg, alt: alt };
     },
@@ -405,7 +405,7 @@
       together: '{list}가 함께 있다.', alone: '혼자 보내는 조용한 저녁.',
       pet: { dog: '강아지', cat: '고양이' }, pets: '{list}도 곁에 있다.',
       grown: '벽에는 따로 사는 자식의 가족사진.',
-      car: { car_small: '집 앞에는 경차가 서 있다.', car_mid: '집 앞에는 중형차가 서 있다.' }
+      car: '집 앞에 {name} 한 대가 서 있다.'
     },
     // 개인실 (v0.69): 계급·직급 data 에 office: true 가 있으면 일터 대신 이 방. plate 는 명패 글자 (계급·직급 데이터의 plate).
     // style: company(회사) · public(공무원) · police(경찰) · military(군)
@@ -1014,10 +1014,24 @@
     return '<circle cx="' + x + '" cy="30" r="46" fill="#f3d98a" opacity=".16"/><line x1="' + x + '" y1="0" x2="' + x + '" y2="16" stroke="#6f655c"/><path d="M' + (x - 9) + ' 24 q9 -12 18 0 z" fill="#e8b04a"/><circle cx="' + x + '" cy="25" r="2.5" fill="#fff6cf"/>';
   }
   // 오른쪽 바깥: 가로등 아래 집 앞 (차가 있으면 서 있다)
+  // 상점 데이터의 차 (v1.12: 실제 모델, body·color)
+  function carData(id) {
+    const S = window.GAME_DATA && window.GAME_DATA.shop;
+    const r = S && S.carRename && S.carRename[id];
+    return S && S.items.find(i => i.id === (r || id));
+  }
+  // 차 모양 다섯 가지 (바퀴 아래가 y 104)
+  const wheel = (x, r) => '<circle cx="' + x + '" cy="104" r="' + r + '" fill="#2b2622"/><circle cx="' + x + '" cy="104" r="' + (r * 0.4) + '" fill="#8a8078"/>';
+  const CAR_BODY = {
+    mini: c => '<path d="M297 104 v-8 q0 -3 3 -3 h4 l5 -7 h13 l4 7 h3 q3 0 3 3 v8 z" fill="' + c + '"/><path d="M310 87 h11 l3 6 h-17 z" fill="#9fc3d6"/>' + wheel(304, 3.5) + wheel(325, 3.5) + '<rect x="330" y="97" width="2" height="2" fill="#fff6cf"/>',
+    sedan: c => '<path d="M292 104 v-7 q0 -3 4 -4 l9 -2 l7 -7 h17 l8 7 l6 1 q4 1 4 4 v8 z" fill="' + c + '"/><path d="M314 86 h14 l6 6 h-26 z" fill="#9fc3d6"/>' + wheel(302, 3.8) + wheel(333, 3.8) + '<rect x="342" y="96" width="3" height="2" fill="#fff6cf"/>',
+    suv: c => '<path d="M291 104 v-11 q0 -3 3 -4 l7 -1 l5 -8 h22 l5 8 l5 1 q4 1 4 4 v11 z" fill="' + c + '"/><path d="M308 82 h9 v8 h-13 z M319 82 h9 l3 8 h-12 z" fill="#9fc3d6"/><rect x="306" y="78" width="24" height="2" fill="#2b2622" opacity=".5"/>' + wheel(302, 4.3) + wheel(333, 4.3) + '<rect x="342" y="94" width="3" height="2" fill="#fff6cf"/>',
+    van: c => '<path d="M288 104 v-14 q0 -4 4 -5 l8 -7 h36 q5 0 5 5 v21 z" fill="' + c + '"/><path d="M303 81 h9 v8 h-15 z M315 81 h9 v8 h-9 z M327 81 h9 v8 h-9 z" fill="#9fc3d6"/>' + wheel(299, 4.2) + wheel(332, 4.2) + '<rect x="340" y="94" width="2" height="2" fill="#fff6cf"/>',
+    sport: c => '<path d="M289 104 v-5 q0 -3 4 -3 l13 -2 l8 -6 h12 l10 6 l7 1 q4 1 4 4 v5 z" fill="' + c + '"/><path d="M316 89 h9 l7 5 h-20 z" fill="#9fc3d6"/>' + wheel(300, 3.8) + wheel(335, 3.8) + '<rect x="343" y="98" width="3" height="1.5" fill="#fff6cf"/>'
+  };
   function homeOutside(car) {
-    let c = '';
-    if (car === 'car_small') c = '<path d="M297 104 v-8 q0 -3 3 -3 h4 l5 -7 h13 l4 7 h3 q3 0 3 3 v8 z" fill="#e8b04a"/><path d="M310 87 h11 l3 6 h-17 z" fill="#9fc3d6"/><circle cx="304" cy="104" r="3.5" fill="#2b2622"/><circle cx="325" cy="104" r="3.5" fill="#2b2622"/><rect x="330" y="97" width="2" height="2" fill="#fff6cf"/>';
-    if (car === 'car_mid') c = '<path d="M292 104 v-7 q0 -3 4 -4 l9 -2 l7 -7 h17 l8 7 l6 1 q4 1 4 4 v8 z" fill="#3f5a7a"/><path d="M314 86 h14 l6 6 h-26 z" fill="#9fc3d6"/><circle cx="302" cy="104" r="3.8" fill="#2b2622"/><circle cx="333" cy="104" r="3.8" fill="#2b2622"/><rect x="342" y="96" width="3" height="2" fill="#fff6cf"/>';
+    const cd = car && carData(car);
+    let c = cd && CAR_BODY[cd.body] ? CAR_BODY[cd.body](cd.color || '#3f5a7a') : '';
     return '<rect x="284" width="76" height="120" fill="#232c44"/><circle cx="300" cy="16" r="1" fill="#f3e3b3"/><circle cx="326" cy="10" r="1.1" fill="#f3e3b3"/><circle cx="340" cy="30" r="1" fill="#f3e3b3"/>' +
       '<rect x="284" y="104" width="76" height="16" fill="#4a4a52"/><path d="M290 112 h60" stroke="#f3e3b3" stroke-width="1" stroke-dasharray="6 5" opacity=".5"/>' +
       '<circle cx="352" cy="60" r="26" fill="#f3d98a" opacity=".14"/><rect x="351" y="56" width="2.5" height="48" fill="#6f655c"/><path d="M346 58 h11 l-2 -4 h-7 z" fill="#8a8078"/><circle cx="352" cy="59" r="2" fill="#fff6cf"/>' +

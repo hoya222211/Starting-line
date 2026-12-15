@@ -9,10 +9,44 @@
   LifeSim.ensureOwned = function (s) {
     if (!s.owned) s.owned = { items: [], exp: {}, pets: [], home: null, loan: null };
     if (!s.sub) s.sub = { balance: 0, months: 0 };
+    // v1.12: 예전 저장본의 경차·중형차를 새 모델로, 차 플래그도 맞춘다
+    const S = root.GAME_DATA && root.GAME_DATA.shop;
+    if (S && S.carRename) for (const o of s.owned.items) {
+      if (S.carRename[o.id]) o.id = S.carRename[o.id];
+      if (/^car_/.test(o.id) && s.flags && !s.flags.car) Object.assign(s.flags, { car: o.id, carOldAt: o.age + 10, carForceAt: o.age + 15 });
+    }
     return s;
   };
 
   const fill = (t, o) => Object.keys(o).reduce((a, k) => a.split(`{${k}}`).join(o[k]), t);
+
+  // 지금 타는 차 (v1.12): { o: 가진 것, d: 상점 데이터, years: 탄 햇수, value: 지금 중고값(만원) }
+  LifeSim.carOf = function (s, data) {
+    const S = data.shop;
+    const o = s.owned && s.owned.items.find(x => /^car_/.test(x.id));
+    const d = o && S.items.find(i => i.id === o.id);
+    if (!d) return null;
+    const years = Math.max(0, s.age - o.age), V = S.carValue;
+    return { o, d, years, value: Math.round(d.price * Math.max(V.floor, Math.pow(V.yearly, years))) };
+  };
+  // 차를 떠나보낸다: 중고값 × ratio 를 돌려받고(폐차면 scrap), 차 플래그를 지운다. 기록에 붙일 말을 돌려준다
+  LifeSim.loseCar = function (s, data, ratio) {
+    const c = LifeSim.carOf(s, data);
+    if (!c) return null;
+    s.owned.items = s.owned.items.filter(x => x !== c.o);
+    for (const k of ['car', 'carOldAt', 'carForceAt']) delete s.flags[k];
+    const back = ratio === 'scrap' ? data.shop.carValue.scrap : Math.round(c.value * ratio);
+    s.stats.money += back;
+    return `${c.d.name} +${LifeSim.won(back)}`;
+  };
+  // 차를 고친다: 수리비 = 찻값 × ratio (최소 min 만원). 수입차는 찻값이 비싸 수리비도 크다
+  LifeSim.fixCar = function (s, data, ratio, min) {
+    const c = LifeSim.carOf(s, data);
+    if (!c) return null;
+    const cost = Math.max(min || 0, Math.round(c.d.price * ratio));
+    s.stats.money -= cost;
+    return `수리비 -${LifeSim.won(cost)}`;
+  };
 
   // 엔딩·화면에 쓰는 순자산: 내 돈 + 집값 + 청약 통장 − 남은 대출
   LifeSim.netWorth = function (s) {
@@ -46,14 +80,17 @@
     const s = LifeSim.ensureOwned(LifeSim.clone(state));
     const young = s.age < S.fromAge;
     const ageReason = fill(T.lockedAge, { n: S.fromAge });
-    const out = { goods: [], exp: [], home: [], pets: [] };
+    const out = { car: [], goods: [], exp: [], home: [], pets: [] };
     for (const it of S.items) {
       let reason = null;
       if (young) reason = ageReason;
-      else if (it.cat === 'goods' && s.owned.items.some(x => x.id === it.id)) reason = T.owned;
+      else if ((it.cat === 'goods' || it.cat === 'car') && s.owned.items.some(x => x.id === it.id)) reason = T.owned;
       else if (it.cat === 'exp' && s.owned.exp[it.id] === s.age) reason = T.usedThisYear;
       else if (it.needs && !LifeSim.matchesCondition(it.needs, s)) reason = it.lockedReason;
-      else if (s.stats.money < it.price) reason = T.noMoney;
+      // 차를 바꿀 때는 타던 차 중고값만큼 덜 든다
+      const trade = it.cat === 'car' && !young && LifeSim.carOf(s, data) ? LifeSim.carOf(s, data).value : 0;
+      if (!reason && it.cat === 'car' && s.stats.money + trade < it.price) reason = T.noMoney;
+      else if (!reason && it.cat !== 'car' && s.stats.money < it.price) reason = T.noMoney;
       out[it.cat].push({ id: it.id, icon: it.icon, name: it.name, price: it.price, desc: it.desc, locked: !!reason, reason });
     }
     for (const h of S.homes) {
@@ -82,20 +119,24 @@
     const S = data.shop;
     const T = S.text;
     const list = LifeSim.shopList(state, data);
-    const entry = [].concat(list.goods, list.exp, list.home, list.pets).find(x => x.id === id);
+    const entry = [].concat(list.car, list.goods, list.exp, list.home, list.pets).find(x => x.id === id);
     if (!entry || entry.locked) return { state, text: null };
     const s = LifeSim.ensureOwned(LifeSim.clone(state));
     const lines = [];
     const item = S.items.find(x => x.id === id);
     if (item) {
       s.stats.money -= item.price;
-      if (item.cat === 'goods') {
-        // 같은 종류(차)는 하나만: 새로 사면 바꾼다
-        if (item.group) {
-          const old = s.owned.items.find(x => { const d = S.items.find(i => i.id === x.id); return d && d.group === item.group; });
-          if (old) { s.owned.items = s.owned.items.filter(x => x !== old); lines.push(T.replaced); }
+      if (item.cat === 'goods' || item.cat === 'car') {
+        // 차는 하나만: 새로 사면 타던 차는 중고값을 받고 넘긴다 (v1.12)
+        if (item.cat === 'car') {
+          const c = LifeSim.carOf(s, data);
+          if (c) { lines.push(fill(T.replaced, { name: c.d.name, price: LifeSim.won(c.value) })); LifeSim.loseCar(s, data, 1); }
+          Object.assign(s.flags, { car: item.id, carOldAt: s.age + 10, carForceAt: s.age + 15 });
         }
-        s.owned.items.push({ id: item.id, age: s.age });
+        const o = { id: item.id, age: s.age };
+        // 물건 수명 흔들림 (시드·나이·이름으로 정해 다시 불러와도 같게)
+        if (item.life) o.life = Math.max(1, Math.round(item.life * (1 + (LifeSim.createRng((s.seed * 97 + s.age * 13 + item.id.length * 31 + item.price) >>> 0).next() * 2 - 1) * (S.lifeJitter || 0))));
+        s.owned.items.push(o);
         lines.unshift(fill(T.bought, { icon: item.icon, name: item.name, price: LifeSim.won(item.price) }));
       } else {
         s.owned.exp[item.id] = s.age;
@@ -220,15 +261,19 @@
     }
 
     // 물건 효과와 수명
-    const keep = [];
+    const keep = [], gone = [];
     for (const o of s.owned.items) {
       const d = S.items.find(i => i.id === o.id);
       if (!d) continue;
       LifeSim.applyEffects(s, d.yearly, data);
-      if (s.age - o.age >= d.life) lines.push(fill(T.itemGone, { icon: d.icon, name: d.name }));
+      // 차는 수명이 없다 (사고·고장 이벤트로만 바뀐다, v1.12)
+      if (d.life && s.age - o.age >= (o.life || d.life)) gone.push(d);
       else keep.push(o);
     }
     s.owned.items = keep;
+    // 같은 해에 끝난 물건은 한 줄로 (v1.12)
+    if (gone.length === 1) lines.push(fill(T.itemGone, { icon: gone[0].icon, name: gone[0].name }));
+    if (gone.length > 1) lines.push(fill(T.itemsGone, { list: gone.map(d => d.icon + ' ' + d.name).join(', ') }));
 
     // 반려동물: 효과, 나이, 떠남
     const pets = [];

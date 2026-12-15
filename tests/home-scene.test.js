@@ -22,7 +22,7 @@ test('가족·반려동물·차를 상태대로 고른다', () => {
   const out = s.D.art.home(h);
   assert.match(out.svg, /^<svg /);
   assert.match(out.alt, /배우자/);
-  assert.match(out.alt, /중형차/);
+  assert.match(out.alt, /쏘나타/);   // 예전 저장본의 중형차는 쏘나타로 (v1.12)
 });
 
 test('사는 곳: 부모님이 모두 돌아가셨거나 집이 없으면 월세로 그린다', () => {
