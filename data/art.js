@@ -1029,9 +1029,119 @@
     van: c => '<path d="M288 104 v-14 q0 -4 4 -5 l8 -7 h36 q5 0 5 5 v21 z" fill="' + c + '"/><path d="M303 81 h9 v8 h-15 z M315 81 h9 v8 h-9 z M327 81 h9 v8 h-9 z" fill="#9fc3d6"/>' + wheel(299, 4.2) + wheel(332, 4.2) + '<rect x="340" y="94" width="2" height="2" fill="#fff6cf"/>',
     sport: c => '<path d="M289 104 v-5 q0 -3 4 -3 l13 -2 l8 -6 h12 l10 6 l7 1 q4 1 4 4 v5 z" fill="' + c + '"/><path d="M316 89 h9 l7 5 h-20 z" fill="#9fc3d6"/>' + wheel(300, 3.8) + wheel(335, 3.8) + '<rect x="343" y="98" width="3" height="1.5" fill="#fff6cf"/>'
   };
+  // ── 모델별 옆모습 (v1.13): 오른쪽이 앞. 바닥 y=0, 위로 갈수록 음수. 길이 L, 높이는 px ──
+  // rear: [x, 높이] 트렁크·해치 끝, roof: [앞뒤 x, 높이], ws: [x, 높이] 앞유리가 보닛과 만나는 곳, nose: 앞 끝 높이
+  // belt: 창 아래선 높이, pillars: 창 기둥 x, wheels: [뒤 x, 앞 x, 반지름], 나머지는 모델의 특징
+  const CAR_ART = {
+    car_morning: { L: 44, rear: [2, 13], roof: [9, 26, 20], ws: [34, 12], nose: 10.5, belt: 12, pillars: [21], wheels: [9, 35, 4.2], lamp: 'round', tail: 'tall' },
+    car_casper: { L: 44, rear: [0.6, 16], roof: [4, 30, 22.5], ws: [36, 13.5], nose: 13, belt: 13.5, pillars: [17], wheels: [8.5, 35.5, 4.6], lamp: 'circle', tail: 'circle', twoTone: '#2b2a2c', rack: true, clad: true },
+    car_avante: { cp: 3, L: 56, rear: [8, 11.5], roof: [17, 31, 18], ws: [41, 11.5], nose: 9, belt: 11.5, pillars: [26], wheels: [11, 45, 4.4], lamp: 'sharp', tail: 'bar', crease: true },
+    car_sonata: { cp: 2, L: 58, rear: [5, 12], roof: [21, 33, 18.2], ws: [42, 11], nose: 8.8, belt: 11.5, pillars: [29], wheels: [11.5, 47, 4.5], lamp: 'bar', tail: 'bar', fastback: true },
+    car_grandeur: { cp: 3, L: 62, rear: [9, 12.5], roof: [20, 37, 19], ws: [46, 12], nose: 10.5, belt: 12.2, pillars: [30], wheels: [12, 50, 4.7], lamp: 'bar', tail: 'bar', chrome: true },
+    car_tucson: { L: 54, rear: [2, 16], roof: [7, 34, 23], ws: [42, 14], nose: 12.5, belt: 14.5, pillars: [22], wheels: [10, 44, 5], lamp: 'sharp', tail: 'tall', clad: true, rails: true, kink: true },
+    car_santafe: { L: 58, rear: [0.6, 18], roof: [3, 39, 25], ws: [45, 15], nose: 14.5, belt: 15.5, pillars: [16, 31], wheels: [10.5, 47, 5.2], lamp: 'h', tail: 'h', clad: true, rails: true },
+    car_palisade: { L: 64, rear: [0.8, 18.5], roof: [4, 45, 26], ws: [51, 15.5], nose: 15, belt: 16, pillars: [17, 33], wheels: [11, 52, 5.4], lamp: 'vert', tail: 'vert', rails: true, chrome: true },
+    car_carnival: { L: 64, rear: [0.6, 20], roof: [3, 47, 27], ws: [57, 15], nose: 13, belt: 15.5, pillars: [17, 36], wheels: [10, 53, 4.7], lamp: 'sharp', tail: 'tall', slide: true, chrome: true },
+    car_ioniq5: { L: 52, rear: [0.8, 15.5], roof: [4, 32, 22], ws: [41, 13], nose: 12, belt: 13.5, pillars: [20], wheels: [10, 42, 4.9], lamp: 'pixel', tail: 'pixel', aero: true, clam: true },
+    car_g80: { cp: 3, L: 62, rear: [10, 12], roof: [22, 36, 19], ws: [45, 12], nose: 10, belt: 12, pillars: [30], wheels: [12, 50, 4.8], lamp: 'two', tail: 'two', chrome: true, spokes: true },
+    car_modely: { L: 56, rear: [2, 13], roof: [15, 30, 22], ws: [41, 12.5], nose: 10.5, belt: 13, pillars: [24], wheels: [11, 45, 4.8], lamp: 'slim', tail: 'slim', aero: true, glassRoof: true, curve: true },
+    car_bmw5: { cp: 3, L: 60, rear: [8, 12], roof: [19, 35, 19], ws: [44, 11.5], nose: 9.5, belt: 12, pillars: [28], wheels: [12, 48, 4.7], lamp: 'sharp', tail: 'bar', kink: true, spokes: true, chrome: true },
+    car_eclass: { cp: 3, L: 60, rear: [8, 12.5], roof: [18, 34, 19.5], ws: [43, 12], nose: 10.5, belt: 12.3, pillars: [27], wheels: [12, 48, 4.7], lamp: 'two', tail: 'bar', chrome: true, spokes: true, curve: true },
+    car_911: { L: 54, rear: [1, 10], roof: [21, 28, 16], ws: [35, 10], nose: 6.5, belt: 10.5, pillars: [], wheels: [11, 43, 4.7], lamp: 'round', tail: 'bar', fastback: true, spoiler: true, spokes: true, haunch: true }
+  };
+  // 색을 조금 밝게·어둡게 (하이라이트·그림자)
+  function tone(hex, k) {
+    const n = parseInt(hex.slice(1), 16);
+    const f = c => Math.max(0, Math.min(255, Math.round(k > 0 ? c + (255 - c) * k : c * (1 + k))));
+    return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(c => f(c).toString(16).padStart(2, '0')).join('');
+  }
+  function carSide(id, color) {
+    const a = CAR_ART[id];
+    if (!a) return '';
+    const n = v => Math.round(v * 10) / 10;
+    const L = a.L, [rx, rh] = a.rear, [rl, rr, H] = a.roof, [wx, wh] = a.ws, c = 2.5, bel = a.belt;
+    // 몸통: 뒤 아래 → 뒤 끝 → (트렁크) → 뒷유리 → 지붕 → 앞유리 → 보닛 → 앞 끝 → 아래
+    const back = a.haunch ? 'M1 ' + -c + ' q-1.5 -4 0 -7 q2 -2 ' + (rx + 2) + ' ' + -(rh - 7) : 'M1 ' + -c + ' L0.4 ' + -(rh - 2.2) + ' q0.2 -2 2 -2.2';
+    const roofPath = a.curve || a.fastback ? ' Q' + n((rx + rl) / 2 - 2) + ' ' + -(H + 0.8) + ' ' + rl + ' ' + -H : ' L' + rl + ' ' + -H;
+    const body = back + ' L' + rx + ' ' + -rh + roofPath + ' L' + rr + ' ' + -H +
+      ' Q' + n(rr + 3) + ' ' + -(H - 0.3) + ' ' + wx + ' ' + -wh + ' L' + (L - 2) + ' ' + -a.nose + ' q2 0.4 2 2.6 L' + L + ' ' + -c + ' Z';
+    // 창: 지붕선 안쪽, belt 위
+    const lerp = (x1, y1, x2, y2, y) => x1 + (x2 - x1) * (y - y1) / (y2 - y1);
+    // cp: 세단의 뒷기둥(C필러) 두께 — 옆창이 뒷유리까지 이어지지 않게
+    const wb = (bel >= rh ? lerp(rx, rh, rl, H, bel) + 0.9 : rx + 1.2) + (a.cp || 0);
+    const fb = lerp(rr, H, wx, wh, bel) - 1.1;
+    const top = -(H - 1.3);
+    let s = '<ellipse cx="' + L / 2 + '" cy="0.8" rx="' + (L / 2 + 2) + '" ry="1.8" fill="#000" opacity=".28"/>';
+    // 가로등 빛을 받는 윤곽 (어두운 차도 밤에 보이게)
+    s += '<path d="' + body + '" fill="' + color + '" stroke="' + tone(color, 0.45) + '" stroke-width=".6"/>';
+    // 아래쪽 그늘과 위쪽 반사
+    s += '<path d="M1 ' + -c + ' h' + (L - 1) + ' v' + -3.2 + ' h' + -(L - 1) + ' z" fill="' + tone(color, -0.28) + '"/>';
+    s += '<path d="M' + n(wb - 1) + ' ' + -(bel - 0.6) + ' L' + n(L - 3) + ' ' + -(Math.min(bel, a.nose + 1) - 0.4) + '" stroke="' + tone(color, 0.35) + '" stroke-width=".7"/>';
+    if (a.twoTone) s += '<path d="M' + (rl - 1) + ' ' + -(H + 0.1) + ' L' + rr + ' ' + -(H + 0.1) + ' L' + (rr + 1.6) + ' ' + -(H - 2) + ' L' + (rl - 2.2) + ' ' + -(H - 2) + ' z" fill="' + a.twoTone + '"/>';
+    if (a.glassRoof) s += '<path d="M' + (rl - 1) + ' ' + -(H + 0.4) + ' L' + rr + ' ' + -(H + 0.4) + ' L' + (rr + 1) + ' ' + -(H - 1.2) + ' L' + (rl - 2) + ' ' + -(H - 1.2) + ' z" fill="#2c3644"/>';
+    s += '<path d="M' + n(wb) + ' ' + -bel + ' L' + n(lerp(rx, rh, rl, H, -top) + 1.4 + (a.cp || 0) * 0.6) + ' ' + top + ' L' + n(rr - 0.6) + ' ' + top + ' L' + n(fb) + ' ' + -bel + ' z" fill="#9fc3d6"/>';
+    // 유리 반사: 창 안쪽 아래 비스듬한 띠
+    s += '<path d="M' + n(wb + 2) + ' ' + -bel + ' l3 ' + -(H - bel - 1.6) + ' h1.6 l-3 ' + (H - bel - 1.6) + ' z" fill="#e8f2f8" opacity=".35"/>';
+    // 창 기둥 (BMW·투싼은 뒷기둥 꺾임)
+    for (const p of a.pillars) s += '<rect x="' + p + '" y="' + top + '" width="1.6" height="' + (H - 1.3 - bel) + '" fill="' + color + '"/>';
+    if (a.kink) s += '<path d="M' + n(wb + 1.2) + ' ' + -bel + ' l3 0 l-1.6 ' + -(H - bel - 2.5) + ' z" fill="' + color + '"/>';
+    if (a.chrome) s += '<path d="M' + n(wb) + ' ' + -(bel - 0.3) + ' H' + n(fb) + '" stroke="#e3e6ea" stroke-width=".7"/>';
+    if (a.rails) s += '<path d="M' + (rl + 1) + ' ' + -(H + 1.2) + ' H' + (rr - 1) + '" stroke="#3a3a3e" stroke-width="1"/><rect x="' + (rl + 1) + '" y="' + -(H + 1.4) + '" width="1" height="1.6" fill="#3a3a3e"/><rect x="' + (rr - 2) + '" y="' + -(H + 1.4) + '" width="1" height="1.6" fill="#3a3a3e"/>';
+    if (a.rack) s += '<path d="M' + (rl + 3) + ' ' + -(H + 1.4) + ' h4 M' + (rr - 8) + ' ' + -(H + 1.4) + ' h4" stroke="#2b2a2c" stroke-width="1.2"/>';
+    if (a.spoiler) s += '<path d="M2 ' + -(rh + 0.2) + ' l6 -0.6 l0.4 1.2 z" fill="' + tone(color, -0.3) + '"/>';
+    // 문 선
+    const door = a.pillars.length ? a.pillars[a.pillars.length - 1] + 0.8 : (rl + rr) / 2;
+    s += '<path d="M' + door + ' ' + -(bel - 0.5) + ' V' + -(c + 1.5) + '" stroke="' + tone(color, -0.35) + '" stroke-width=".5"/>';
+    if (a.pillars.length > 1) s += '<path d="M' + (a.pillars[0] + 0.8) + ' ' + -(bel - 0.5) + ' V' + -(c + 1.5) + '" stroke="' + tone(color, -0.35) + '" stroke-width=".5"/>';
+    if (a.slide) s += '<path d="M' + (a.pillars[0] - 2) + ' ' + -(bel - 2.5) + ' H' + (a.pillars[1] + 1) + '" stroke="' + tone(color, -0.4) + '" stroke-width=".6"/>';
+    if (a.crease) s += '<path d="M' + (wb + 2) + ' ' + -(c + 4.5) + ' L' + (door + 4) + ' ' + -(c + 6.5) + ' L' + (L - 6) + ' ' + -(c + 4.5) + '" stroke="' + tone(color, -0.25) + '" stroke-width=".5" fill="none"/>';
+    if (a.clam) s += '<path d="M' + (L - 14) + ' ' + -(a.nose - 0.5) + ' L' + (L - 6) + ' ' + -(c + 3) + '" stroke="' + tone(color, -0.3) + '" stroke-width=".5"/>';
+    // 거울과 손잡이
+    s += '<path d="M' + n(fb - 1) + ' ' + -(bel + 0.2) + ' h2.4 v-1.6 h-1.6 z" fill="' + tone(color, -0.2) + '"/>';
+    s += '<rect x="' + (door + 2.5) + '" y="' + -(bel - 1.6) + '" width="2.2" height=".6" fill="' + tone(color, -0.4) + '"/>';
+    // 앞 램프 (모델마다 모양)
+    const fx = L - 0.8, fy = -a.nose + 1.2;
+    const lamp = {
+      round: '<circle cx="' + (fx - 1.4) + '" cy="' + (fy + 0.6) + '" r="1.4" fill="#fff6cf"/>',
+      circle: '<circle cx="' + (fx - 1.6) + '" cy="' + (fy + 1.4) + '" r="1.5" fill="#fff6cf" stroke="#2b2a2c" stroke-width=".5"/><rect x="' + (fx - 4) + '" y="' + (fy - 0.2) + '" width="3.4" height=".6" fill="#fff6cf"/>',
+      sharp: '<path d="M' + (fx - 5) + ' ' + fy + ' L' + fx + ' ' + (fy - 0.4) + ' L' + fx + ' ' + (fy + 1.2) + ' z" fill="#fff6cf"/>',
+      bar: '<rect x="' + (fx - 7) + ' " y="' + (fy - 0.4) + '" width="7" height=".7" fill="#fff6cf"/>',
+      two: '<rect x="' + (fx - 5) + '" y="' + (fy - 0.2) + '" width="5" height=".55" fill="#fff6cf"/><rect x="' + (fx - 4.2) + '" y="' + (fy + 0.9) + '" width="4.2" height=".55" fill="#fff6cf"/>',
+      pixel: '<rect x="' + (fx - 3.4) + '" y="' + (fy - 0.2) + '" width="1.2" height="1.2" fill="#fff6cf"/><rect x="' + (fx - 1.8) + '" y="' + (fy - 0.2) + '" width="1.2" height="1.2" fill="#fff6cf"/><rect x="' + (fx - 1.8) + '" y="' + (fy + 1.4) + '" width="1.2" height="1.2" fill="#fff6cf"/>',
+      slim: '<path d="M' + (fx - 4.5) + ' ' + fy + ' q3 -0.8 4.5 0.4 v0.5 q-2 -0.3 -4.5 -0.4 z" fill="#fff6cf"/>',
+      h: '<rect x="' + (fx - 1.2) + '" y="' + (fy - 0.6) + '" width=".8" height="3.4" fill="#fff6cf"/><rect x="' + (fx - 3.4) + '" y="' + (fy + 0.8) + '" width="2.4" height=".6" fill="#fff6cf"/>',
+      vert: '<rect x="' + (fx - 1.2) + '" y="' + (fy - 0.6) + '" width="1" height="4.4" fill="#fff6cf"/><rect x="' + (fx - 3.6) + '" y="' + (fy - 0.6) + '" width="2.4" height=".6" fill="#fff6cf"/>'
+    };
+    s += lamp[a.lamp] || lamp.round;
+    // 뒤 램프 (빨강)
+    const tx = a.haunch ? 0 : 0.4, ty = -rh + 1.6;
+    const tail = {
+      tall: '<rect x="' + tx + '" y="' + ty + '" width="1.3" height="4" fill="#d24a3a"/>',
+      circle: '<circle cx="' + (tx + 1) + '" cy="' + (ty + 1.6) + '" r="1.1" fill="#d24a3a"/>',
+      bar: '<rect x="' + tx + '" y="' + (ty - 0.2) + '" width="6" height=".8" fill="#d24a3a"/>',
+      two: '<rect x="' + tx + '" y="' + (ty - 0.2) + '" width="4.5" height=".5" fill="#d24a3a"/><rect x="' + tx + '" y="' + (ty + 0.8) + '" width="3.6" height=".5" fill="#d24a3a"/>',
+      pixel: '<rect x="' + tx + '" y="' + ty + '" width="1.1" height="1.1" fill="#d24a3a"/><rect x="' + tx + '" y="' + (ty + 1.5) + '" width="1.1" height="1.1" fill="#d24a3a"/><rect x="' + (tx + 1.5) + '" y="' + ty + '" width="1.1" height="1.1" fill="#d24a3a"/>',
+      slim: '<rect x="' + tx + '" y="' + ty + '" width="5" height=".6" fill="#d24a3a"/>',
+      h: '<rect x="' + tx + '" y="' + (ty - 0.4) + '" width=".8" height="3.4" fill="#d24a3a"/><rect x="' + tx + '" y="' + (ty + 1) + '" width="2.4" height=".6" fill="#d24a3a"/>',
+      vert: '<rect x="' + tx + '" y="' + (ty - 0.4) + '" width="1" height="4.4" fill="#d24a3a"/>'
+    };
+    s += tail[a.tail] || tail.bar;
+    // 바퀴: 휠하우스(검은 테·클래딩) → 타이어 → 휠 (모델마다 스포크·에어로)
+    const [w1, w2, r] = a.wheels;
+    for (const x of [w1, w2]) {
+      s += '<path d="M' + (x - r - (a.clad ? 2.2 : 1.3)) + ' ' + -c + ' a' + (r + (a.clad ? 2.2 : 1.3)) + ' ' + (r + (a.clad ? 2.2 : 1.3)) + ' 0 0 1 ' + 2 * (r + (a.clad ? 2.2 : 1.3)) + ' 0 z" fill="' + (a.clad ? '#2b2a2c' : tone(color, -0.5)) + '"/>';
+      s += '<circle cx="' + x + '" cy="' + -r + '" r="' + r + '" fill="#1e1c1b"/>';
+      if (a.aero) s += '<circle cx="' + x + '" cy="' + -r + '" r="' + n(r * 0.62) + '" fill="#9aa0a6"/><path d="M' + (x - r * 0.5) + ' ' + -r + ' h' + r + ' M' + x + ' ' + -(r * 1.5) + ' v' + r + '" stroke="#5a6068" stroke-width=".5"/>';
+      else if (a.spokes) {
+        s += '<circle cx="' + x + '" cy="' + -r + '" r="' + n(r * 0.66) + '" fill="#c9ccd1"/>';
+        for (let i = 0; i < 5; i++) { const t = i * Math.PI * 2 / 5; s += '<path d="M' + x + ' ' + -r + ' l' + n(Math.cos(t) * r * 0.6) + ' ' + n(Math.sin(t) * r * 0.6) + '" stroke="#5a6068" stroke-width=".6"/>'; }
+      } else s += '<circle cx="' + x + '" cy="' + -r + '" r="' + n(r * 0.55) + '" fill="#a9adb2"/><circle cx="' + x + '" cy="' + -r + '" r="' + n(r * 0.2) + '" fill="#5a6068"/>';
+    }
+    return '<g transform="translate(' + n(322 - L / 2) + ' 104.5)">' + s + '</g>';
+  }
   function homeOutside(car) {
     const cd = car && carData(car);
-    let c = cd && CAR_BODY[cd.body] ? CAR_BODY[cd.body](cd.color || '#3f5a7a') : '';
+    let c = cd ? carSide(cd.id, cd.color || '#3f5a7a') || (CAR_BODY[cd.body] ? CAR_BODY[cd.body](cd.color || '#3f5a7a') : '') : '';
     return '<rect x="284" width="76" height="120" fill="#232c44"/><circle cx="300" cy="16" r="1" fill="#f3e3b3"/><circle cx="326" cy="10" r="1.1" fill="#f3e3b3"/><circle cx="340" cy="30" r="1" fill="#f3e3b3"/>' +
       '<rect x="284" y="104" width="76" height="16" fill="#4a4a52"/><path d="M290 112 h60" stroke="#f3e3b3" stroke-width="1" stroke-dasharray="6 5" opacity=".5"/>' +
       '<circle cx="352" cy="60" r="26" fill="#f3d98a" opacity=".14"/><rect x="351" y="56" width="2.5" height="48" fill="#6f655c"/><path d="M346 58 h11 l-2 -4 h-7 z" fill="#8a8078"/><circle cx="352" cy="59" r="2" fill="#fff6cf"/>' +
