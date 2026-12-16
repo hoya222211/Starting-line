@@ -86,3 +86,17 @@ test('v1.16 diceReveal: 목표치와 2 이내면 아슬아슬(더 오래), 20·1
   assert.strictEqual(r(8, 20, 14).buzz.join(), conf.buzz.ok.join());
   assert.strictEqual(r(8, 5, 14).buzz, null);              // 크게 떨어지면 진동 없음
 });
+
+// v1.17 재능 발견: 타고난 재능만, 한 번만, 인생 핀
+test('v1.17 revealTalent: 타고난 재능만 한 번 드러나고 인생 핀이 남는다', () => {
+  const { LifeSim, GAME_DATA } = load();
+  const s = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth: 'normal', debt: false, parent: 'warm',
+    talents: ['pitch'], rare: null }, 1, GAME_DATA);
+  assert.strictEqual(LifeSim.revealTalent(s, 'math', GAME_DATA), false);
+  assert.strictEqual(LifeSim.revealTalent(s, 'pitch', GAME_DATA), true);
+  assert.strictEqual(LifeSim.revealTalent(s, 'pitch', GAME_DATA), false);
+  assert.strictEqual(s.talentsKnown.join(), 'pitch');
+  const pins = s.milestones.filter(m => m.icon === '✨');
+  assert.strictEqual(pins.length, 1);
+  assert.match(pins[0].text, /음감/);
+});

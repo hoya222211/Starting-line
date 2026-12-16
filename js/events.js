@@ -404,7 +404,7 @@
     if (o.promote) LifeSim.promoteJob(s, data);
     if (o.promoteFail) LifeSim.promoteFail(s, data);
     for (const rt of [].concat(o.revealTalent || [])) {   // 하나 또는 여러 개 (v0.42)
-      if (s.birth.talents.includes(rt) && !s.talentsKnown.includes(rt)) s.talentsKnown.push(rt);
+      LifeSim.revealTalent(s, rt, data);
     }
     if (o.setPlan) s.plan = o.setPlan;
     if (o.singleParent) LifeSim.becomeSingle(s, data);

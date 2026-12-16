@@ -187,7 +187,7 @@
     if (hint && (mood === 'good' || mood === 'normal') && s.birth.talents.includes(hint.talent) && !s.talentsKnown.includes(hint.talent)) {
       if (rng.next() < hint.chance) {
         revealedTalent = hint.talent;
-        s.talentsKnown.push(hint.talent);
+        LifeSim.revealTalent(s, hint.talent, data);
         text = hint.text;
       }
     }

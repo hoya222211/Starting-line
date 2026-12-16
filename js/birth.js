@@ -49,6 +49,16 @@
     return { gender, region, wealth, debt, parent, talents, rare, single, multi };
   };
 
+  // 숨겨진 재능을 드러낸다 (v1.17): 타고난 재능이고 아직 몰랐을 때만. 인생 핀을 남기고 새로 드러났는지 돌려준다
+  LifeSim.revealTalent = function (s, id, data) {
+    if (!s.birth.talents.includes(id) || s.talentsKnown.includes(id)) return false;
+    s.talentsKnown.push(id);
+    const t = data.birth.talents.find(x => x.id === id);
+    const card = data.birth.talentCard;
+    if (card && s.milestones) s.milestones.push({ age: s.age, icon: '✨', text: card.pin.replace('{talent}', t ? t.label : id) });
+    return true;
+  };
+
   LifeSim.createCharacter = function (birth, seed, data) {
     const b = data.birth;
     const rng = LifeSim.createRng(seed ^ 0x5eed);

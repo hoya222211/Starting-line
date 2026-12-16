@@ -767,6 +767,7 @@
   function endYear() {
     const r = G.year.r;
     if (r.line) addLog(r.line);
+    if (r.revealedTalent) talentCard(r.revealedTalent);
     for (const t of r.familyLines || []) addLog(`${G.s.age}세 ▸ ${t}`, true, true);
     G.year = null;
     renderSides();
@@ -860,8 +861,10 @@
   }
 
   function choose(ev, index) {
+    const known = G.s.talentsKnown.slice();
     const r = LifeSim.applyChoice(G.s, ev, index, D, G.rng);
     G.s = r.state;
+    const found = G.s.talentsKnown.filter(id => !known.includes(id));
     save();
     renderTop();
     addLog(G.s.history[G.s.history.length - 1].text, true, true);
@@ -878,8 +881,8 @@
       card.append(box);
       // 판정 뒤에 이어진 결과와 수치 변화도 보여준다 (1차 리뷰 minor #8)
       const rest = r.resultText.replace(r.check.text, '').trim();
-      rollDice(box, r.check, () => { if (rest) card.append(el('p', 'small fade-in', rest)); after(); });
-    } else { card.append(el('p', '', r.resultText)); after(); }
+      rollDice(box, r.check, () => { if (rest) card.append(el('p', 'small fade-in', rest)); after(); found.forEach(talentCard); });
+    } else { card.append(el('p', '', r.resultText)); after(); found.forEach(talentCard); }
     scrollToBottom();
   }
 
@@ -920,6 +923,34 @@
       timer = setTimeout(tick, 45 + (a.close ? 320 : 140) * p * p);
     };
     tick();
+  }
+
+  // 재능 발견 카드 (v1.17): 화면 위에 잠깐 떴다가 사라진다. 게임은 멈추지 않고, 누르면 바로 닫힌다.
+  // 한 번에 둘 이상 드러나면 차례로 띄운다
+  const talentQueue = [];
+  function talentCard(id) {
+    talentQueue.push(id);
+    if (talentQueue.length === 1) showTalentCard();
+  }
+  function showTalentCard() {
+    const id = talentQueue[0];
+    if (!id) return;
+    const T = D.birth.talentCard, t = D.birth.talents.find(x => x.id === id) || { label: id };
+    const box = el('div', 'talent-pop');
+    box.setAttribute('role', 'status');
+    box.append(el('p', 'kicker', T.kicker), el('p', 'name', t.label), el('p', 'small', T.body.replace('{stat}', D.statLabels[t.stat] || t.stat)));
+    document.body.append(box);
+    LifeSim.sfx('success');
+    LifeSim.buzz([30, 40, 30]);
+    let gone = false;
+    const close = () => {
+      if (gone) return;
+      gone = true;
+      box.classList.add('out');
+      setTimeout(() => { box.remove(); talentQueue.shift(); showTalentCard(); }, 250);
+    };
+    box.addEventListener('click', close);
+    setTimeout(close, 3800);
   }
 
   // 기획서 6-2 형식의 판정 카드 (v0.6: 출발선의 불리함은 내 점수에서 빼서 보여준다)

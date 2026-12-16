@@ -109,6 +109,15 @@ button { font: inherit; cursor: pointer; }
 .check .verdict { margin-top: 8px; font-weight: 800; }
 .check .verdict.ok { color: var(--good); }
 .check .verdict.no { color: var(--bad); }
+/* 재능 발견 카드 (v1.17) */
+.talent-pop { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 30; width: min(320px, 86vw); padding: 18px 16px 16px; text-align: center; background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: 0 10px 28px rgba(60, 45, 30, .22); cursor: pointer; animation: talentIn .5s cubic-bezier(.2, 1.4, .4, 1); }
+.talent-pop .kicker { margin: 0; font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: .02em; }
+.talent-pop .name { margin: 6px 0 4px; font-size: 28px; font-weight: 800; }
+.talent-pop .small { margin: 0; color: var(--ink-soft); }
+.talent-pop.out { animation: talentOut .25s ease-in forwards; }
+@keyframes talentIn { 0% { opacity: 0; transform: translate(-50%, 16px) scale(.85); } 100% { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes talentOut { to { opacity: 0; transform: translate(-50%, -10px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .talent-pop, .talent-pop.out { animation: none; } }
 /* 주사위 굴림 연출 (v1.16) */
 .check .die { width: 56px; height: 56px; margin: 8px auto 4px; border: 2px solid var(--ink); border-radius: 13px; background: var(--card); display: grid; place-items: center; font-size: 26px; font-weight: 800; box-shadow: 0 3px 0 var(--line); }
 .check .die.spin { animation: dieSpin .28s linear infinite; }

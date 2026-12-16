@@ -51,6 +51,13 @@ window.GAME_DATA.birth = {
   ],
   talentUnknown: '숨겨진 재능 (몇 개인지 아직 모름)',
   talentMaybe: '아직 모르는 재능이 있을지도',
+  // 재능 발견 카드 (v1.17): 숨겨진 재능이 드러나면 화면 위에 잠깐 뜨는 카드와 인생 핀
+  talentCard: {
+    kicker: '✨ 숨겨진 재능 발견',
+    body: '{stat} 성장 1.5배 · 관련 판정 +3',
+    pin: '숨겨진 재능 발견: {talent}',
+    close: '닫기'
+  },
 
   // 숨겨진 재능 목록. stat 은 재능이 성장 1.5배를 주는 스탯
   talents: [
