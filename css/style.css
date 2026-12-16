@@ -211,6 +211,12 @@ button { font: inherit; cursor: pointer; }
 }
 
 /* 🛍️ 상점 (v0.11) */
+/* 상점 칸 (v1.18) */
+.shop-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0 4px; }
+.shop-tab { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font-size: 13px; cursor: pointer; }
+.shop-tab.on { background: var(--ink); border-color: var(--ink); color: var(--card); font-weight: 700; }
+.shop-n { min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; text-align: center; }
+.shop-tab.on .shop-n { background: var(--card); }
 .shop-item { margin: 6px 0 0; padding: 6px 10px; font-size: 13px; }
 .shop-item + .small { margin: 0 0 2px 4px; font-size: 11px; }
 

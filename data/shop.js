@@ -154,6 +154,8 @@ window.GAME_DATA.shop = {
     homeMilestone: '내 집 마련 ({name})',
     loanDone: '🎉 주택담보대출을 다 갚았다.',
     sections: { car: '차 (하나만 · 바꾸면 타던 차는 중고로)', goods: '오래 쓰는 물건', exp: '경험 (해마다 한 번)', home: '집 (계약금 30% + 대출 · 집값은 해마다 움직인다)', pets: '반려동물' },
+    // 상점 칸 (v1.18): 항목이 많아져서 한 번에 한 칸만 보여 준다. 숫자는 지금 살 수 있는 개수
+    tabs: { exp: '🎟️ 경험', goods: '📦 물건', car: '🚗 차', home: '🏠 집', pets: '🐾 반려동물' },
     ownedTitle: '가진 것',
     nothingOwned: '아직 산 것이 없다.',
     flowUpkeep: '유지비·돌봄비',

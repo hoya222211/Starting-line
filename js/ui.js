@@ -458,6 +458,7 @@
     return box;
   }
 
+  let shopTab = 'exp';   // 상점에서 보고 있는 칸 (v1.18)
   // 🛍️ 상점 (v0.11): 물건·경험·집·반려동물. 멈춘 동안에도 살 수 있다.
   function shopPanel() {
     const box = el('div', 'panel');
@@ -480,19 +481,35 @@
     }
     ownedRow.append(el('div', 'small muted', have.length ? have.join(' · ') : T.nothingOwned));
     box.append(ownedRow);
+    // 칸 고르기 (v1.18): 한 번에 한 칸만. 고른 칸은 이 화면을 다시 그려도 그대로
     const list = LifeSim.shopList(G.s, D);
-    for (const key of ['exp', 'car', 'goods', 'pets', 'home']) {
-      const row = el('div', 'life-row');
-      row.append(el('div', 'life-label', T.sections[key]));
-      for (const x of list[key]) {
+    const keys = Object.keys(T.tabs).filter(k => list[k]);
+    if (!keys.includes(shopTab)) shopTab = keys[0];
+    const tabs = el('div', 'shop-tabs');
+    tabs.setAttribute('role', 'tablist');
+    const row = el('div', 'life-row');
+    const draw = () => {
+      tabs.innerHTML = '';
+      for (const k of keys) {
+        const open = list[k].filter(x => !x.locked).length;
+        const t = button(T.tabs[k], `shop-tab${k === shopTab ? ' on' : ''}`, () => { shopTab = k; draw(); });
+        t.setAttribute('role', 'tab');
+        t.setAttribute('aria-selected', String(k === shopTab));
+        if (open) t.append(el('span', 'shop-n', String(open)));
+        tabs.append(t);
+      }
+      row.innerHTML = '';
+      row.append(el('div', 'small muted', T.sections[shopTab]));
+      for (const x of list[shopTab]) {
         const b = button(`${x.locked ? '🔒 ' : ''}${x.icon} ${x.name} · ${LifeSim.won(x.price)}`, `choice small shop-item${x.locked ? ' locked' : ''}`, () => buyItem(x.id));
         if (x.locked) b.disabled = true;
         b.title = x.reason || x.desc || '';
         row.append(b);
         row.append(el('div', 'small muted', x.locked ? `🔒 ${x.reason}` : x.desc || ''));
       }
-      box.append(row);
-    }
+    };
+    draw();
+    box.append(tabs, row);
     box.append(el('div', 'source', T.note));
     return box;
   }
