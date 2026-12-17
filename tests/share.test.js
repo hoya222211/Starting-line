@@ -47,3 +47,20 @@ test('한 줄 정리: 금액 목록 뒤에 오는 스탯도 쉼표를 지킨다'
   assert.strictEqual(LifeSim.tidyStats('손이 떨렸다. 자산 -2,000만원, 🩺 실손보험 +1,400만원, 체력 -10, 멘탈 -3, 관계 +3'),
     '손이 떨렸다. 자산 -2,000만원, 🩺 실손보험 +1,400만원, 체력 -10, 멘탈 -3, 관계 +3');
 });
+
+test('공유 카드 그림 (v1.24): CSS 가 처음에 감추는 장면 층은 카드에서도 감춘다, 칭호 핀은 큰 사건에서 뺀다', () => {
+  const fs = require('fs'), path = require('path');
+  const { LifeSim, GAME_DATA: D } = load();
+  const css = fs.readFileSync(path.join(__dirname, '..', 'css', 'style.css'), 'utf8');
+  const hidden = new Set();
+  for (const m of css.matchAll(/^([^{}\n]*\.sc-[^{}\n]*)\{[^}]*\bopacity:\s*0\s*;/gm)) {
+    for (const c of m[1].matchAll(/\.(sc-[\w-]+)/g)) hidden.add(c[1]);
+  }
+  for (const c of hidden) assert.ok(LifeSim.DAY_HIDE.includes(c), `카드에서 감추지 않음: ${c}`);
+  const out = LifeSim.dayArt(D.art.jobScenes.medical.svg);
+  assert.ok(/^<svg[^>]*><style>[^<]*\.sc-dark[^<]*\{display:none\}<\/style>/.test(out));
+  const s = LifeSim.createCharacter({ gender: 'f', region: 'metro', wealth: 'normal', debt: false, parent: 'warm', talents: [], rare: null }, 3, D);
+  s.age = 80; s.milestones = [{ age: 30, icon: '💍', text: '결혼' }, { age: 66, icon: '🏷️', text: '칭호 획득: 40년을 일한 사람' }];
+  const info = LifeSim.shareCardInfo(s, D.endings.find(e => e.id === 'default'), D);
+  assert.strictEqual(info.events.join(), '30세 💍 결혼');
+});

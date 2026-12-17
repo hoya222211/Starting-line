@@ -1216,7 +1216,7 @@
     if (info.art) {
       try {
         const img = new Image();
-        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(info.art.replace('<svg ', '<svg width="900" height="300" '));
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(LifeSim.dayArt(info.art).replace('<svg ', '<svg width="900" height="300" '));
         await img.decode();
         // 3:1 그림의 가운데를 900×180 띠로 잘라 그린다
         g.save(); g.beginPath(); g.roundRect ? g.roundRect(P, y, W - P * 2, 180, 20) : g.rect(P, y, W - P * 2, 180); g.clip();
