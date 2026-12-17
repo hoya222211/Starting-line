@@ -112,7 +112,7 @@
       { label: '고맙다는 쪽지를 남긴다', effects: { bond: 4, mental: 4 }, result: '다음 날, 쪽지 밑에 답장이 붙어 있었다.' },
       { label: '다른 경비원들과 나눠 마신다', effects: { social: 3, bond: 2, mental: 2 }, result: '교대 시간, 경비실에 웃음소리가 났다.' }
     ] });
-  E.push({ id: 'sv_study_again', title: '다시 공부', ageMin: 24, ageMax: 55, route: ['survival'], condition: {}, weight: 5, once: true,
+  E.push({ id: 'sv_study_again', title: '다시 공부', ageMin: 24, ageMax: 55, route: ['survival'], condition: { flags: { not: ['university', 'academy'] } },   // v1.25: 대학을 나왔으면 빼고 weight: 5, once: true,
     text: '야간 근무를 마치고 돌아오는 길, 원격대학 신입생 모집 광고를 봤다. 등록금은 생각보다 적었다.',
     choices: [
       { label: '입학 원서를 낸다', effects: { study: 5, mental: -2, money: -150 }, setFlag: { lateStudy: true },
