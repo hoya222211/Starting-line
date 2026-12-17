@@ -89,6 +89,7 @@
       put(left, whyCard());
       if (LifeSim.onlineEnabled()) { LifeSim.onlineJoin(); put(right, onlineCard()); }
       put(main, peekCard()); put(left, mineCard()); put(left, oddsCard());
+      if (D.intro.guides) put(left, guidesCard());
     }
     const dn = D.donate && donateBox(D.donate.banner, false);
     if (dn) put(main, dn);
@@ -114,6 +115,22 @@
     const box = el('details', 'card intro-card');
     box.append(el('summary', 'event-title', W.title));
     W.paras.forEach(p => box.append(el('p', '', p)));
+    return box;
+  }
+
+  // 읽을거리 (v1.19): 글로 된 안내 페이지 링크
+  function guidesCard() {
+    const G = D.intro.guides;
+    const box = el('div', 'card intro-card');
+    box.append(el('p', 'event-title', G.title));
+    const ul = el('ul', 'guide-list');
+    G.items.forEach(([label, href, desc]) => {
+      const li = el('li');
+      const a = el('a', '', label); a.href = href;
+      li.append(a, el('span', 'muted small', ' — ' + desc));
+      ul.append(li);
+    });
+    box.append(ul);
     return box;
   }
 

@@ -231,6 +231,10 @@ button { font: inherit; cursor: pointer; }
 .share-img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .doc-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; }
 .doc-links a { color: var(--ink-soft); padding: 6px 0; }
+/* 첫 화면 읽을거리 카드 (v1.19) */
+.guide-list { list-style: none; padding: 0; margin: 4px 0 0; }
+.guide-list li { padding: 5px 0; line-height: 1.5; }
+.guide-list a { color: var(--accent); font-weight: 700; }
 /* 칭호 (v0.23) */
 .title-box { text-align: center; }
 .title-box p { margin: 2px 0; }

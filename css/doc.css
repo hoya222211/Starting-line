@@ -1,0 +1,17 @@
+/* 글 페이지 모양 (게임 방법·진로 안내 등 안내 글, v1.19) */
+.doc { padding: 24px 18px 40px; max-width: 720px; margin: 0 auto; }
+.doc h1 { font-size: 24px; margin: 0 0 6px; }
+.doc h2 { font-size: 18px; margin: 30px 0 8px; }
+.doc h3 { font-size: 16px; margin: 20px 0 6px; }
+.doc p, .doc li, .doc td, .doc th { font-size: 15px; line-height: 1.7; }
+.doc ul, .doc ol { padding-left: 20px; margin: 6px 0; }
+.doc a { color: var(--accent); }
+.doc table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+.doc th { white-space: nowrap; }
+.doc th, .doc td { border-bottom: 1px solid var(--line, #ddd); padding: 6px 4px; text-align: left; vertical-align: top; }
+.doc .eg { background: var(--card, #f6f3ee); border-radius: 10px; padding: 10px 14px; font-size: 14px; white-space: pre-line; }
+.doc-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; margin: 0 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--line, #ddd); }
+.doc-nav a { color: var(--ink-soft); padding: 4px 0; }
+.doc-nav a[aria-current] { color: var(--ink); font-weight: 700; }
+.doc-foot { margin-top: 36px; }
+.doc-cta { display: inline-block; margin-top: 8px; padding: 10px 18px; border-radius: 999px; background: var(--accent); color: #fff !important; text-decoration: none; font-weight: 700; }
