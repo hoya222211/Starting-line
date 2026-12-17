@@ -51,7 +51,7 @@
       { label: '간다', effects: { social: 3, bond: 2, money: -10 }, result: '다들 머리숱 이야기부터 했다. 웃다 보니 막차를 놓쳤다.' },
       { label: '사진만 받아 본다', effects: { mental: 1 }, result: '사진 속 얼굴들을 한참 확대해 보았다.' }
     ] });
-  E.push({ id: 'mid_late_study', title: '늦깎이 공부', ageMin: 40, ageMax: 59, route: [], condition: {}, weight: 5, once: true,
+  E.push({ id: 'mid_late_study', title: '늦깎이 공부', ageMin: 40, ageMax: 59, route: [], condition: { flags: { not: ['medical'] } },   // v1.23: 6년 공부한 의치한약수는 빼고 weight: 5, once: true,
     text: '퇴근길 지하철 광고에 "지금 시작해도 늦지 않습니다"라는 문구가 있었다.',
     choices: [
       { label: '원격 대학에 등록한다', effects: { study: 5, money: -300, mental: -2 }, result: '과제 마감 전날 밤, 스무 살 때보다 더 열심히 했다.' },

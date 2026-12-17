@@ -273,6 +273,21 @@
   // ── 진행 화면 ──
   let topbar, log, dock, leftSide, rightSide, head, scene, sceneKey;
 
+  // v1.23: 바닥에 붙은 선택지 칸이 윗줄(스탯·인생 창) 아래 남은 높이보다 길면 붙이지 않는다.
+  // 붙어 있으면 위쪽 선택지가 윗줄 밑에 가려 스크롤로도 볼 수 없었다 (학과 목록처럼 선택지가 많을 때)
+  let dockFit;
+  function fitDock() {
+    if (dock && head) dock.classList.toggle('tall', dock.offsetHeight > window.innerHeight - head.offsetHeight);
+  }
+  function watchDock() {
+    if (dockFit) dockFit.disconnect();
+    else window.addEventListener('resize', fitDock);
+    if (typeof ResizeObserver === 'undefined') return;
+    dockFit = new ResizeObserver(fitDock);
+    dockFit.observe(dock);
+    dockFit.observe(head);
+  }
+
   function showMain() {
     clear();
     app.classList.add('wide');
@@ -289,6 +304,7 @@
     log = el('div', 'log');
     dock = el('div', 'dock');
     center.append(head, log, dock);
+    watchDock();
     layout.append(leftSide, center, rightSide);
     app.append(layout);
     LifeSim.bgmPlay(true);

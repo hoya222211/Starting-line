@@ -254,7 +254,7 @@ button { font: inherit; cursor: pointer; }
 /* 생애 시기 그림 (v0.52) */
 .card-art { margin: -16px -16px 12px; height: 96px; overflow: hidden; border-radius: var(--radius) var(--radius) 0 0; }
 .card-art svg { display: block; width: 100%; height: 100%; }
-.dock:has(.card-art) { position: static; }   /* 긴 계획 카드가 바닥에 붙어 그림이 윗줄 밑에 가리지 않게 */
+.dock:has(.card-art), .dock.tall { position: static; }   /* 긴 계획 카드가 바닥에 붙어 그림이 윗줄 밑에 가리지 않게 */
 
 /* 인생 창 (v0.53): 움직이는 장면. --spd 는 배속(최대 4), 하루 = 16초 ÷ 배속 */
 .scene { --spd: 1; --cycle: calc(16s / var(--spd)); margin: 0 18px 10px; aspect-ratio: 3 / 1; max-height: 150px; border-radius: 12px; overflow: hidden; }
