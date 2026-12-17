@@ -83,6 +83,7 @@
       birth: { ...birth, talents: birth.talents.slice() },
       stats,
       talentsKnown: [],
+      titlesSeen: [],   // 게임 중에 알림을 띄운 칭호 (v1.21)
       plan: null,
       route: 'none',
       flags: {},

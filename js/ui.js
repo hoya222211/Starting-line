@@ -802,6 +802,7 @@
     const r = G.year.r;
     if (r.line) addLog(r.line);
     if (r.revealedTalent) talentCard(r.revealedTalent);
+    titleCards();
     for (const t of r.familyLines || []) addLog(`${G.s.age}세 ▸ ${t}`, true, true);
     G.year = null;
     renderSides();
@@ -915,8 +916,8 @@
       card.append(box);
       // 판정 뒤에 이어진 결과와 수치 변화도 보여준다 (1차 리뷰 minor #8)
       const rest = r.resultText.replace(r.check.text, '').trim();
-      rollDice(box, r.check, () => { if (rest) card.append(el('p', 'small fade-in', rest)); after(); found.forEach(talentCard); });
-    } else { card.append(el('p', '', r.resultText)); after(); found.forEach(talentCard); }
+      rollDice(box, r.check, () => { if (rest) card.append(el('p', 'small fade-in', rest)); after(); found.forEach(talentCard); titleCards(); });
+    } else { card.append(el('p', '', r.resultText)); after(); found.forEach(talentCard); titleCards(); }
     scrollToBottom();
   }
 
@@ -962,17 +963,30 @@
   // 재능 발견 카드 (v1.17): 화면 위에 잠깐 떴다가 사라진다. 게임은 멈추지 않고, 누르면 바로 닫힌다.
   // 한 번에 둘 이상 드러나면 차례로 띄운다
   const talentQueue = [];
+  // v1.21: 칭호 획득 카드도 같은 줄에 선다 (항목은 [머리말, 이름, 설명])
   function talentCard(id) {
-    talentQueue.push(id);
+    const T = D.birth.talentCard, t = D.birth.talents.find(x => x.id === id) || { label: id };
+    popCard([T.kicker, t.label, T.body.replace('{stat}', D.statLabels[t.stat] || t.stat)]);
+  }
+  function titleCards() {
+    if (!D.titles || !G.s) return;
+    const fresh = LifeSim.newTitles(G.s, D);
+    if (!fresh.length) return;
+    save();
+    renderSides();
+    const C = D.titleText.card;
+    fresh.forEach(t => popCard([C.kicker.replace('{rank}', D.titleText.rankNames[t.rank]), t.name, t.desc]));
+  }
+  function popCard(item) {
+    talentQueue.push(item);
     if (talentQueue.length === 1) showTalentCard();
   }
   function showTalentCard() {
-    const id = talentQueue[0];
-    if (!id) return;
-    const T = D.birth.talentCard, t = D.birth.talents.find(x => x.id === id) || { label: id };
+    const item = talentQueue[0];
+    if (!item) return;
     const box = el('div', 'talent-pop');
     box.setAttribute('role', 'status');
-    box.append(el('p', 'kicker', T.kicker), el('p', 'name', t.label), el('p', 'small', T.body.replace('{stat}', D.statLabels[t.stat] || t.stat)));
+    box.append(el('p', 'kicker', item[0]), el('p', 'name', item[1]), el('p', 'small', item[2]));
     document.body.append(box);
     LifeSim.sfx('success');
     LifeSim.buzz([30, 40, 30]);

@@ -43,6 +43,28 @@
     return { main: got[0] || null, badges: got.slice(1, 4), all: got };
   };
 
+  // 게임 중 칭호 알림 (v1.21): 한 번 얻으면 사라지지 않는 칭호만 (플래그·계급·횟수·나이).
+  // 순자산·스탯·'없어야 하는' 조건은 나중에 바뀔 수 있어 엔딩에서만 보여 준다.
+  const lasting = c => {
+    const keys = Object.keys(c || {});
+    return keys.length > 0 && keys.every(k =>
+      (k === 'flags' && !(c.flags.not || []).length) || k === 'flagIn' || k === 'counters' || k === 'ageMin' ||
+      (k === 'anyOf' && c.anyOf.every(lasting)));
+  };
+  LifeSim.titleLasting = lasting;
+  // 새로 얻은 칭호를 등급 높은 순으로 돌려주고, 본 것으로 적고 인생 핀을 남긴다
+  LifeSim.newTitles = function (state, data) {
+    const got = (data.titles || []).filter(t => lasting(t.condition) && LifeSim.matchesCondition(t.condition, state));
+    if (!state.titlesSeen) { state.titlesSeen = got.map(t => t.id); return []; }   // 예전 저장본: 이미 가진 것은 조용히
+    const fresh = got.filter(t => !state.titlesSeen.includes(t.id)).sort((a, b) => b.rank - a.rank);
+    const C = data.titleText && data.titleText.card;
+    for (const t of fresh) {
+      state.titlesSeen.push(t.id);
+      if (C && state.milestones) state.milestones.push({ age: state.age, icon: '🏷️', text: C.pin.replace('{name}', t.name) });
+    }
+    return fresh;
+  };
+
   // 끝내 몰랐던 것 (v0.22): 발견하지 못한 재능과, 형편 때문에 잠겨 있던 계획
   LifeSim.missedThings = function (state, data) {
     const M = data.missed;

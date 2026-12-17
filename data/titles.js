@@ -82,5 +82,7 @@ window.GAME_DATA.titles = [
 
 window.GAME_DATA.titleText = {
   label: '칭호',
-  rankNames: { 5: '전설', 4: '희귀', 3: '특별', 2: '보통', 1: '흔함' }
+  rankNames: { 5: '전설', 4: '희귀', 3: '특별', 2: '보통', 1: '흔함' },
+  // 게임 중 칭호 알림 (v1.21): 한 번 얻으면 사라지지 않는 칭호를 얻는 순간 뜨는 카드와 인생 핀
+  card: { kicker: '🏷️ 칭호 획득 · {rank}', pin: '칭호 획득: {name}' }
 };
