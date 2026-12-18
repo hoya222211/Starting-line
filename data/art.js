@@ -2311,4 +2311,61 @@
     '<rect x="0" y="104" width="120" height="3" fill="#a07a4a"/>' + [6, 30, 54, 78, 102].map(x => '<rect x="' + x + '" y="98" width="2.4" height="22" fill="#8a6a4f"/>').join('') + '<rect x="0" y="98" width="120" height="2.4" fill="#8a6a4f"/>' +
     [140, 150, 168, 182].map(x => '<path d="M' + x + ' 118 q-2 -8 -4 -12 M' + x + ' 118 q1 -9 4 -12" stroke="#9aa86a" stroke-width="1" fill="none"/>').join(''));
 })();
+// v1.39 음악 일터 다듬기 (v0.80 연습실·레슨실·작업실·버스킹): 사람과 움직임은 그대로, 벽 소품은 사람 뒤에, 바닥 소품은 앞에 더한다.
+(function () {
+  const J = window.GAME_DATA.art.jobScenes;
+  const T = (x, y, size, txt, c, w) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + size + '" font-weight="' + (w || 700) + '" font-family="sans-serif" fill="' + c + '">' + txt + '</text>';
+  // back: marker 바로 뒤(사람보다 먼저) / front: 밤 덮개 앞, 없으면 맨 끝
+  const add = (o, marker, back, front) => {
+    let s = o.svg;
+    const i = s.indexOf(marker);
+    if (i < 0) throw new Error('art marker: ' + marker.slice(0, 40));
+    s = s.slice(0, i + marker.length) + back + s.slice(i + marker.length);
+    const d = s.indexOf('<rect class="sc-dark"');
+    o.svg = d >= 0 ? s.slice(0, d) + front + s.slice(d) : s.replace(/<\/svg>$/, front + '</svg>');
+  };
+  const guitar = (x, y, c) => '<path d="M' + x + ' ' + y + ' q-9 -2 -9 -10 q0 -6 5 -8 q-3 -6 2 -10 q5 -3 9 2 q5 2 4 8 q4 4 2 10 q-2 8 -13 8 z" fill="' + c + '"/><circle cx="' + (x + 1) + '" cy="' + (y - 12) + '" r="2.4" fill="#2b2622"/><rect x="' + x + '" y="' + (y - 40) + '" width="2.4" height="24" fill="#4a3426"/><rect x="' + (x - 1) + '" y="' + (y - 44) + '" width="4.4" height="5" fill="#2b2622"/>';
+
+  // 연습실: 거울 위 연습실 이름, 거울에 붙인 월말 평가 종이, 바닥 위치 표시, 의자에 앉아 지켜보는 트레이너, 바에 걸린 수건
+  add(J.music_trainee, '<line x1="16" y1="66" x2="344" y2="66" stroke="#8a929a" stroke-width="2.5"/>',
+    
+    '<rect x="150" y="1" width="60" height="8" rx="1.5" fill="#2b2622"/>' + T(180, 7.4, 5.4, 'PRACTICE B', '#f3d98a') +
+    '<rect x="40" y="18" width="34" height="22" fill="#fffdf8" transform="rotate(-3 57 29)"/>' + T(57, 27, 4.6, '월말 평가', '#c2492f') + T(57, 35, 6, 'D-3', '#2b2622') + '<rect x="52" y="16" width="10" height="3" fill="#e8d28a" opacity=".9"/>' +
+    '<rect x="104" y="64" width="10" height="16" fill="#fffdf8" opacity=".9"/><rect x="104" y="64" width="10" height="3" fill="#e98aa6"/>',
+    [130, 180, 230].map(x => '<path d="M' + (x - 4) + ' 116 l8 0 M' + x + ' 113 v6" stroke="#e8d28a" stroke-width="1.6"/>').join('') +
+    '<rect x="64" y="104" width="22" height="3" fill="#57524b"/><rect x="66" y="107" width="2" height="9" fill="#57524b"/><rect x="82" y="107" width="2" height="9" fill="#57524b"/>' + seat(75, 104, 0.8, '#57524b') +
+    '<rect x="84" y="86" width="9" height="12" fill="#fffdf8" stroke="#8a8078" stroke-width=".6" transform="rotate(-12 88 92)"/>' +
+    '<path d="M258 114 q0 -10 9 -10 h6 q8 0 8 10 z" fill="#2f2a3a"/><rect x="263" y="101" width="12" height="4" rx="2" fill="#2f2a3a"/>');
+
+  // 레슨실: 흡음판, 피아노 위 메트로놈, 상장 액자, 창 아래 악보 책장, 벽에 기댄 기타, 화분, 바닥 러그
+  add(J.music_lesson, '<rect x="300" y="18" width="40" height="34" fill="#bfdde8" stroke="#fffdf8" stroke-width="3"/>',
+    [0, 1, 2].map(i => '<rect x="' + (128 + i * 22) + '" y="10" width="18" height="24" rx="2" fill="#c9b49a"/><path d="M' + (131 + i * 22) + ' 14 v16 M' + (137 + i * 22) + ' 14 v16 M' + (143 + i * 22) + ' 14 v16" stroke="#b5a088" stroke-width="1.4"/>').join('') +
+    '<rect x="5" y="16" width="20" height="15" fill="#c9a23a"/><rect x="7" y="18" width="16" height="11" fill="#fffdf8"/><path d="M10 22 h10 M10 25 h7" stroke="#8a8078" stroke-width=".8"/><circle cx="20" cy="26" r="1.6" fill="#c2492f"/>' +
+    '<rect x="5" y="36" width="20" height="15" fill="#6f4c33"/><rect x="7" y="38" width="16" height="11" fill="#bfdde8"/><circle cx="15" cy="44" r="3" fill="#e9c9a8"/>' +
+    '<rect x="296" y="60" width="48" height="36" fill="#8a6a4f"/><path d="M296 72 h48 M296 84 h48" stroke="#6f5640" stroke-width="1.4"/>' +
+    [0, 1, 2].map(r => Array.from({ length: 8 }, (_, i) => '<rect x="' + (298 + i * 5.6) + '" y="' + (62 + r * 12) + '" width="4.4" height="9" fill="' + ['#fffdf8', '#e8d2a8', '#c2492f', '#fffdf8', '#2f5aa0', '#e8d2a8', '#fffdf8', '#3f7a5a'][(i + r * 3) % 8] + '"/>').join('')).join('') +
+    guitar(278, 96, '#b5713a') +
+    '<path d="M106 50 l3 -12 h4 l3 12 z" fill="#5a3f2a"/><path d="M111 48 l3 -9" stroke="#e8d2a8" stroke-width=".9"/>',
+    '<ellipse cx="200" cy="110" rx="56" ry="5" fill="#c2492f" opacity=".35"/>' +
+    '<rect x="8" y="90" width="12" height="10" rx="2" fill="#b5654a"/><path d="M14 90 q-8 -10 -2 -18 M14 90 q8 -12 2 -20 M14 90 v-14" stroke="#4f8a5b" stroke-width="2" fill="none"/>');
+
+  // 작곡 작업실: 벽의 기념 음반 액자, 모니터 위 녹음 중 불빛, 기타 스탠드, 오른쪽 작은 소파, 책상 위 머그·포스트잇, 바닥 전선
+  add(J.music_composer, '<circle cx="180" cy="50" r="70" fill="#8ad0f3" opacity=".07"/>',
+    '<rect x="298" y="16" width="44" height="32" fill="#141c2c" stroke="#c9a23a" stroke-width="2"/><circle cx="314" cy="32" r="10" fill="#e8c45a"/><circle cx="314" cy="32" r="3" fill="#141c2c"/><rect x="328" y="22" width="10" height="20" fill="#fffdf8" opacity=".85"/><path d="M330 26 h6 M330 30 h6 M330 34 h4" stroke="#57524b" stroke-width=".7"/>' +
+    '<rect x="164" y="20" width="32" height="10" rx="2" fill="#141c2c"/><circle class="sc-blinkA" cx="170" cy="25" r="2.2" fill="#e04040"/>' + T(184, 27.6, 6, 'REC', '#e04040') +
+    '<path d="M24 96 l12 -18 l12 18 M36 78 v-6" stroke="#57524b" stroke-width="1.6" fill="none"/>' + guitar(36, 88, '#c2492f'),
+    '<rect x="296" y="78" width="60" height="18" rx="5" fill="#4a3f5a"/><rect x="300" y="72" width="52" height="10" rx="4" fill="#5a4e6c"/><rect x="292" y="76" width="9" height="20" rx="4" fill="#3f3550"/><rect x="306" y="74" width="12" height="8" rx="2" fill="#8a6aa0"/>' +
+    '<rect x="232" y="68" width="8" height="8" rx="1" fill="#e8b04a"/><path d="M240 70 q4 0 4 3 q0 3 -4 3" stroke="#e8b04a" stroke-width="1.2" fill="none"/>' +
+    '<rect x="122" y="60" width="7" height="7" fill="#f3d98a" transform="rotate(-6 125 63)"/>' +
+    '<path d="M92 96 q20 14 60 8 q40 -6 70 10" stroke="#141c2c" stroke-width="1.4" fill="none"/>');
+
+  // 버스킹: 건물 사이 전구 줄, 가로등과 '거리 공연' 안내판, 가로수, 열어 둔 기타 케이스와 동전, 휴대폰으로 찍는 관객
+  add(J.music_creator, '<path d="M0 94 h360" stroke="#8a8278" stroke-width="2"/>',
+    '<path d="M70 40 q40 18 80 6 q40 -12 76 -6" stroke="#57524b" stroke-width="1" fill="none"/>' + [[82, 46], [100, 50], [118, 51], [136, 49], [156, 44], [176, 40], [196, 38], [214, 39]].map(([x, y], i) => '<circle cx="' + x + '" cy="' + (y + 2) + '" r="2" fill="' + ['#f3d98a', '#f38ad0', '#8ad0f3'][i % 3] + '"/>').join('') +
+    '<rect x="306" y="40" width="3" height="54" fill="#4a4f57"/><path d="M307 40 q0 -6 10 -6 h6" stroke="#4a4f57" stroke-width="3" fill="none"/><rect x="318" y="34" width="12" height="5" rx="2" fill="#f3d98a"/>' +
+    '<rect x="312" y="62" width="34" height="14" rx="2" fill="#2f5aa0"/>' + T(329, 71.6, 5.6, '거리 공연', '#fffdf8') +
+    '<rect x="16" y="76" width="3" height="18" fill="#6f5a46"/><circle cx="17" cy="66" r="13" fill="#6f9a5a"/><circle cx="26" cy="72" r="8" fill="#7aa066"/>',
+    '<path d="M158 118 l4 -6 h26 l4 6 z" fill="#2b2622"/><path d="M162 112 h26 v-2 h-26 z" fill="#8a3a2a"/>' + [166, 172, 178, 184].map((x, i) => '<circle cx="' + x + '" cy="' + (114 + (i % 2)) + '" r="1.3" fill="#e8c45a"/>').join('') +
+    '<rect x="243" y="80" width="5" height="8" rx="1" fill="#1d232c" transform="rotate(-10 245 84)"/><path d="M238 92 l6 -6" stroke="#e8b04a" stroke-width="2"/>');
+})();
 })();
