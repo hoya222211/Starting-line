@@ -303,3 +303,29 @@ test('씀씀이 구간 (v1.26): 5천까지 60% · 1억까지 40% · 그 위 25%'
   assert.strictEqual(LifeSim.incomeSpend(10000, D), 5000);
   assert.strictEqual(LifeSim.incomeSpend(20000, D), 7500);
 });
+
+test('의료직의 갈림길 (v1.27): 면허 3년 뒤 개원 갈림길, 옮기면 보수가 오르고, 개원하면 개원 뒤 이벤트', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  let s = adult(LifeSim, D, { age: 34 });
+  LifeSim.startJob(s, { kind: 'medical', profession: 'dentist' }, D);
+  const cross = ev(D, 'md_crossroads');
+  assert.ok(!LifeSim.isEligible(cross, s), '면허 첫해에는 아직');
+  assert.ok(!LifeSim.isEligible(ev(D, 'ph_crossroads'), s), '약국 갈림길은 약사만');
+  s.job.years = 3;
+  assert.ok(LifeSim.isEligible(cross, s));
+  const before = LifeSim.salaryOf(s, D).gross;
+  const move = pickBy(LifeSim, cross, s, '조건이 좋은 곳');
+  s = LifeSim.applyChoice(s, cross, move.index, D, LifeSim.createRng(1)).state;
+  assert.strictEqual(s.job.payMult, 1.1);
+  assert.strictEqual(LifeSim.salaryOf(s, D).gross, Math.round(before * 1.1));
+  assert.ok(!LifeSim.isEligible(ev(D, 'cl_staff'), s), '개원 전에는 개원 뒤 이벤트 없음');
+  s.age = 36; s.flags.ownClinic = true; s.job.ownClinic = true;
+  assert.ok(LifeSim.isEligible(ev(D, 'cl_staff'), s));
+  assert.ok(!LifeSim.isEligible(ev(D, 'md_headhunt'), s), '개원하면 이직 제안 없음');
+  // 약사는 예전 '개원'(병원) 이벤트 대신 약국 갈림길
+  const p = adult(LifeSim, D, { age: 34 });
+  LifeSim.startJob(p, { kind: 'medical', profession: 'pharmacist' }, D);
+  p.job.years = 3;
+  assert.ok(LifeSim.isEligible(ev(D, 'ph_crossroads'), p));
+  assert.ok(!LifeSim.isEligible(ev(D, 'md_open_clinic'), p));
+});

@@ -39,7 +39,7 @@
       const M = C.medicalExp;
       // 전공 과 보수 비율 (v0.34): 진료과별 전문의 임금 ÷ 전문의 평균 (통계)
       const SP = S.specialty, spec = j.specialty && SP && SP.pay[j.specialty];
-      const mult = (j.ownClinic ? C.clinicMult : 1) * Math.min(M.max, M.start + M.rate * LifeSim.medicalYear(j, data)) * (spec ? spec / SP.payAvg : 1) * (j.dutyRelief ? C.duty.relief.pay : 1);
+      const mult = (j.ownClinic ? C.clinicMult : 1) * Math.min(M.max, M.start + M.rate * LifeSim.medicalYear(j, data)) * (spec ? spec / SP.payAvg : 1) * (j.dutyRelief ? C.duty.relief.pay : 1) * (j.payMult || 1);   // payMult: 병원 옮기기·공동 개원 등 (v1.27)
       if (p.paySource === 'stats') return { gross: Math.round(S.medicalPay[j.profession] * mult), source: S.medicalPay.source, year: S.medicalPay.year, medExp: true, gameValue: j.ownClinic, specPay: !!spec };
       return { gross: Math.round(p.pay * mult), gameValue: true };
     }

@@ -337,6 +337,8 @@
     }
     if (o.dutyRelief && s.job && s.job.kind === 'medical') s.job.dutyRelief = true;
     if (o.ownClinic && s.job && s.job.kind === 'medical') { s.job.ownClinic = true; s.flags.ownClinic = true; }
+    // 의료직 보수 배율 (v1.27): 병원을 옮기거나 공동 개원·임대료 인상·확장으로 보수가 달라진다 (곱해 쌓인다, 게임 값)
+    if (o.medPay && s.job && s.job.kind === 'medical') s.job.payMult = Math.round((s.job.payMult || 1) * o.medPay * 100) / 100;
     // 폐업: 가게를 닫는다 (생계 루트 등 다음 길보다 먼저)
     if (o.bizClose && s.job && s.job.kind === 'business') {
       s.job = null;

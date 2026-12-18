@@ -235,7 +235,7 @@
       { label: '답장을 쓴다', effects: { mental: 2, bond: 3, social: 1 }, result: '다음 진료 날, 환자가 활짝 웃었다.' }
     ] });
   E.push({ id: 'md_open_clinic', title: '개원', ageMin: 33, ageMax: 55, route: ['medical'], weight: 6, once: true,
-    condition: { jobKind: ['medical'], flags: { not: ['ownClinic'] } },
+    condition: { jobKind: ['medical'], flags: { not: ['ownClinic'] }, anyOf: ['doctor', 'dentist', 'kdoctor', 'vet'].map(p => ({ medical: { profession: p } })) },   // v1.27: 약사는 ph_crossroads(약국)
     text: '선배가 좋은 자리가 났다며 개원을 권했다. 인테리어 견적서만 봐도 숨이 막혔다.',
     choices: [
       { label: '대출을 받아 개원한다', effects: { money: -5000 }, check: { id: 'check_clinic',

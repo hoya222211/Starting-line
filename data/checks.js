@@ -114,6 +114,16 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['길 건너에 더 큰 병원이 들어섰다.', '대출 이자가 매달 진료 수입을 앞질렀다.']
   });
 
+  // 약국 개업 (v1.27): 개원과 같은 방식, 문장만 약국으로
+  C.push({
+    id: 'check_pharmacy', name: '약국 개업', base: 13, stat: 'social', talent: 'business',
+    costly: true, debtReason: '이미 진 빚 때문에 대출 한도가 모자랐다',
+    wealthMod: { rich: 0, normal: 1, poor: 2 },
+    wealthReason: { normal: '부모님 도움 없이 대출로만 시작했다', poor: '보증 서 줄 사람이 없었다' },
+    successText: ['건너편 병원 처방전이 우리 약국으로 들어오기 시작했다.', '석 달 만에 동네 단골이 생겼다.'],
+    failText: ['길 건너에 대형 약국이 들어섰다.', '처방전을 내주던 병원이 다른 동네로 옮겨 갔다.']
+  });
+
   // 의치한약수 면허 시험 (대부분 붙는다, 게임 값)
   C.push({
     id: 'check_license', name: '면허 시험', base: 8, stat: 'study',
