@@ -2368,4 +2368,36 @@
     '<path d="M158 118 l4 -6 h26 l4 6 z" fill="#2b2622"/><path d="M162 112 h26 v-2 h-26 z" fill="#8a3a2a"/>' + [166, 172, 178, 184].map((x, i) => '<circle cx="' + x + '" cy="' + (114 + (i % 2)) + '" r="1.3" fill="#e8c45a"/>').join('') +
     '<rect x="243" y="80" width="5" height="8" rx="1" fill="#1d232c" transform="rotate(-10 245 84)"/><path d="M238 92 l6 -6" stroke="#e8b04a" stroke-width="2"/>');
 })();
+// v1.40 저녁 집 다듬기 (v0.77): 사는 곳마다 방에 살림살이를 더한다. room() 뒤에 붙여 사람·아이·반려동물보다 뒤에 그린다.
+// 내 집(own)은 전셋집 방을 불러 쓰므로 전셋집에 더한 것도 함께 보인다. 따로 사는 자식 사진 자리(photo)는 비워 둔다.
+(function () {
+  const wrap = (k, extra) => { const r = HOME_LAYOUT[k].room; HOME_LAYOUT[k].room = v => r(v) + extra; };
+  const clock = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="6" fill="#fffdf8" stroke="#6f655c" stroke-width="1.4"/><path d="M' + x + ' ' + y + ' v-4 M' + x + ' ' + y + ' l3 1.5" stroke="#2b2622" stroke-width="1"/>';
+  const base = '<rect y="95" width="284" height="3" fill="#000" opacity=".08"/>';
+
+  // 월셋방: 작은 냉장고와 전자레인지, 벽걸이 옷걸이의 옷, 달력, 책상 아래 라면 상자, 콘센트 멀티탭
+  wrap('monthly', base +
+    '<rect x="4" y="62" width="22" height="36" rx="2" fill="#dfe4e8"/><path d="M4 76 h22" stroke="#b9c0c8"/><rect x="22" y="66" width="1.6" height="6" fill="#8a929a"/><rect x="22" y="80" width="1.6" height="8" fill="#8a929a"/>' +
+    '<rect x="5" y="52" width="20" height="10" rx="1.5" fill="#57524b"/><rect x="7" y="54" width="12" height="6" fill="#2b2622"/><circle cx="22" cy="57" r="1" fill="#9fd88a"/>' +
+    '<path d="M232 22 h44" stroke="#8a8078" stroke-width="1.6"/>' + [[238, '#3f7a5a'], [252, '#e8b04a'], [266, '#5d6e85']].map(([x, c]) => '<path d="M' + x + ' 22 l-7 5 v18 h14 v-18 z" fill="' + c + '"/>').join('') +
+    '<rect x="98" y="20" width="16" height="20" fill="#fffdf8" stroke="#c9b9a4" stroke-width=".6"/><rect x="98" y="20" width="16" height="5" fill="#c2492f"/>' + Array.from({ length: 6 }, (_, i) => '<rect x="' + (100 + (i % 3) * 4.4) + '" y="' + (28 + Math.floor(i / 3) * 5) + '" width="3" height="3" fill="#d9cdb8"/>').join('') +
+    '<rect x="44" y="88" width="20" height="10" fill="#c9a26a"/><path d="M44 92 h20" stroke="#a07a4a" stroke-width=".8"/>' +
+    '<rect x="150" y="95" width="16" height="3" rx="1" fill="#fffdf8"/><circle cx="154" cy="96.5" r=".7" fill="#e04040"/>');
+
+  // 전셋집·내 집 거실: 벽시계, 그림 액자, 스탠드 에어컨, 소파 옆 협탁과 머그, 쿠션
+  wrap('jeonse', base + clock(112, 22) +
+    '<rect x="166" y="18" width="30" height="20" fill="#8a6a4f"/><rect x="168" y="20" width="26" height="16" fill="#cfe0e3"/><path d="M168 36 l8 -8 6 5 5 -4 7 7 z" fill="#8fa38a"/><circle cx="188" cy="25" r="2.4" fill="#f3d98a"/>' +
+    '<rect x="271" y="60" width="12" height="38" rx="3" fill="#f3f3f0" stroke="#d9d9d4"/><path d="M273 66 h8 M273 70 h8" stroke="#b9c0c8" stroke-width="1"/><circle cx="277" cy="78" r="1.4" fill="#3f8ad0"/>' +
+    '<rect x="206" y="82" width="10" height="16" fill="#8a6a4f"/><rect x="204" y="80" width="14" height="3" fill="#6f5640"/><rect x="208" y="74" width="6" height="6" rx="1" fill="#fffdf8"/>' +
+    '<rect x="108" y="66" width="16" height="12" rx="4" fill="#e8b04a"/><rect x="180" y="66" width="16" height="12" rx="4" fill="#c2492f" opacity=".8"/>');
+
+  // 부모님 집: 벽걸이 달력, 벽시계, 장식장 위 전기밥솥과 과일 바구니, 선풍기
+  wrap('parents', base +
+    '<rect x="84" y="14" width="22" height="28" fill="#fffdf8" stroke="#c9b9a4" stroke-width=".6"/><rect x="84" y="14" width="22" height="7" fill="#3f7a5a"/>' + Array.from({ length: 9 }, (_, i) => '<rect x="' + (86 + (i % 3) * 6.4) + '" y="' + (23 + Math.floor(i / 3) * 6) + '" width="4" height="4" fill="#d9cdb8"/>').join('') + '<circle cx="99" cy="31" r="2.6" fill="none" stroke="#c2492f" stroke-width=".8"/>' +
+    clock(118, 24) +
+    '<rect x="2" y="64" width="16" height="34" fill="#7a5236"/><rect x="4" y="68" width="12" height="12" fill="#9fb3c6" opacity=".6"/><rect x="4" y="84" width="12" height="12" fill="#8a6244"/>' +
+    '<rect x="5" y="54" width="10" height="10" rx="3" fill="#fffdf8" stroke="#c9b9a4" stroke-width=".6"/><rect x="7" y="52" width="6" height="3" rx="1" fill="#8a8078"/>' +
+    '<rect x="252" y="64" width="16" height="6" rx="2" fill="#a07a4a"/><circle cx="256" cy="62" r="2.6" fill="#e04040"/><circle cx="261" cy="61" r="2.6" fill="#e8b04a"/><circle cx="265" cy="63" r="2.2" fill="#9fd88a"/>' +
+    '<rect x="211" y="78" width="2" height="20" fill="#d9d9d4"/><rect x="206" y="97" width="12" height="2" rx="1" fill="#d9d9d4"/><circle cx="212" cy="74" r="7" fill="#bfdde8" stroke="#d9d9d4" stroke-width="1.4"/><circle cx="212" cy="74" r="1.6" fill="#8a929a"/>');
+})();
 })();
