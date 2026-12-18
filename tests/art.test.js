@@ -36,7 +36,7 @@ test('하는 일별 인생 창 (v0.68): 일마다 장면이 있고, 회사원·�
     [{ kind: 'medical', profession: 'dentist' }, 'med_dentist'], [{ kind: 'medical', profession: 'kdoctor' }, 'med_kdoctor'],
     [{ kind: 'medical', profession: 'pharmacist' }, 'med_pharmacy'], [{ kind: 'medical', profession: 'vet' }, 'med_vet'], [{ kind: 'music' }, 'music'],
     [{ kind: 'pro', field: 'sports' }, 'sports_soccer'], [{ kind: 'pro', field: 'art' }, 'art'], [{ kind: 'pro', field: 'esports' }, 'esports'],
-    [{ kind: 'business' }, 'business'], [{ kind: 'survival' }, 'survival']
+    [{ kind: 'business' }, 'biz_shop'], [{ kind: 'survival' }, 'survival']
   ];
   for (const [job, id] of cases) {
     assert.strictEqual(of(job), id);
@@ -46,6 +46,21 @@ test('하는 일별 인생 창 (v0.68): 일마다 장면이 있고, 회사원·�
   assert.strictEqual(of({ kind: 'company', company: '중소기업' }), 'co_small', 'v1.30: 회사원도 일터 그림');
   assert.strictEqual(of(null), null);
   assert.strictEqual(of(null, { inService: true }), 'military', '복무 중이면 부대');
+});
+
+test('가게·창업 일터 (v1.31): 단계마다 그림이 다르다', () => {
+  const { GAME_DATA: D } = load();
+  const A = D.art;
+  const seen = new Set();
+  for (const stage of Object.keys(D.business.stages)) {
+    const id = A.jobOf({ job: { kind: 'business', stage }, flags: {} });
+    assert.strictEqual(id, 'biz_' + stage);
+    assert.match(A.jobScenes[id].svg, /^<svg[\s\S]*<\/svg>$/);
+    assert.ok(A.jobScenes[id].alt);
+    seen.add(A.jobScenes[id].svg);
+  }
+  assert.strictEqual(seen.size, Object.keys(D.business.stages).length, '단계마다 다른 그림');
+  assert.strictEqual(A.jobScenes.business, A.jobScenes.biz_shop, '옛 키는 작은 가게');
 });
 
 test('회사 일터 (v1.30): 대기업은 간판이 있는 사무실, 연구는 연구소, 생산은 업종별 공장', () => {

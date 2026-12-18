@@ -369,7 +369,8 @@
       if (j.kind === 'music') return { trainee: 'music_trainee', trainer: 'music_lesson', teacher: 'music_lesson', academy: 'music_lesson', composer: 'music_composer', creator: 'music_creator', actor: 'music_set', broadcaster: 'music_onair' }[j.stage] || 'music';   // v0.80·v0.83 (솔로는 무대)
       if (j.kind === 'company') return companyScene(j);   // v1.30: 규모·직무·업종마다
       if (j.kind === 'medical') return LifeSimMed(j.profession);   // v1.28: 치과·한의원·약국·동물병원 (의사는 병실)
-      return { business: 'business', survival: 'survival' }[j.kind] || null;
+      if (j.kind === 'business') return { shop: 'biz_shop', shop2: 'biz_shop2', franchise: 'biz_franchise', startup: 'biz_startup', growth: 'biz_growth', listed: 'biz_listed' }[j.stage] || 'biz_shop';   // v1.31: 단계마다
+      return { survival: 'survival' }[j.kind] || null;
     },
     // ── 저녁의 집 (v0.77): 20세부터 하루 주기의 밤(60~90%)에 일터 대신 보이는 장면 ──
     // homeOf 는 지금 상태에서 그릴 것만 고른다 (그림과 따로 두어 테스트한다). housing 은 LifeSim.housingNow 값.
@@ -1676,5 +1677,155 @@
     let made = null;
     Object.defineProperty(A.jobScenes, k + ':' + c.name, { enumerable: false, configurable: true, get: () => made || (made = SCENES[k](c.name)) });
   }
+})();
+// v1.31 가게·창업 일터: 예전엔 단계와 상관없이 가게 앞 한 장이었다.
+// 작은 가게 → 2호점(바쁜 가게, 직원·대기 줄·배달 주문) → 프랜차이즈 본사(가맹점 지도) / 스타트업 초기(작은 사무실) → 성장(넓은 사무실) → 상장사 대표(대표실과 주가 화면). jobOf 가 stage 로 고른다.
+(function () {
+  const A = window.GAME_DATA.art;
+  const T = (x, y, size, txt, c, w) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + size + '" font-weight="' + (w || 700) + '" font-family="sans-serif" fill="' + c + '">' + txt + '</text>';
+  // 줄무늬 차양
+  const awning = (x, w, c) => '<path d="M' + (x - 4) + ' 46 h' + (w + 8) + ' l-8 14 h-' + (w - 8) + ' z" fill="' + c + '"/>' +
+    Array.from({ length: Math.floor(w / 32) + 1 }, (_, i) => '<path d="M' + (x + 10 + i * 32) + ' 46 h16 l-2 14 h-14 z" fill="#fffdf8"/>').join('').replace(/^/, '') ;
+  // 가게 앞면: 간판·차양·통유리(안에 테이블과 손님)·문
+  const front = (x, w, name, c, inside) => '<rect x="' + x + '" y="24" width="' + w + '" height="72" fill="#efe6d4"/>' +
+    '<rect x="' + x + '" y="28" width="' + w + '" height="16" rx="1" fill="' + c + '"/>' + T(x + w / 2, 40, 10, name, '#fffdf8') +
+    '<clipPath id="bzA' + x + '"><path d="M' + (x - 4) + ' 46 h' + (w + 8) + ' l-8 14 h-' + (w - 8) + ' z"/></clipPath><g clip-path="url(#bzA' + x + ')">' + awning(x, w, c) + '</g>' +
+    '<rect x="' + (x + 8) + '" y="60" width="' + (w - 50) + '" height="36" fill="#cfe0e3"/>' + (inside || '') +
+    '<rect x="' + (x + 8) + '" y="60" width="' + (w - 50) + '" height="36" fill="none" stroke="#6f5a46" stroke-width="2"/><path d="M' + (x + 8 + (w - 50) / 2) + ' 60 V96" stroke="#6f5a46" stroke-width="1.4"/>' +
+    '<rect x="' + (x + w - 36) + '" y="60" width="28" height="36" fill="#8a6a4f"/><rect x="' + (x + w - 33) + '" y="63" width="22" height="18" fill="#cfe0e3"/><circle cx="' + (x + w - 12) + '" cy="82" r="1.6" fill="#e8b04a"/>' +
+    '<rect x="' + (x + w - 32) + '" y="66" width="20" height="7" rx="1" fill="#fffdf8"/>' + T(x + w - 22, 71.5, 4.4, 'OPEN', '#3f7a5a');
+  // 안의 테이블과 앉은 손님, 주인
+  const table = (x, c1, c2) => seat(x - 8, 96, 0.6, c1) + (c2 ? seat(x + 8, 96, 0.6, c2) : '') + '<rect x="' + (x - 12) + '" y="84" width="24" height="3" fill="#8a6a4f"/><rect x="' + (x - 3) + '" y="80" width="5" height="4" fill="#fffdf8"/>';
+  const apron = (x, y, s, c) => fig(x, y, s, '#fffdf8') + '<path d="M' + (x - 6 * s) + ' ' + (y - 30 * s) + ' h' + (12 * s) + ' v' + (16 * s) + ' h-' + (12 * s) + ' z" fill="' + c + '"/>';
+  // 입간판
+  const aBoard = (x, txt) => '<path d="M' + x + ' 96 l6 -22 h14 l6 22" fill="#2b2622"/><rect x="' + (x + 5) + '" y="77" width="16" height="14" fill="#3a3f3a"/>' + T(x + 13, 83, 4, txt, '#fffdf8') + '<path d="M' + (x + 8) + ' 87 h10" stroke="#e8c84a" stroke-width=".8"/>';
+  const street = '<rect y="96" width="360" height="24" fill="#a59d92"/><path d="M0 100 H360" stroke="#bdb5a9" stroke-width="1"/>';
+  const plant = (x, y) => '<path d="M' + (x - 5) + ' ' + y + ' l1 -9 h8 l1 9 z" fill="#b5654a"/><path d="M' + x + ' ' + (y - 9) + ' q-8 -10 -4 -18 q4 8 4 18 q1 -14 8 -16 q-2 10 -8 16" fill="#4f8a5b"/>';
+  const monitor = (x, y, scr) => '<rect x="' + x + '" y="' + y + '" width="22" height="14" rx="1" fill="#2b2f3a"/><rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="18" height="10" fill="' + (scr || '#4a8ac0') + '"/><rect x="' + (x + 9) + '" y="' + (y + 14) + '" width="4" height="4" fill="#2b2f3a"/>';
+  const laptop = (x, y) => '<path d="M' + x + ' ' + y + ' h18 l-2 -12 h-14 z" fill="#c9ced4"/><path d="M' + (x + 3) + ' ' + (y - 2) + ' l1.6 -8 h10.8 l1.6 8 z" fill="#4a6a8a"/><rect x="' + (x - 2) + '" y="' + y + '" width="22" height="2" rx="1" fill="#a9b0b8"/>';
+  const typing = (x, c) => seat(x, 118, 0.95, c) + '<line class="sc-type" x1="' + (x + 7) + '" y1="102" x2="' + (x + 14) + '" y2="98" stroke="' + c + '" stroke-width="3.2" stroke-linecap="round"/>';
+  const skyWin = (id, x, y, w, h, view) => '<defs><clipPath id="' + id + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/></clipPath></defs>' +
+    '<g clip-path="url(#' + id + ')"><rect class="sc-sky" fill="#bfdde8" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/>' +
+    '<g class="sc-stars"><circle cx="' + (x + w * 0.25) + '" cy="' + (y + 6) + '" r="1" fill="#f3e3b3"/><circle cx="' + (x + w * 0.7) + '" cy="' + (y + 11) + '" r="1" fill="#f3e3b3"/></g>' + view + '</g>' +
+    '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="none" stroke="#c9ced4" stroke-width="3"/>';
+  const towers = (x, w, y1) => Array.from({ length: Math.ceil(w / 22) }, (_, i) => { const h = 34 + (i * 37) % 36, bx = x + i * 22; return '<rect x="' + bx + '" y="' + (y1 - h) + '" width="18" height="' + h + '" fill="' + ['#9fb0c0', '#8597a8', '#a9b6c2'][i % 3] + '"/>' + windows(bx + 3, y1 - h + 4, 3, Math.floor(h / 8), 2.6, 4, 2, '#dfe8ef'); }).join('');
+  const sticky = (x, y, c, r) => '<rect x="' + x + '" y="' + y + '" width="9" height="9" fill="' + c + '" transform="rotate(' + (r || 0) + ' ' + (x + 4) + ' ' + (y + 4) + ')"/>';
+
+  const back = '<rect x="0" y="16" width="360" height="84" fill="#d9cdb8"/>' + windows(296, 24, 3, 3, 14, 10, 7, '#9aa9b0') + windows(6, 24, 1, 3, 14, 10, 7, '#9aa9b0');
+  A.jobScenes.biz_shop = {
+    alt: '동네의 작은 가게. 줄무늬 차양 아래 통유리 너머로 손님 두엇이 앉아 있고, 주인이 앞치마를 두르고 쟁반을 나른다. 문 앞엔 오늘의 메뉴 입간판, 밤에는 간판에 불이 켜진다.',
+    svg: outdoor({
+      back,
+      body: front(70, 200, '우리 가게', '#3f7a5a', table(106, '#b5654a', '#2f5aa0') + apron(184, 96, 0.8, '#3f7a5a') + '<rect x="190" y="70" width="14" height="2" fill="#c9ced4"/><circle cx="197" cy="68" r="2" fill="#e8b04a"/>') +
+        aBoard(40, '오늘의 메뉴') + plant(286, 96) + street +
+        '<g class="sc-pass"><g transform="translate(0 112)">' + walker('#7a5a8a', 0.85, '', '<rect x="5" y="-26" width="8" height="10" fill="#e8b04a"/>') + '</g></g>',
+      lit: '<rect x="70" y="28" width="200" height="16" fill="#f3d98a" opacity=".5"/><rect x="78" y="60" width="150" height="36" fill="#f3d98a" opacity=".5"/>' + windows(296, 24, 3, 3, 14, 10, 7, ['#f3d98a', 'none', 'none'])
+    })
+  };
+  A.jobScenes.biz_shop2 = {
+    alt: '장사가 잘돼 2호점까지 낸 가게. 손님이 가득 찬 가게 앞에 대기 줄이 생겼고, 직원들이 바쁘게 오간다. 배달 오토바이가 주문을 싣고 떠난다. 간판에는 2호점.',
+    svg: outdoor({
+      back,
+      body: front(40, 220, '우리 가게 2호점', '#b5654a', table(72, '#3f6f8f', '#a0574a') + table(122, '#6a8a5a', '#8a5a6a') + apron(172, 96, 0.78, '#b5654a') + apron(196, 96, 0.78, '#b5654a') +
+          '<rect x="164" y="70" width="12" height="2" fill="#c9ced4"/>') +
+        '<rect x="232" y="64" width="22" height="10" rx="1" fill="#fffdf8"/>' + T(243, 71, 4.4, '배달 접수', '#b5654a') +
+        // 대기 줄과 번호표
+        [[276, '#2f5aa0'], [292, '#c2492f'], [308, '#6a8a5a'], [324, '#e8b04a']].map(([x, c]) => fig(x, 104, 0.62, c)).join('') +
+        '<rect x="268" y="56" width="70" height="10" rx="2" fill="#fffdf8" stroke="#b5654a"/>' + T(303, 63.5, 5, '대기 4팀 · 10분', '#b5654a') + street +
+        '<g class="sc-ride"><g transform="translate(0 114)"><circle cx="-14" cy="0" r="5" fill="#2b2622"/><circle cx="14" cy="0" r="5" fill="#2b2622"/><path d="M-16 -4 L10 -4 L18 -12 L12 -14 L4 -8 L-12 -8 Z" fill="#b5654a"/>' +
+          '<rect x="-22" y="-22" width="13" height="13" rx="2" fill="#fffdf8" stroke="#b5654a"/><path d="M-4 -24 Q2 -28 8 -24 L8 -10 L-4 -10 Z" fill="#3f4a5a"/><circle cx="2" cy="-30" r="5.6" fill="#fffdf8"/><path d="M-4 -30 a6 6 0 0 1 12 0" fill="#b5654a"/></g></g>',
+      lit: '<rect x="40" y="28" width="220" height="16" fill="#f3d98a" opacity=".5"/><rect x="48" y="60" width="170" height="36" fill="#f3d98a" opacity=".5"/>' + windows(296, 24, 3, 3, 14, 10, 7, ['none', '#f3d98a', 'none'])
+    })
+  };
+  // 전국 지도 (간단한 한반도 남쪽 실루엣) 위 가맹점 핀
+  const korea = 'M18 4 q8 -3 14 2 q4 6 2 14 q4 10 -2 20 q-6 8 -16 6 q-8 -2 -10 -10 q4 -6 0 -12 q-2 -8 4 -14 q4 -6 8 -6 z';
+  A.jobScenes.biz_franchise = {
+    alt: '프랜차이즈 본사 사무실. 벽의 전국 지도에 가맹점 핀이 빼곡하고, 회의실에서는 새 메뉴 시식이 한창이다. 진열장에는 우리 가게 로고가 찍힌 포장 용기.',
+    svg: svg120('<rect width="360" height="120" fill="#efe8dc"/><rect width="360" height="9" fill="#e3d8c2"/>' + [40, 160, 280].map(x => '<rect x="' + x + '" y="3" width="40" height="3" fill="#fffdf8"/>').join('') +
+      '<rect x="12" y="14" width="96" height="18" rx="2" fill="#b5654a"/><circle cx="26" cy="23" r="6" fill="#fffdf8"/><path d="M22 23 h8 M26 19 v8" stroke="#b5654a" stroke-width="2"/>' + T(66, 27, 9, '우리 가게 본사', '#fffdf8') +
+      '<rect x="12" y="36" width="96" height="58" fill="#fffdf8" stroke="#c9c0b0" stroke-width="2"/>' + T(60, 45, 5.5, '전국 가맹점 128곳', '#2b2622') +
+      '<g transform="translate(40 48) scale(1.0)"><path d="' + korea + '" fill="#cfe0c8" stroke="#8fa38a"/></g>' +
+      [[54, 54], [60, 58], [58, 66], [48, 70], [64, 72], [70, 80], [52, 82], [44, 62], [62, 86], [72, 66], [50, 76], [56, 60]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="1.8" fill="#c2492f"/>').join('') +
+      '<rect x="80" y="52" width="24" height="34" fill="#f6f1e7"/>' + T(92, 60, 4.4, '이번 달', '#6f655c') + T(92, 68, 6, '+6', '#3f7a5a') + '<path d="M84 80 l5 -3 l5 2 l6 -6" stroke="#3f7a5a" stroke-width="1.2" fill="none"/>' +
+      // 회의실: 새 메뉴 시식
+      '<rect x="122" y="14" width="130" height="80" fill="#cfe2ea" fill-opacity=".45" stroke="#b8c2cc" stroke-width="2"/>' + '<rect x="130" y="22" width="44" height="24" fill="#fffdf8" stroke="#a9b0b8"/>' + T(152, 31, 5, '신메뉴 시식', '#2b2622') + '<path d="M136 38 h32 M136 42 h22" stroke="#a9b0b8"/>' +
+      '<rect x="136" y="72" width="104" height="5" fill="#8a6a4f"/>' + seat(150, 94, 0.62, '#3f6f8f') + seat(226, 94, 0.62, '#7a5a8a') + fig(188, 94, 0.7, '#fffdf8') + '<path d="M182 68 h12" stroke="#2b2622" stroke-width="2"/>' +
+      [158, 178, 198, 218].map(x => '<ellipse cx="' + x + '" cy="71" rx="6" ry="2" fill="#fffdf8"/><ellipse cx="' + x + '" cy="70" rx="3.6" ry="1.6" fill="#d9a86a"/>').join('') +
+      '<line class="sc-arm" x1="156" y1="80" x2="164" y2="72" stroke="#3f6f8f" stroke-width="3" stroke-linecap="round"/>' +
+      // 진열장: 로고 찍힌 포장 용기·소스병
+      '<rect x="266" y="14" width="86" height="80" fill="#d3c8b4"/>' + [0, 1, 2].map(r => '<rect x="266" y="' + (38 + r * 26) + '" width="86" height="3" fill="#a89a82"/>' +
+        [0, 1, 2, 3].map(i => r === 1 ? '<rect x="' + (272 + i * 20) + '" y="' + (24 + r * 26) + '" width="6" height="14" rx="2" fill="#c2492f"/><rect x="' + (280 + i * 20) + '" y="' + (28 + r * 26) + '" width="6" height="10" rx="1" fill="#e8c84a"/>' :
+          '<path d="M' + (271 + i * 20) + ' ' + (38 + r * 26) + ' l2 -12 h12 l2 12 z" fill="#fffdf8"/><circle cx="' + (279 + i * 20) + '" cy="' + (31 + r * 26) + '" r="3" fill="#b5654a"/>').join('')).join('') +
+      '<rect y="94" width="360" height="26" fill="#b9b0a0"/><rect y="94" width="360" height="2" fill="#a89f8f"/>' +
+      '<rect x="20" y="98" width="100" height="4" fill="#e3d6c0"/>' + monitor(30, 84) + monitor(76, 84, '#3f7a5a') + typing(52, '#a0574a') + typing(98, '#3f6f8f') +
+      '<rect x="270" y="98" width="80" height="4" fill="#e3d6c0"/>' + monitor(296, 84, '#d9a86a') + typing(318, '#6a8a5a') + plant(254, 104))
+  };
+  A.jobScenes.biz_startup = {
+    alt: '갓 창업한 작은 사무실. 화이트보드에 서비스 구조도와 포스트잇이 가득하고, 노트북 두 대 앞에서 공동 창업자들이 일한다. 바닥엔 피자 상자와 빈백, 창밖은 오래된 건물 골목.',
+    svg: svg120('<rect width="360" height="120" fill="#e9e4dc"/><rect width="360" height="6" fill="#d6cfc3"/><path d="M60 6 V0 M300 6 V0" stroke="#6f655c"/><circle cx="60" cy="10" r="3" fill="#fff6cf"/><circle cx="300" cy="10" r="3" fill="#fff6cf"/>' +
+      '<path d="M0 30 H360 M0 52 H360 M0 74 H360" stroke="#ddd6ca" stroke-width="1"/>' +
+      skyWin('bzW1', 14, 16, 62, 50, '<rect x="14" y="36" width="24" height="30" fill="#b5a48c"/><rect x="40" y="30" width="36" height="36" fill="#c9b8a0"/>' + windows(44, 34, 3, 3, 6, 5, 4, '#eef2f2') + '<path d="M14 40 Q40 30 76 38" stroke="#4a4038" stroke-width=".6" fill="none"/>') +
+      // 화이트보드: 상자와 화살표, 포스트잇
+      '<rect x="92" y="14" width="140" height="62" fill="#fffdf8" stroke="#a9b0b8" stroke-width="2"/><rect x="92" y="76" width="140" height="3" fill="#a9b0b8"/>' +
+      '<rect x="102" y="24" width="26" height="12" fill="none" stroke="#2f5aa0" stroke-width="1.2"/><rect x="146" y="24" width="26" height="12" fill="none" stroke="#2f5aa0" stroke-width="1.2"/><rect x="124" y="50" width="26" height="12" fill="none" stroke="#c2492f" stroke-width="1.2"/>' +
+      '<path d="M128 30 H146 M137 36 L137 50" stroke="#2b2622" stroke-width="1" fill="none"/>' + T(115, 32, 4.4, '앱', '#2f5aa0') + T(159, 32, 4.4, '서버', '#2f5aa0') + T(137, 58, 4.4, '유저?', '#c2492f') +
+      sticky(184, 20, '#f3d98a', -4) + sticky(196, 22, '#a8d8b0', 3) + sticky(210, 19, '#f3b0c0', -2) + sticky(186, 34, '#a8c8e8', 2) + sticky(200, 36, '#f3d98a', -3) + sticky(214, 34, '#f3d98a', 4) +
+      T(204, 60, 5, 'D-30 출시!', '#c2492f') + '<path d="M184 64 h40" stroke="#c2492f" stroke-width=".8"/>' +
+      // 벽의 포스터와 시계
+      '<rect x="246" y="18" width="30" height="38" fill="#2f5aa0"/>' + T(261, 34, 5, 'JUST', '#fffdf8') + T(261, 42, 5, 'SHIP IT', '#f3d98a') +
+      '<circle cx="300" cy="30" r="9" fill="#fffdf8" stroke="#6f655c" stroke-width="2"/><line class="sc-hand" x1="300" y1="30" x2="300" y2="23" stroke="#2b2622" stroke-width="1.3"/>' +
+      '<rect x="318" y="18" width="30" height="58" fill="#b9a586"/>' + [0, 1, 2].map(i => '<rect x="318" y="' + (36 + i * 18) + '" width="30" height="2" fill="#8a7458"/><rect x="' + (322 + i * 6) + '" y="' + (24 + i * 18) + '" width="5" height="12" fill="' + ['#c2492f', '#3f7a5a', '#e8b04a'][i] + '"/>').join('') +
+      '<rect y="96" width="360" height="24" fill="#a88f72"/><path d="M0 104 H360 M0 112 H360" stroke="#97805f" stroke-width=".6"/>' +
+      // 긴 책상 하나에 둘
+      '<rect x="40" y="82" width="200" height="4" fill="#d9c7a8"/><rect x="44" y="86" width="3" height="12" fill="#6f655c"/><rect x="233" y="86" width="3" height="12" fill="#6f655c"/>' +
+      laptop(70, 82) + laptop(160, 82) + typing(90, '#3f6f8f') + typing(180, '#c2492f') +
+      '<rect x="120" y="76" width="7" height="6" rx="1" fill="#fffdf8"/><path class="sc-steam" d="M123 74 q-2 -3 0 -6" stroke="#c9ced4" stroke-width="1" fill="none"/><rect x="130" y="72" width="5" height="10" rx="1" fill="#3f7a5a"/>' +
+      // 피자 상자와 빈백
+      '<rect x="262" y="92" width="34" height="6" fill="#d9c094"/><rect x="264" y="86" width="30" height="6" fill="#e3cfa4"/>' + T(279, 91, 3.6, 'PIZZA', '#c2492f') +
+      '<path d="M306 100 q-2 -20 18 -20 q22 0 20 20 z" fill="#e8b04a"/><path d="M312 92 q12 -6 26 0" stroke="#c99a3a" stroke-width="1" fill="none"/>')
+  };
+  A.jobScenes.biz_growth = {
+    alt: '투자를 받아 넓어진 사무실. 벽 화면의 이용자 그래프가 가파르게 오르고, 열 맞춘 책상마다 사람이 늘었다. 회의 부스에서는 면접이 한창이고, 한쪽 벽에는 회사 로고와 투자 기념 액자.',
+    svg: svg120('<rect width="360" height="120" fill="#eef0f2"/><rect width="360" height="8" fill="#dfe3e7"/>' + windows(10, 2, 12, 1, 18, 2.4, 11.6, '#fffdf8') +
+      skyWin('bzW2', 6, 14, 90, 60, towers(6, 90, 74)) +
+      // 대시보드 화면
+      '<rect x="108" y="14" width="104" height="58" rx="2" fill="#1d232c"/><rect x="112" y="18" width="96" height="50" fill="#0d141d"/>' + T(126, 26, 4.4, 'MAU', '#8a929a') + T(194, 27, 6, '1.2M', '#8fd19e') +
+      '<path d="M116 64 L132 60 L148 58 L162 50 L176 44 L190 32 L204 24" stroke="#8fd19e" stroke-width="1.8" fill="none"/><path d="M116 64 L132 60 L148 58 L162 50 L176 44 L190 32 L204 24 V66 H116 Z" fill="#8fd19e" fill-opacity=".15"/>' +
+      '<circle class="sc-blinkA" cx="204" cy="24" r="2" fill="#8fd19e"/>' +
+      // 로고 벽과 투자 기념 액자
+      '<rect x="222" y="14" width="60" height="30" rx="3" fill="#2f5aa0"/><path d="M236 34 l6 -12 l6 12 z M246 34 l6 -12 l6 12 z" fill="#fffdf8"/>' + T(266, 32, 7, '🚀', '#fffdf8', 400) +
+      '<rect x="226" y="48" width="52" height="22" fill="#8a6a4f"/><rect x="229" y="51" width="46" height="16" fill="#fffdf8"/>' + T(252, 58, 4.2, '시리즈 B 투자 유치', '#2b2622') + T(252, 64, 3.6, '함께해 주신 모든 분께', '#6f655c', 400) +
+      // 회의 부스: 면접
+      '<rect x="290" y="14" width="64" height="62" rx="4" fill="#3f7a5a"/><rect x="294" y="18" width="56" height="54" rx="3" fill="#cfe2ea" fill-opacity=".55"/>' + seat(306, 70, 0.6, '#2b2f3a') + seat(338, 70, 0.6, '#a0574a') + '<rect x="310" y="58" width="24" height="3" fill="#fffdf8"/>' + '<rect x="314" y="54" width="8" height="4" fill="#fffdf8"/>' +
+      '<rect y="76" width="360" height="44" fill="#c9cfd4"/>' +
+      // 열 맞춘 책상 (뒤 줄과 앞 줄)
+      '<rect x="10" y="80" width="270" height="3" fill="#e3e6e9"/>' + [40, 90, 140, 190, 240].map((x, i) => seat(x + 2, 84, 0.62, ['#6a8a5a', '#3f6f8f', '#8a5a6a', '#a0574a', '#2f5aa0'][i])).join('') +
+      [30, 80, 130, 180, 230].map((x, i) => monitor(x, 66, ['#4a8ac0', '#3f7a5a', '#d9a86a', '#4a8ac0', '#7a5a8a'][i])).join('') +
+      '<rect x="0" y="100" width="360" height="5" fill="#f1ede6"/><rect x="0" y="105" width="360" height="15" fill="#d9d2c6"/>' + laptop(40, 100) + laptop(140, 100) + laptop(250, 100) +
+      typing(62, '#7a5a8a') + typing(164, '#3f6f8f') + typing(272, '#c2492f') + plant(330, 100) +
+      '<g class="sc-home"><g transform="translate(0 100)">' + walker('#e8b04a', 0.78, '', '<rect x="4" y="-30" width="9" height="7" fill="#fffdf8"/>') + '</g></g>')
+  };
+  A.jobScenes.biz_listed = {
+    alt: '상장사 대표의 방. 통유리 너머 빌딩 숲 위로, 벽 화면에 우리 회사 주가가 오르내린다. 넓은 책상 위에 상장 기념패와 명패, 대표가 창밖을 보며 전화를 받는다.',
+    svg: svg120('<rect width="360" height="120" fill="#e6e2da"/><rect width="360" height="8" fill="#d6d0c4"/>' +
+      skyWin('bzW3', 6, 12, 150, 78, towers(6, 150, 90) + '<path d="M56 12 V90 M106 12 V90" stroke="#c9ced4" stroke-width="2.4"/>') +
+      // 주가 화면
+      '<rect x="168" y="12" width="110" height="56" rx="2" fill="#1d232c"/><rect x="172" y="16" width="102" height="48" fill="#0d141d"/>' + T(196, 25, 5.2, '우리 회사', '#e9eef2') + T(252, 25, 5.2, '▲ 3.2%', '#e2604a') +
+      Array.from({ length: 12 }, (_, i) => { const up = [1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1][i], y = 58 - i * 1.7 - (i % 3), h = 4 + (i * 7) % 6; return '<line x1="' + (180 + i * 7.6) + '" y1="' + (y - h - 2) + '" x2="' + (180 + i * 7.6) + '" y2="' + (y + 2) + '" stroke="' + (up ? '#e2604a' : '#5a8ae0') + '" stroke-width=".8"/><rect x="' + (178 + i * 7.6) + '" y="' + (y - h) + '" width="4" height="' + h + '" fill="' + (up ? '#e2604a' : '#5a8ae0') + '"/>'; }).join('') +
+      '<rect class="sc-blinkA" x="262" y="30" width="6" height="2" fill="#e2604a"/>' +
+      // 상장 기념패 진열장
+      '<rect x="288" y="12" width="66" height="78" fill="#7a5a40"/>' + [0, 1, 2].map(r => '<rect x="290" y="' + (36 + r * 24) + '" width="62" height="2" fill="#5a4030"/>').join('') +
+      '<rect x="296" y="18" width="20" height="18" fill="#e8c84a"/><rect x="299" y="21" width="14" height="12" fill="#2b2622"/>' + T(306, 29, 3.4, '상장', '#e8c84a') +
+      '<path d="M326 36 v-10 h8 v10 z" fill="#c9ced4"/><circle cx="330" cy="22" r="5" fill="#e8c84a"/><rect x="300" y="48" width="44" height="12" fill="#b9a586"/><rect x="304" y="70" width="10" height="14" fill="#3f7a5a"/><rect x="318" y="72" width="24" height="12" fill="#fffdf8"/>' +
+      '<rect y="90" width="360" height="30" fill="#8a7a66"/><rect x="0" y="90" width="360" height="2" fill="#6f5f4c"/>' +
+      // 창가에 서서 전화하는 대표
+      fig(120, 108, 1.0, '#2b2f3a') + '<path d="M117 72 L120 80 L123 72" fill="#fffdf8"/><path d="M119.4 74 l.6 6 l.6 -6 z" fill="#c2492f"/><line x1="126" y1="78" x2="128" y2="64" stroke="#2b2f3a" stroke-width="3.6" stroke-linecap="round"/><rect x="126" y="61" width="3" height="6" rx="1" fill="#1d232c"/>' +
+      // 큰 책상과 명패, 의자
+      '<path d="M190 82 h-2 v-22 q0 -6 6 -6 h20 q6 0 6 6 v22 z" fill="#2b2622"/>' +
+      '<rect x="168" y="80" width="120" height="6" fill="#5a4030"/><rect x="172" y="86" width="112" height="22" fill="#4a3424"/>' +
+      '<rect x="200" y="72" width="34" height="8" fill="#e8c84a"/><rect x="202" y="74" width="30" height="4" fill="#3b2a18"/>' + T(217, 77.4, 3.6, '대표이사', '#e8c84a') +
+      laptop(246, 80) + '<rect x="178" y="74" width="12" height="6" fill="#fffdf8"/><rect x="180" y="72" width="12" height="6" fill="#f6f1e7"/>' + plant(340, 104))
+  };
+  A.jobScenes.business = A.jobScenes.biz_shop;   // 단계를 모르는 옛 저장본·엔딩
 })();
 })();
