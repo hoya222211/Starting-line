@@ -43,9 +43,30 @@ test('하는 일별 인생 창 (v0.68): 일마다 장면이 있고, 회사원·�
     assert.match(A.jobScenes[id].svg, /^<svg[\s\S]*<\/svg>$/);
     assert.ok(A.jobScenes[id].alt);
   }
-  assert.strictEqual(of({ kind: 'company' }), null);
+  assert.strictEqual(of({ kind: 'company', company: '중소기업' }), 'co_small', 'v1.30: 회사원도 일터 그림');
   assert.strictEqual(of(null), null);
   assert.strictEqual(of(null, { inService: true }), 'military', '복무 중이면 부대');
+});
+
+test('회사 일터 (v1.30): 대기업은 간판이 있는 사무실, 연구는 연구소, 생산은 업종별 공장', () => {
+  const { GAME_DATA: D } = load();
+  const A = D.art;
+  const of = (company, role) => A.jobOf({ job: { kind: 'company', company, role }, flags: {} });
+  const cases = [
+    ['샘송전자', 'marketing', 'co_office:샘송전자'], ['샘송전자', 'research', 'co_lab:샘송전자'], ['샘송전자', 'production', 'co_clean:샘송전자'],
+    ['SC로우닉스', 'production', 'co_clean:SC로우닉스'], ['근대자동차', 'production', 'co_car:근대자동차'], ['럭키화학', 'production', 'co_factory:럭키화학'],
+    ['중소기업', 'hr', 'co_small'], ['중소기업', 'research', 'co_lab'], ['중소기업', 'production', 'co_factory']
+  ];
+  for (const [co, role, id] of cases) {
+    assert.strictEqual(of(co, role), id);
+    assert.match(A.jobScenes[id].svg, /^<svg[\s\S]*<\/svg>$/);
+    assert.ok(A.jobScenes[id].alt);
+  }
+  // 대기업 사무실 벽에 다니는 회사 이름, 중소기업에는 이름 없이
+  for (const c of D.career.companies) assert.ok(A.jobScenes['co_office:' + c.name].svg.includes(c.name), c.name);
+  assert.ok(!A.jobScenes.co_small.svg.includes('샘송'));
+  // 조립 라인의 차는 장면 안에 그려진다 (집 그림 자리로 옮겨지지 않게)
+  assert.ok(!A.jobScenes.co_car.svg.includes('translate(294'));
 });
 
 test('체육 일터 (v1.29): 종목마다 경기장, 코치·감독은 벤치, 해설은 중계석, 학원은 체육관', () => {

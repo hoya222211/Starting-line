@@ -53,6 +53,12 @@
     return m && m.profession;
   }
   // 체육 일터 이름 (v1.29): 선수는 종목 경기장, 코치·감독은 벤치 앞, 해설위원은 중계석, 학원 원장은 체육관. 종목을 모르면 축구장
+  // v1.30 회사 일터: 연구 → 연구소, 생산 → 업종별 공장(반도체 클린룸·자동차 조립 라인·일반 공장), 그 밖 → 사무실 (중소기업은 따로)
+  function companyScene(j) {
+    const co = ((window.GAME_DATA.career || {}).companies || []).find(c => c.name === j.company);
+    const kind = j.role === 'research' ? 'co_lab' : j.role === 'production' ? (co && co.industry === '반도체·전자' ? 'co_clean' : co && co.industry === '자동차' ? 'co_car' : 'co_factory') : co ? 'co_office' : 'co_small';
+    return co && kind !== 'co_small' ? kind + ':' + co.name : kind;
+  }
   function sportScene(sport, stage) {
     const sp = ['soccer', 'baseball', 'basketball', 'volleyball'].includes(sport) ? sport : 'soccer';
     if (stage === 'academy') return 'sports_academy';
@@ -361,6 +367,7 @@
       if (j.kind === 'pro' && j.field === 'sports') return sportScene(s.flags && s.flags.sport, j.stage);   // v1.29: 종목·단계마다
       if (j.kind === 'pro') return { art: 'art', esports: 'esports' }[j.field] || null;
       if (j.kind === 'music') return { trainee: 'music_trainee', trainer: 'music_lesson', teacher: 'music_lesson', academy: 'music_lesson', composer: 'music_composer', creator: 'music_creator', actor: 'music_set', broadcaster: 'music_onair' }[j.stage] || 'music';   // v0.80·v0.83 (솔로는 무대)
+      if (j.kind === 'company') return companyScene(j);   // v1.30: 규모·직무·업종마다
       if (j.kind === 'medical') return LifeSimMed(j.profession);   // v1.28: 치과·한의원·약국·동물병원 (의사는 병실)
       return { business: 'business', survival: 'survival' }[j.kind] || null;
     },
@@ -1514,5 +1521,160 @@
       '<line x1="294" y1="88" x2="284" y2="84" stroke="#c2492f" stroke-width="3.6" stroke-linecap="round"/><circle cx="282" cy="83" r="3.4" fill="#e9e4d6" stroke="#2b2622"/>')
   };
   A.jobScenes.sports = A.jobScenes.sports_soccer;   // 종목을 모르는 옛 저장본
+})();
+
+// v1.30 회사 일터: 예전엔 회사원에게 시기 장면(20대 정류장·30대 사무실·40대 귀갓길)을 보여 줬다.
+// 대기업 사무실(벽에 다니는 회사 이름) · 중소기업 사무실 · 연구소 · 공장(반도체 클린룸·자동차 조립 라인·일반 공장). jobOf 가 규모·직무·업종으로 고른다.
+(function () {
+  const A = window.GAME_DATA.art;
+  const T = (x, y, size, txt, c, w) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + size + '" font-weight="' + (w || 700) + '" font-family="sans-serif" fill="' + c + '">' + txt + '</text>';
+  // 하늘이 하루를 도는 창 (id 는 장면마다 달리)
+  const skyWin = (id, x, y, w, h, view, frame) => '<defs><clipPath id="' + id + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/></clipPath></defs>' +
+    '<g clip-path="url(#' + id + ')"><rect class="sc-sky" fill="#bfdde8" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/>' +
+    '<g class="sc-stars"><circle cx="' + (x + w * 0.2) + '" cy="' + (y + 6) + '" r="1" fill="#f3e3b3"/><circle cx="' + (x + w * 0.7) + '" cy="' + (y + 10) + '" r="1" fill="#f3e3b3"/></g>' + view + '</g>' +
+    '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="none" stroke="' + (frame || '#c9ced4') + '" stroke-width="3"/>';
+  // 높은 층에서 본 빌딩 숲 / 낮은 동네 지붕
+  const towers = (x, w, y1) => Array.from({ length: Math.ceil(w / 22) }, (_, i) => { const h = 30 + (i * 37) % 34, bx = x + i * 22; return '<rect x="' + bx + '" y="' + (y1 - h) + '" width="18" height="' + h + '" fill="' + ['#9fb0c0', '#8597a8', '#a9b6c2'][i % 3] + '"/>' + windows(bx + 3, y1 - h + 4, 3, Math.floor(h / 8), 2.6, 4, 2, '#dfe8ef'); }).join('');
+  const villas = (x, w, y1) => Array.from({ length: Math.ceil(w / 26) }, (_, i) => { const h = 16 + (i * 13) % 12, bx = x + i * 26; return '<rect x="' + bx + '" y="' + (y1 - h) + '" width="24" height="' + h + '" fill="' + ['#c9b8a0', '#b5a48c', '#d3c4ac'][i % 3] + '"/>' + windows(bx + 3, y1 - h + 4, 3, 2, 4, 4, 3, '#eef2f2'); }).join('');
+  // 일하는 사람 뒷모습과 듀얼 모니터, 타자 치는 손
+  const deskWorker = (x, c, screen) => '<rect x="' + (x - 24) + '" y="' + 80 + '" width="21" height="14" rx="1" fill="#2b2f3a"/><rect x="' + (x - 22) + '" y="82" width="17" height="10" fill="' + (screen || '#4a8ac0') + '"/>' +
+    '<rect x="' + (x + 3) + '" y="80" width="21" height="14" rx="1" fill="#2b2f3a"/><rect x="' + (x + 5) + '" y="82" width="17" height="10" fill="#e9eef2"/><path d="M' + (x + 7) + ' 85 h12 M' + (x + 7) + ' 88 h9" stroke="#8a929a" stroke-width="1"/>' +
+    '<rect x="' + (x - 2) + '" y="94" width="4" height="6" fill="#2b2f3a"/>' + seat(x, 118, 1.0, c) +
+    '<line class="sc-type" x1="' + (x + 7) + '" y1="104" x2="' + (x + 14) + '" y2="100" stroke="' + c + '" stroke-width="3.4" stroke-linecap="round"/>';
+  const desks = (x0, x1) => '<rect x="' + x0 + '" y="76" width="' + (x1 - x0) + '" height="24" fill="#7f8ea0"/><rect x="' + x0 + '" y="76" width="' + (x1 - x0) + '" height="2" fill="#5f6d7e"/>' +
+    '<rect x="' + x0 + '" y="100" width="' + (x1 - x0) + '" height="5" fill="#f1ede6"/><rect x="' + x0 + '" y="105" width="' + (x1 - x0) + '" height="15" fill="#d9d2c6"/>';
+  const coffee = x => '<rect x="' + x + '" y="94" width="6" height="6" rx="1" fill="#fffdf8"/><path d="M' + (x + 6) + ' 96 q3 0 2 3" stroke="#fffdf8" stroke-width="1.2" fill="none"/><path class="sc-steam" d="M' + (x + 3) + ' 92 q-2 -3 0 -6" stroke="#c9ced4" stroke-width="1" fill="none"/>';
+  const plant = (x, y) => '<path d="M' + (x - 5) + ' ' + y + ' l1 -9 h8 l1 9 z" fill="#b5654a"/><path d="M' + x + ' ' + (y - 9) + ' q-8 -10 -4 -18 q4 8 4 18 q1 -14 8 -16 q-2 10 -8 16" fill="#4f8a5b"/>';
+  // 안전모·조끼 차림 (공장)
+  const worker = (x, y, s, hat) => fig(x, y, s, '#e07b2c') + '<path d="M' + (x - 7 * s) + ' ' + (y - 24 * s) + ' h' + (14 * s) + '" stroke="#f3f0e6" stroke-width="' + (2 * s) + '"/>' +
+    '<path d="M' + (x - 8 * s) + ' ' + (y - 45 * s) + ' a8 7.5 0 0 1 ' + (16 * s) + ' 0 z" fill="' + (hat || '#e8c84a') + '"/><rect x="' + (x - 9.5 * s) + '" y="' + (y - 46 * s) + '" width="' + (19 * s) + '" height="' + (2 * s) + '" rx="1" fill="' + (hat || '#e8c84a') + '"/>';
+  const safety = (x, y) => '<rect x="' + x + '" y="' + y + '" width="64" height="16" rx="1" fill="#3f8a4a"/><path d="M' + (x + 9) + ' ' + (y + 4) + ' v8 M' + (x + 5) + ' ' + (y + 8) + ' h8" stroke="#fffdf8" stroke-width="2.6"/>' + T(x + 38, y + 11.5, 8, '안전제일', '#fffdf8');
+  const sign = (x, y, name, w) => name ? '<rect x="' + x + '" y="' + y + '" width="' + (w || 70) + '" height="16" rx="1" fill="#1f2d4a"/>' + T(x + (w || 70) / 2, y + 11.5, 8, name, '#fffdf8') : '';
+  const truss = '<rect width="360" height="16" fill="#5a6068"/><path d="' + Array.from({ length: 18 }, (_, i) => 'M' + (i * 20) + ' 15 L' + (i * 20 + 10) + ' 2 L' + (i * 20 + 20) + ' 15').join(' ') + '" fill="none" stroke="#7a8088" stroke-width="1.4"/><rect y="14" width="360" height="2" fill="#3a3f46"/>';
+  const box = (x, y, w, h) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#c89a62"/><path d="M' + (x + w / 2) + ' ' + y + ' v' + (h * 0.35) + '" stroke="#e9d9b8" stroke-width="2"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="none" stroke="#a87a48" stroke-width=".8"/>';
+
+  const SCENES = {
+    // ── 대기업 사무실: 높은 층 통유리 너머 빌딩 숲, 벽에 회사 이름, 유리 회의실, 파티션 너머 일하는 사람들 ──
+    co_office: name => ({
+      alt: (name ? name + ' ' : '대기업 ') + '사무실. 높은 층 통유리 너머로 빌딩 숲이 보이고, 벽에 회사 이름이 걸려 있다. 유리 회의실에서는 발표가 한창이고, 파티션 너머로 동료들이 모니터 앞에서 일한다.',
+      svg: svg120('<rect width="360" height="120" fill="#e9ebee"/><rect width="360" height="9" fill="#d5d9de"/>' + [40, 150, 260].map(x => '<rect x="' + x + '" y="3" width="34" height="3" fill="#fffdf8"/>').join('') +
+        skyWin('coW1', 4, 12, 112, 66, towers(4, 112, 78) + '<path d="M44 12 V78 M80 12 V78" stroke="#c9ced4" stroke-width="2.4"/>') +
+        '<rect x="128" y="14" width="108" height="30" rx="2" fill="#1f2d4a"/><circle cx="144" cy="29" r="7.5" fill="#4a8ac0"/><circle cx="144" cy="29" r="4" fill="none" stroke="#fffdf8" stroke-width="1.6"/>' + T(192, 33, name && name.length > 5 ? 9 : 11, name || 'HEAD OFFICE', '#fffdf8') +
+        // 유리 회의실: 화이트보드 막대그래프, 발표하는 사람과 듣는 사람
+        '<rect x="246" y="12" width="110" height="66" fill="#cfe2ea" fill-opacity=".5" stroke="#b8c2cc" stroke-width="2"/><path d="M300 12 V78" stroke="#b8c2cc" stroke-width="1.6"/>' +
+        '<rect x="254" y="20" width="42" height="26" fill="#fffdf8" stroke="#a9b0b8"/>' + [[260, 12, '#4a8ac0'], [270, 18, '#3f7a5a'], [280, 22, '#c2492f']].map(([x, h, c]) => '<rect x="' + x + '" y="' + (42 - h) + '" width="7" height="' + h + '" fill="' + c + '"/>').join('') + '<path d="M258 32 L290 22 l-4 -1 M290 22 l-1 4" stroke="#2b2622" stroke-width="1" fill="none"/>' +
+        fig(304, 76, 0.66, '#2b2f3a') + '<line x1="298" y1="56" x2="292" y2="42" stroke="#2b2f3a" stroke-width="3" stroke-linecap="round"/>' +
+        seat(324, 72, 0.62, '#a0574a') + seat(344, 72, 0.62, '#3f6f8f') + '<rect x="314" y="68" width="40" height="4" fill="#8a6a4f"/>' +
+        '<rect y="78" width="360" height="42" fill="#9aa6b2"/>' +
+        '<g class="sc-home"><g transform="translate(0 96)">' + walker('#5a7a9a', 0.78, '', '<rect x="4" y="-31" width="8" height="10" fill="#fffdf8"/>') + '</g></g>' +
+        desks(8, 250) + deskWorker(48, '#3f6f8f') + deskWorker(126, '#7a5a8a', '#3f7a5a') + deskWorker(204, '#a0574a') + coffee(160) + plant(240, 100) +
+        '<rect x="256" y="100" width="100" height="20" fill="#d9d2c6"/>' + plant(340, 100))
+    }),
+    // ── 중소기업 사무실: 작은 창의 블라인드, 사훈 액자, 이달 목표 화이트보드, 대표님 책상, 택배 상자, 정수기 ──
+    co_small: () => ({
+      alt: '중소기업 사무실. 블라인드 친 작은 창, 벽에는 사훈 액자와 이달 목표 화이트보드, 안쪽 책상에 대표님이 앉아 있고, 책상 사이로 상자가 쌓여 있다.',
+      svg: svg120('<rect width="360" height="120" fill="#efe6d4"/><rect width="360" height="8" fill="#e3d8c2"/>' + [30, 150, 270].map(x => '<rect x="' + x + '" y="3" width="44" height="3" rx="1" fill="#fffdf8"/>').join('') +
+        skyWin('coW2', 12, 14, 70, 48, villas(12, 70, 62), '#d6cdb9') + '<path d="' + Array.from({ length: 6 }, (_, i) => 'M12 ' + (16 + i * 3) + ' H82').join(' ') + '" stroke="#e9e4d6" stroke-width="2"/>' +
+        '<rect x="96" y="14" width="44" height="26" fill="#8a6a4f"/><rect x="99" y="17" width="38" height="20" fill="#fffdf8"/>' + T(118, 31, 10, '성 실', '#3b2a18', 400) +
+        '<rect x="150" y="12" width="84" height="42" fill="#fffdf8" stroke="#a9b0b8" stroke-width="2"/>' + T(176, 22, 6, '이달 목표', '#2b2622') + '<path d="M158 46 L174 38 L188 42 L204 28 L216 34 L226 24" stroke="#c2492f" stroke-width="1.6" fill="none"/><path d="M158 26 V48 H228" stroke="#8a929a" stroke-width=".8" fill="none"/>' +
+        '<circle cx="154" cy="15" r="1.6" fill="#c2492f"/><circle cx="230" cy="15" r="1.6" fill="#2f5aa0"/>' +
+        '<rect x="242" y="14" width="22" height="28" fill="#fffdf8" stroke="#c9c0b0"/><rect x="242" y="14" width="22" height="6" fill="#c2492f"/>' + windows(244, 22, 5, 4, 3, 3.4, 0.8, '#d9d2c6') +
+        '<circle cx="284" cy="24" r="9" fill="#fffdf8" stroke="#6f655c" stroke-width="2"/><line class="sc-hand" x1="284" y1="24" x2="284" y2="17" stroke="#2b2622" stroke-width="1.3"/>' +
+        '<rect x="298" y="40" width="14" height="14" rx="3" fill="#8fc1e3"/><rect x="296" y="54" width="18" height="42" rx="2" fill="#f4f4f2" stroke="#c9c0b0"/><rect x="300" y="64" width="4" height="4" fill="#3f8ad0"/><rect x="306" y="64" width="4" height="4" fill="#c2492f"/>' +
+        '<rect x="320" y="36" width="34" height="60" fill="#a8adb3"/>' + [0, 1, 2].map(i => '<rect x="322" y="' + (39 + i * 19) + '" width="30" height="16" fill="#b8bdc3"/><rect x="333" y="' + (45 + i * 19) + '" width="8" height="2" fill="#6f777f"/>').join('') +
+        // 안쪽 대표님 책상 (마주 보고 앉아 있다)
+        fig(178, 98, 0.82, '#2b2f3a') + '<rect x="146" y="72" width="66" height="5" fill="#8a6a4f"/><rect x="148" y="77" width="62" height="19" fill="#7a5a40"/><rect x="164" y="66" width="20" height="6" fill="#e9d9b8"/>' + T(174, 71, 4.6, '대 표', '#3b2a18') +
+        '<rect x="190" y="64" width="14" height="8" fill="#2b2f3a"/>' +
+        box(94, 76, 22, 20) + box(118, 82, 18, 14) + box(100, 62, 16, 14) +
+        '<rect y="96" width="360" height="24" fill="#b9b0a0"/><path d="M0 108 H360 M60 96 V120 M150 96 V120 M240 96 V120 M330 96 V120" stroke="#a89f8f" stroke-width=".8"/>' +
+        '<rect x="14" y="100" width="98" height="5" fill="#e3d6c0"/><rect x="226" y="100" width="98" height="5" fill="#e3d6c0"/>' +
+        deskWorker(62, '#6a8a5a', '#d9a86a') + deskWorker(276, '#8a5a6a') +
+        '<rect x="96" y="94" width="10" height="6" rx="1" fill="#3a3f46"/><circle class="sc-blinkA" cx="104" cy="93" r="1.6" fill="#e2604a"/>' + coffee(236))
+    }),
+    // ── 연구소: 흄 후드, 시약병 선반, 실험대 위 비커와 플라스크, 현미경, 흰 가운과 보안경 ──
+    co_lab: name => ({
+      alt: (name ? name + ' ' : '') + '연구소. 흄 후드와 시약병 선반, 실험대 위에서 플라스크가 끓고, 흰 가운에 보안경을 쓴 연구원이 현미경을 들여다본다. 벽 모니터에는 실험 그래프.',
+      svg: svg120('<rect width="360" height="120" fill="#eef2f2"/><rect width="360" height="8" fill="#dfe6e6"/>' +
+        '<rect x="10" y="14" width="76" height="68" fill="#c9d0d6"/><rect x="16" y="20" width="64" height="38" fill="#e3eef2" stroke="#a9b6bf" stroke-width="2"/><rect x="16" y="58" width="64" height="22" fill="#9aa6b2"/>' +
+        [26, 40, 58].map((x, i) => '<path d="M' + (x - 2) + ' 40 h4 v6 l6 10 h-16 l6 -10 z" fill="' + ['#8fd19e', '#7fb3e0', '#f3d98a'][i] + '" stroke="#6f777f" stroke-width=".6"/>').join('') +
+        '<rect x="98" y="14" width="92" height="40" fill="#d3c8b4"/>' + [0, 1].map(r => '<rect x="98" y="' + (32 + r * 20) + '" width="92" height="3" fill="#a89a82"/>' +
+          Array.from({ length: 10 }, (_, i) => '<rect x="' + (102 + i * 9) + '" y="' + (20 + r * 20) + '" width="6" height="12" rx="1" fill="' + ['#8a4a3a', '#e8c84a', '#4a8ac0', '#fffdf8', '#3f7a5a'][(i + r) % 5] + '"/>').join('')).join('') +
+        (name ? '<rect x="204" y="14" width="72" height="14" rx="1" fill="#1f2d4a"/>' + T(240, 24, 7, name + ' 연구소', '#fffdf8') : '') +
+        '<rect x="204" y="32" width="72" height="40" rx="2" fill="#1d232c"/><rect x="208" y="36" width="64" height="32" fill="#0d141d"/><path class="sc-ecg" d="M210 60 Q224 30 238 52 T270 40" stroke="#8fd19e" stroke-width="1.6" fill="none"/><path d="M210 64 H270 M210 38 V64" stroke="#3a4658" stroke-width=".8"/>' +
+        skyWin('coW3', 288, 14, 62, 50, '<path d="M288 64 Q310 44 330 54 T350 50 V64 Z" fill="#8fa38a"/>') +
+        // 실험대
+        '<rect y="84" width="360" height="36" fill="#cfd6db"/><rect y="82" width="360" height="5" fill="#2f3a44"/>' + [40, 120, 200, 280].map(x => '<rect x="' + x + '" y="92" width="56" height="22" fill="#dfe4e8" stroke="#b8c2cc"/><rect x="' + (x + 24) + '" y="100" width="8" height="2" fill="#8a929a"/>').join('') +
+        '<path d="M51 62 h6 v8 l9 12 h-24 l9 -12 z" fill="#e3eef2" stroke="#8a929a" stroke-width=".8"/><path d="M46 76 h16 l4 6 h-24 z" fill="#7fb3e0"/><g class="sc-steam"><circle cx="52" cy="58" r="1.4" fill="#c9d0d6"/><circle cx="55" cy="54" r="1" fill="#c9d0d6"/></g>' +
+        '<rect x="70" y="70" width="10" height="12" fill="#e3eef2" stroke="#8a929a" stroke-width=".8"/><rect x="70" y="76" width="10" height="6" fill="#e2604a" opacity=".7"/>' +
+        '<rect x="86" y="74" width="20" height="8" fill="#a9b0b8"/>' + [0, 1, 2, 3].map(i => '<rect x="' + (88 + i * 4.4) + '" y="66" width="2.4" height="10" fill="' + ['#8fd19e', '#7fb3e0', '#f3d98a', '#e98aa6'][i] + '"/>').join('') +
+        // 현미경과 그 앞의 연구원
+        '<path d="M232 82 h18 v-4 h-6 l-4 -14 l6 -6 l-3 -3 l-8 8 l4 15 h-7 z" fill="#3a4658"/>' +
+        fig(212, 104, 0.92, '#f6f7f8') + '<path d="M204 72 L212 90 L220 72" stroke="#c9d0d6" stroke-width="1" fill="none"/><rect x="205" y="60" width="14" height="3.4" rx="1.5" fill="#7fb3e0" fill-opacity=".85"/><line x1="218" y1="76" x2="232" y2="70" stroke="#f6f7f8" stroke-width="3.6" stroke-linecap="round"/>' +
+        seat(150, 120, 0.95, '#f6f7f8') + '<line class="sc-write" x1="158" y1="98" x2="170" y2="88" stroke="#f6f7f8" stroke-width="3.4" stroke-linecap="round"/><path d="M160 82 l4 -6 h20 l-4 6 z" fill="#fffdf8" stroke="#a9b0b8" stroke-width=".6"/>' +
+        plant(330, 82))
+    }),
+    // ── 공장: 철골 지붕, 높은 창, 안전제일, 컨베이어 위로 상자가 흐르고 안전모를 쓴 사람들, 지게차 ──
+    co_factory: name => ({
+      alt: (name ? name + ' ' : '') + '공장. 철골 지붕 아래 컨베이어 벨트로 상자가 흘러가고, 안전모와 조끼 차림의 사람들이 라인 앞에서 일한다. 벽에는 안전제일, 한쪽에서 지게차가 짐을 나른다.',
+      svg: svg120('<rect width="360" height="120" fill="#c9cfc8"/>' + truss +
+        skyWin('coW4', 8, 20, 344, 14, '', '#8a929a') + '<path d="' + Array.from({ length: 11 }, (_, i) => 'M' + (8 + (i + 1) * 31.3) + ' 20 V34').join(' ') + '" stroke="#8a929a" stroke-width="2"/>' +
+        safety(14, 40) + sign(276, 40, name) +
+        [100, 190, 250].map(x => '<line x1="' + x + '" y1="16" x2="' + x + '" y2="40" stroke="#3a3f46" stroke-width="1"/><path d="M' + (x - 8) + ' 46 l3 -6 h10 l3 6 z" fill="#3a4658"/><ellipse class="sc-glow" cx="' + x + '" cy="52" rx="16" ry="6" fill="#f3e3b3"/>').join('') +
+        '<rect y="92" width="360" height="28" fill="#9aa0a6"/><path d="M0 96 H360 M0 116 H360" stroke="#e8c84a" stroke-width="2"/>' +
+        // 천장에서 내려온 로봇 팔
+        '<rect x="148" y="16" width="8" height="30" fill="#e07b2c"/><circle cx="152" cy="48" r="5" fill="#3a3f46"/><g class="sc-sway"><rect x="149" y="48" width="6" height="16" fill="#e07b2c"/><path d="M146 64 h12 v3 h-3 v3 h-6 v-3 h-3 z" fill="#3a3f46"/></g>' +
+        worker(104, 92, 0.9) + worker(214, 92, 0.9, '#f3f0e6') + '<line class="sc-arm" x1="110" y1="68" x2="122" y2="72" stroke="#e07b2c" stroke-width="3.4" stroke-linecap="round"/>' +
+        // 컨베이어: 벨트·롤러·다리, 상자가 흘러간다
+        '<g class="sc-train">' + box(0, 64, 14, 12) + box(80, 66, 12, 10) + box(150, 63, 16, 13) + '</g><g class="sc-train sc-late">' + box(30, 65, 13, 11) + box(120, 64, 15, 12) + '</g>' +
+        '<rect y="76" width="290" height="4" fill="#3a3f46"/><rect y="80" width="290" height="7" fill="#6f777f"/>' + Array.from({ length: 21 }, (_, i) => '<circle cx="' + (6 + i * 14) + '" cy="83.5" r="2.4" fill="#8a929a"/>').join('') +
+        [20, 140, 260].map(x => '<rect x="' + x + '" y="87" width="4" height="12" fill="#5a6068"/>').join('') +
+        // 지게차와 팔레트
+        '<rect x="296" y="98" width="30" height="3" fill="#a87a48"/>' + box(298, 84, 12, 14) + box(311, 86, 12, 12) + '<rect x="326" y="64" width="3" height="38" fill="#3a3f46"/><rect x="292" y="100" width="36" height="2" fill="#3a3f46"/>' +
+        '<path d="M330 110 V82 h14 l6 10 v18 z" fill="#e8b04a"/><path d="M332 82 V70 h12 l2 12" fill="none" stroke="#3a3f46" stroke-width="2"/>' + seat(340, 98, 0.6, '#3f6f8f') +
+        '<circle cx="334" cy="112" r="5" fill="#2b2622"/><circle cx="350" cy="112" r="5" fill="#2b2622"/>' +
+        box(14, 76, 16, 16) + box(32, 80, 14, 12))
+    }),
+    // ── 반도체 클린룸: 천장 필터, 노란 빛 노광 구역, 레일 위로 지나가는 웨이퍼 운반함, 방진복 차림 ──
+    co_clean: name => ({
+      alt: (name ? name + ' ' : '') + '반도체 클린룸. 천장 레일로 웨이퍼 운반함이 지나가고, 장비마다 신호등이 깜박인다. 흰 방진복에 보안경을 쓴 사람이 웨이퍼를 살핀다. 안쪽은 노란 빛의 노광 구역.',
+      svg: svg120('<rect width="360" height="120" fill="#dde4ea"/><rect width="360" height="14" fill="#cfd8df"/>' + windows(4, 2, 36, 1, 8, 9, 2, '#e9eef2') +
+        '<rect y="20" width="360" height="2" fill="#6f777f"/><g class="sc-train">' + [0, 120].map(x => '<line x1="' + (x + 10) + '" y1="22" x2="' + (x + 10) + '" y2="28" stroke="#6f777f"/><rect x="' + (x + 3) + '" y="28" width="14" height="10" rx="1.5" fill="#e9eef2" stroke="#8a929a"/><rect x="' + (x + 6) + '" y="31" width="8" height="4" fill="#7fb3e0" fill-opacity=".6"/>').join('') + '</g>' +
+        '<rect x="112" y="28" width="132" height="54" fill="#f3d98a" fill-opacity=".55" stroke="#c9ced4" stroke-width="2"/><path d="M112 82 L244 82" stroke="#c9ced4"/>' +
+        '<rect x="132" y="44" width="40" height="38" fill="#e9c86a" fill-opacity=".8"/><rect x="186" y="52" width="40" height="30" fill="#e9c86a" fill-opacity=".8"/>' +
+        // 장비: 화면·신호등·적재구
+        [[14, 74], [256, 90]].map(([x, w]) => '<rect x="' + x + '" y="30" width="' + w + '" height="66" fill="#d0d6dc" stroke="#b8c2cc"/><rect x="' + (x + 6) + '" y="38" width="22" height="14" fill="#1d232c"/><path d="M' + (x + 8) + ' 47 l4 -4 l4 3 l6 -5" stroke="#8fd19e" stroke-width="1" fill="none"/>' +
+          '<rect x="' + (x + w - 12) + '" y="22" width="6" height="16" fill="#3a3f46"/><circle cx="' + (x + w - 9) + '" cy="26" r="1.8" fill="#e2604a"/><circle class="sc-blinkA" cx="' + (x + w - 9) + '" cy="30" r="1.8" fill="#e8c84a"/><circle cx="' + (x + w - 9) + '" cy="34" r="1.8" fill="#7fd18a"/>' +
+          '<rect x="' + (x + 6) + '" y="62" width="' + (w - 12) + '" height="10" fill="#b8c2cc"/><rect x="' + (x + 10) + '" y="64" width="12" height="6" fill="#e9eef2"/>' + (name ? T(x + w / 2, 90, 5, name, '#6f777f') : '')).join('') +
+        '<rect y="96" width="360" height="24" fill="#c9d0d6"/>' + Array.from({ length: 3 }, (_, r) => Array.from({ length: 36 }, (_, i) => '<circle cx="' + (5 + i * 10 + (r % 2) * 5) + '" cy="' + (101 + r * 7) + '" r="1" fill="#aab3bb"/>').join('')).join('') +
+        // 방진복: 흰 옷·흰 두건·보안경, 한 사람은 웨이퍼를 들었다
+        [[118, 1.0], [210, 0.92]].map(([x, s]) => fig(x, 110, s, '#fbfcfd', '#fbfcfd') + '<rect x="' + (x - 6 * s) + '" y="' + (110 - 14 * s) + '" width="' + (12 * s) + '" height="' + (14 * s) + '" rx="' + (2 * s) + '" fill="#fbfcfd"/>' +
+          '<rect x="' + (x - 5.5 * s) + '" y="' + (110 - 47 * s) + '" width="' + (11 * s) + '" height="' + (3.6 * s) + '" rx="' + (1.6 * s) + '" fill="#5a6a7a"/><path d="M' + (x - 9 * s) + ' ' + (110 - 32 * s) + ' h' + (18 * s) + '" stroke="#e3e8ec" stroke-width="1"/>').join('') +
+        '<circle cx="134" cy="76" r="9" fill="#b8c4d4" stroke="#8a929a"/><circle cx="134" cy="76" r="9" fill="url(#coWafer)"/><defs><linearGradient id="coWafer"><stop offset="0" stop-color="#8fd19e" stop-opacity=".5"/><stop offset=".5" stop-color="#7fb3e0" stop-opacity=".4"/><stop offset="1" stop-color="#e98aa6" stop-opacity=".5"/></linearGradient></defs>' +
+        '<path d="M127 76 h14 M134 69 v14 M129 72 h10 M129 80 h10" stroke="#fbfcfd" stroke-width=".5"/><line x1="124" y1="80" x2="128" y2="78" stroke="#fbfcfd" stroke-width="3.4" stroke-linecap="round"/>')
+    }),
+    // ── 자동차 조립 라인: 차체가 라인을 따라 가고, 로봇 팔이 용접 불꽃을 튀기고, 안전모 쓴 사람이 조립한다 ──
+    co_car: name => ({
+      alt: (name ? name + ' ' : '') + '자동차 조립 라인. 칠을 마친 차체들이 라인을 따라 움직이고, 주황 로봇 팔이 용접 불꽃을 튀긴다. 안전모를 쓴 사람이 바퀴를 끼운다.',
+      svg: svg120('<rect width="360" height="120" fill="#c9cfc8"/>' + truss +
+        skyWin('coW5', 8, 20, 344, 14, '', '#8a929a') + safety(14, 40) + sign(276, 40, name) +
+        '<rect y="96" width="360" height="24" fill="#9aa0a6"/><rect y="92" width="360" height="6" fill="#5a6068"/><path d="M0 116 H360" stroke="#e8c84a" stroke-width="2"/>' +
+        '<g transform="translate(20 92) scale(1.45)">' + carSide('car_avante', '#b8bec6').replace(/^<g transform="[^"]*">/, '<g>') + '</g>' +
+        '<g transform="translate(130 92) scale(1.45)">' + carSide('car_sonata', '#c2492f').replace(/^<g transform="[^"]*">/, '<g>') + '</g>' +
+        '<g transform="translate(244 92) scale(1.45)">' + carSide('car_tucson', '#2f5aa0').replace(/^<g transform="[^"]*">/, '<g>') + '</g>' +
+        // 로봇 팔 두 대와 용접 불꽃
+        [[112, 1], [232, -1]].map(([x, d]) => '<rect x="' + (x - 6) + '" y="84" width="12" height="8" fill="#3a3f46"/><path d="M' + x + ' 86 L' + (x + 4 * d) + ' 58 L' + (x - 14 * d) + ' 52" stroke="#e07b2c" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="' + (x + 4 * d) + '" cy="58" r="3.4" fill="#3a3f46"/>' +
+          '<g class="sc-blinkA"><path d="M' + (x - 16 * d) + ' 54 l' + (-6 * d) + ' -4 M' + (x - 16 * d) + ' 54 l' + (-7 * d) + ' 2 M' + (x - 16 * d) + ' 54 l' + (-4 * d) + ' 6" stroke="#f3d98a" stroke-width="1.4"/><circle cx="' + (x - 16 * d) + '" cy="54" r="2.4" fill="#fff6cf"/></g>').join('') +
+        worker(196, 118, 0.9) + '<line class="sc-arm" x1="202" y1="92" x2="214" y2="98" stroke="#e07b2c" stroke-width="3.4" stroke-linecap="round"/><circle cx="218" cy="100" r="5" fill="#2b2622"/><circle cx="218" cy="100" r="2" fill="#8a929a"/>')
+    })
+  };
+  const KINDS = Object.keys(SCENES);
+  // 이름 없는 기본 장면 (중소기업·이름 모르는 회사)
+  for (const k of KINDS) A.jobScenes[k] = SCENES[k]('');
+  // 대기업마다 간판이 다른 장면은 처음 쓸 때 그린다 (회사 10곳 × 장면 5종을 미리 다 만들지 않는다)
+  const C = window.GAME_DATA.career;
+  for (const c of (C && C.companies) || []) for (const k of ['co_office', 'co_lab', 'co_factory', 'co_clean', 'co_car']) {
+    let made = null;
+    Object.defineProperty(A.jobScenes, k + ':' + c.name, { enumerable: false, configurable: true, get: () => made || (made = SCENES[k](c.name)) });
+  }
 })();
 })();
