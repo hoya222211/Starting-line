@@ -550,76 +550,6 @@
       );
     },
     jobScenes: {
-      // 경찰: 지구대 앞 순찰차, 경광등이 깜빡이고 밤이면 지구대 불빛
-      police: {
-        alt: '지구대 앞. 순찰차 경광등이 깜빡이고, 제복 입은 사람이 문 앞에 서 있다. 밤에도 지구대에는 불이 켜져 있다.',
-        svg: outdoor({
-          back: '<rect x="0" y="34" width="50" height="66" fill="#9aa9b0"/><rect x="290" y="26" width="70" height="74" fill="#8a9aa3"/>' + windows(298, 34, 4, 5, 8, 6, 6, '#7d8c94'),
-          body: '<rect y="96" width="360" height="24" fill="#5a5550"/><rect y="92" width="360" height="5" fill="#b9b2a6"/>' +
-            '<rect x="80" y="40" width="150" height="56" fill="#e9e4da"/><rect x="80" y="34" width="150" height="10" fill="#2f4a6b"/>' +
-            '<text x="155" y="42" text-anchor="middle" font-size="8" font-weight="700" fill="#fffdf8">지구대</text>' +
-            '<rect x="138" y="62" width="30" height="34" fill="#6f8796"/><rect x="92" y="54" width="34" height="20" fill="#cfe0e3"/><rect x="182" y="54" width="34" height="20" fill="#cfe0e3"/>' +
-            fig(124, 96, 0.9, '#2f4a6b') + '<rect x="115" y="50" width="18" height="4" rx="1" fill="#1f3550"/>' +
-            '<rect x="236" y="74" width="82" height="20" rx="6" fill="#fffdf8"/><path d="M250 74 L262 62 L294 62 L306 74 Z" fill="#fffdf8"/><rect x="264" y="65" width="28" height="8" fill="#9fb4c0"/>' +
-            '<rect x="236" y="80" width="82" height="5" fill="#2f4a6b"/><circle cx="254" cy="95" r="6" fill="#2b2622"/><circle cx="300" cy="95" r="6" fill="#2b2622"/>' +
-            '<rect class="sc-blinkA" x="268" y="57" width="10" height="5" rx="1" fill="#d23c3c"/><rect class="sc-blinkA sc-blinkB" x="278" y="57" width="10" height="5" rx="1" fill="#3c6bd2"/>' +
-            '<g class="sc-pass"><g transform="translate(0 104)">' + walker('#8a6a4f', 0.8) + '</g></g>',
-          lit: '<rect x="92" y="54" width="34" height="20" fill="#f3d98a"/><rect x="182" y="54" width="34" height="20" fill="#f3d98a"/><rect x="80" y="34" width="150" height="10" fill="#3c6bd2" opacity=".6"/>'
-        })
-      },
-      // 군: 산 아래 부대 연병장, 깃발이 날리고 구보하는 줄이 지나간다
-      military: {
-        alt: '산 아래 부대 연병장. 깃대의 깃발이 바람에 날리고, 군복 입은 사람들이 줄지어 구보한다.',
-        svg: outdoor({
-          back: '<path d="M0 70 L60 34 L120 66 L190 28 L260 62 L320 38 L360 56 L360 100 L0 100 Z" fill="#7f9a72"/><path d="M0 84 L80 60 L170 82 L250 64 L360 80 L360 100 L0 100 Z" fill="#6c8a61"/>',
-          body: '<rect y="92" width="360" height="28" fill="#c9b48a"/>' +
-            '<rect x="230" y="58" width="110" height="36" fill="#a9b59a"/><path d="M224 58 L285 44 L346 58 Z" fill="#5d6e55"/>' + windows(240, 66, 5, 1, 12, 10, 8, '#7d8c94') +
-            '<rect x="60" y="24" width="3" height="70" fill="#6f655c"/>' + taegukgi(63, 25, 30) + '' +
-            '<g class="sc-pass"><g transform="translate(0 112)">' + [0, 18, 36, 54].map(x => '<g transform="translate(' + (-x) + ' 0)">' + walker('#5d6e45', 0.75) + '</g>').join('') + '</g></g>',
-          lit: windows(240, 66, 5, 1, 12, 10, 8, ['#f3d98a', 'none', '#f3d98a']) + '<circle cx="61" cy="22" r="2.5" fill="#d23c3c"/>'
-        })
-      },
-      // 공무원: 민원 창구, 번호표 전광판이 바뀌고 창구 너머에서 일한다
-      civil: {
-        alt: '주민센터 민원 창구. 번호표 전광판의 숫자가 바뀌고, 창구 안에서 한 사람이 서류를 처리한다.',
-        svg: svg120(
-          '<defs><clipPath id="scWinC"><rect x="260" y="12" width="84" height="46"/></clipPath></defs>' +
-          '<rect width="360" height="120" fill="#e6e2d6"/>' +
-          '<g clip-path="url(#scWinC)"><rect class="sc-sky" fill="#bfdde8" width="360" height="120"/><circle class="sc-sunO" r="9" fill="#f0b048"/><circle class="sc-moonO" r="7" fill="#f3e3b3"/></g>' +
-          '<rect x="260" y="12" width="84" height="46" fill="none" stroke="#fffdf8" stroke-width="3"/>' +
-          '<rect x="40" y="10" width="92" height="30" rx="3" fill="#2b2622"/>' +
-          '<text class="sc-num" x="86" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#e8b04a">0127</text>' +
-          '<text class="sc-num sc-num2" x="86" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#e8b04a">0128</text>' +
-          '<text class="sc-num sc-num3" x="86" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#e8b04a">0129</text>' +
-          '<rect x="150" y="16" width="70" height="12" rx="2" fill="#2f5aa0"/><text x="185" y="25" text-anchor="middle" font-size="7" fill="#fffdf8">민원 창구</text>' +
-          seat(120, 82, 1.1, '#4a5a6a') + '<line class="sc-type" x1="128" y1="66" x2="146" y2="72" stroke="#4a5a6a" stroke-width="4" stroke-linecap="round"/>' +
-          '<rect x="140" y="56" width="26" height="18" rx="2" fill="#2b2622"/><rect x="142" y="58" width="22" height="13" fill="#cfe0e3"/>' +
-          '<rect x="20" y="78" width="200" height="8" fill="#8a6a4f"/><rect x="20" y="86" width="200" height="34" fill="#a88762"/><rect x="36" y="72" width="18" height="6" fill="#fffdf8"/>' +
-          fig(190, 104, 1.05, '#7a8f5c') +
-          '<rect x="250" y="96" width="100" height="6" rx="2" fill="#6f8796"/>' + [262, 290, 318].map((x, i) => seat(x, 96, 0.9, ['#b5654a', '#6f655c', '#3f7a5a'][i])).join('') +
-          '<rect y="112" width="360" height="8" fill="#b9a58a"/>' +
-          '<rect class="sc-dark" width="360" height="120" fill="#141c2c"/><rect class="sc-glow" x="30" y="4" width="112" height="42" rx="8" fill="#e8b04a"/>'
-        )
-      },
-      // 의사: 병동, 심전도가 흐르고 흰 가운이 침대 곁에 서 있다. 밤에도 병동은 불이 켜져 있다
-      medical: {
-        alt: '병원 병실. 심전도 모니터에 선이 흐르고, 흰 가운을 입은 사람이 침대 곁에 서 있다.',
-        svg: svg120(
-          '<defs><clipPath id="scWinM"><rect x="24" y="12" width="70" height="50"/></clipPath></defs>' +
-          '<rect width="360" height="120" fill="#dfe9e3"/><rect y="100" width="360" height="20" fill="#b9c4bd"/>' +
-          '<g clip-path="url(#scWinM)"><rect class="sc-sky" fill="#bfdde8" width="360" height="120"/><circle class="sc-sunO" r="9" fill="#f0b048"/><circle class="sc-moonO" r="7" fill="#f3e3b3"/></g>' +
-          '<rect x="24" y="12" width="70" height="50" fill="none" stroke="#fffdf8" stroke-width="3"/>' +
-          '<rect x="150" y="18" width="70" height="44" rx="4" fill="#2b2622"/><rect x="155" y="23" width="60" height="34" fill="#15302a"/>' +
-          '<polyline class="sc-ecg" points="157,44 172,44 176,36 180,52 184,30 188,44 213,44" fill="none" stroke="#5fe08a" stroke-width="2"/>' +
-          '<text x="210" y="31" text-anchor="end" font-size="7" fill="#5fe08a">72</text>' +
-          '<rect x="230" y="20" width="3" height="80" fill="#9aa1a8"/><rect x="224" y="22" width="14" height="20" rx="4" fill="#cfe0e3" opacity=".9"/>' +
-          '<rect x="120" y="76" width="120" height="14" rx="3" fill="#fffdf8"/><rect x="120" y="90" width="120" height="10" fill="#9aa1a8"/><rect x="124" y="70" width="26" height="10" rx="4" fill="#fffdf8"/>' +
-          '<circle cx="137" cy="70" r="7" fill="#e9c9a8"/><rect x="150" y="70" width="88" height="10" rx="4" fill="#9fc4d6"/>' +
-          '<g class="sc-nod">' + fig(278, 104, 1.15, '#fffdf8') + '<rect x="270" y="64" width="16" height="3" fill="#5f8fa8"/></g>' +
-          '<rect class="sc-dark" width="360" height="120" fill="#141c2c"/>' +
-          '<rect class="sc-glow" x="140" y="10" width="90" height="60" rx="10" fill="#5fe08a"/><rect class="sc-glow" x="110" y="60" width="200" height="50" rx="20" fill="#f3d98a"/>'
-        )
-      },
       // v1.28: 의료직마다 일터가 다르다 (jobOf 가 profession 으로 고른다). 의사는 위의 병실
       // 치과: 기울어진 진료 의자와 위쪽 조명, 모니터에 파노라마 엑스레이, 벽에는 이 그림
       med_dentist: {
@@ -818,92 +748,6 @@
           '<rect x="296" y="70" width="26" height="18" rx="2" fill="#141c2c"/><circle cx="294" cy="79" r="5" fill="#2b2622" stroke="#57524b" stroke-width="2"/><path d="M304 88 l-6 22 M309 88 v22 M314 88 l6 22" stroke="#141c2c" stroke-width="2"/>' +
           '<g class="sc-cheer">' + Array.from({ length: 12 }, (_, i) => '<circle cx="' + (16 + i * 30) + '" cy="110" r="5" fill="#0e1222"/><rect x="' + (10 + i * 30) + '" y="114" width="12" height="8" fill="#0e1222"/>').join('') + '</g>')
       },
-      // 아이돌·음악: 무대, 조명이 흔들리고 응원봉 물결
-      music: {
-        alt: '공연장 무대. 조명이 좌우로 흔들리고, 마이크를 든 사람 앞에서 관객들이 응원봉을 흔든다.',
-        svg: svg120(
-          '<rect width="360" height="120" fill="#231d3a"/>' +
-          '<g class="sc-sway"><path d="M90 0 L70 100 L110 100 Z" fill="#f3d98a" opacity=".22"/></g><g class="sc-sway sc-sway2"><path d="M270 0 L250 100 L290 100 Z" fill="#8ad0f3" opacity=".22"/></g>' +
-          '<g class="sc-sway sc-sway2"><path d="M180 0 L150 100 L210 100 Z" fill="#f38ad0" opacity=".18"/></g>' +
-          '<rect y="76" width="360" height="10" fill="#4a3f66"/>' +
-          '<g class="sc-nod">' + fig(180, 78, 1.1, '#e8b04a') + '<line x1="186" y1="44" x2="192" y2="36" stroke="#2b2622" stroke-width="2.5"/><circle cx="192" cy="35" r="2.5" fill="#2b2622"/></g>' +
-          [0, 1].map(r => '<g class="sc-cheer' + (r ? ' sc-cheer2' : '') + '">' + Array.from({ length: 13 }, (_, i) => {
-            const x = 12 + i * 28 + r * 14, y = 100 + r * 10;
-            return '<circle cx="' + x + '" cy="' + y + '" r="6" fill="#120e20"/><path d="M' + (x - 8) + ' ' + (y + 6) + ' h16 v14 h-16 z" fill="#120e20"/>' +
-              '<line x1="' + (x + 5) + '" y1="' + (y - 2) + '" x2="' + (x + 9) + '" y2="' + (y - 12) + '" stroke="#5a5070" stroke-width="2"/><circle cx="' + (x + 9) + '" cy="' + (y - 13) + '" r="2.6" fill="' + ['#f38ad0', '#8ad0f3', '#f3d98a'][(i + r) % 3] + '"/>';
-          }).join('') + '</g>').join('')
-        )
-      },
-      // 미술: 작업실, 이젤 앞에서 붓질 — 캔버스에 색이 하나씩 그어진다
-      art: {
-        alt: '작업실. 이젤 앞에 앉은 사람이 붓질을 하고, 캔버스에 색이 하나씩 그어진다.',
-        svg: room(
-          '<rect x="196" y="22" width="4" height="78" fill="#8a6a4f" transform="rotate(-6 198 60)"/><rect x="248" y="22" width="4" height="78" fill="#8a6a4f" transform="rotate(6 250 60)"/>' +
-          '<rect x="190" y="26" width="68" height="50" fill="#fffdf8" stroke="#8a6a4f" stroke-width="2"/>' +
-          '<path class="sc-chalk" d="M198 64 Q214 40 232 56 T252 44" fill="none" stroke="#c2492f" stroke-width="4" stroke-linecap="round"/>' +
-          '<path class="sc-chalk" d="M200 48 Q220 34 250 36" fill="none" stroke="#2f5aa0" stroke-width="3" stroke-linecap="round" style="animation-delay:calc(-3s / var(--spd))"/>' +
-          '<circle cx="216" cy="40" r="6" fill="#e8b04a" opacity=".85"/>' +
-          seat(160, 96, 1.2, '#6f655c') + '<g class="sc-write"><line x1="168" y1="74" x2="192" y2="58" stroke="#6f655c" stroke-width="4" stroke-linecap="round"/><line x1="192" y1="58" x2="198" y2="52" stroke="#2b2622" stroke-width="1.5"/></g>' +
-          '<rect x="270" y="86" width="12" height="10" fill="#c2492f"/><rect x="286" y="88" width="10" height="8" fill="#2f5aa0"/><rect x="300" y="84" width="12" height="12" fill="#e8b04a"/>' +
-          '<rect x="276" y="24" width="40" height="30" fill="#c9d6c2" stroke="#8a6a4f" stroke-width="2"/><rect x="280" y="34" width="32" height="16" fill="#7f9a72"/>'
-        )
-      },
-      // 프로게이머: 경기 부스, 모니터 빛과 손놀림, 뒤의 큰 화면
-      esports: {
-        alt: 'e스포츠 경기 부스. 헤드셋을 쓴 두 사람이 모니터 앞에서 빠르게 손을 움직이고, 뒤의 큰 화면이 바뀐다.',
-        svg: svg120(
-          '<defs><clipPath id="scBig"><rect x="110" y="8" width="140" height="50"/></clipPath></defs>' +
-          '<rect width="360" height="120" fill="#16202e"/><rect x="104" y="4" width="152" height="58" rx="3" fill="#0d141d"/>' +
-          '<g clip-path="url(#scBig)"><rect x="110" y="8" width="140" height="50" fill="#0d141d"/>' +
-          // 지도: 세 갈래 길과 가운데 강, 왼쪽 아래 파랑 진영·오른쪽 위 빨강 진영 (특정 게임이 아닌 장르의 흔한 모양)
-          '<rect x="114" y="10" width="46" height="46" fill="#3f6a3a"/><path d="M118 52 L118 14 L156 14 M118 52 L156 52 L156 14 M118 52 L156 14" fill="none" stroke="#b9a27a" stroke-width="3"/>' +
-          '<path d="M114 22 Q137 33 148 56" fill="none" stroke="#4a8ac0" stroke-width="3" opacity=".8"/>' +
-          '<circle cx="119" cy="51" r="4" fill="#2f8ad0"/><circle cx="155" cy="15" r="4" fill="#c2492f"/>' +
-          '<rect x="125" y="43" width="3" height="3" fill="#8ad0f3"/><rect x="146" y="20" width="3" height="3" fill="#f38a8a"/>' +
-          '<g class="sc-minion"><circle cx="126" cy="44" r="1.6" fill="#8ad0f3"/><circle cx="129" cy="41" r="1.6" fill="#8ad0f3"/></g>' +
-          '<g class="sc-minion sc-minion2"><circle cx="148" cy="22" r="1.6" fill="#f38a8a"/><circle cx="145" cy="25" r="1.6" fill="#f38a8a"/></g>' +
-          '<circle class="sc-clash" cx="137" cy="33" r="5" fill="#f3d98a"/>' +
-          // 점수판과 기술 칸
-          '<text x="186" y="22" text-anchor="middle" font-size="9" font-weight="700" fill="#8ad0f3">12</text><text x="205" y="22" text-anchor="middle" font-size="8" fill="#9aa1a8">:</text><text x="224" y="22" text-anchor="middle" font-size="9" font-weight="700" fill="#f38a8a">9</text>' +
-          '<rect x="172" y="28" width="70" height="4" fill="#26303e"/><rect class="sc-gold" x="172" y="28" width="38" height="4" fill="#e8b04a"/>' +
-          [0, 1, 2, 3].map(i => '<rect x="' + (174 + i * 17) + '" y="38" width="13" height="13" rx="2" fill="' + ['#2f8ad0', '#3f7a5a', '#8a5ac0', '#c2492f'][i] + '"/>').join('') + '</g>' +
-          '<rect y="96" width="360" height="24" fill="#2a3443"/><rect x="40" y="88" width="280" height="8" fill="#3a4658"/>' +
-          [110, 250].map(x => '<rect x="' + (x - 20) + '" y="64" width="40" height="24" rx="2" fill="#0d141d"/><rect x="' + (x - 17) + '" y="67" width="34" height="18" fill="#2f8ad0" opacity=".8"/>' +
-            seat(x, 124, 1.35, x < 180 ? '#c2492f' : '#2f8ad0') + '<path d="M' + (x - 11) + ' 83 a11 11 0 0 1 22 0" fill="none" stroke="#2b2622" stroke-width="2.5"/>' +
-            '<line class="sc-type" x1="' + (x + 6) + '" y1="96" x2="' + (x + 20) + '" y2="90" stroke="' + (x < 180 ? '#c2492f' : '#2f8ad0') + '" stroke-width="4" stroke-linecap="round"/>').join('') +
-          '<rect class="sc-glow" x="80" y="58" width="200" height="40" rx="16" fill="#2f8ad0"/>'
-        )
-      },
-      // 가게·창업: 가게 앞, 손님이 드나들고 밤에는 간판 불
-      business: {
-        alt: '줄무늬 차양이 있는 가게 앞. 손님들이 지나가고, 가게 안에서 주인이 손님을 맞는다. 밤에는 간판에 불이 켜진다.',
-        svg: outdoor({
-          back: '<rect x="0" y="20" width="360" height="80" fill="#d9cdb8"/>' + windows(250, 28, 5, 2, 14, 10, 7, '#9aa9b0'),
-          body: '<rect x="40" y="30" width="190" height="16" fill="#3f7a5a"/><text x="135" y="42" text-anchor="middle" font-size="10" font-weight="700" fill="#fffdf8">우리 가게</text>' +
-            '<path d="M36 46 h198 l-8 14 h-182 z" fill="#c2492f"/>' + [0, 1, 2, 3, 4, 5].map(i => '<path d="M' + (50 + i * 32) + ' 46 h16 l-2 14 h-14 z" fill="#fffdf8"/>').join('') +
-            '<rect x="50" y="60" width="110" height="36" fill="#cfe0e3"/><rect x="170" y="60" width="44" height="36" fill="#8a6a4f"/><circle cx="206" cy="80" r="1.8" fill="#e8b04a"/>' +
-            fig(100, 96, 0.8, '#fffdf8') + '<rect x="50" y="84" width="110" height="12" fill="#a88762"/>' +
-            '<rect y="96" width="360" height="24" fill="#a59d92"/>' +
-            '<g class="sc-pass"><g transform="translate(0 112)">' + walker('#2f5aa0', 0.85, '', '<rect x="5" y="-26" width="8" height="10" fill="#e8b04a"/>') + '</g></g>' +
-            '<g class="sc-pass sc-late"><g transform="translate(0 114)">' + walker('#b5654a', 0.8) + '</g></g>',
-          lit: '<rect x="40" y="30" width="190" height="16" fill="#f3d98a" opacity=".55"/><rect x="50" y="60" width="110" height="24" fill="#f3d98a" opacity=".6"/>' + windows(250, 28, 5, 2, 14, 10, 7, ['#f3d98a', 'none'])
-        })
-      },
-      // 생계: 편의점, 계산대의 알바와 지나가는 배달 오토바이
-      survival: {
-        alt: '밤낮없이 불 켜진 편의점. 계산대에 한 사람이 서 있고, 배달 오토바이가 앞을 지나간다.',
-        svg: outdoor({
-          back: '<rect x="0" y="30" width="70" height="70" fill="#9aa9b0"/><rect x="280" y="24" width="80" height="76" fill="#8a9aa3"/>' + windows(288, 32, 4, 5, 9, 7, 7, '#7d8c94'),
-          body: '<rect x="90" y="30" width="170" height="66" fill="#e9e4da"/><rect x="90" y="30" width="170" height="12" fill="#2f8a5a"/><rect x="90" y="42" width="170" height="4" fill="#e8b04a"/>' +
-            '<text x="175" y="40" text-anchor="middle" font-size="9" font-weight="700" fill="#fffdf8">24시 편의점</text>' +
-            '<rect x="98" y="50" width="154" height="46" fill="#cfe0e3"/>' + [0, 1, 2].map(i => '<rect x="' + (104 + i * 14) + '" y="56" width="10" height="34" fill="#d9cdb8"/>').join('') +
-            fig(196, 92, 0.85, '#2f8a5a') + '<rect x="176" y="76" width="50" height="16" fill="#8a6a4f"/><rect x="214" y="70" width="10" height="7" fill="#2b2622"/>' +
-            '<rect y="96" width="360" height="24" fill="#5a5550"/><rect y="92" width="360" height="5" fill="#b9b2a6"/>' +
-            '<g class="sc-ride"><g transform="translate(0 110)"><circle cx="-14" cy="0" r="6" fill="#2b2622"/><circle cx="16" cy="0" r="6" fill="#2b2622"/><path d="M-16 -4 L10 -4 L18 -12 L12 -14 L4 -8 L-12 -8 Z" fill="#c2492f"/>' +
-            '<rect x="-22" y="-24" width="14" height="14" rx="2" fill="#e8b04a"/><path d="M-4 -26 Q2 -30 8 -26 L8 -10 L-4 -10 Z" fill="#3f4a5a"/><circle cx="2" cy="-32" r="6" fill="#fffdf8"/><path d="M-4 -32 a6 6 0 0 1 12 0" fill="#c2492f"/></g></g>',
-          lit: '<rect x="98" y="50" width="154" height="46" fill="#f3f3d0" opacity=".55"/><rect x="90" y="30" width="170" height="12" fill="#5fe08a" opacity=".35"/>' + windows(288, 32, 4, 5, 9, 7, 7, ['none', '#f3d98a'])
-        })
-      }
     },
     scenes: {
       // 유년기 (v0.54: 0세 아기 침대 → 1~2세 걸음마 → 3~7세 블록 놀이. 보통 돌 무렵 걷기 시작)
@@ -2184,6 +2028,210 @@
       // 책상 앞에 앉은 사람 (뒷모습, 펜이 움직인다)
       seat(180, 124, 1.2, '#6f7f6a') + '<g class="sc-write"><line x1="188" y1="98" x2="194" y2="82" stroke="#6f7f6a" stroke-width="3.6" stroke-linecap="round"/></g>' +
       '<rect y="110" width="360" height="10" fill="#9a9284"/>')
+  };
+})();
+// v1.35 옛 일터 그림 다듬기: v0.68 에 처음 그린 경찰·군·공무원·병실·무대·미술 작업실·게임 부스를 같은 이름으로 다시 그린다.
+// 움직임(경광등·구보·번호표·심전도·조명·응원봉·붓질·지도)은 그대로, 소품과 사람을 더해 그 자리다운 장면으로.
+(function () {
+  const A = window.GAME_DATA.art;
+  const T = (x, y, size, txt, c, w) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + size + '" font-weight="' + (w || 700) + '" font-family="sans-serif" fill="' + c + '">' + txt + '</text>';
+  const cap = (x, y, s, c) => '<path d="M' + (x - 7.5 * s) + ' ' + (y - 46 * s) + ' a' + (7.5 * s) + ' ' + (6 * s) + ' 0 0 1 ' + (15 * s) + ' 0 z" fill="' + c + '"/><rect x="' + (x - 9 * s) + '" y="' + (y - 47 * s) + '" width="' + (18 * s) + '" height="' + (2.2 * s) + '" fill="' + c + '"/>';
+  const coat = (x, y, s) => fig(x, y, s, '#fffdf8') + '<path d="M' + x + ' ' + (y - 36 * s) + ' v' + (20 * s) + '" stroke="#c9ced4" stroke-width="' + (1.2 * s) + '"/><path d="M' + (x - 4 * s) + ' ' + (y - 35 * s) + ' q-2 ' + (8 * s) + ' ' + (3 * s) + ' ' + (10 * s) + '" stroke="#3a3f46" stroke-width="' + (1.4 * s) + '" fill="none"/>';
+  const chair = (x, y, c) => '<rect x="' + (x - 7) + '" y="' + (y - 2) + '" width="14" height="3" fill="' + c + '"/><rect x="' + (x - 7) + '" y="' + (y - 14) + '" width="3" height="13" fill="' + c + '"/><rect x="' + (x - 6) + '" y="' + (y + 1) + '" width="2" height="8" fill="#6f777f"/><rect x="' + (x + 4) + '" y="' + (y + 1) + '" width="2" height="8" fill="#6f777f"/>';
+
+  // ── 경찰: 지구대 앞, 경광등 순찰차, 길을 묻는 어르신에게 안내하는 경찰, 순찰 자전거, CCTV, 안전 현수막 ──
+  A.jobScenes.police = {
+    alt: '동네 지구대 앞. 경광등이 깜빡이는 순찰차가 서 있고, 제복 입은 경찰이 길을 묻는 어르신에게 손으로 방향을 알려 준다. 지구대 벽엔 안전 현수막, 골목 모퉁이엔 CCTV. 밤에도 지구대는 불이 켜져 있다.',
+    svg: outdoor({
+      back: '<rect x="0" y="30" width="56" height="70" fill="#9aa9b0"/>' + windows(6, 36, 4, 6, 8, 6, 5, '#7d8c94') + '<rect x="286" y="20" width="74" height="80" fill="#8a9aa3"/>' + windows(292, 26, 5, 7, 8, 6, 5, '#7d8c94'),
+      body: '<rect y="96" width="360" height="24" fill="#5a5550"/><rect y="92" width="360" height="5" fill="#b9b2a6"/><path d="M0 108 H360" stroke="#e8e2d6" stroke-width="1.4" stroke-dasharray="14 10"/>' +
+        // 지구대 건물: 감색 띠와 흰 벽, 간판, 유리문, 창
+        '<rect x="70" y="34" width="166" height="62" fill="#eeeae2"/><rect x="66" y="28" width="174" height="10" fill="#2f4a6b"/><rect x="70" y="38" width="166" height="3" fill="#f0b048"/>' +
+        '<circle cx="98" cy="33" r="3.4" fill="#f0b048"/><path d="M96 33 l2 -2 l2 2 l-2 2 z" fill="#2f4a6b"/>' + T(160, 36, 7.2, '행복동 지구대', '#fffdf8') +
+        '<rect x="138" y="54" width="32" height="42" fill="#7f97a6"/><path d="M154 54 V96" stroke="#5f7786" stroke-width="1.4"/><rect x="141" y="64" width="10" height="5" fill="#fffdf8"/>' + T(146, 68, 3.4, '112', '#c2492f') +
+        '<rect x="82" y="50" width="44" height="26" fill="#cfe0e3" stroke="#9aa9b0" stroke-width="1.4"/><rect x="182" y="50" width="44" height="26" fill="#cfe0e3" stroke="#9aa9b0" stroke-width="1.4"/>' +
+        '<rect x="86" y="80" width="40" height="12" fill="#fffdf8" stroke="#2f4a6b"/>' + T(106, 88, 4, '안전한 우리 동네', '#2f4a6b') +
+        // CCTV 기둥
+        '<rect x="252" y="34" width="3" height="62" fill="#6f777f"/><path d="M254 40 h10 l2 4 h-12 z" fill="#c9ced4"/><circle class="sc-blinkA" cx="265" cy="43" r="1" fill="#d23c3c"/><rect x="248" y="48" width="11" height="7" fill="#f0b048"/>' + T(253.5, 53.4, 3, 'CCTV', '#2b2622') +
+        // 순찰차 (경광등)
+        '<rect x="262" y="74" width="88" height="20" rx="6" fill="#fffdf8"/><path d="M276 74 L288 62 L322 62 L336 74 Z" fill="#fffdf8"/><rect x="290" y="65" width="14" height="8" fill="#9fb4c0"/><rect x="306" y="65" width="14" height="8" fill="#9fb4c0"/>' +
+        '<rect x="262" y="80" width="88" height="5" fill="#2f4a6b"/><rect x="262" y="85" width="88" height="2" fill="#f0b048"/>' + T(306, 92, 4, 'POLICE 경찰', '#2f4a6b') + '<circle cx="280" cy="95" r="6" fill="#2b2622"/><circle cx="280" cy="95" r="2.4" fill="#8a929a"/><circle cx="332" cy="95" r="6" fill="#2b2622"/><circle cx="332" cy="95" r="2.4" fill="#8a929a"/>' +
+        '<rect x="294" y="58" width="24" height="4" rx="1" fill="#3a3f46"/><rect class="sc-blinkA" x="295" y="57" width="10" height="5" rx="1" fill="#d23c3c"/><rect class="sc-blinkA sc-blinkB" x="307" y="57" width="10" height="5" rx="1" fill="#3c6bd2"/>' +
+        // 순찰 자전거
+        '<g transform="translate(46 104)"><circle cx="-8" cy="0" r="5.4" fill="none" stroke="#2b2622" stroke-width="1.3"/><circle cx="8" cy="0" r="5.4" fill="none" stroke="#2b2622" stroke-width="1.3"/><path d="M-8 0 L-2 -8 L5 -8 L8 0 M-2 -8 L0 0 L5 -8 M5 -8 l1 -4 h3" stroke="#2f4a6b" stroke-width="1.4" fill="none"/><rect x="-12" y="-10" width="8" height="5" fill="#2f4a6b"/></g>' +
+        // 길을 알려 주는 경찰과 어르신
+        fig(196, 104, 0.95, '#2f4a6b') + cap(196, 104, 0.95, '#1f3550') + '<rect x="190" y="74" width="12" height="2" fill="#f0b048"/><line x1="203" y1="74" x2="218" y2="62" stroke="#2f4a6b" stroke-width="3.2" stroke-linecap="round"/>' +
+        fig(226, 106, 0.86, '#8a6a5a', '#e2ddd6') + '<path d="M232 84 l4 22" stroke="#6f5a46" stroke-width="1.6"/>' +
+        '<g class="sc-pass"><g transform="translate(0 116)">' + walker('#8a6a4f', 0.82) + '</g></g>',
+      lit: windows(6, 36, 4, 6, 8, 6, 5, ['none', '#f3d98a', 'none']) + '<rect x="82" y="50" width="44" height="26" fill="#f3d98a"/><rect x="182" y="50" width="44" height="26" fill="#f3d98a"/><rect x="138" y="54" width="32" height="42" fill="#f3e3b3" opacity=".7"/><rect x="66" y="28" width="174" height="10" fill="#3c6bd2" opacity=".6"/>'
+    })
+  };
+
+  // ── 군: 산 아래 부대, 태극기와 부대기, '필승' 막사, 단상, 위병소의 초병, 군용 트럭, 구보하는 줄 ──
+  A.jobScenes.military = {
+    alt: '산 아래 부대 연병장. 깃대에 태극기와 부대기가 날리고, "필승" 현판이 걸린 막사 앞 단상이 비어 있다. 위병소에는 초병이 서 있고, 군용 트럭 옆으로 전투복 입은 장병들이 줄지어 구보한다.',
+    svg: outdoor({
+      back: '<path d="M0 66 L54 32 L116 62 L188 24 L258 58 L318 34 L360 52 L360 100 L0 100 Z" fill="#7f9a72"/><path d="M0 80 L80 56 L170 78 L250 60 L360 76 L360 100 L0 100 Z" fill="#6c8a61"/>' +
+        [30, 66, 104, 140, 300, 336].map((x, i) => '<path d="M' + x + ' ' + (70 + (i % 2) * 4) + ' l6 -14 l6 14 z" fill="#4f6e48"/>').join(''),
+      body: '<rect y="90" width="360" height="30" fill="#c9b48a"/><path d="M0 98 H360" stroke="#d9c69c" stroke-width="1"/>' +
+        // 막사
+        '<rect x="228" y="52" width="128" height="40" fill="#a9b59a"/><path d="M222 52 L292 36 L362 52 Z" fill="#5d6e55"/>' + windows(234, 60, 7, 2, 11, 7, 6.6, '#7d8c94') +
+        '<rect x="279" y="70" width="26" height="22" fill="#5d6e55"/><rect x="273" y="62" width="38" height="8" fill="#2b2622"/>' + T(292, 68.4, 5.4, '필 승', '#e8c84a') +
+        // 깃대: 태극기·부대기
+        '<rect x="46" y="18" width="3" height="76" fill="#6f655c"/>' + taegukgi(49, 19, 28) + '<rect x="84" y="30" width="2.4" height="64" fill="#6f655c"/><path d="M86 31 h22 v14 h-22 z" fill="#5d6e45"/><circle cx="97" cy="38" r="4" fill="#e8c84a"/>' +
+        // 단상
+        '<rect x="110" y="80" width="50" height="12" fill="#8a7a5a"/><rect x="116" y="74" width="38" height="6" fill="#6f655c"/><rect x="130" y="68" width="10" height="6" fill="#5d6e55"/>' +
+        // 위병소와 초병
+        '<rect x="0" y="66" width="30" height="28" fill="#8a9a7a"/><path d="M-2 66 h34 l-4 -6 h-26 z" fill="#5d6e55"/><rect x="6" y="72" width="16" height="10" fill="#cfe0e3"/>' + fig(38, 96, 0.82, '#5d6e45') + '<path d="M31 59 a7 5 0 0 1 14 0 z" fill="#4a5a3a"/><line x1="44" y1="70" x2="46" y2="94" stroke="#2b2622" stroke-width="1.6"/>' +
+        // 군용 트럭
+        '<g transform="translate(202 98)"><rect x="-34" y="-26" width="40" height="20" fill="#5d6e45"/><path d="M-34 -26 q20 -8 40 0" fill="#4a5a3a"/><rect x="6" y="-20" width="16" height="14" fill="#5d6e45"/><rect x="9" y="-18" width="9" height="6" fill="#9fb4c0"/><rect x="-36" y="-8" width="60" height="4" fill="#3a3f2e"/><circle cx="-24" cy="0" r="5" fill="#2b2622"/><circle cx="-10" cy="0" r="5" fill="#2b2622"/><circle cx="14" cy="0" r="5" fill="#2b2622"/></g>' +
+        '<g class="sc-pass"><g transform="translate(0 114)">' + [0, 17, 34, 51, 68].map(x => '<g transform="translate(' + (-x) + ' 0)">' + walker('#5d6e45', 0.74, '', '<path d="M-7 -50 a7 5 0 0 1 14 0 z" fill="#4a5a3a"/>') + '</g>').join('') + '</g></g>',
+      lit: windows(234, 60, 7, 2, 11, 7, 6.6, ['#f3d98a', 'none', '#f3d98a', '#f3d98a']) + '<rect x="6" y="72" width="16" height="10" fill="#f3d98a"/><path d="M48 18 l-14 70 h30 z" fill="#f3e3b3" opacity=".15"/>'
+    })
+  };
+
+  // ── 공무원: 주민센터 민원실, 번호표 전광판, 칸막이 창구 셋, 무인민원발급기, 번호표 뽑는 기계, 기다리는 사람들 ──
+  A.jobScenes.civil = {
+    alt: '주민센터 민원실. 번호표 전광판의 숫자가 바뀌고, 칸막이 창구 안에서 공무원이 서류를 확인하며 자판을 두드린다. 창구 앞엔 서류를 내미는 주민, 대기 의자엔 기다리는 사람들, 벽 쪽엔 무인민원발급기.',
+    svg: svg120(
+      '<defs><clipPath id="scWinC"><rect x="270" y="12" width="78" height="40"/></clipPath></defs>' +
+      '<rect width="360" height="120" fill="#e6e2d6"/><rect width="360" height="7" fill="#d8d3c6"/>' +
+      '<g clip-path="url(#scWinC)"><rect class="sc-sky" fill="#bfdde8" width="360" height="120"/><circle class="sc-sunO" r="9" fill="#f0b048"/><circle class="sc-moonO" r="7" fill="#f3e3b3"/></g>' +
+      '<rect x="270" y="12" width="78" height="40" fill="none" stroke="#fffdf8" stroke-width="3"/><path d="M309 12 V52" stroke="#fffdf8" stroke-width="2"/>' +
+      // 번호표 전광판
+      '<rect x="14" y="10" width="78" height="28" rx="3" fill="#2b2622"/>' + T(53, 18, 4.4, '호출 번호', '#9aa1a8', 400) +
+      '<text class="sc-num" x="53" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="#e8b04a">0127</text><text class="sc-num sc-num2" x="53" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="#e8b04a">0128</text><text class="sc-num sc-num3" x="53" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="#e8b04a">0129</text>' +
+      // 창구 안내판
+      [['전입·등본', 106], ['복지 상담', 160], ['여권·인감', 214]].map(([t, x], i) => '<rect x="' + (x - 22) + '" y="14" width="44" height="10" rx="2" fill="' + ['#2f5aa0', '#3f7a5a', '#8a5a3a'][i] + '"/>' + T(x, 21.4, 4.6, (i + 1) + '번 ' + t, '#fffdf8')).join('') +
+      '<rect x="226" y="30" width="30" height="20" fill="#fffdf8" stroke="#c9c0b0"/>' + T(241, 38, 4, '청렴 실천', '#2f5aa0') + T(241, 45, 3.4, '친절한 민원실', '#6f655c', 400) +
+      // 창구 안 공무원 셋 (가운데가 서류를 본다)
+      [[106, '#4a5a6a'], [160, '#7a6a8a'], [214, '#5a6a5a']].map(([x, c], i) => seat(x, 80, 1.0, c) + '<rect x="' + (x + 6) + '" y="50" width="20" height="14" rx="1" fill="#2b2622"/><rect x="' + (x + 8) + '" y="52" width="16" height="10" fill="#cfe0e3"/>' +
+        (i === 1 ? '<line class="sc-type" x1="' + (x + 6) + '" y1="66" x2="' + (x + 18) + '" y2="68" stroke="' + c + '" stroke-width="3.6" stroke-linecap="round"/>' : '<line x1="' + (x - 6) + '" y1="64" x2="' + (x - 12) + '" y2="58" stroke="' + c + '" stroke-width="3.4" stroke-linecap="round"/><rect x="' + (x - 18) + '" y="52" width="9" height="11" fill="#fffdf8" stroke="#c9c0b0" stroke-width=".5"/>')).join('') +
+      // 창구 책상과 칸막이 유리
+      '<rect x="80" y="68" width="160" height="8" fill="#8a6a4f"/><rect x="80" y="76" width="160" height="44" fill="#a88762"/>' + [80, 133, 187, 240].map(x => '<rect x="' + (x - 1) + '" y="40" width="2.4" height="30" fill="#c9d6dc"/>').join('') + '<rect x="80" y="40" width="160" height="28" fill="#cfe0e3" opacity=".25"/>' +
+      [106, 160, 214].map(x => '<rect x="' + (x - 6) + '" y="64" width="12" height="4" fill="#fffdf8"/>').join('') +
+      // 창구 앞 주민 (서류를 내민다)
+      fig(176, 116, 1.05, '#b5654a') + '<line x1="170" y1="80" x2="162" y2="70" stroke="#b5654a" stroke-width="3.4" stroke-linecap="round"/><rect x="156" y="64" width="10" height="7" fill="#fffdf8"/>' +
+      // 번호표 기계와 무인민원발급기
+      '<rect x="14" y="58" width="16" height="40" rx="2" fill="#c2492f"/><rect x="17" y="62" width="10" height="7" fill="#fffdf8"/><rect x="18" y="74" width="8" height="2" fill="#2b2622"/>' + T(22, 85, 3.4, '번호표', '#fffdf8') +
+      '<rect x="40" y="50" width="28" height="50" rx="2" fill="#5a6a7a"/><rect x="43" y="54" width="22" height="16" fill="#8fd19e"/>' + T(54, 64, 3.2, '무인민원', '#2b2622') + '<rect x="44" y="76" width="20" height="2" fill="#2b2622"/><rect x="46" y="84" width="16" height="6" fill="#3a4658"/>' +
+      // 대기 의자
+      '<rect x="258" y="94" width="96" height="6" rx="2" fill="#6f8796"/>' + [270, 296, 322, 346].map((x, i) => i === 3 ? '' : seat(x, 94, 0.88, ['#3f7a5a', '#8a7a5a', '#a0574a'][i])).join('') + '<rect x="332" y="86" width="8" height="5" fill="#fffdf8"/>' +
+      '<rect y="112" width="360" height="8" fill="#b9a58a"/>' +
+      '<rect class="sc-dark" width="360" height="120" fill="#141c2c"/><rect class="sc-glow" x="8" y="4" width="92" height="40" rx="8" fill="#e8b04a"/><rect class="sc-glow" x="80" y="36" width="160" height="40" rx="12" fill="#f3d98a"/>'
+    )
+  };
+
+  // ── 의사: 2인 병실, 커튼 레일, 심전도 모니터, 링거, 차트를 보는 의사와 태블릿 든 간호사, 머리맡 꽃병 ──
+  A.jobScenes.medical = {
+    alt: '병원 병실. 침대 머리맡 심전도 모니터에 선이 흐르고 링거가 걸려 있다. 흰 가운의 의사가 청진기를 걸고 환자에게 말을 건네고, 간호사가 태블릿에 기록한다. 옆 침대는 커튼이 반쯤 쳐져 있다.',
+    svg: svg120(
+      '<defs><clipPath id="scWinM"><rect x="20" y="14" width="60" height="44"/></clipPath></defs>' +
+      '<rect width="360" height="120" fill="#e3ece7"/><rect y="98" width="360" height="22" fill="#b9c4bd"/><rect y="8" width="360" height="3" fill="#9aa1a8"/>' +
+      '<g clip-path="url(#scWinM)"><rect class="sc-sky" fill="#bfdde8" width="360" height="120"/><circle class="sc-sunO" r="9" fill="#f0b048"/><circle class="sc-moonO" r="7" fill="#f3e3b3"/></g>' +
+      '<rect x="20" y="14" width="60" height="44" fill="none" stroke="#fffdf8" stroke-width="3"/><path d="M50 14 V58" stroke="#fffdf8" stroke-width="2"/>' +
+      // 옆 침대 커튼
+      '<path d="M270 11 v84 q8 4 16 0 q8 4 16 0 q8 4 16 0 q8 4 16 0 q8 4 16 0 v-84 z" fill="#b8d0d6"/><path d="M286 14 v78 M302 14 v78 M318 14 v78 M334 14 v78" stroke="#a3bcc3" stroke-width="1.4"/>' +
+      // 벽: 호출 버튼·산소 배관·손 소독제
+      '<rect x="96" y="40" width="100" height="10" rx="2" fill="#d0dcd6"/><circle cx="110" cy="45" r="2.4" fill="#8fd19e"/><circle cx="120" cy="45" r="2.4" fill="#c9ced4"/><rect class="sc-blinkA" x="186" y="42" width="6" height="6" rx="1" fill="#e2604a"/>' +
+      '<rect x="236" y="54" width="8" height="14" rx="2" fill="#fffdf8" stroke="#c9ced4"/><rect x="238" y="50" width="4" height="4" fill="#3f8ad0"/>' +
+      // 심전도 모니터 (팔 달린)
+      '<rect x="134" y="12" width="62" height="26" rx="3" fill="#2b2622"/><rect x="137" y="15" width="56" height="20" fill="#15302a"/>' +
+      '<polyline class="sc-ecg" points="139,27 152,27 156,21 160,33 164,17 168,27 191,27" fill="none" stroke="#5fe08a" stroke-width="1.8"/>' + T(186, 21, 5, '72', '#5fe08a') + T(146, 33, 3.6, 'SpO₂ 98', '#8ad0f3', 400) +
+      // 링거
+      '<rect x="216" y="16" width="2.4" height="84" fill="#9aa1a8"/><path d="M210 16 h14" stroke="#9aa1a8" stroke-width="2"/><rect x="211" y="18" width="12" height="18" rx="4" fill="#cfe0e3" opacity=".9"/><path d="M217 36 Q214 60 196 74" stroke="#cfe0e3" stroke-width="1" fill="none"/>' +
+      // 침대와 환자
+      '<rect x="98" y="74" width="116" height="12" rx="3" fill="#fffdf8"/><rect x="98" y="86" width="116" height="8" fill="#9aa1a8"/><rect x="96" y="62" width="5" height="34" fill="#9aa1a8"/><rect x="212" y="68" width="5" height="28" fill="#9aa1a8"/><circle cx="104" cy="98" r="2.4" fill="#6f777f"/><circle cx="208" cy="98" r="2.4" fill="#6f777f"/>' +
+      '<rect x="102" y="66" width="24" height="10" rx="4" fill="#fffdf8" stroke="#c9ced4"/><circle cx="116" cy="66" r="6.4" fill="#e9c9a8"/><rect x="126" y="68" width="84" height="10" rx="4" fill="#9fc4d6"/><path d="M130 72 h76" stroke="#8ab3c6" stroke-width="1"/>' +
+      // 머리맡 협탁과 꽃병
+      '<rect x="74" y="74" width="20" height="24" fill="#d9cdb8"/><rect x="74" y="80" width="20" height="1.4" fill="#bfb29a"/><rect x="80" y="66" width="6" height="8" fill="#cfe0e3"/><circle cx="81" cy="62" r="2.6" fill="#e98aa6"/><circle cx="86" cy="64" r="2.4" fill="#f3d98a"/>' +
+      // 의사와 간호사
+      '<g class="sc-nod">' + coat(240, 106, 1.1) + '<line x1="232" y1="70" x2="222" y2="76" stroke="#fffdf8" stroke-width="3.4" stroke-linecap="round"/></g>' +
+      fig(262, 106, 0.98, '#8ac0d0') + '<rect x="256" y="70" width="11" height="13" rx="1" fill="#2b2f3a"/><rect x="257" y="71" width="9" height="11" fill="#e9eef2"/><line x1="268" y1="76" x2="264" y2="78" stroke="#8ac0d0" stroke-width="3" stroke-linecap="round"/>' +
+      '<rect class="sc-dark" width="360" height="120" fill="#141c2c"/>' +
+      '<rect class="sc-glow" x="124" y="6" width="84" height="40" rx="10" fill="#5fe08a"/><rect class="sc-glow" x="90" y="56" width="200" height="50" rx="20" fill="#f3d98a"/>'
+    )
+  };
+
+  // ── 무대: LED 화면과 트러스 조명, 스피커, 가운데 가수와 양옆 댄서, 꽃가루, 응원봉 바다 ──
+  A.jobScenes.music = {
+    alt: '공연장 무대. 뒤 LED 화면에 공연 이름이 뜨고 트러스 조명이 좌우로 흔들린다. 가운데서 마이크를 든 사람이 노래하고 양옆에서 댄서가 춤춘다. 꽃가루가 흩날리고, 객석은 응원봉 불빛으로 가득하다.',
+    svg: svg120(
+      '<rect width="360" height="120" fill="#1d1832"/>' +
+      // 트러스와 조명
+      '<rect x="0" y="4" width="360" height="5" fill="#3a3352"/><path d="M0 4 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5" fill="none" stroke="#4a4266" stroke-width=".8"/>' +
+      [40, 100, 160, 200, 260, 320].map(x => '<rect x="' + (x - 4) + '" y="9" width="8" height="6" rx="1" fill="#2b2640"/>').join('') +
+      '<g class="sc-sway"><path d="M100 14 L74 90 L126 90 Z" fill="#f3d98a" opacity=".2"/><path d="M320 14 L296 90 L344 90 Z" fill="#8ad0f3" opacity=".18"/></g>' +
+      '<g class="sc-sway sc-sway2"><path d="M260 14 L234 90 L286 90 Z" fill="#8ad0f3" opacity=".2"/><path d="M40 14 L16 90 L64 90 Z" fill="#f38ad0" opacity=".18"/></g>' +
+      // LED 화면
+      '<rect x="120" y="18" width="120" height="48" rx="2" fill="#0d0b18"/><rect x="123" y="21" width="114" height="42" fill="#3a1f5a"/>' + Array.from({ length: 10 }, (_, i) => '<circle cx="' + (128 + i * 11.6) + '" cy="' + (26 + (i % 3) * 14) + '" r="1.4" fill="#f3d98a" opacity=".6"/>').join('') +
+      T(142, 30, 6, 'LIVE', '#fffdf8') + T(218, 30, 6, 'TOUR', '#fffdf8') +
+      // 스피커
+      [14, 320].map(x => '<rect x="' + x + '" y="40" width="26" height="36" fill="#141020"/><circle cx="' + (x + 13) + '" cy="51" r="6" fill="#2b2640"/><circle cx="' + (x + 13) + '" cy="67" r="4" fill="#2b2640"/>').join('') +
+      // 무대 바닥
+      '<rect y="76" width="360" height="10" fill="#4a3f66"/><path d="M0 76 H360" stroke="#8a7ab0" stroke-width="1.2"/><rect x="164" y="76" width="32" height="3" fill="#f3d98a" opacity=".5"/>' +
+      // 가수와 댄서
+      '<g class="sc-nod">' + fig(180, 78, 1.1, '#e8b04a') + '<line x1="186" y1="44" x2="192" y2="36" stroke="#2b2622" stroke-width="2.4"/><circle cx="192" cy="35" r="2.6" fill="#2b2622"/><line x1="174" y1="46" x2="164" y2="36" stroke="#e8b04a" stroke-width="3.4" stroke-linecap="round"/></g>' +
+      '<g class="sc-cheer">' + fig(130, 78, 0.9, '#f3f0e6') + '<line x1="124" y1="50" x2="116" y2="40" stroke="#f3f0e6" stroke-width="3" stroke-linecap="round"/></g>' +
+      '<g class="sc-cheer sc-cheer2">' + fig(230, 78, 0.9, '#f3f0e6') + '<line x1="236" y1="50" x2="244" y2="40" stroke="#f3f0e6" stroke-width="3" stroke-linecap="round"/></g>' +
+      // 꽃가루
+      '<g class="sc-sway">' + Array.from({ length: 16 }, (_, i) => '<rect x="' + (30 + i * 20) + '" y="' + (20 + (i * 13) % 50) + '" width="2.4" height="3.4" fill="' + ['#f3d98a', '#f38ad0', '#8ad0f3', '#fffdf8'][i % 4] + '" transform="rotate(' + (i * 37 % 90) + ' ' + (31 + i * 20) + ' ' + (22 + (i * 13) % 50) + ')"/>').join('') + '</g>' +
+      // 응원봉 객석 두 줄
+      [0, 1].map(r => '<g class="sc-cheer' + (r ? ' sc-cheer2' : '') + '">' + Array.from({ length: 13 }, (_, i) => {
+        const x = 12 + i * 28 + r * 14, y = 100 + r * 10;
+        return '<circle cx="' + x + '" cy="' + y + '" r="6" fill="#120e20"/><path d="M' + (x - 8) + ' ' + (y + 6) + ' h16 v14 h-16 z" fill="#120e20"/>' +
+          '<line x1="' + (x + 5) + '" y1="' + (y - 2) + '" x2="' + (x + 9) + '" y2="' + (y - 12) + '" stroke="#5a5070" stroke-width="2"/><circle cx="' + (x + 9) + '" cy="' + (y - 13) + '" r="2.8" fill="' + ['#f38ad0', '#8ad0f3', '#f3d98a'][(i + r) % 3] + '"/><circle cx="' + (x + 9) + '" cy="' + (y - 13) + '" r="6" fill="' + ['#f38ad0', '#8ad0f3', '#f3d98a'][(i + r) % 3] + '" opacity=".18"/>';
+      }).join('') + '</g>').join('')
+    )
+  };
+
+  // ── 미술 작업실: 큰 이젤의 붓질, 벽에 기댄 캔버스들, 물감 선반, 팔레트와 붓통, 앞치마, 개수대 ──
+  A.jobScenes.art = {
+    alt: '작가의 작업실. 큰 이젤 앞에 앉은 사람이 붓질을 하고, 캔버스에 색이 하나씩 그어진다. 벽엔 완성한 그림과 기대어 둔 캔버스들, 선반엔 물감 통과 붓통, 바닥엔 물감 자국.',
+    svg: room(
+      // 벽의 완성작
+      '<rect x="128" y="14" width="40" height="30" fill="#8a6a4f"/><rect x="130" y="16" width="36" height="26" fill="#bfdde8"/><path d="M130 42 L144 26 L154 36 L160 30 L166 42 Z" fill="#6f8f6a"/><circle cx="158" cy="22" r="3" fill="#e8b04a"/>' +
+      '<rect x="296" y="16" width="30" height="40" fill="#2b2622"/><rect x="298" y="18" width="26" height="36" fill="#f3e9d6"/><circle cx="306" cy="32" r="7" fill="#2f5aa0" opacity=".85"/><rect x="312" y="24" width="9" height="18" fill="#e8b04a" opacity=".85"/><path d="M300 48 h22" stroke="#c2492f" stroke-width="2"/>' +
+      // 물감 선반
+      '<rect x="128" y="54" width="54" height="3" fill="#8a6a4f"/>' + ['#c2492f', '#2f5aa0', '#e8b04a', '#3f7a5a', '#fffdf8', '#2b2622'].map((c, i) => '<rect x="' + (130 + i * 8.6) + '" y="46" width="6" height="8" rx="1" fill="' + c + '" stroke="#6f655c" stroke-width=".4"/>').join('') +
+      '<rect x="164" y="40" width="8" height="14" fill="#9aa1a8"/><path d="M166 40 l-2 -8 M168 40 l0 -9 M170 40 l2 -7" stroke="#8a6a4f" stroke-width="1.2"/>' +
+      // 이젤과 캔버스 (붓질)
+      '<rect x="206" y="20" width="4" height="80" fill="#8a6a4f" transform="rotate(-6 208 60)"/><rect x="262" y="20" width="4" height="80" fill="#8a6a4f" transform="rotate(6 264 60)"/><rect x="233" y="16" width="4" height="84" fill="#7a5a40"/>' +
+      '<rect x="198" y="24" width="74" height="54" fill="#fffdf8" stroke="#8a6a4f" stroke-width="2"/><rect x="196" y="78" width="78" height="4" fill="#8a6a4f"/>' +
+      '<path class="sc-chalk" d="M206 66 Q222 42 240 58 T264 46" fill="none" stroke="#c2492f" stroke-width="4" stroke-linecap="round"/>' +
+      '<path class="sc-chalk" d="M208 48 Q228 34 262 38" fill="none" stroke="#2f5aa0" stroke-width="3" stroke-linecap="round" style="animation-delay:calc(-3s / var(--spd))"/>' +
+      '<circle cx="224" cy="40" r="6" fill="#e8b04a" opacity=".85"/>' +
+      // 앉아서 그리는 사람 (앞치마), 팔레트
+      seat(172, 98, 1.2, '#6f655c') + '<path d="M166 76 h12 v18 h-12 z" fill="#c9b79a"/><g class="sc-write"><line x1="180" y1="76" x2="202" y2="60" stroke="#6f655c" stroke-width="4" stroke-linecap="round"/><line x1="202" y1="60" x2="208" y2="54" stroke="#2b2622" stroke-width="1.5"/></g>' +
+      '<ellipse cx="154" cy="82" rx="10" ry="6" fill="#d9c094"/><circle cx="150" cy="80" r="1.6" fill="#c2492f"/><circle cx="155" cy="79" r="1.6" fill="#2f5aa0"/><circle cx="159" cy="82" r="1.6" fill="#e8b04a"/>' +
+      // 기대어 둔 캔버스들, 바닥 물감 자국
+      '<rect x="286" y="66" width="30" height="30" fill="#d9c094" transform="rotate(-8 300 96)"/><rect x="300" y="62" width="30" height="34" fill="#fffdf8" stroke="#8a6a4f" transform="rotate(-4 314 96)"/><rect x="304" y="66" width="22" height="26" fill="#3f7a5a" opacity=".5" transform="rotate(-4 314 96)"/>' +
+      '<ellipse cx="236" cy="108" rx="10" ry="2" fill="#c2492f" opacity=".5"/><ellipse cx="200" cy="112" rx="6" ry="1.6" fill="#2f5aa0" opacity=".5"/><ellipse cx="262" cy="104" rx="5" ry="1.4" fill="#e8b04a" opacity=".6"/>'
+    )
+  };
+
+  // ── 경기 부스: 큰 화면의 지도와 점수, 양쪽 유리 부스의 다섯 선수, 팀 색 조명, 아래 관중의 응원 ──
+  A.jobScenes.esports = {
+    alt: 'e스포츠 경기장. 가운데 큰 화면에 지도와 점수가 바뀌고, 양쪽 유리 부스에서 헤드셋을 쓴 선수들이 빠르게 손을 움직인다. 아래 객석에서는 팀 색 응원 도구가 흔들린다.',
+    svg: svg120(
+      '<defs><clipPath id="scBig"><rect x="120" y="8" width="120" height="46"/></clipPath></defs>' +
+      '<rect width="360" height="120" fill="#141c28"/><path d="M40 0 L10 70 H70 Z M320 0 L290 70 H350 Z" fill="#f3e3b3" opacity=".07"/>' +
+      '<rect x="114" y="4" width="132" height="54" rx="3" fill="#0d141d"/>' +
+      '<g clip-path="url(#scBig)"><rect x="120" y="8" width="120" height="46" fill="#0d141d"/>' +
+      '<rect x="122" y="10" width="42" height="42" fill="#3f6a3a"/><path d="M126 48 L126 14 L160 14 M126 48 L160 48 L160 14 M126 48 L160 14" fill="none" stroke="#b9a27a" stroke-width="3"/>' +
+      '<path d="M122 22 Q143 32 152 52" fill="none" stroke="#4a8ac0" stroke-width="3" opacity=".8"/><circle cx="127" cy="47" r="4" fill="#2f8ad0"/><circle cx="159" cy="15" r="4" fill="#c2492f"/>' +
+      '<g class="sc-minion"><circle cx="132" cy="42" r="1.6" fill="#8ad0f3"/><circle cx="135" cy="39" r="1.6" fill="#8ad0f3"/></g><g class="sc-minion sc-minion2"><circle cx="152" cy="22" r="1.6" fill="#f38a8a"/><circle cx="149" cy="25" r="1.6" fill="#f38a8a"/></g><circle class="sc-clash" cx="143" cy="31" r="5" fill="#f3d98a"/>' +
+      T(184, 22, 9, '12', '#8ad0f3') + T(202, 21, 8, ':', '#9aa1a8') + T(220, 22, 9, '9', '#f38a8a') +
+      '<rect x="172" y="28" width="62" height="4" fill="#26303e"/><rect class="sc-gold" x="172" y="28" width="34" height="4" fill="#e8b04a"/>' +
+      [0, 1, 2, 3].map(i => '<rect x="' + (174 + i * 15) + '" y="37" width="11" height="11" rx="2" fill="' + ['#2f8ad0', '#3f7a5a', '#8a5ac0', '#c2492f'][i] + '"/>').join('') + '</g>' +
+      T(180, 64, 5, 'GRAND FINAL', '#e8c84a') +
+      // 양쪽 유리 부스와 선수 다섯씩
+      [[8, '#2f8ad0', 'BLUE'], [244, '#c2492f', 'RED']].map(([x0, c, nm]) => '<rect x="' + x0 + '" y="40" width="108" height="56" fill="' + c + '" fill-opacity=".12" stroke="' + c + '" stroke-width="1.6"/><rect x="' + x0 + '" y="40" width="108" height="6" fill="' + c + '"/>' + T(x0 + 54, 45, 4.6, nm, '#fffdf8') +
+        [0, 1, 2, 3, 4].map(i => { const x = x0 + 12 + i * 21; return '<rect x="' + (x - 8) + '" y="62" width="16" height="11" rx="1" fill="#0d141d"/><rect x="' + (x - 6.5) + '" y="63.5" width="13" height="8" fill="' + c + '" opacity=".7"/>' + seat(x, 100, 0.82, c) + '<path d="M' + (x - 6) + ' 76 a6 6 0 0 1 12 0" fill="none" stroke="#2b2622" stroke-width="1.8"/>' + (i % 2 ? '<line class="sc-type" x1="' + (x + 4) + '" y1="86" x2="' + (x + 10) + '" y2="80" stroke="' + c + '" stroke-width="2.6" stroke-linecap="round"/>' : ''); }).join('')).join('') +
+      // 관중
+      '<rect y="96" width="360" height="24" fill="#0d121b"/>' + [0, 1].map(r => '<g class="sc-cheer' + (r ? ' sc-cheer2' : '') + '">' + Array.from({ length: 14 }, (_, i) => { const x = 10 + i * 26 + r * 13, y = 106 + r * 8; return '<circle cx="' + x + '" cy="' + y + '" r="5" fill="#1d2636"/><path d="M' + (x - 7) + ' ' + (y + 5) + ' h14 v10 h-14 z" fill="#1d2636"/><rect x="' + (x + 4) + '" y="' + (y - 12) + '" width="3" height="8" rx="1" fill="' + (x < 180 ? '#2f8ad0' : '#c2492f') + '"/>'; }).join('') + '</g>').join('') +
+      '<rect class="sc-glow" x="100" y="0" width="160" height="66" rx="16" fill="#2f8ad0"/>'
+    )
   };
 })();
 })();
