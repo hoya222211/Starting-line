@@ -271,7 +271,7 @@ button { font: inherit; cursor: pointer; }
 .sc-sun { transform: translate(36px, 100px); animation: scSun var(--cycle) linear infinite; }
 .sc-moon { transform: translate(36px, 100px); animation: scMoon var(--cycle) linear infinite; }
 .sc-stars, .sc-glow { opacity: 0; animation: scNight var(--cycle) linear infinite; }
-.sc-glow { --night: .22; }
+.sc-glow { --night: .3; filter: url(#scSoft); }   /* v1.38: 각진 판처럼 보이던 불빛을 흐린 빛으로 (필터는 index.html), 흐려진 만큼 조금 밝게 */
 .sc-dark { opacity: 0; animation: scDark var(--cycle) linear infinite; }
 .sc-mob { animation: scMob calc(7s / var(--spd)) ease-in-out infinite; }
 .sc-mob2 { animation-delay: calc(-2.3s / var(--spd)); }
