@@ -48,6 +48,22 @@ test('하는 일별 인생 창 (v0.68): 일마다 장면이 있고, 회사원·�
   assert.strictEqual(of(null, { inService: true }), 'military', '복무 중이면 부대');
 });
 
+test('대학생·시험 준비생 (v1.34): 직업이 없어도 캠퍼스·고시원', () => {
+  const { GAME_DATA: D } = load();
+  const A = D.art;
+  const of = (age, flags, job) => A.jobOf({ age, job: job || null, flags });
+  assert.strictEqual(of(21, { university: true, gradAge: 24 }), 'campus');
+  assert.strictEqual(of(25, { university: true, gradAge: 24 }), null, '졸업 뒤 직업이 없으면 시기 그림');
+  assert.strictEqual(of(26, { university: true, gradAge: 24, examTrack: 'g9' }), 'gosiwon', '공무원 시험 준비');
+  assert.strictEqual(of(20, { retaking: 'self' }), 'gosiwon', '재수');
+  assert.strictEqual(of(23, { university: true, gradAge: 26, teacherTrack: true }), 'campus', '교대 재학');
+  assert.strictEqual(of(27, { university: true, gradAge: 26, teacherTrack: true }), 'gosiwon', '임용 준비');
+  assert.strictEqual(of(21, { academy: 'police', academyGrad: 23 }), 'campus');
+  assert.strictEqual(of(21, { academy: 'officer', academyGrad: 23 }), 'military');
+  assert.strictEqual(of(26, { examTrack: 'g9' }, { kind: 'survival' }), 'sv_store', '일하면서 준비하면 일터');
+  for (const id of ['campus', 'gosiwon']) assert.match(A.jobScenes[id].svg, /^<svg[\s\S]*<\/svg>$/);
+});
+
 test('생계 일터 (v1.33): 나이·겪은 일·자격에 따라 그림이 바뀐다', () => {
   const { GAME_DATA: D } = load();
   const A = D.art;

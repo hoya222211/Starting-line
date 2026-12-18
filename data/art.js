@@ -58,6 +58,13 @@
     const kind = j.role === 'research' ? 'co_lab' : j.role === 'production' ? (co && co.industry === '반도체·전자' ? 'co_clean' : co && co.industry === '자동차' ? 'co_car' : 'co_factory') : co ? 'co_office' : 'co_small';
     return co && kind !== 'co_small' ? kind + ':' + co.name : kind;
   }
+  // v1.34 대학생·시험 준비생 (직업이 없을 때): 공무원 시험·임용 준비(졸업 뒤)·재수 → 고시원 책상, 졸업 전 대학·경찰대 → 캠퍼스, 사관학교 → 연병장
+  function studyScene(s) {
+    const f = s.flags || {}, age = s.age || 0, grad = f.academy && f.academyGrad != null ? f.academyGrad : f.gradAge != null ? f.gradAge : 24;
+    if (f.examTrack || f.retaking || (f.teacherTrack && age >= grad)) return 'gosiwon';
+    if ((f.university || f.academy) && age < grad) return f.academy === 'officer' ? 'military' : 'campus';
+    return null;
+  }
   // v1.33 생계 일터: 요양보호사 자격 → 요양원, 58세부터 경비실, 그 밖엔 마지막으로 겪은 일(이벤트가 남긴 svWork), 없으면 나이대
   function survivalScene(s) {
     const f = s.flags || {};
@@ -371,7 +378,7 @@
     jobOf: function (s) {
       if (s.flags && s.flags.inService) return 'military';
       const j = s.job;
-      if (!j) return null;
+      if (!j) return studyScene(s);   // v1.34: 직업이 없으면 대학생·시험 준비생인지 본다
       if (j.kind === 'public') return j.branch === 'police' ? 'police' : j.branch === 'civil' ? 'civil' : j.branch === 'teacher' ? 'teacher_elem' : j.branch === 'teacherSec' ? 'teacher_sec' : 'military';   // 교사는 교실 — 칠판이 초등·중고등 다르다 (v1.10)
       if (j.kind === 'pro' && j.field === 'sports') return sportScene(s.flags && s.flags.sport, j.stage);   // v1.29: 종목·단계마다
       if (j.kind === 'pro' && j.field === 'art') return { star: 'art_gallery', illustrator: 'art_illust', designer: 'art_design', teacher: 'art_teacher', webtoon: 'art_webtoon' }[j.stage] || 'art';   // v1.32
@@ -2107,5 +2114,76 @@
       '<rect x="290" y="74" width="16" height="22" fill="#d9cdb8"/><rect x="292" y="68" width="8" height="6" fill="#fffdf8"/><path class="sc-steam" d="M296 66 q-2 -3 0 -6" stroke="#c9ced4" stroke-width="1" fill="none"/><path d="M300 72 v-6 q4 -2 4 2" stroke="#3f8a4a" stroke-width="1.2" fill="none"/>')
   };
   A.jobScenes.survival = A.jobScenes.sv_store;   // 옛 키 (엔딩 '끝까지 버틴 사람' 등)
+})();
+// v1.34 대학생·시험 준비생: 예전엔 직업이 없으면 청년 시기 그림(버스 정류장)이었다.
+// 캠퍼스(시계탑 본관·중앙도서관·잔디밭·동아리 게시판) / 고시원 책상(기본서·타이머·D-day·컵라면). jobOf 가 직업이 없을 때 플래그로 고른다.
+(function () {
+  const A = window.GAME_DATA.art;
+  const T = (x, y, size, txt, c, w) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + size + '" font-weight="' + (w || 700) + '" font-family="sans-serif" fill="' + c + '">' + txt + '</text>';
+  // 가방 멘 학생 (걷는 사람에 백팩)
+  const pack = (c) => '<rect x="-11" y="-36" width="7" height="12" rx="2" fill="' + c + '"/>';
+
+  // ── 캠퍼스: 시계탑 본관, 중앙도서관, 잔디밭과 벚나무, 동아리 게시판, 벤치에서 책 읽는 학생, 지나가는 학생들 ──
+  A.jobScenes.campus = {
+    alt: '대학 캠퍼스. 시계탑이 있는 본관과 중앙도서관 사이 잔디밭에 벚나무가 서 있다. 동아리 게시판에는 모집 포스터가 붙어 있고, 벤치에서 한 학생이 책을 읽는다. 가방을 멘 학생들이 강의실로 걸어간다.',
+    svg: outdoor({
+      back: // 본관과 시계탑
+        '<rect x="120" y="44" width="120" height="56" fill="#c9a88a"/><path d="M114 46 h132 l-8 -8 h-116 z" fill="#8a5a46"/>' +
+        '<rect x="164" y="12" width="32" height="36" fill="#d6b89a"/><path d="M160 14 h40 l-20 -12 z" fill="#8a5a46"/><circle cx="180" cy="28" r="9" fill="#fffdf8" stroke="#6f5a46" stroke-width="1.4"/><path d="M180 28 v-6 M180 28 l4 2" stroke="#2b2622" stroke-width="1.2"/>' +
+        windows(128, 52, 7, 3, 10, 9, 6, '#9fb6c0') + '<rect x="170" y="78" width="20" height="22" fill="#6f5a46"/><path d="M166 78 h28" stroke="#8a5a46" stroke-width="3"/>' +
+        // 중앙도서관 (오른쪽, 유리벽)
+        '<rect x="262" y="36" width="88" height="64" fill="#b9c4c8"/><rect x="262" y="32" width="88" height="5" fill="#6f777f"/>' + windows(266, 40, 6, 4, 11, 11, 3.4, '#8fb3c4') + T(306, 30, 5.2, '중앙도서관', '#4a5058') +
+        // 왼쪽 학생회관
+        '<rect x="8" y="54" width="90" height="46" fill="#d3c8b6"/>' + windows(14, 60, 6, 2, 9, 8, 5, '#9fb6c0') + T(53, 52, 5, '학생회관', '#6f655c'),
+      body: '<rect y="94" width="360" height="26" fill="#8fb37a"/><path d="M150 120 L170 94 H190 L210 120 Z" fill="#d9cbb0"/>' +
+        // 벚나무
+        '<rect x="96" y="70" width="5" height="28" fill="#6f5a46"/><circle cx="98" cy="64" r="16" fill="#f2c4d2"/><circle cx="86" cy="70" r="10" fill="#f6d3de"/><circle cx="110" cy="70" r="11" fill="#eeb7c8"/>' +
+        '<g class="sc-sway"><circle cx="120" cy="88" r="1.4" fill="#f2c4d2"/><circle cx="78" cy="92" r="1.2" fill="#f2c4d2"/></g>' +
+        // 동아리 게시판
+        '<rect x="20" y="70" width="48" height="26" fill="#8a6a4f"/><rect x="22" y="72" width="44" height="22" fill="#d9c094"/>' +
+        [[24, 74, '#e98aa6', -4], [36, 73, '#8ad0f3', 3], [48, 75, '#f3d98a', -2], [27, 84, '#8fd19e', 2], [42, 83, '#fffdf8', -3]].map(([x, y, c, r]) => '<rect x="' + x + '" y="' + y + '" width="11" height="9" fill="' + c + '" transform="rotate(' + r + ' ' + (x + 5) + ' ' + (y + 4) + ')"/>').join('') +
+        '<rect x="28" y="96" width="3" height="6" fill="#6f5a46"/><rect x="57" y="96" width="3" height="6" fill="#6f5a46"/>' + T(44, 69, 4.2, '동아리 모집', '#fffdf8') +
+        // 벤치에서 책 읽는 학생
+        '<rect x="226" y="98" width="40" height="4" fill="#8a6a4f"/><rect x="228" y="102" width="3" height="8" fill="#5a4a3a"/><rect x="261" y="102" width="3" height="8" fill="#5a4a3a"/><rect x="226" y="86" width="40" height="3" fill="#8a6a4f"/>' +
+        seat(246, 100, 0.85, '#3f7a8a') + '<path d="M250 82 l8 -2 v8 l-8 2 z" fill="#fffdf8" stroke="#c2492f" stroke-width=".6"/>' +
+        // 자전거
+        '<g transform="translate(320 110)"><circle cx="-9" cy="0" r="6" fill="none" stroke="#2b2622" stroke-width="1.4"/><circle cx="9" cy="0" r="6" fill="none" stroke="#2b2622" stroke-width="1.4"/><path d="M-9 0 L-2 -9 L6 -9 L9 0 M-2 -9 L0 0 L6 -9 M6 -9 l2 -4" stroke="#c2492f" stroke-width="1.4" fill="none"/></g>' +
+        // 강의실로 가는 학생들
+        '<g class="sc-pass"><g transform="translate(0 114)">' + walker('#5a6a9a', 0.85, pack('#e8b04a')) + '</g></g>' +
+        '<g class="sc-pass sc-late"><g transform="translate(0 116)">' + walker('#b5654a', 0.9, pack('#2f5aa0'), '<rect x="4" y="-32" width="7" height="9" fill="#fffdf8"/>') + '</g></g>',
+      lit: windows(266, 40, 6, 4, 11, 11, 3.4, ['#f3d98a', '#f3d98a', 'none', '#f3d98a']) + windows(128, 52, 7, 3, 10, 9, 6, ['none', '#f3d98a', 'none', 'none']) + '<circle cx="180" cy="28" r="9" fill="#fff6cf" opacity=".6"/>'
+    })
+  };
+
+  // ── 고시원 책상: 좁은 방, 책상 위 칸막이 책장의 기본서, 스탠드, 타이머, D-day 메모, 달력의 X 표시, 컵라면, 좁은 침대 ──
+  A.jobScenes.gosiwon = {
+    alt: '시험 준비생의 좁은 방. 칸막이 책상 위 책장에 두꺼운 기본서와 기출 문제집이 빽빽하고, 스탠드 불빛 아래 타이머가 돌아간다. 벽에는 D-day 메모와 하루하루 X 표시한 달력, 책상 끝엔 식은 컵라면.',
+    svg: svg120('<defs><radialGradient id="gsLamp" cx=".55" cy=".7" r=".5"><stop offset="0" stop-color="#fff2c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff2c4" stop-opacity="0"/></radialGradient></defs>' +
+      '<rect width="360" height="120" fill="#c9c2b4"/><rect x="0" y="0" width="70" height="120" fill="#b8b0a2"/><rect x="290" y="0" width="70" height="120" fill="#b8b0a2"/>' +
+      // 왼쪽 좁은 침대와 걸린 옷
+      '<rect x="0" y="84" width="66" height="16" fill="#8fa3b8"/><rect x="0" y="80" width="66" height="6" fill="#e9e4da"/><rect x="4" y="74" width="22" height="8" rx="3" fill="#fffdf8"/>' +
+      '<path d="M20 14 h34" stroke="#6f655c" stroke-width="1.6"/><path d="M28 14 l-6 6 v24 h16 v-24 z" fill="#5a6a8a"/><path d="M44 14 l-4 6 v20 h12 v-20 z" fill="#c9b79a"/>' +
+      // 작은 창 (밤)
+      '<rect x="300" y="18" width="44" height="34" fill="#2a3048" stroke="#8a8478" stroke-width="3"/><circle cx="332" cy="28" r="4" fill="#f3e3b3"/>' + windows(304, 36, 4, 1, 6, 6, 4, ['#f3d98a', 'none', '#f3d98a', 'none']) +
+      // 달력 X 표시
+      '<rect x="300" y="60" width="44" height="34" fill="#fffdf8"/><rect x="300" y="60" width="44" height="7" fill="#2f5aa0"/>' +
+      Array.from({ length: 20 }, (_, i) => { const x = 303 + (i % 5) * 8, y = 69 + Math.floor(i / 5) * 6; return i < 14 ? '<path d="M' + x + ' ' + y + ' l5 4 M' + (x + 5) + ' ' + y + ' l-5 4" stroke="#c2492f" stroke-width=".8"/>' : '<rect x="' + x + '" y="' + y + '" width="5" height="4" fill="#ece6da"/>'; }).join('') +
+      // 칸막이 책상과 책장
+      '<rect x="80" y="10" width="200" height="6" fill="#d9c094"/><rect x="80" y="10" width="4" height="72" fill="#c4a87a"/><rect x="276" y="10" width="4" height="72" fill="#c4a87a"/><rect x="84" y="38" width="192" height="4" fill="#c4a87a"/>' +
+      Array.from({ length: 22 }, (_, i) => { const w = 6 + (i * 7) % 5, x = 86 + i * 8.6; return '<rect x="' + x + '" y="' + (18 + (i % 3)) + '" width="' + w + '" height="' + (20 - (i % 3)) + '" fill="' + ['#2f5aa0', '#c2492f', '#3f7a5a', '#e8b04a', '#6f5a8a', '#2b2622'][i % 6] + '"/>'; }).join('') +
+      '<rect x="160" y="45" width="40" height="26" fill="#fffdf8" transform="rotate(-3 180 58)"/>' + T(180, 55, 5, '반드시 합격', '#c2492f') + T(180, 65, 7, 'D-142', '#2b2622') +
+      '<rect x="236" y="46" width="34" height="22" fill="#f3d98a" transform="rotate(4 253 57)"/><path d="M240 52 h24 M240 57 h20 M240 62 h22" stroke="#8a6a4f" stroke-width=".8"/>' +
+      '<rect width="360" height="120" fill="url(#gsLamp)"/>' +
+      // 책상 위: 펼친 책, 문제집 더미, 타이머, 스탠드, 컵라면
+      '<rect x="76" y="82" width="208" height="5" fill="#d9c094"/><rect x="80" y="87" width="4" height="33" fill="#8a6a4f"/><rect x="276" y="87" width="4" height="33" fill="#8a6a4f"/>' +
+      '<path d="M156 82 l2 -6 h22 l2 6 z M180 82 l2 -6 h22 l2 6 z" fill="#fffdf8" stroke="#c9c0b0" stroke-width=".6"/><path d="M162 79 h14 M186 79 h14" stroke="#a9b0b8" stroke-width=".8"/>' +
+      [0, 1, 2, 3].map(i => '<rect x="' + (232 - i) + '" y="' + (76 - i * 4) + '" width="30" height="4" fill="' + ['#2f5aa0', '#c2492f', '#3f7a5a', '#e8b04a'][i] + '"/>').join('') +
+      '<rect x="216" y="72" width="12" height="10" rx="2" fill="#fffdf8" stroke="#6f777f"/><rect class="sc-blinkA" x="218" y="75" width="8" height="4" fill="#2b2622"/>' +
+      '<path d="M100 82 l8 -24 l18 6" stroke="#3a3f46" stroke-width="2" fill="none"/><path d="M122 60 l12 2 l-4 8 z" fill="#3a3f46"/><rect x="94" y="80" width="12" height="2" fill="#3a3f46"/>' +
+      '<path d="M134 82 l1.4 -10 h12 l1.4 10 z" fill="#fffdf8" stroke="#c2492f" stroke-width=".8"/><rect x="134" y="70" width="15" height="2" fill="#c2492f"/><path d="M144 70 l6 -10" stroke="#c9a24a" stroke-width="1"/>' +
+      // 책상 앞에 앉은 사람 (뒷모습, 펜이 움직인다)
+      seat(180, 124, 1.2, '#6f7f6a') + '<g class="sc-write"><line x1="188" y1="98" x2="194" y2="82" stroke="#6f7f6a" stroke-width="3.6" stroke-linecap="round"/></g>' +
+      '<rect y="110" width="360" height="10" fill="#9a9284"/>')
+  };
 })();
 })();
