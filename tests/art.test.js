@@ -35,7 +35,7 @@ test('하는 일별 인생 창 (v0.68): 일마다 장면이 있고, 회사원·�
     [{ kind: 'public', branch: 'civil' }, 'civil'], [{ kind: 'medical' }, 'medical'], [{ kind: 'medical', profession: 'doctor' }, 'medical'],
     [{ kind: 'medical', profession: 'dentist' }, 'med_dentist'], [{ kind: 'medical', profession: 'kdoctor' }, 'med_kdoctor'],
     [{ kind: 'medical', profession: 'pharmacist' }, 'med_pharmacy'], [{ kind: 'medical', profession: 'vet' }, 'med_vet'], [{ kind: 'music' }, 'music'],
-    [{ kind: 'pro', field: 'sports' }, 'sports'], [{ kind: 'pro', field: 'art' }, 'art'], [{ kind: 'pro', field: 'esports' }, 'esports'],
+    [{ kind: 'pro', field: 'sports' }, 'sports_soccer'], [{ kind: 'pro', field: 'art' }, 'art'], [{ kind: 'pro', field: 'esports' }, 'esports'],
     [{ kind: 'business' }, 'business'], [{ kind: 'survival' }, 'survival']
   ];
   for (const [job, id] of cases) {
@@ -46,6 +46,25 @@ test('하는 일별 인생 창 (v0.68): 일마다 장면이 있고, 회사원·�
   assert.strictEqual(of({ kind: 'company' }), null);
   assert.strictEqual(of(null), null);
   assert.strictEqual(of(null, { inService: true }), 'military', '복무 중이면 부대');
+});
+
+test('체육 일터 (v1.29): 종목마다 경기장, 코치·감독은 벤치, 해설은 중계석, 학원은 체육관', () => {
+  const { GAME_DATA: D } = load();
+  const A = D.art;
+  const of = (sport, stage) => A.jobOf({ job: { kind: 'pro', field: 'sports', stage }, flags: { sport } });
+  for (const sp of D.pro.sports.map(x => x.id)) {
+    for (const [stage, id] of [['rookie', 'sports_' + sp], ['regular', 'sports_' + sp], ['star', 'sports_' + sp], ['coach', 'sports_' + sp + '_coach'],
+      ['manager', 'sports_' + sp + '_coach'], ['caster', 'sports_' + sp + '_caster'], ['academy', 'sports_academy']]) {
+      assert.strictEqual(of(sp, stage), id);
+      assert.match(A.jobScenes[id].svg, /^<svg[\s\S]*<\/svg>$/);
+      assert.ok(A.jobScenes[id].alt);
+    }
+  }
+  // 종목마다 그림이 다르다
+  assert.strictEqual(new Set(['soccer', 'baseball', 'basketball', 'volleyball'].map(sp => A.jobScenes['sports_' + sp].svg)).size, 4);
+  assert.strictEqual(of(undefined, 'regular'), 'sports_soccer', '종목을 모르면 축구장');
+  // 함성 속의 이름 엔딩도 그 종목 경기장
+  assert.strictEqual(A.endingScene('arena_name', { flags: { sport: 'baseball' } }).svg, A.jobScenes.sports_baseball.svg);
 });
 
 test('개인실 (v0.69): 높은 직급은 명패가 놓인 방', () => {

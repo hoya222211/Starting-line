@@ -52,6 +52,12 @@
     const M = window.GAME_DATA.majors, m = s && s.flags && M && M.list.find(x => x.id === s.flags.major);
     return m && m.profession;
   }
+  // 체육 일터 이름 (v1.29): 선수는 종목 경기장, 코치·감독은 벤치 앞, 해설위원은 중계석, 학원 원장은 체육관. 종목을 모르면 축구장
+  function sportScene(sport, stage) {
+    const sp = ['soccer', 'baseball', 'basketball', 'volleyball'].includes(sport) ? sport : 'soccer';
+    if (stage === 'academy') return 'sports_academy';
+    return 'sports_' + sp + (stage === 'coach' || stage === 'manager' ? '_coach' : stage === 'caster' ? '_caster' : '');
+  }
   // 앉아 있는 사람 (뒷모습·옆모습 공용): 엉덩이 위치 (x, y)
   function seat(x, y, s, c, head) {
     head = head || '#e9c9a8';
@@ -276,7 +282,7 @@
       const own = A.endings[id];
       if (own) return own;
       const pick = {
-        stage_star: job('music'), arena_name: job('sports'), canvas_time: job('art'), last_game: job('esports'),
+        stage_star: job('music'), arena_name: job(sportScene(s && s.flags && s.flags.sport, 'star')), canvas_time: job('art'), last_game: job('esports'),
         white_coat: job(LifeSimMed(s && (s.job && s.job.kind === 'medical' ? s.job.profession : medProf(s)))), song_goes_on: job('music_lesson'), chalk: job(s && s.flags && s.flags.publicCareer === 'teacherSec' ? 'teacher_sec' : 'teacher_elem'),
         endless_exam: per('high'), endured: job('survival'), quiet_wealth: per('twilight'), default: per('senior')
       }[id];
@@ -352,7 +358,8 @@
       const j = s.job;
       if (!j) return null;
       if (j.kind === 'public') return j.branch === 'police' ? 'police' : j.branch === 'civil' ? 'civil' : j.branch === 'teacher' ? 'teacher_elem' : j.branch === 'teacherSec' ? 'teacher_sec' : 'military';   // 교사는 교실 — 칠판이 초등·중고등 다르다 (v1.10)
-      if (j.kind === 'pro') return { sports: 'sports', art: 'art', esports: 'esports' }[j.field] || null;
+      if (j.kind === 'pro' && j.field === 'sports') return sportScene(s.flags && s.flags.sport, j.stage);   // v1.29: 종목·단계마다
+      if (j.kind === 'pro') return { art: 'art', esports: 'esports' }[j.field] || null;
       if (j.kind === 'music') return { trainee: 'music_trainee', trainer: 'music_lesson', teacher: 'music_lesson', academy: 'music_lesson', composer: 'music_composer', creator: 'music_creator', actor: 'music_set', broadcaster: 'music_onair' }[j.stage] || 'music';   // v0.80·v0.83 (솔로는 무대)
       if (j.kind === 'medical') return LifeSimMed(j.profession);   // v1.28: 치과·한의원·약국·동물병원 (의사는 병실)
       return { business: 'business', survival: 'survival' }[j.kind] || null;
@@ -694,19 +701,6 @@
           '<rect class="sc-dark" width="360" height="120" fill="#141c2c"/>' +
           '<rect class="sc-glow" x="140" y="40" width="160" height="60" rx="20" fill="#f3d98a"/>'
         )
-      },
-      // 운동선수: 경기장, 관중이 들썩이고 공이 튄다. 밤이면 조명탑
-      sports: {
-        alt: '경기장. 관중석이 들썩이고, 선수가 공을 몰고 달린다. 밤이면 조명탑이 켜진다.',
-        svg: outdoor({
-          back: '<path d="M0 40 L360 40 L360 76 L0 76 Z" fill="#8a929a"/><path d="M0 50 L360 50 M0 60 L360 60 M0 70 L360 70" stroke="#6f777f" stroke-width="1"/>' +
-            [0, 1, 2].map(r => '<g class="sc-cheer' + (r % 2 ? ' sc-cheer2' : '') + '">' + Array.from({ length: 24 }, (_, i) => '<circle cx="' + (8 + i * 15 + (r % 2) * 7) + '" cy="' + (47 + r * 10) + '" r="3.2" fill="' + ['#c2492f', '#2f5aa0', '#e8b04a', '#fffdf8', '#3f7a5a'][(i + r) % 5] + '"/>').join('') + '</g>').join('') +
-            '<rect x="18" y="6" width="3" height="40" fill="#6f655c"/><rect x="10" y="2" width="20" height="7" fill="#57524b"/><rect x="338" y="6" width="3" height="40" fill="#6f655c"/><rect x="330" y="2" width="20" height="7" fill="#57524b"/>',
-          body: '<rect y="76" width="360" height="44" fill="#5f9a52"/><path d="M0 98 h360" stroke="#e9f0e0" stroke-width="1.5"/><circle cx="180" cy="98" r="14" fill="none" stroke="#e9f0e0" stroke-width="1.5"/>' +
-            '<rect x="6" y="84" width="4" height="24" fill="#fffdf8"/><rect x="350" y="84" width="4" height="24" fill="#fffdf8"/>' +
-            '<g class="sc-home"><g transform="translate(0 112)">' + walker('#c2492f', 0.85) + '<g class="sc-ball"><circle cx="14" cy="-5" r="4" fill="#fffdf8" stroke="#2b2622" stroke-width="1"/></g></g></g>',
-          lit: '<circle cx="20" cy="5" r="16" fill="#fffdf8" opacity=".35"/><circle cx="340" cy="5" r="16" fill="#fffdf8" opacity=".35"/><rect y="76" width="360" height="44" fill="#fffdf8" opacity=".12"/>'
-        })
       },
       // v0.80: 음악 일 단계마다 일터가 다르다 (jobOf 가 musicStage 로 고른다)
       // 연습생: 거울 벽 연습실, 동기들과 안무 연습, 벽시계는 늦은 밤
@@ -1343,5 +1337,182 @@
   if (!CHALK.test(base)) return;
   A.jobScenes.teacher_elem = { alt: '초등학교 교실. 칠판에 사과 그림으로 더하기와 빼기가 쓰여 있고, 선생님이 판서하는 사이 아이들이 쪽지를 주고받는다.', svg: base.replace(CHALK, "<circle cx=\"76\" cy=\"30\" r=\"4.2\" fill=\"#d9534f\"/><path d=\"M76 26 l1 -3\" stroke=\"#8a6a4f\" stroke-width=\"1.2\"/><ellipse cx=\"78.4\" cy=\"24.6\" rx=\"1.8\" ry=\"1\" fill=\"#7cb35f\"/><circle cx=\"87\" cy=\"30\" r=\"4.2\" fill=\"#d9534f\"/><path d=\"M87 26 l1 -3\" stroke=\"#8a6a4f\" stroke-width=\"1.2\"/><ellipse cx=\"89.4\" cy=\"24.6\" rx=\"1.8\" ry=\"1\" fill=\"#7cb35f\"/><text x=\"95\" y=\"34\" font-size=\"10\" font-family=\"sans-serif\" fill=\"#e7efe3\">+</text><circle cx=\"108\" cy=\"30\" r=\"4.2\" fill=\"#d9534f\"/><path d=\"M108 26 l1 -3\" stroke=\"#8a6a4f\" stroke-width=\"1.2\"/><ellipse cx=\"110.4\" cy=\"24.6\" rx=\"1.8\" ry=\"1\" fill=\"#7cb35f\"/><text x=\"116\" y=\"34\" font-size=\"10\" font-family=\"sans-serif\" fill=\"#e7efe3\">= 3</text><circle cx=\"76\" cy=\"52\" r=\"4.2\" fill=\"#d9534f\"/><path d=\"M76 48 l1 -3\" stroke=\"#8a6a4f\" stroke-width=\"1.2\"/><ellipse cx=\"78.4\" cy=\"46.6\" rx=\"1.8\" ry=\"1\" fill=\"#7cb35f\"/><circle cx=\"87\" cy=\"52\" r=\"4.2\" fill=\"#d9534f\"/><path d=\"M87 48 l1 -3\" stroke=\"#8a6a4f\" stroke-width=\"1.2\"/><ellipse cx=\"89.4\" cy=\"46.6\" rx=\"1.8\" ry=\"1\" fill=\"#7cb35f\"/><circle cx=\"98\" cy=\"52\" r=\"4.2\" fill=\"#d9534f\"/><path d=\"M98 48 l1 -3\" stroke=\"#8a6a4f\" stroke-width=\"1.2\"/><ellipse cx=\"100.4\" cy=\"46.6\" rx=\"1.8\" ry=\"1\" fill=\"#7cb35f\"/><path d=\"M93 47 l10 10\" stroke=\"#e7efe3\" stroke-width=\"1.6\"/><text x=\"106\" y=\"56\" font-size=\"10\" font-family=\"sans-serif\" fill=\"#e7efe3\">− 1 = 2</text>") };
   A.jobScenes.teacher_sec = { alt: '중·고등학교 교실. 칠판에 포물선과 접선 그래프, 미분 문제가 쓰여 있고, 선생님이 판서하는 사이 뒷자리에서 쪽지가 오간다.', svg: base.replace(CHALK, "<path d=\"M70 58 L182 58 M92 62 L92 18\" stroke=\"#e7efe3\" stroke-width=\"1.2\" fill=\"none\"/><path d=\"M74 22 Q104 86 136 22\" stroke=\"#e7efe3\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M78 62 L150 18\" stroke=\"#f3e3b3\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\" fill=\"none\"/><text x=\"140\" y=\"30\" font-size=\"7\" font-family=\"sans-serif\" fill=\"#e7efe3\">y = x² − 4x</text><text x=\"140\" y=\"42\" font-size=\"7\" font-family=\"sans-serif\" fill=\"#e7efe3\">f'(a) = ?</text>") };
+})();
+
+// v1.29 체육 일터: 종목마다 경기장이 다르다 (축구장·야구장·농구 코트·배구 코트).
+// 코치·감독은 같은 경기장 벤치 앞, 해설위원은 중계석, 입시 체육학원 원장은 체육관. jobOf 가 flags.sport 와 단계로 고른다.
+(function () {
+  const A = window.GAME_DATA.art;
+  const CROWD = ['#c2492f', '#2f5aa0', '#e8b04a', '#fffdf8', '#3f7a5a', '#8a5ac0'];
+  // 관중석: y0 부터 rows 줄, 줄마다 번갈아 들썩인다. dim 이면 어두운 실내 관중
+  const crowd = (x0, x1, y0, rows, gap, r, dim) => Array.from({ length: rows }, (_, k) =>
+    '<g class="sc-cheer' + (k % 2 ? ' sc-cheer2' : '') + '"' + (dim ? ' opacity=".8"' : '') + '>' +
+    Array.from({ length: Math.floor((x1 - x0) / (r * 4.6)) }, (_, i) => '<circle cx="' + (x0 + 3 + i * r * 4.6 + (k % 2) * r * 2.3).toFixed(1) + '" cy="' + (y0 + k * gap) + '" r="' + r + '" fill="' + CROWD[(i * 7 + k * 3) % 6] + '"/>').join('') + '</g>').join('');
+  // 팔을 든 사람 (블로킹·멀리뛰기): fig 위에 두 팔
+  const armsUp = (x, y, s, c) => '<path d="M' + (x - 7 * s) + ' ' + (y - 31 * s) + ' l-3 ' + (-15 * s) + ' M' + (x + 7 * s) + ' ' + (y - 31 * s) + ' l3 ' + (-15 * s) + '" stroke="' + c + '" stroke-width="' + (4 * s).toFixed(1) + '" stroke-linecap="round"/>';
+  // 조명탑과 밤의 불빛
+  const tower = x => '<rect x="' + (x - 1.5) + '" y="4" width="3" height="46" fill="#6f655c"/><rect x="' + (x - 11) + '" y="0" width="22" height="9" rx="1" fill="#57524b"/>' +
+    [0, 1, 2, 3].map(i => '<rect x="' + (x - 9 + i * 5) + '" y="2" width="3.4" height="5" fill="#e9e4d6"/>').join('');
+  const towerLit = x => '<circle cx="' + x + '" cy="4" r="20" fill="#fffdf8" opacity=".35"/>';
+  // 광고판 띠
+  const boards = (y, h) => '<rect y="' + y + '" width="360" height="' + h + '" fill="#26303e"/>' +
+    Array.from({ length: 9 }, (_, i) => '<rect x="' + (4 + i * 40) + '" y="' + (y + 1.5) + '" width="34" height="' + (h - 3) + '" rx="1" fill="' + ['#2f5aa0', '#c2492f', '#3f7a5a', '#e8b04a'][i % 4] + '"/><rect x="' + (10 + i * 40) + '" y="' + (y + h / 2 - 1) + '" width="' + (14 + (i * 5) % 10) + '" height="2" fill="#fffdf8" opacity=".85"/>').join('');
+  // 점수판
+  const score = (x, y, w, a, b) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="16" rx="2" fill="#1d232c" stroke="#57524b" stroke-width="1.5"/>' +
+    '<text x="' + (x + w / 2) + '" y="' + (y + 11.5) + '" text-anchor="middle" font-size="9" font-weight="700" font-family="sans-serif" fill="#f3d98a">' + a + ' : ' + b + '</text>';
+  const T = (x, y, size, txt, c) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + size + '" font-weight="700" font-family="sans-serif" fill="' + (c || '#e9e4d6') + '">' + txt + '</text>';
+
+  // ── 축구장: 잔디 줄무늬, 골대 그물, 코너 깃발 ──
+  const soccer = {
+    back: '<path d="M0 24 H360 V30 H0 Z" fill="#4b5159"/>' + [40, 120, 240, 320].map(x => '<rect x="' + x + '" y="24" width="2" height="8" fill="#3a3f46"/>').join('') +
+      '<path d="M0 30 H360 V70 H0 Z" fill="#7e868f"/><path d="M0 40 H360 M0 50 H360 M0 60 H360" stroke="#6f777f" stroke-width="1"/>' +
+      crowd(0, 360, 36, 4, 9, 3) + score(150, 6, 60, 2, 1) + tower(18) + tower(342) + boards(70, 7),
+    field: '<rect y="77" width="360" height="43" fill="#5f9a52"/>' + Array.from({ length: 6 }, (_, i) => '<rect x="' + (i * 60 + 30) + '" y="77" width="30" height="43" fill="#69a65b"/>').join('') +
+      '<path d="M0 81 H360 M180 81 V120" stroke="#eef4e6" stroke-width="1.5"/><ellipse cx="180" cy="101" rx="26" ry="9" fill="none" stroke="#eef4e6" stroke-width="1.5"/><circle cx="180" cy="101" r="1.6" fill="#eef4e6"/>' +
+      '<path d="M0 88 H46 V116 H0 M360 88 H314 V116 H360" fill="none" stroke="#eef4e6" stroke-width="1.5"/>' +
+      // 골대: 기둥·크로스바·그물
+      [[4, 1], [356, -1]].map(([x, d]) => '<path d="M' + x + ' 104 V84 H' + (x + 14 * d) + ' V104" fill="none" stroke="#fffdf8" stroke-width="2.5"/>' +
+        '<path d="' + [0, 1, 2, 3].map(i => 'M' + (x + (2 + i * 3.4) * d) + ' 85 V104').join(' ') + ' M' + x + ' 90 H' + (x + 14 * d) + ' M' + x + ' 96 H' + (x + 14 * d) + '" stroke="#e9e4d6" stroke-width=".7" opacity=".8"/>').join('') +
+      [64, 296].map(x => '<line x1="' + x + '" y1="81" x2="' + x + '" y2="71" stroke="#fffdf8" stroke-width="1"/><path class="sc-flag" d="M' + x + ' 71 h7 l-2 3 l2 3 h-7 z" fill="#e8b04a"/>').join(''),
+    players: fig(20, 106, 0.72, '#d9cf3f') + fig(248, 104, 0.74, '#2f5aa0') + fig(292, 98, 0.66, '#2f5aa0') + fig(122, 96, 0.62, '#c2492f') + fig(214, 92, 0.56, '#2b2622') +
+      '<g class="sc-home"><g transform="translate(0 114)">' + walker('#c2492f', 0.82) + '<g class="sc-ball"><circle cx="14" cy="-5" r="4" fill="#fffdf8" stroke="#2b2622" stroke-width="1"/><path d="M12 -6 l2 -1.5 l2 1.5 l-.8 2 h-2.4 z" fill="#2b2622"/></g></g></g>',
+    lit: towerLit(18) + towerLit(342) + '<rect y="77" width="360" height="43" fill="#fffdf8" opacity=".12"/>',
+    window: '<rect width="320" height="62" fill="#7e868f"/>' + crowd(0, 320, 6, 2, 7, 2.2) + '<rect y="20" width="320" height="42" fill="#5f9a52"/>' + Array.from({ length: 5 }, (_, i) => '<rect x="' + (i * 64 + 32) + '" y="20" width="32" height="42" fill="#69a65b"/>').join('') +
+      '<path d="M0 26 H320 M160 26 V62" stroke="#eef4e6" stroke-width="1.2"/><ellipse cx="160" cy="44" rx="22" ry="7" fill="none" stroke="#eef4e6" stroke-width="1.2"/>' +
+      [[90, 50, '#c2492f'], [130, 38, '#2f5aa0'], [200, 46, '#c2492f'], [240, 36, '#2f5aa0']].map(([x, y, c]) => fig(x, y, 0.34, c)).join('')
+  };
+
+  // ── 야구장: 포수 뒤에서 본 다이아몬드, 외야 펜스, 큰 전광판 ──
+  const INNING = ['0', '1', '0', '2', '0', '0'];
+  const baseball = {
+    back: crowd(0, 360, 20, 4, 8, 2.8) + '<path d="M0 50 Q180 34 360 50 V62 Q180 46 0 62 Z" fill="#2f5d3a"/><path d="M0 50 Q180 34 360 50" fill="none" stroke="#e8c84a" stroke-width="2"/>' +
+      T(74, 55, 6, '100') + T(180, 47, 6, '122') + T(286, 55, 6, '100') +
+      // 전광판: 이닝 칸과 B·S·O 불
+      '<rect x="128" y="0" width="104" height="22" rx="2" fill="#1d232c" stroke="#57524b" stroke-width="1.5"/>' +
+      Array.from({ length: 9 }, (_, i) => '<rect x="' + (132 + i * 8) + '" y="3" width="6" height="6" fill="#2a3443"/>' + (INNING[i] ? T(135 + i * 8, 8, 5, INNING[i], '#f3d98a') : '')).join('') +
+      T(219, 10, 7, '3:2', '#f3d98a') +
+      ['#7fd18a', '#7fd18a', '#e8c84a', '#e2604a'].map((c, i) => '<circle cx="' + (138 + i * 7) + '" cy="16" r="2" fill="' + c + '"/>').join('') + '<circle cx="166" cy="16" r="2" fill="#2a3443"/>' +
+      tower(14) + tower(346),
+    field: '<path d="M0 62 Q180 46 360 62 V120 H0 Z" fill="#5f9a52"/>' +
+      Array.from({ length: 5 }, (_, i) => '<path d="M' + (i * 80 - 20) + ' 120 L' + (i * 40 + 100) + ' 56 L' + (i * 40 + 120) + ' 56 L' + (i * 80 + 20) + ' 120 Z" fill="#69a65b"/>').join('') +
+      '<path d="M180 120 L0 66 M180 120 L360 66" stroke="#eef4e6" stroke-width="1.5"/>' +
+      '<path d="M180 120 L282 90 Q180 62 78 90 Z" fill="#c79a6a"/><path d="M180 108 L246 90 L180 78 L114 90 Z" fill="#5f9a52"/>' +
+      '<ellipse cx="180" cy="91" rx="11" ry="3.6" fill="#c79a6a"/><rect x="177" y="90" width="6" height="1.4" fill="#fffdf8"/>' +
+      [[262, 91], [180, 77], [98, 91]].map(([x, y]) => '<path d="M' + x + ' ' + (y - 2) + ' l3 2 l-3 2 l-3 -2 z" fill="#fffdf8"/>').join('') +
+      '<ellipse cx="180" cy="116" rx="18" ry="5" fill="#c79a6a"/><path d="M176 113 h8 v2 l-4 2 l-4 -2 z" fill="#fffdf8"/>',
+    players: [[256, 90, 0.36], [208, 80, 0.33], [150, 80, 0.33], [106, 90, 0.36], [100, 62, 0.28], [180, 66, 0.28], [262, 62, 0.28]].map(([x, y, s]) => fig(x, y, s, '#f1ece2')).join('') +
+      fig(180, 90, 0.44, '#f1ece2') + '<circle class="sc-pitch" cx="180" cy="74" r="1.6" fill="#fffdf8"/>' +
+      // 타자(헬멧·방망이), 포수·심판은 뒷모습
+      fig(158, 118, 0.86, '#f1ece2') + '<circle cx="158" cy="80" r="6.8" fill="#1f2d4a"/><rect x="158" y="77" width="6" height="2.4" fill="#1f2d4a"/>' +
+      '<rect class="sc-swing" x="162" y="87" width="24" height="3.4" rx="1.7" fill="#a8763e"/>' +
+      seat(190, 124, 0.78, '#1f2d4a', '#1f2d4a') + seat(208, 128, 0.86, '#2b2622', '#2b2622'),
+    lit: towerLit(14) + towerLit(346) + '<path d="M0 62 Q180 46 360 62 V120 H0 Z" fill="#fffdf8" opacity=".1"/>',
+    window: '<rect width="320" height="62" fill="#7e868f"/>' + crowd(0, 320, 6, 2, 7, 2.2) + '<rect width="320" height="44" fill="#5f9a52" y="18"/><path d="M0 18 Q160 12 320 18" stroke="#2f5d3a" stroke-width="4" fill="none"/>' +
+      '<path d="M160 62 L250 40 Q160 22 70 40 Z" fill="#c79a6a"/><path d="M160 54 L220 40 L160 30 L100 40 Z" fill="#5f9a52"/>' + fig(160, 42, 0.3, '#f1ece2') + fig(146, 62, 0.42, '#f1ece2')
+  };
+
+  // 실내 경기장 공통: 어두운 위 관중석, 천장 조명, 매달린 전광판, 광고판
+  const arena = '<rect width="360" height="64" fill="#1d2433"/>' + [50, 140, 220, 310].map(x => '<ellipse cx="' + x + '" cy="2" rx="18" ry="5" fill="#f3e3b3" opacity=".35"/>').join('') +
+    '<path d="M0 22 H360 V60 H0 Z" fill="#2b3346"/>' + crowd(0, 360, 26, 4, 8, 2.8, true) +
+    '<rect x="156" y="0" width="48" height="18" rx="2" fill="#0d141d" stroke="#57524b" stroke-width="1.5"/>' + T(180, 12, 8, '78 : 75', '#f3d98a') + boards(58, 6);
+
+  // ── 농구 코트: 나무 마루, 페인트 존, 백보드와 림 ──
+  const basketball = {
+    back: arena,
+    field: '<rect y="64" width="360" height="56" fill="#d9a86a"/>' + Array.from({ length: 7 }, (_, i) => '<path d="M0 ' + (70 + i * 8) + ' H360" stroke="#c4925a" stroke-width=".8"/>').join('') +
+      '<path d="M0 68 H360 M110 68 V120" stroke="#fffdf8" stroke-width="1.5"/><ellipse cx="110" cy="94" rx="20" ry="8" fill="#c2492f" fill-opacity=".5" stroke="#fffdf8" stroke-width="1.5"/>' +
+      '<path d="M360 78 H286 L276 112 H360 Z" fill="#2f5aa0" fill-opacity=".55" stroke="#fffdf8" stroke-width="1.5"/><path d="M360 70 Q214 92 360 120" fill="none" stroke="#fffdf8" stroke-width="1.5"/>' +
+      // 골대: 받침·팔·백보드·림·그물
+      '<rect x="342" y="106" width="18" height="14" rx="2" fill="#2f3a4c"/><path d="M352 108 V34 H336" fill="none" stroke="#3a4658" stroke-width="5"/><rect x="343" y="70" width="14" height="22" fill="#2f5aa0"/>' +
+      '<rect x="330" y="16" width="6" height="38" rx="1" fill="#e9eef2" stroke="#c9ced4"/><rect x="331.5" y="32" width="3" height="12" fill="none" stroke="#c2492f" stroke-width="1.2"/>' +
+      '<path d="M307 48 l4 13 h14 l4 -13 M313 49 l3 12 M323 49 l-3 12 M309 54 h18" fill="none" stroke="#fffdf8" stroke-width=".9"/><ellipse cx="318" cy="47" rx="12" ry="3" fill="none" stroke="#e2604a" stroke-width="2.2"/>',
+    players: fig(152, 102, 0.68, '#2f5aa0') + fig(206, 108, 0.72, '#c2492f') + '<g data-l="1">' + fig(64, 112, 0.7, '#2f5aa0') + '</g>' +
+      fig(270, 114, 0.84, '#2f5aa0') + armsUp(270, 114, 0.84, '#e9c9a8') +
+      '<g class="sc-bob">' + fig(290, 96, 0.86, '#c2492f') + '<path d="M296 68 l8 -22" stroke="#e9c9a8" stroke-width="3.4" stroke-linecap="round"/><circle cx="306" cy="39" r="5.2" fill="#e07b2c"/><path d="M301 39 h10 M306 34 v10 M302.5 35.5 q3.5 3.5 0 7 M309.5 35.5 q-3.5 3.5 0 7" fill="none" stroke="#7a3a12" stroke-width=".8"/></g>',
+    window: '<rect width="320" height="62" fill="#1d2433"/>' + crowd(0, 320, 6, 2, 7, 2.2, true) + '<rect y="22" width="320" height="40" fill="#d9a86a"/><path d="M0 26 H320 M160 26 V62" stroke="#fffdf8" stroke-width="1.2"/>' +
+      '<path d="M320 34 H262 L256 58 H320 Z" fill="#2f5aa0" fill-opacity=".55"/><rect x="300" y="12" width="3" height="16" fill="#e9eef2"/><ellipse cx="294" cy="24" rx="6" ry="1.6" fill="none" stroke="#e2604a" stroke-width="1.5"/>' +
+      [[120, 50, '#2f5aa0'], [190, 54, '#c2492f'], [250, 46, '#c2492f'], [276, 52, '#2f5aa0']].map(([x, y, c]) => fig(x, y, 0.36, c)).join('')
+  };
+
+  // ── 배구 코트: 주황 코트와 파란 바깥, 가운데 네트, 스파이크와 블로킹 ──
+  const volleyball = {
+    back: arena,
+    field: '<rect y="64" width="360" height="56" fill="#3f6aa0"/><path d="M24 70 H336 L352 120 H8 Z" fill="#e08a4a" stroke="#fffdf8" stroke-width="1.5"/>' +
+      '<path d="M128 70 L128 120 M218 70 L262 120" stroke="#fffdf8" stroke-width="1.2"/>' +
+      // 네트: 옆에서 본 모습 — 먼 기둥(위)과 가까운 기둥(아래) 사이의 그물, 흰 띠, 양 끝 안테나
+      '<path d="M172 70 L194 120" stroke="#fffdf8" stroke-width="1.5"/><rect x="170.5" y="28" width="2.4" height="44" fill="#c9ced4"/>' +
+      '<path d="M172 32 L192 52 L192 72 L172 44 Z" fill="#1d232c" fill-opacity=".25"/><path d="' + [0, 1, 2, 3, 4].map(i => 'M' + (174 + i * 4) + ' ' + (34 + i * 4) + ' V' + (46 + i * 5.2)).join(' ') + ' M172 38 L192 59 M172 41 L192 65" stroke="#1d232c" stroke-width=".7" opacity=".7"/>' +
+      '<path d="M172 32 L192 52" stroke="#fffdf8" stroke-width="2.6"/><path d="M172 44 L192 72" stroke="#fffdf8" stroke-width="1.2"/>' +
+      '<path d="M172.5 32 V20 M192 52 V36" stroke="#c2492f" stroke-width="1.8" stroke-dasharray="2.5 2.5"/><path d="M172.5 30 V20 M192 50 V36" stroke="#fffdf8" stroke-width="1.8" stroke-dasharray="2.5 2.5" stroke-dashoffset="2.5"/>' +
+      '<rect x="190.5" y="48" width="3.4" height="72" fill="#c9ced4"/><rect x="188" y="114" width="8" height="6" fill="#8a929a"/>',
+    players: '<g data-l="1">' + fig(66, 112, 0.74, '#2f5aa0') + fig(100, 104, 0.7, '#2f5aa0') + '</g>' + fig(300, 112, 0.74, '#c2492f') + fig(326, 100, 0.68, '#c2492f') +
+      '<g class="sc-bob">' + fig(160, 84, 0.84, '#2f5aa0') + '<path d="M165 58 l9 -24" stroke="#e9c9a8" stroke-width="3.4" stroke-linecap="round"/></g>' +
+      '<g class="sc-bob sc-late">' + fig(206, 88, 0.84, '#c2492f') + armsUp(206, 88, 0.84, '#e9c9a8') + '</g>' +
+      '<g class="sc-ball"><circle cx="180" cy="26" r="4.6" fill="#f3e3b3"/><path d="M176 24 q4 3 8 0 M178 30 q2 -4 6 -4" fill="none" stroke="#2f5aa0" stroke-width="1"/></g>',
+    window: '<rect width="320" height="62" fill="#1d2433"/>' + crowd(0, 320, 6, 2, 7, 2.2, true) + '<rect y="22" width="320" height="40" fill="#3f6aa0"/><path d="M30 26 H290 L300 62 H20 Z" fill="#e08a4a"/>' +
+      '<path d="M154 20 L166 32 L166 44 L154 28 Z" fill="#1d232c" fill-opacity=".3"/><path d="M154 20 L166 32" stroke="#fffdf8" stroke-width="2"/><rect x="165" y="30" width="2" height="32" fill="#c9ced4"/>' +
+      [[90, 54, '#2f5aa0'], [140, 46, '#2f5aa0'], [180, 46, '#c2492f'], [234, 54, '#c2492f']].map(([x, y, c]) => fig(x, y, 0.36, c)).join('')
+  };
+
+  const VENUES = { soccer, baseball, basketball, volleyball };
+  const NAME = { soccer: '축구장', baseball: '야구장', basketball: '농구 코트', volleyball: '배구 코트' };
+  const ALT = {
+    soccer: '축구장. 관중석이 들썩이고, 줄무늬 잔디 위로 선수가 공을 몰고 달린다. 골대 그물 앞에는 골키퍼, 밤이면 조명탑이 켜진다.',
+    baseball: '야구장. 포수 뒤에서 본 다이아몬드, 마운드의 투수가 공을 던지고 타자가 방망이를 휘두른다. 외야 펜스 너머 관중석과 큰 전광판.',
+    basketball: '농구 코트. 마루 위에서 선수가 림을 향해 뛰어오르고, 수비수가 두 팔을 든다. 어두운 관중석 위로 전광판이 매달려 있다.',
+    volleyball: '배구 코트. 네트 앞에서 한 선수가 스파이크를 때리고, 건너편 선수가 두 팔을 뻗어 막는다. 관중석이 들썩인다.'
+  };
+  // 실외(축구·야구)는 하늘이 하루를 돌고 밤이면 조명탑, 실내(농구·배구)는 늘 조명 아래
+  const stage = (sp, extra) => {
+    // 코치 장면은 벤치 자리에 서 있던 왼쪽 앞 선수(data-l)를 뺀다
+    const v = VENUES[sp], body = v.field + (extra ? v.players.replace(/<g data-l="1">(<g>[\s\S]*?<\/g>)+<\/g>/, '') : v.players) + (extra || '');
+    return v.lit ? outdoor({ back: v.back, body: body, lit: v.lit }) : svg120(v.back + body);
+  };
+  // 코치·감독: 앞쪽 사이드라인에 벤치와 후보 선수, 작전판을 든 양복 차림이 손짓한다
+  const coachFront = (dx, roof) => '<g transform="translate(' + dx + ' 0)">' + (roof ? '<rect x="-6" y="84" width="116" height="5" fill="#3a4658"/><rect x="-6" y="89" width="116" height="2" fill="#2f5aa0"/>' : '') + '<rect x="6" y="108" width="96" height="5" rx="1" fill="#3a4658"/><rect x="6" y="104" width="96" height="4" fill="#2f5aa0"/>' +
+    [20, 38, 56, 74].map(x => seat(x, 110, 0.62, '#c2492f')).join('') +
+    fig(124, 120, 1.0, '#2b2f3a') + '<path d="M121 88 l3 10 l3 -10 z" fill="#e9e4d6"/>' +
+    '<rect x="104" y="86" width="13" height="17" rx="1" fill="#fffdf8" stroke="#8a929a"/><path d="M107 91 l3 3 M110 91 l-3 3 M112 98 l2 -2" stroke="#c2492f" stroke-width="1" fill="none"/><circle cx="108" cy="99" r="1.6" fill="none" stroke="#2f5aa0"/>' +
+    '<line class="sc-arm" x1="132" y1="90" x2="148" y2="82" stroke="#2b2f3a" stroke-width="4.4" stroke-linecap="round"/></g>';
+
+  for (const sp of Object.keys(VENUES)) {
+    A.jobScenes['sports_' + sp] = { alt: ALT[sp], svg: stage(sp) };
+    A.jobScenes['sports_' + sp + '_coach'] = { alt: NAME[sp] + ' 벤치 앞. 작전판을 든 사람이 선수들에게 손짓하고, 벤치에는 후보 선수들이 앉아 경기를 본다.', svg: stage(sp, coachFront(sp === 'baseball' ? -30 : 0, sp === 'baseball')) };
+    // 해설위원: 중계석 창 너머로 경기장이 내려다보이고, 헤드셋을 쓴 두 사람이 마이크 앞에 앉아 있다
+    A.jobScenes['sports_' + sp + '_caster'] = {
+      alt: '중계석. 큰 창 너머로 ' + NAME[sp] + '이 내려다보이고, 헤드셋을 쓴 두 사람이 마이크 앞에서 중계한다. 벽에 빨간 ON AIR 불.',
+      svg: svg120('<rect width="360" height="120" fill="#2a3346"/>' +
+        '<g transform="translate(20 8)">' + VENUES[sp].window + '</g><rect x="20" y="8" width="320" height="62" fill="none" stroke="#1d232c" stroke-width="4"/><path d="M120 8 V70 M240 8 V70" stroke="#1d232c" stroke-width="3"/>' +
+        '<rect x="20" y="8" width="320" height="62" fill="#bfdde8" opacity=".08"/>' +
+        '<rect x="3" y="16" width="14" height="10" rx="1" fill="#1d232c"/><rect class="sc-blinkA" x="4" y="17" width="12" height="8" rx="1" fill="#e2604a"/>' + T(10, 23.5, 3.4, 'ON AIR', '#fffdf8') +
+        '<rect y="84" width="360" height="36" fill="#3a3330"/><rect y="80" width="360" height="5" fill="#57524b"/>' +
+        [[126, '#3f6f8f'], [234, '#7a4a4a']].map(([x, c]) => seat(x, 112, 1.25, c) + '<rect x="' + (x - 15) + '" y="100" width="30" height="20" rx="4" fill="#1d232c"/>' + '<path d="M' + (x - 10) + ' 76 a10 10 0 0 1 20 0" fill="none" stroke="#1d232c" stroke-width="2.6"/><rect x="' + (x - 12) + '" y="74" width="4" height="7" rx="1.5" fill="#1d232c"/>' +
+          '<path d="M' + (x - 10) + ' 80 q-6 4 -2 9" fill="none" stroke="#1d232c" stroke-width="1.4"/><circle cx="' + (x - 12) + '" cy="89" r="2" fill="#1d232c"/>').join('') +
+        '<rect x="160" y="70" width="40" height="12" rx="1" fill="#1d232c"/><rect x="162" y="72" width="36" height="8" fill="#2f8ad0" fill-opacity=".7"/>' +
+        '<rect x="60" y="78" width="22" height="3" fill="#e9e4d6"/><rect x="280" y="78" width="22" height="3" fill="#e9e4d6"/>')
+    };
+  }
+  // 입시 체육학원: 체육관 마루, 제자리멀리뛰기 매트와 눈금, 반환점 콘, 메디신볼, 초시계를 든 원장
+  A.jobScenes.sports_academy = {
+    alt: '입시 체육학원 체육관. 학생이 눈금 매트 위로 제자리멀리뛰기를 하고, 초시계를 든 사람이 기록을 잰다. 벽에는 합격 현수막.',
+    svg: svg120('<rect width="360" height="120" fill="#e8e2d6"/><rect width="360" height="8" fill="#cfc6b6"/>' +
+      [30, 130, 230, 330].map(x => '<rect x="' + (x - 14) + '" y="0" width="28" height="4" fill="#fffdf8"/>').join('') +
+      '<rect x="16" y="14" width="70" height="40" fill="#cfe2ea" stroke="#fffdf8" stroke-width="3"/><line x1="51" y1="14" x2="51" y2="54" stroke="#fffdf8" stroke-width="2"/>' +
+      '<rect x="110" y="14" width="140" height="18" fill="#c2492f"/>' + T(180, 27, 10, '체대 입시 합격 축하', '#fffdf8') +
+      '<circle cx="290" cy="28" r="11" fill="#fffdf8" stroke="#6f655c" stroke-width="2"/><line class="sc-hand" x1="290" y1="28" x2="290" y2="20" stroke="#2b2622" stroke-width="1.4"/>' +
+      '<rect x="320" y="12" width="30" height="58" fill="#d3c8b4"/>' + [0, 1, 2, 3].map(i => '<path d="M322 ' + (18 + i * 13) + ' H348" stroke="#a89a82" stroke-width="2"/>').join('') +
+      '<rect y="70" width="360" height="50" fill="#c9a072"/>' + Array.from({ length: 6 }, (_, i) => '<path d="M0 ' + (76 + i * 8) + ' H360" stroke="#b58d60" stroke-width=".8"/>').join('') +
+      // 멀리뛰기 매트와 눈금 (2.0 ~ 3.0m)
+      '<path d="M70 96 H280 L286 110 H64 Z" fill="#3f7a5a"/>' + Array.from({ length: 6 }, (_, i) => '<path d="M' + (144 + i * 26) + ' 96 V110" stroke="#fffdf8" stroke-width="1"/>' + T(144 + i * 26, 94, 5.5, (2 + i * 0.2).toFixed(1), '#6f5a48')).join('') +
+      '<path d="M96 96 V110" stroke="#e8c84a" stroke-width="2"/>' +
+      '<g class="sc-bob"><g transform="rotate(-12 196 74)">' + fig(196, 90, 0.78, '#2f5aa0') + '<path d="M201 66 l10 4" stroke="#e9c9a8" stroke-width="3" stroke-linecap="round"/></g></g><ellipse cx="200" cy="108" rx="9" ry="1.6" fill="#2b4a36"/>' +
+      // 반환점 콘·메디신볼·차례를 기다리는 학생들
+      [22, 40].map(x => '<path d="M' + (x - 4) + ' 118 l4 -10 l4 10 z" fill="#e07b2c"/><rect x="' + (x - 4) + '" y="113" width="8" height="1.6" fill="#fffdf8"/>').join('') +
+      '<circle cx="318" cy="114" r="6" fill="#6f5a48"/><circle cx="332" cy="115" r="5" fill="#8a4a3a"/>' +
+      '<rect x="52" y="94" width="40" height="4" fill="#8a6a4f"/><rect x="55" y="98" width="3" height="10" fill="#6f5a48"/><rect x="86" y="98" width="3" height="10" fill="#6f5a48"/>' + [62, 80].map(x => seat(x, 94, 0.62, '#8a929a')).join('') +
+      fig(300, 116, 0.95, '#c2492f') + '<path d="M292 88 v16 M308 88 v16" stroke="#fffdf8" stroke-width="1.2"/>' +   // 운동복 줄무늬
+      '<line x1="294" y1="88" x2="284" y2="84" stroke="#c2492f" stroke-width="3.6" stroke-linecap="round"/><circle cx="282" cy="83" r="3.4" fill="#e9e4d6" stroke="#2b2622"/>')
+  };
+  A.jobScenes.sports = A.jobScenes.sports_soccer;   // 종목을 모르는 옛 저장본
 })();
 })();

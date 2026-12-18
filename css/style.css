@@ -344,6 +344,11 @@ button { font: inherit; cursor: pointer; }
 .sc-ballday { opacity: 0; animation: scPlay var(--cycle) linear infinite; }
 @keyframes scPlay { 0%, 25% { opacity: 0; } 27%, 45% { opacity: 1; } 47%, 100% { opacity: 0; } }
 .sc-ball { animation: scBounce calc(.8s / var(--spd)) ease-in infinite alternate; }
+/* v1.29 야구: 투수가 던진 공이 타자 쪽으로, 방망이가 손잡이를 축으로 돈다 */
+.sc-pitch { animation: scPitch calc(1.8s / var(--spd)) ease-in infinite; }
+@keyframes scPitch { 0%, 20% { transform: translate(0, 0); opacity: 0; } 25% { opacity: 1; } 70% { transform: translate(-8px, 30px); opacity: 1; } 72%, 100% { transform: translate(-8px, 30px); opacity: 0; } }
+.sc-swing { transform-box: fill-box; transform-origin: 0 50%; transform: rotate(-60deg); animation: scSwing calc(1.8s / var(--spd)) ease-in infinite; }
+@keyframes scSwing { 0%, 60% { transform: rotate(-60deg); } 72% { transform: rotate(20deg); } 85%, 100% { transform: rotate(-60deg); } }
 @keyframes scBounce { from { transform: translateY(-14px); } to { transform: translateY(0); } }
 .sc-chalk { stroke-dasharray: 200; stroke-dashoffset: 0; animation: scChalk calc(10s / var(--spd)) linear infinite; }
 @keyframes scChalk { 0% { stroke-dashoffset: 200; opacity: 1; } 55%, 92% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
