@@ -2246,4 +2246,69 @@
     )
   };
 })();
+// v1.37 생애 시기 그림 다듬기: v0.53~v0.55 장면의 사람·움직임은 그대로 두고, 빈 자리에 그 시기다운 소품을 더한다.
+// 밤 덮개(sc-dark)가 있으면 그 앞에, 없으면 맨 끝에 넣는다 — 밤이 되면 소품도 함께 어두워진다.
+(function () {
+  const A = window.GAME_DATA.art;
+  const T = (x, y, size, txt, c, w) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + size + '" font-weight="' + (w || 700) + '" font-family="sans-serif" fill="' + c + '">' + txt + '</text>';
+  const add = (o, extra) => { const i = o.svg.indexOf('<rect class="sc-dark"'); o.svg = i >= 0 ? o.svg.slice(0, i) + extra + o.svg.slice(i) : o.svg.replace(/<\/svg>$/, extra + '</svg>'); };
+  const S = A.scenes, kid = S.childhood.stages;
+  const tree = (x, y, r, c) => '<rect x="' + (x - 2) + '" y="' + (y - 4) + '" width="4" height="' + (r + 4) + '" fill="#6f5a46"/><circle cx="' + x + '" cy="' + (y - r) + '" r="' + r + '" fill="' + (c || '#7a9a66') + '"/>';
+  const frame = (x, y, w, h, inner) => '<rect x="' + (x - 1.5) + '" y="' + (y - 1.5) + '" width="' + (w + 3) + '" height="' + (h + 3) + '" fill="#8a6a4f"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#fffdf8"/>' + (inner || '');
+
+  // 유년기 0세: 벽의 별·달 스티커, 서랍장과 기저귀 바구니, 곰 인형, 둥근 러그
+  add(kid[0], '<path d="M140 22 l1.4 3 3.2 .3 -2.4 2.1 .8 3.1 -3 -1.7 -3 1.7 .8 -3.1 -2.4 -2.1 3.2 -.3 z" fill="#f3d98a"/><path d="M160 30 a6 6 0 1 0 6 8 a5 5 0 1 1 -6 -8 z" fill="#f3d98a"/><circle cx="150" cy="44" r="1.6" fill="#f3d98a"/><circle cx="318" cy="24" r="1.6" fill="#f3d98a"/>' +
+    '<ellipse cx="240" cy="108" rx="70" ry="7" fill="#e8c6c9" opacity=".7"/><ellipse cx="240" cy="108" rx="58" ry="5" fill="none" stroke="#fffdf8" stroke-width="1" opacity=".7"/>' +
+    '<rect x="306" y="62" width="22" height="34" fill="#f3efe6" stroke="#d9cdb8"/><path d="M306 74 h22 M306 85 h22" stroke="#d9cdb8"/><circle cx="317" cy="69" r="1" fill="#c9a24a"/><circle cx="317" cy="80" r="1" fill="#c9a24a"/><circle cx="317" cy="91" r="1" fill="#c9a24a"/>' +
+    '<path d="M310 62 v-6 h14 v6" fill="#c9d6dc"/><circle cx="314" cy="54" r="3.6" fill="#c89a62"/><circle cx="311" cy="51" r="1.6" fill="#c89a62"/><circle cx="317" cy="51" r="1.6" fill="#c89a62"/><circle cx="314" cy="59" r="4.4" fill="#c89a62"/>');
+  // 유년기 1~2세: 벽의 가족사진, 낮은 소파, 장난감 상자, 안전문
+  add(kid[1], frame(150, 22, 18, 14, '<circle cx="155" cy="29" r="2.4" fill="#e9c9a8"/><circle cx="162" cy="28" r="2.8" fill="#e9c9a8"/><circle cx="159" cy="32" r="1.8" fill="#e9c9a8"/>') + frame(176, 26, 12, 10, '<rect x="176" y="26" width="12" height="10" fill="#bfdde8"/><circle cx="182" cy="31" r="2" fill="#e8b04a"/>') +
+    '<rect x="128" y="76" width="74" height="20" rx="5" fill="#8fa3b8"/><rect x="132" y="70" width="66" height="10" rx="4" fill="#9fb3c6"/><rect x="124" y="74" width="9" height="22" rx="4" fill="#7f93a8"/><rect x="198" y="74" width="9" height="22" rx="4" fill="#7f93a8"/><rect x="146" y="72" width="12" height="8" rx="2" fill="#f3d98a"/>' +
+    '<rect x="248" y="82" width="22" height="14" fill="#e8b04a"/><rect x="246" y="80" width="26" height="3" fill="#c9922a"/><circle cx="254" cy="78" r="3" fill="#c2492f"/><rect x="260" y="74" width="6" height="6" fill="#3f8ad0"/>' +
+    '<path d="M318 64 v32 M330 64 v32 M342 64 v32" stroke="#fffdf8" stroke-width="2"/><path d="M314 64 h32 M314 94 h32" stroke="#fffdf8" stroke-width="2.4"/>');
+  // 유년기 3~7세: 키재기 자, 그림책 책장, 러그, 벽에 붙인 크레파스 그림
+  add(kid[2], '<rect x="296" y="20" width="8" height="70" fill="#fffdf8" stroke="#e0c08a"/>' + Array.from({ length: 13 }, (_, i) => '<path d="M296 ' + (24 + i * 5) + ' h' + (i % 2 ? 3 : 5) + '" stroke="#c2492f" stroke-width=".8"/>').join('') + '<path d="M296 48 h10" stroke="#3f8ad0" stroke-width="1.4"/>' +
+    '<rect x="306" y="58" width="22" height="38" fill="#d9b07a"/><path d="M306 70 h22 M306 83 h22" stroke="#b5894f" stroke-width="1.4"/>' + [0, 1, 2].map(r => [0, 1, 2, 3].map(i => '<rect x="' + (308 + i * 5) + '" y="' + (61 + r * 13) + '" width="4" height="8" fill="' + ['#c2492f', '#3f8ad0', '#e8b04a', '#4f8a5b'][(i + r) % 4] + '"/>').join('')).join('') +
+    '<ellipse cx="240" cy="108" rx="66" ry="6" fill="#9fc4d6" opacity=".7"/>' + [0, 1, 2, 3, 4].map(i => '<circle cx="' + (196 + i * 22) + '" cy="108" r="2" fill="#fffdf8" opacity=".8"/>').join('') +
+    '<rect x="132" y="30" width="16" height="12" fill="#fffdf8" transform="rotate(-6 140 36)"/><circle cx="137" cy="35" r="3" fill="#e8b04a"/><path d="M134 41 l4 -3 l4 3" stroke="#3f8a4a" stroke-width="1" fill="none"/>');
+  // 초등: 교문 간판, 미끄럼틀·그네, 꽃밭, 국기 게양대
+  add(S.elementary, '<rect x="30" y="74" width="4" height="26" fill="#8a929a"/><rect x="76" y="74" width="4" height="26" fill="#8a929a"/><rect x="26" y="66" width="58" height="10" fill="#2f5a3a"/>' + T(55, 73.4, 5, '행복초등학교', '#fffdf8') +
+    '<path d="M252 96 L262 70 H270 L292 96" fill="none" stroke="#e8b04a" stroke-width="3"/><rect x="258" y="66" width="12" height="4" fill="#c2492f"/><path d="M260 70 V96 M270 70 V96" stroke="#c2492f" stroke-width="2"/>' +
+    '<path d="M300 96 V68 H340 V96" fill="none" stroke="#3f7aa0" stroke-width="2.4"/><path d="M312 68 V86 M330 68 V84" stroke="#6f777f" stroke-width=".8"/><rect x="308" y="86" width="8" height="2" fill="#c2492f"/><rect x="326" y="84" width="8" height="2" fill="#c2492f"/>' +
+    [100, 112, 124, 136, 148].map((x, i) => '<circle cx="' + x + '" cy="96" r="2.6" fill="' + ['#e98aa6', '#f3d98a', '#c2492f', '#e98aa6', '#f3d98a'][i] + '"/><path d="M' + x + ' 98 v3" stroke="#4f8a5b"/>').join('') + '<rect x="96" y="99" width="56" height="3" fill="#a07a4a"/>');
+  // 중등 교실: 칠판 위 태극기, 시간표 게시판, 스피커, 사물함
+  add(S.middle, taegukgi(150, 4, 16) + '<rect x="270" y="4" width="16" height="10" rx="2" fill="#4a4038"/><circle cx="278" cy="9" r="3" fill="#6f655c"/>' +
+    '<rect x="8" y="24" width="50" height="44" fill="#c9a26a"/><rect x="10" y="26" width="46" height="40" fill="#e8d2a8"/>' + T(33, 33, 5, '시간표', '#2b2622') +
+    Array.from({ length: 15 }, (_, i) => '<rect x="' + (13 + (i % 5) * 8.4) + '" y="' + (37 + Math.floor(i / 5) * 8) + '" width="7" height="6" fill="' + ['#fffdf8', '#f3d98a', '#bfdde8'][i % 3] + '"/>').join('') +
+    '<rect x="320" y="60" width="36" height="34" fill="#8fa3b8"/>' + [0, 1].map(r => [0, 1, 2].map(i => '<rect x="' + (322 + i * 11.4) + '" y="' + (62 + r * 16) + '" width="10" height="14" fill="#9fb3c6" stroke="#7f93a8" stroke-width=".6"/><circle cx="' + (330 + i * 11.4) + '" cy="' + (69 + r * 16) + '" r=".8" fill="#4a5058"/>').join('')).join(''));
+  // 고등 밤 공부: 벽의 포스트잇과 목표 대학 메모, 침대 모서리, 바닥의 가방, 휴대폰 불빛
+  add(S.high, '<rect x="238" y="30" width="12" height="10" fill="#f3d98a" transform="rotate(-5 244 35)"/><rect x="254" y="28" width="12" height="10" fill="#e98aa6" transform="rotate(4 260 33)"/><rect x="244" y="44" width="12" height="10" fill="#8fd19e" transform="rotate(3 250 49)"/>' +
+    '<rect x="270" y="38" width="30" height="20" fill="#fffdf8" transform="rotate(-3 285 48)"/>' + T(285, 47, 4.6, '목표 대학', '#c2492f') + T(285, 54, 4, '할 수 있다', '#2b2622', 400) +
+    '<rect x="0" y="86" width="62" height="26" fill="#3f4a66"/><rect x="0" y="80" width="62" height="8" fill="#5a6a8a"/><rect x="4" y="76" width="20" height="7" rx="3" fill="#c9d0e0"/>' +
+    '<path d="M300 112 q0 -16 12 -16 h8 q10 0 10 16 z" fill="#2f5aa0"/><rect x="308" y="100" width="14" height="6" rx="2" fill="#24467e"/>' +
+    '<rect x="220" y="86" width="6" height="10" rx="1" fill="#1d232c"/><rect x="221" y="87" width="4" height="7" fill="#8ad0f3"/><circle cx="223" cy="90" r="8" fill="#8ad0f3" opacity=".12"/>');
+  // 청년 정류장: 버스 정류장 지붕·광고판·노선도, 가로수, 지나가는 버스
+  add(S.youth, '<rect x="226" y="54" width="86" height="4" fill="#3a4658"/><rect x="230" y="58" width="2.4" height="38" fill="#6f777f"/><rect x="306" y="58" width="2.4" height="38" fill="#6f777f"/><rect x="234" y="60" width="70" height="28" fill="#cfe0e3" opacity=".35"/>' +
+    '<rect x="290" y="60" width="16" height="26" fill="#2f5aa0"/>' + T(298, 68, 3.6, '버스', '#fffdf8') + '<rect x="292" y="72" width="12" height="10" fill="#fffdf8"/><path d="M294 75 h8 M294 78 h6" stroke="#8a929a" stroke-width=".8"/>' +
+    '<rect x="236" y="86" width="40" height="3" fill="#8a929a"/><rect x="240" y="89" width="2" height="7" fill="#6f777f"/><rect x="270" y="89" width="2" height="7" fill="#6f777f"/>' +
+    tree(40, 92, 10, '#6f9a5a') + tree(150, 92, 9, '#7aa066') + '<rect x="34" y="92" width="12" height="3" fill="#8a7a5a"/><rect x="144" y="92" width="12" height="3" fill="#8a7a5a"/>' +
+    '<g class="sc-ride sc-late"><g transform="translate(0 108)"><rect x="-6" y="-22" width="68" height="20" rx="3" fill="#3f8a5a"/>' + [0, 1, 2, 3, 4].map(i => '<rect x="' + (-2 + i * 12) + '" y="-19" width="9" height="7" fill="#cfe0e3"/>').join('') + '<rect x="-6" y="-9" width="68" height="2" fill="#f3d98a"/><circle cx="8" cy="-1" r="4" fill="#2b2622"/><circle cx="48" cy="-1" r="4" fill="#2b2622"/>' + T(28, -24, 4, '472', '#fffdf8') + '</g></g>');
+  // 30대 사무실: 옆자리 칸막이와 동료, 서류철, 화분, 모니터에 붙은 포스트잇, 사원증
+  add(S.thirties, '<rect x="300" y="64" width="14" height="22" rx="2" fill="#b5654a"/><path d="M307 64 q-10 -14 0 -28 q10 14 0 28" fill="#5f8a52"/><path d="M307 62 q-6 -8 -12 -8 M307 58 q6 -6 12 -6" stroke="#3f6a3a" stroke-width="1.6" fill="none"/>' +
+    '<rect x="0" y="70" width="96" height="30" fill="#a9b0b8"/><rect x="0" y="68" width="96" height="3" fill="#8a929a"/>' + seat(48, 100, 0.95, '#6a7a5a') + '<rect x="0" y="82" width="96" height="18" fill="#b9c0c8"/>' +
+    '<rect x="100" y="80" width="6" height="16" fill="#c2492f"/><rect x="107" y="80" width="6" height="16" fill="#2f5aa0"/><rect x="114" y="80" width="6" height="16" fill="#e8b04a"/>' +
+    '<rect x="248" y="60" width="7" height="7" fill="#f3d98a"/><rect x="249" y="68" width="7" height="7" fill="#e98aa6"/>');
+  // 중년 귀갓길: 아파트 정문과 경비실 불빛, 주차된 차, 화단, 가로수
+  add(S.midlife, tree(20, 96, 9, '#6f9a5a') + tree(330, 96, 10, '#7aa066') + '<rect x="164" y="94" width="50" height="4" fill="#a07a4a"/>' + [168, 177, 186, 195, 204, 211].map((x, i) => '<circle cx="' + x + '" cy="92" r="2.4" fill="' + ['#e98aa6', '#f3d98a', '#c2492f'][i % 3] + '"/>').join('') +
+    '<g transform="translate(290 108)"><rect x="-26" y="-12" width="54" height="12" rx="4" fill="#c9ced4"/><path d="M-18 -12 l7 -8 h20 l7 8 z" fill="#c9ced4"/><rect x="-10" y="-18" width="9" height="5" fill="#8fa3b0"/><rect x="2" y="-18" width="9" height="5" fill="#8fa3b0"/><circle cx="-14" cy="0" r="4.4" fill="#2b2622"/><circle cx="16" cy="0" r="4.4" fill="#2b2622"/></g>');
+  // 노년 공원: 뒤쪽 정자, 야외 운동 기구, 산책로, 꽃
+  add(S.senior, '<g transform="translate(48 0)"><path d="M250 68 l30 -12 l30 12 z" fill="#8a4a3a"/><path d="M252 68 h56" stroke="#5a2e22" stroke-width="2"/><rect x="256" y="68" width="3" height="22" fill="#a0574a"/><rect x="301" y="68" width="3" height="22" fill="#a0574a"/><rect x="254" y="82" width="52" height="3" fill="#a07a4a"/></g>' +
+    '<path d="M130 96 V74 H170 V96" fill="none" stroke="#e8b04a" stroke-width="2.4"/><circle cx="140" cy="82" r="5" fill="none" stroke="#3f7aa0" stroke-width="2"/><path d="M160 74 v10 l-6 6 M160 84 l6 6" stroke="#3f7aa0" stroke-width="2" fill="none"/>' +
+    [20, 34, 330, 344].map((x, i) => '<circle cx="' + x + '" cy="100" r="2.4" fill="' + ['#f3d98a', '#e98aa6'][i % 2] + '"/><path d="M' + x + ' 102 v4" stroke="#4f8a5b"/>').join(''));
+  // 황혼 바다: 등대와 바위, 고깃배, 나무 데크 난간, 갯그령
+  add(S.twilight, '<path d="M300 96 q8 -12 22 -10 q14 -2 22 10 z" fill="#6f655c"/><rect x="314" y="56" width="12" height="32" fill="#fffdf8"/><rect x="314" y="64" width="12" height="5" fill="#c2492f"/><rect x="314" y="76" width="12" height="5" fill="#c2492f"/><rect x="312" y="52" width="16" height="4" fill="#3a3f46"/><rect x="316" y="46" width="8" height="6" fill="#f3d98a"/><path d="M314 46 l6 -5 l6 5 z" fill="#c2492f"/>' +
+    '<g class="sc-bob"><path d="M206 86 h26 l-4 5 h-18 z" fill="#a0574a"/><rect x="216" y="78" width="1.6" height="8" fill="#5a4a3a"/><path d="M217.6 79 l6 5 h-6 z" fill="#fffdf8"/></g>' +
+    '<rect x="0" y="104" width="120" height="3" fill="#a07a4a"/>' + [6, 30, 54, 78, 102].map(x => '<rect x="' + x + '" y="98" width="2.4" height="22" fill="#8a6a4f"/>').join('') + '<rect x="0" y="98" width="120" height="2.4" fill="#8a6a4f"/>' +
+    [140, 150, 168, 182].map(x => '<path d="M' + x + ' 118 q-2 -8 -4 -12 M' + x + ' 118 q1 -9 4 -12" stroke="#9aa86a" stroke-width="1" fill="none"/>').join(''));
+})();
 })();
