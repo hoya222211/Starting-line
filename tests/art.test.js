@@ -32,7 +32,9 @@ test('하는 일별 인생 창 (v0.68): 일마다 장면이 있고, 회사원·�
   const of = (job, flags) => A.jobOf({ job, flags: flags || {} });
   const cases = [
     [{ kind: 'public', branch: 'police' }, 'police'], [{ kind: 'public', branch: 'officer' }, 'military'], [{ kind: 'public', branch: 'nco' }, 'military'],
-    [{ kind: 'public', branch: 'civil' }, 'civil'], [{ kind: 'medical' }, 'medical'], [{ kind: 'music' }, 'music'],
+    [{ kind: 'public', branch: 'civil' }, 'civil'], [{ kind: 'medical' }, 'medical'], [{ kind: 'medical', profession: 'doctor' }, 'medical'],
+    [{ kind: 'medical', profession: 'dentist' }, 'med_dentist'], [{ kind: 'medical', profession: 'kdoctor' }, 'med_kdoctor'],
+    [{ kind: 'medical', profession: 'pharmacist' }, 'med_pharmacy'], [{ kind: 'medical', profession: 'vet' }, 'med_vet'], [{ kind: 'music' }, 'music'],
     [{ kind: 'pro', field: 'sports' }, 'sports'], [{ kind: 'pro', field: 'art' }, 'art'], [{ kind: 'pro', field: 'esports' }, 'esports'],
     [{ kind: 'business' }, 'business'], [{ kind: 'survival' }, 'survival']
   ];

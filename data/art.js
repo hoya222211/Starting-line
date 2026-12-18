@@ -43,6 +43,15 @@
       `<rect x="${x - 6 * s}" y="${y - 14 * s}" width="${k(5)}" height="${k(14)}" rx="${k(2)}" fill="#4a4038"/>` +
       `<rect x="${x + 1 * s}" y="${y - 14 * s}" width="${k(5)}" height="${k(14)}" rx="${k(2)}" fill="#4a4038"/></g>`;
   }
+  // 의료직 일터 장면 이름 (v1.28): 의사는 병실, 나머지는 직업마다
+  function LifeSimMed(prof) {
+    return { dentist: 'med_dentist', kdoctor: 'med_kdoctor', pharmacist: 'med_pharmacy', vet: 'med_vet' }[prof] || 'medical';
+  }
+  // 은퇴해 직업이 없으면 학과로 직업을 찾는다 (흰 가운 엔딩 그림)
+  function medProf(s) {
+    const M = window.GAME_DATA.majors, m = s && s.flags && M && M.list.find(x => x.id === s.flags.major);
+    return m && m.profession;
+  }
   // 앉아 있는 사람 (뒷모습·옆모습 공용): 엉덩이 위치 (x, y)
   function seat(x, y, s, c, head) {
     head = head || '#e9c9a8';
@@ -268,7 +277,7 @@
       if (own) return own;
       const pick = {
         stage_star: job('music'), arena_name: job('sports'), canvas_time: job('art'), last_game: job('esports'),
-        white_coat: job('medical'), song_goes_on: job('music_lesson'), chalk: job(s && s.flags && s.flags.publicCareer === 'teacherSec' ? 'teacher_sec' : 'teacher_elem'),
+        white_coat: job(LifeSimMed(s && (s.job && s.job.kind === 'medical' ? s.job.profession : medProf(s)))), song_goes_on: job('music_lesson'), chalk: job(s && s.flags && s.flags.publicCareer === 'teacherSec' ? 'teacher_sec' : 'teacher_elem'),
         endless_exam: per('high'), endured: job('survival'), quiet_wealth: per('twilight'), default: per('senior')
       }[id];
       if (pick) return pick.stages ? pick.stages[pick.stages.length - 1] : pick;
@@ -345,7 +354,8 @@
       if (j.kind === 'public') return j.branch === 'police' ? 'police' : j.branch === 'civil' ? 'civil' : j.branch === 'teacher' ? 'teacher_elem' : j.branch === 'teacherSec' ? 'teacher_sec' : 'military';   // 교사는 교실 — 칠판이 초등·중고등 다르다 (v1.10)
       if (j.kind === 'pro') return { sports: 'sports', art: 'art', esports: 'esports' }[j.field] || null;
       if (j.kind === 'music') return { trainee: 'music_trainee', trainer: 'music_lesson', teacher: 'music_lesson', academy: 'music_lesson', composer: 'music_composer', creator: 'music_creator', actor: 'music_set', broadcaster: 'music_onair' }[j.stage] || 'music';   // v0.80·v0.83 (솔로는 무대)
-      return { medical: 'medical', business: 'business', survival: 'survival' }[j.kind] || null;
+      if (j.kind === 'medical') return LifeSimMed(j.profession);   // v1.28: 치과·한의원·약국·동물병원 (의사는 병실)
+      return { business: 'business', survival: 'survival' }[j.kind] || null;
     },
     // ── 저녁의 집 (v0.77): 20세부터 하루 주기의 밤(60~90%)에 일터 대신 보이는 장면 ──
     // homeOf 는 지금 상태에서 그릴 것만 고른다 (그림과 따로 두어 테스트한다). housing 은 LifeSim.housingNow 값.
@@ -574,6 +584,115 @@
           '<g class="sc-nod">' + fig(278, 104, 1.15, '#fffdf8') + '<rect x="270" y="64" width="16" height="3" fill="#5f8fa8"/></g>' +
           '<rect class="sc-dark" width="360" height="120" fill="#141c2c"/>' +
           '<rect class="sc-glow" x="140" y="10" width="90" height="60" rx="10" fill="#5fe08a"/><rect class="sc-glow" x="110" y="60" width="200" height="50" rx="20" fill="#f3d98a"/>'
+        )
+      },
+      // v1.28: 의료직마다 일터가 다르다 (jobOf 가 profession 으로 고른다). 의사는 위의 병실
+      // 치과: 기울어진 진료 의자와 위쪽 조명, 모니터에 파노라마 엑스레이, 벽에는 이 그림
+      med_dentist: {
+        alt: '치과 진료실. 기울어진 의자에 환자가 눕고, 흰 가운을 입은 사람이 조명 아래에서 진료한다. 모니터에는 치아 엑스레이.',
+        svg: svg120(
+          '<defs><clipPath id="scWinD"><rect x="290" y="12" width="56" height="40"/></clipPath></defs>' +
+          '<rect width="360" height="120" fill="#e4eef0"/><rect y="104" width="360" height="16" fill="#bcc8cb"/>' +
+          '<g clip-path="url(#scWinD)"><rect class="sc-sky" fill="#bfdde8" width="360" height="120"/><circle class="sc-sunO" r="9" fill="#f0b048"/><circle class="sc-moonO" r="7" fill="#f3e3b3"/></g>' +
+          '<rect x="290" y="12" width="56" height="40" fill="none" stroke="#fffdf8" stroke-width="3"/>' +
+          // 벽의 이 그림 포스터
+          '<rect x="22" y="16" width="34" height="42" rx="2" fill="#fffdf8" stroke="#9fc4d6" stroke-width="1.5"/>' +
+          '<path d="M30 28 q9 -6 18 0 q1 10 -3 18 q-2 3 -3 -4 q-1 -4 -3 0 q-1 7 -3 4 q-4 -8 -6 -18 Z" fill="#fffdf8" stroke="#7aa0b4" stroke-width="1.5"/>' +
+          // 모니터 엑스레이
+          '<rect x="76" y="16" width="62" height="38" rx="3" fill="#2b2622"/><rect x="80" y="20" width="54" height="30" fill="#1d2a33"/>' +
+          '<path d="M86 30 q21 -8 42 0" fill="none" stroke="#dfe9ee" stroke-width="5" stroke-dasharray="3 1.5"/><path d="M86 40 q21 8 42 0" fill="none" stroke="#dfe9ee" stroke-width="5" stroke-dasharray="3 1.5"/>' +
+          // 조명 팔
+          '<path d="M220 6 L220 14 L160 36" fill="none" stroke="#9aa1a8" stroke-width="3"/><ellipse cx="158" cy="40" rx="11" ry="5" fill="#fffdf8" stroke="#9aa1a8" stroke-width="1.5"/>' +
+          '<path d="M150 44 L136 70 L176 70 L166 44 Z" fill="#fff4c8" opacity=".3"/>' +
+          // 진료 의자 (기울어짐)와 환자
+          '<path d="M120 84 L250 74 L254 84 L124 94 Z" fill="#5f9ab4"/><rect x="180" y="92" width="10" height="12" fill="#9aa1a8"/><rect x="164" y="102" width="44" height="4" rx="2" fill="#9aa1a8"/>' +
+          '<path d="M130 82 L132 74 L150 72 L150 82 Z" fill="#5f9ab4"/>' +
+          '<circle cx="146" cy="72" r="7" fill="#e9c9a8"/><path d="M154 74 L236 67 L238 76 L156 82 Z" fill="#c2a27a"/>' +
+          // 치과의사 (앉아서 진료, 살짝 끄덕)
+          '<g class="sc-nod">' + fig(112, 104, 1.15, '#fffdf8') + '<rect x="105" y="51" width="14" height="5" rx="2" fill="#9fc4d6"/>' +
+          '<line class="sc-type" x1="120" y1="66" x2="140" y2="70" stroke="#fffdf8" stroke-width="4" stroke-linecap="round"/></g>' +
+          // 기구 쟁반
+          '<rect x="262" y="66" width="34" height="5" rx="2" fill="#cfd6db"/><rect x="277" y="71" width="4" height="33" fill="#9aa1a8"/>' +
+          '<path d="M266 64 h8 M278 64 h8 M288 64 h5" stroke="#6f777f" stroke-width="1.5"/>' +
+          '<rect class="sc-dark" width="360" height="120" fill="#141c2c"/>' +
+          '<rect class="sc-glow" x="70" y="10" width="74" height="50" rx="8" fill="#9fc4d6"/><rect class="sc-glow" x="118" y="34" width="80" height="50" rx="20" fill="#fff4c8"/>'
+        )
+      },
+      // 한의원: 작은 서랍이 빼곡한 약장, 한지 창, 약탕기에 김이 오르고, 한의사가 맥을 짚는다
+      med_kdoctor: {
+        alt: '한의원 진료실. 작은 서랍이 빼곡한 약장 앞에서 한의사가 환자의 맥을 짚는다. 약탕기에서 김이 오른다.',
+        svg: svg120(
+          '<defs><clipPath id="scWinK"><rect x="150" y="12" width="60" height="44"/></clipPath></defs>' +
+          '<rect width="360" height="120" fill="#efe4d0"/><rect y="100" width="360" height="20" fill="#b48d67"/>' +
+          // 약장
+          '<rect x="14" y="10" width="120" height="90" fill="#8a5a36"/>' +
+          Array.from({ length: 30 }, (_, i) => { const c = i % 6, r = (i / 6) | 0; const x = 18 + c * 19, y = 14 + r * 17;
+            return '<rect x="' + x + '" y="' + y + '" width="16" height="14" fill="#a8744a"/><circle cx="' + (x + 8) + '" cy="' + (y + 7) + '" r="1.6" fill="#e8b04a"/>'; }).join('') +
+          // 한지 창 (격자)
+          '<g clip-path="url(#scWinK)"><rect class="sc-sky" fill="#bfdde8" width="360" height="120"/><circle class="sc-sunO" r="9" fill="#f0b048"/><circle class="sc-moonO" r="7" fill="#f3e3b3"/></g>' +
+          '<rect x="150" y="12" width="60" height="44" fill="#fbf3e2" opacity=".55"/>' +
+          '<path d="M150 12 h60 v44 h-60 Z M170 12 v44 M190 12 v44 M150 27 h60 M150 41 h60" fill="none" stroke="#6f4a2e" stroke-width="2"/>' +
+          // 족자
+          '<rect x="228" y="12" width="22" height="50" fill="#fbf3e2" stroke="#8a5a36" stroke-width="1.5"/><path d="M239 20 v34 M234 28 h10 M234 40 h10" stroke="#2b2622" stroke-width="1.5"/>' +
+          // 앉은뱅이 책상과 두 사람: 한의사가 맥을 짚는다
+          '<rect x="200" y="90" width="54" height="5" fill="#6f4a2e"/><rect x="204" y="95" width="4" height="5" fill="#6f4a2e"/><rect x="246" y="95" width="4" height="5" fill="#6f4a2e"/>' +
+          '<g class="sc-nod">' + seat(176, 100, 1.05, '#fffdf8') + '<line x1="184" y1="80" x2="214" y2="82" stroke="#fffdf8" stroke-width="4" stroke-linecap="round"/></g>' +
+          seat(280, 100, 1.05, '#7a8f5c') + '<line x1="272" y1="80" x2="216" y2="82" stroke="#7a8f5c" stroke-width="4" stroke-linecap="round"/>' +
+          // 약탕기와 김
+          '<rect x="306" y="70" width="34" height="30" rx="4" fill="#6f655c"/><rect x="310" y="64" width="26" height="8" rx="3" fill="#57524b"/><circle cx="323" cy="86" r="4" fill="#c2492f"/>' +
+          '<g class="sc-steam"><path d="M316 60 q-4 -6 0 -12 M324 58 q-4 -6 0 -12 M332 60 q-4 -6 0 -12" fill="none" stroke="#fffdf8" stroke-width="2" stroke-linecap="round"/></g>' +
+          '<rect class="sc-dark" width="360" height="120" fill="#141c2c"/>' +
+          '<rect class="sc-glow" x="160" y="50" width="130" height="50" rx="20" fill="#f3d98a"/><rect class="sc-glow" x="296" y="56" width="54" height="50" rx="14" fill="#c2492f"/>'
+        )
+      },
+      // 약국: 초록 십자 간판이 깜박이고, 진열장 앞 카운터에서 약사가 약 봉투를 건넨다. 손님이 줄을 선다
+      med_pharmacy: {
+        alt: '동네 약국. 초록 십자 간판 아래 진열장이 빼곡하고, 카운터의 약사가 손님에게 약 봉투를 건넨다.',
+        svg: svg120(
+          '<rect width="360" height="120" fill="#f1f3ee"/><rect y="104" width="360" height="16" fill="#c4c9c0"/>' +
+          // 진열장
+          '<rect x="10" y="10" width="200" height="66" fill="#d9ddd4"/>' +
+          [0, 1, 2].map(r => '<rect x="10" y="' + (30 + r * 22) + '" width="200" height="3" fill="#a8ada4"/>' +
+            Array.from({ length: 11 }, (_, i) => '<rect x="' + (14 + i * 18) + '" y="' + (16 + r * 22) + '" width="' + (10 + (i * 7 + r) % 6) + '" height="' + (12 + (i + r) % 3 * 1) + '" fill="' + ['#c2492f', '#2f5aa0', '#e8b04a', '#3f7a5a', '#fffdf8', '#9fc4d6'][(i + r * 2) % 6] + '"/>').join('')).join('') +
+          // 초록 십자 간판
+          '<g class="sc-blinkA"><path d="M248 14 h12 v12 h12 v12 h-12 v12 h-12 v-12 h-12 v-12 h12 Z" fill="#3fb26a"/></g>' +
+          '<text x="300" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#3f7a5a">약</text>' +
+          // 약사 (카운터 뒤)
+          '<g class="sc-nod">' + fig(110, 100, 1.1, '#fffdf8') + '</g>' +
+          '<rect x="40" y="76" width="170" height="28" fill="#fffdf8" stroke="#a8ada4" stroke-width="1.5"/><rect x="40" y="72" width="170" height="6" fill="#3f7a5a"/>' +
+          '<rect x="130" y="62" width="14" height="12" rx="1" fill="#fffdf8" stroke="#6f777f" stroke-width="1"/><path d="M130 66 h14" stroke="#3f7a5a" stroke-width="2"/>' +
+          // 손님 줄
+          fig(236, 106, 1.05, '#b5654a') + fig(270, 106, 1, '#6f655c', '#d8d2c8') + fig(302, 106, 0.95, '#2f5aa0') +
+          '<rect class="sc-dark" width="360" height="120" fill="#141c2c"/>' +
+          '<rect class="sc-glow" x="226" y="4" width="60" height="56" rx="14" fill="#3fb26a"/><rect class="sc-glow" x="30" y="60" width="190" height="50" rx="16" fill="#f3f0d0"/>'
+        )
+      },
+      // 동물병원: 진료대 위 강아지가 꼬리를 흔들고, 수의사가 청진기를 댄다. 바닥에는 고양이 이동장
+      med_vet: {
+        alt: '동물병원 진료실. 진료대 위 강아지가 꼬리를 흔들고, 흰 가운을 입은 수의사가 청진기를 댄다. 바닥엔 고양이 이동장.',
+        svg: svg120(
+          '<defs><clipPath id="scWinV"><rect x="24" y="12" width="64" height="44"/></clipPath></defs>' +
+          '<rect width="360" height="120" fill="#eae6dc"/><rect y="104" width="360" height="16" fill="#c8bfae"/>' +
+          '<g clip-path="url(#scWinV)"><rect class="sc-sky" fill="#bfdde8" width="360" height="120"/><circle class="sc-sunO" r="9" fill="#f0b048"/><circle class="sc-moonO" r="7" fill="#f3e3b3"/></g>' +
+          '<rect x="24" y="12" width="64" height="44" fill="none" stroke="#fffdf8" stroke-width="3"/>' +
+          // 발자국 포스터
+          '<rect x="112" y="14" width="40" height="34" rx="3" fill="#fffdf8" stroke="#c2a27a" stroke-width="1.5"/>' +
+          '<ellipse cx="132" cy="36" rx="7" ry="6" fill="#b5654a"/>' + [[123, 26], [130, 22], [137, 22], [143, 27]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="2.6" fill="#b5654a"/>').join('') +
+          // 진료대
+          '<rect x="150" y="76" width="110" height="8" rx="2" fill="#9aa1a8"/><rect x="200" y="84" width="10" height="20" fill="#9aa1a8"/><rect x="186" y="102" width="38" height="4" rx="2" fill="#9aa1a8"/>' +
+          // 강아지 (몸·머리·귀·다리, 꼬리는 흔들림)
+          '<ellipse cx="208" cy="66" rx="24" ry="10" fill="#c9a06a"/><circle cx="234" cy="56" r="9" fill="#c9a06a"/><ellipse cx="240" cy="50" rx="4" ry="7" fill="#9a7448" transform="rotate(20 240 50)"/>' +
+          '<circle cx="241" cy="58" r="2" fill="#2b2622"/><circle cx="237" cy="54" r="1.2" fill="#2b2622"/>' +
+          '<rect x="190" y="70" width="5" height="7" fill="#c9a06a"/><rect x="220" y="70" width="5" height="7" fill="#c9a06a"/>' +
+          '<g class="sc-flag"><path d="M184 62 q-10 -6 -12 -14" fill="none" stroke="#c9a06a" stroke-width="4" stroke-linecap="round"/></g>' +
+          // 수의사 (청진기)
+          '<g class="sc-nod">' + fig(282, 104, 1.15, '#fffdf8') + '<path d="M276 70 q-4 10 4 12" fill="none" stroke="#2b2622" stroke-width="1.5"/>' +
+          '<line x1="274" y1="72" x2="250" y2="64" stroke="#fffdf8" stroke-width="4" stroke-linecap="round"/></g>' +
+          // 고양이 이동장
+          '<rect x="306" y="80" width="40" height="24" rx="5" fill="#2f5aa0"/><rect x="312" y="84" width="16" height="16" fill="#1d2a33"/>' +
+          '<path d="M314 86 v12 M318 86 v12 M322 86 v12 M326 86 v12" stroke="#9aa1a8" stroke-width="1"/><circle cx="320" cy="94" r="1.4" fill="#e8b04a"/><circle cx="324" cy="94" r="1.4" fill="#e8b04a"/>' +
+          '<rect class="sc-dark" width="360" height="120" fill="#141c2c"/>' +
+          '<rect class="sc-glow" x="140" y="40" width="160" height="60" rx="20" fill="#f3d98a"/>'
         )
       },
       // 운동선수: 경기장, 관중이 들썩이고 공이 튄다. 밤이면 조명탑
