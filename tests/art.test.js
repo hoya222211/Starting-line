@@ -36,7 +36,7 @@ test('하는 일별 인생 창 (v0.68): 일마다 장면이 있고, 회사원·�
     [{ kind: 'medical', profession: 'dentist' }, 'med_dentist'], [{ kind: 'medical', profession: 'kdoctor' }, 'med_kdoctor'],
     [{ kind: 'medical', profession: 'pharmacist' }, 'med_pharmacy'], [{ kind: 'medical', profession: 'vet' }, 'med_vet'], [{ kind: 'music' }, 'music'],
     [{ kind: 'pro', field: 'sports' }, 'sports_soccer'], [{ kind: 'pro', field: 'art' }, 'art'], [{ kind: 'pro', field: 'esports' }, 'esports'],
-    [{ kind: 'business' }, 'biz_shop'], [{ kind: 'survival' }, 'survival']
+    [{ kind: 'business' }, 'biz_shop'], [{ kind: 'survival' }, 'sv_store']
   ];
   for (const [job, id] of cases) {
     assert.strictEqual(of(job), id);
@@ -46,6 +46,24 @@ test('하는 일별 인생 창 (v0.68): 일마다 장면이 있고, 회사원·�
   assert.strictEqual(of({ kind: 'company', company: '중소기업' }), 'co_small', 'v1.30: 회사원도 일터 그림');
   assert.strictEqual(of(null), null);
   assert.strictEqual(of(null, { inService: true }), 'military', '복무 중이면 부대');
+});
+
+test('생계 일터 (v1.33): 나이·겪은 일·자격에 따라 그림이 바뀐다', () => {
+  const { GAME_DATA: D } = load();
+  const A = D.art;
+  const of = (age, flags) => A.jobOf({ age, job: { kind: 'survival' }, flags: flags || {} });
+  assert.strictEqual(of(22), 'sv_store');
+  assert.strictEqual(of(35), 'sv_delivery');
+  assert.strictEqual(of(50), 'sv_warehouse');
+  assert.strictEqual(of(60), 'sv_guard', '58세부터 경비실');
+  assert.strictEqual(of(40, { svWork: 'store' }), 'sv_store', '마지막으로 겪은 일이 먼저');
+  assert.strictEqual(of(25, { svWork: 'warehouse' }), 'sv_warehouse');
+  assert.strictEqual(of(62, { careWorker: true }), 'sv_care', '요양보호사 자격이 가장 먼저');
+  for (const id of ['sv_store', 'sv_delivery', 'sv_warehouse', 'sv_guard', 'sv_care']) assert.match(A.jobScenes[id].svg, /^<svg[\s\S]*<\/svg>$/);
+  assert.strictEqual(A.jobScenes.survival, A.jobScenes.sv_store, '옛 키(엔딩 그림)');
+  // 일하는 이벤트의 선택지가 지금 하는 일을 남긴다
+  for (const [id, w] of [['sv_night_shift', 'store'], ['sv_delivery', 'delivery'], ['sv_warehouse', 'warehouse']])
+    for (const c of D.events.find(e => e.id === id).choices) assert.strictEqual(c.setFlag.svWork, w, id);
 });
 
 test('미술·게임 일터 (v1.32): 전향 직업마다 그림이 다르다', () => {

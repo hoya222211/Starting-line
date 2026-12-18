@@ -3,14 +3,14 @@
   E.push({ id: 'sv_night_shift', title: '편의점 야간', ageMin: 19, ageMax: 35, route: ['survival'], condition: {}, weight: 8, once: true,
     text: '새벽 3시, 편의점 계산대. 술 취한 손님이 카드를 던지듯 내밀었다.',
     choices: [
-      { label: '웃으며 계산한다', effects: { mental: -3, money: 100 }, result: '퇴근길 하늘이 파랗게 밝아 왔다.' },
-      { label: '정중히 다시 달라고 한다', effects: { mental: 1, social: 1 }, result: '손님이 머쓱하게 다시 카드를 건넸다.' }
+      { label: '웃으며 계산한다', setFlag: { svWork: 'store' }, effects: { mental: -3, money: 100 }, result: '퇴근길 하늘이 파랗게 밝아 왔다.' },
+      { label: '정중히 다시 달라고 한다', setFlag: { svWork: 'store' }, effects: { mental: 1, social: 1 }, result: '손님이 머쓱하게 다시 카드를 건넸다.' }
     ] });
   E.push({ id: 'sv_delivery', title: '배달 시작', ageMin: 21, ageMax: 45, route: ['survival'], condition: {}, weight: 7, once: true,
     text: '중고 오토바이를 샀다. 비 오는 날은 콜이 두 배였다.',
     choices: [
-      { label: '비 오는 날에도 나간다', effects: { money: 400, health: -3 }, result: '헬멧 안으로 빗물이 스며들었다.' },
-      { label: '안전이 먼저다', effects: { money: 150 }, result: '덜 벌었지만 무사히 집에 들어왔다.' }
+      { label: '비 오는 날에도 나간다', setFlag: { svWork: 'delivery' }, effects: { money: 400, health: -3 }, result: '헬멧 안으로 빗물이 스며들었다.' },
+      { label: '안전이 먼저다', setFlag: { svWork: 'delivery' }, effects: { money: 150 }, result: '덜 벌었지만 무사히 집에 들어왔다.' }
     ] });
   E.push({ id: 'sv_contract', title: '계약 만료', ageMin: 25, ageMax: 55, route: ['survival'], condition: {}, weight: 6, once: true,
     text: '2년 계약이 끝났다. 팀장은 "다음에 좋은 자리 나면 꼭 연락하겠다"고 했다.',
@@ -72,8 +72,8 @@
   E.push({ id: 'sv_warehouse', title: '물류센터 야간', ageMin: 20, ageMax: 60, route: ['survival'], condition: {}, weight: 6, once: true,
     text: '밤 아홉 시, 물류센터 컨베이어가 돌기 시작했다. 휴게 시간은 한 번, 15분이었다.',
     choices: [
-      { label: '야간 고정으로 일한다', effects: { money: 400, health: -4, mental: -2 }, result: '해 뜰 무렵 퇴근하는 버스에서 늘 잠들었다.' },
-      { label: '주간 단기로 바꾼다', effects: { money: 150, health: -1 }, result: '돈은 덜 됐지만, 밤에 잘 수 있었다.' }
+      { label: '야간 고정으로 일한다', setFlag: { svWork: 'warehouse' }, effects: { money: 400, health: -4, mental: -2 }, result: '해 뜰 무렵 퇴근하는 버스에서 늘 잠들었다.' },
+      { label: '주간 단기로 바꾼다', setFlag: { svWork: 'warehouse' }, effects: { money: 150, health: -1 }, result: '돈은 덜 됐지만, 밤에 잘 수 있었다.' }
     ] });
   E.push({ id: 'sv_regular', title: '정규직 전환', ageMin: 23, ageMax: 50, route: ['survival'], condition: { social: { min: 30 } }, weight: 6, once: true,
     text: '같이 일하던 계약직 몇 명에게 정규직 전환 심사 공고가 붙었다. 자리는 둘이었다.',

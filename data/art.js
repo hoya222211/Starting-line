@@ -52,13 +52,22 @@
     const M = window.GAME_DATA.majors, m = s && s.flags && M && M.list.find(x => x.id === s.flags.major);
     return m && m.profession;
   }
-  // 체육 일터 이름 (v1.29): 선수는 종목 경기장, 코치·감독은 벤치 앞, 해설위원은 중계석, 학원 원장은 체육관. 종목을 모르면 축구장
   // v1.30 회사 일터: 연구 → 연구소, 생산 → 업종별 공장(반도체 클린룸·자동차 조립 라인·일반 공장), 그 밖 → 사무실 (중소기업은 따로)
   function companyScene(j) {
     const co = ((window.GAME_DATA.career || {}).companies || []).find(c => c.name === j.company);
     const kind = j.role === 'research' ? 'co_lab' : j.role === 'production' ? (co && co.industry === '반도체·전자' ? 'co_clean' : co && co.industry === '자동차' ? 'co_car' : 'co_factory') : co ? 'co_office' : 'co_small';
     return co && kind !== 'co_small' ? kind + ':' + co.name : kind;
   }
+  // v1.33 생계 일터: 요양보호사 자격 → 요양원, 58세부터 경비실, 그 밖엔 마지막으로 겪은 일(이벤트가 남긴 svWork), 없으면 나이대
+  function survivalScene(s) {
+    const f = s.flags || {};
+    if (f.careWorker) return 'sv_care';
+    const age = s.age || 0;
+    if (age >= 58) return 'sv_guard';
+    const w = { store: 'sv_store', delivery: 'sv_delivery', warehouse: 'sv_warehouse' }[f.svWork];
+    return w || (age < 30 ? 'sv_store' : age < 45 ? 'sv_delivery' : 'sv_warehouse');
+  }
+  // 체육 일터 이름 (v1.29): 선수는 종목 경기장, 코치·감독은 벤치 앞, 해설위원은 중계석, 학원 원장은 체육관. 종목을 모르면 축구장
   function sportScene(sport, stage) {
     const sp = ['soccer', 'baseball', 'basketball', 'volleyball'].includes(sport) ? sport : 'soccer';
     if (stage === 'academy') return 'sports_academy';
@@ -372,7 +381,8 @@
       if (j.kind === 'company') return companyScene(j);   // v1.30: 규모·직무·업종마다
       if (j.kind === 'medical') return LifeSimMed(j.profession);   // v1.28: 치과·한의원·약국·동물병원 (의사는 병실)
       if (j.kind === 'business') return { shop: 'biz_shop', shop2: 'biz_shop2', franchise: 'biz_franchise', startup: 'biz_startup', growth: 'biz_growth', listed: 'biz_listed' }[j.stage] || 'biz_shop';   // v1.31: 단계마다
-      return { survival: 'survival' }[j.kind] || null;
+      if (j.kind === 'survival') return survivalScene(s);   // v1.33
+      return null;
     },
     // ── 저녁의 집 (v0.77): 20세부터 하루 주기의 밤(60~90%)에 일터 대신 보이는 장면 ──
     // homeOf 는 지금 상태에서 그릴 것만 고른다 (그림과 따로 두어 테스트한다). housing 은 LifeSim.housingNow 값.
@@ -1979,5 +1989,123 @@
       '<line class="sc-arm" x1="132" y1="104" x2="146" y2="84" stroke="#2b2f3a" stroke-width="4.4" stroke-linecap="round"/>' +
       '<rect x="80" y="84" width="20" height="6" fill="#fffdf8"/><rect x="250" y="84" width="16" height="6" fill="#fffdf8" transform="rotate(-6 258 87)"/>')
   };
+})();
+// v1.33 생계 일터: 예전엔 20~70세 내내 편의점 한 장이었다.
+// 편의점(안에서 본 계산대) · 배달(아파트 단지 앞 오토바이와 배달 앱) · 물류센터(높은 선반·컨베이어·스캐너) · 경비실(아파트 경비 초소·택배 더미) · 요양원(요양보호사).
+// jobOf 가 고른다: 요양보호사 자격(careWorker) → 요양원, 58세부터 경비실, 그 밖엔 마지막으로 겪은 일(flags.svWork), 없으면 나이대.
+(function () {
+  const A = window.GAME_DATA.art;
+  const T = (x, y, size, txt, c, w) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + size + '" font-weight="' + (w || 700) + '" font-family="sans-serif" fill="' + c + '">' + txt + '</text>';
+  const box = (x, y, w, h, c) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + (c || '#c89a62') + '"/><path d="M' + (x + w / 2) + ' ' + y + ' v' + (h * 0.35) + '" stroke="#e9d9b8" stroke-width="1.6"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="none" stroke="#a87a48" stroke-width=".7"/>';
+  const vest = (x, y, s, c) => fig(x, y, s, c) + '<path d="M' + (x - 7 * s) + ' ' + (y - 30 * s) + ' h' + (14 * s) + '" stroke="#f3f0e6" stroke-width="' + (1.8 * s) + '"/><path d="M' + (x - 7 * s) + ' ' + (y - 24 * s) + ' h' + (14 * s) + '" stroke="#f3f0e6" stroke-width="' + (1.8 * s) + '"/>';
+
+  // ── 편의점: 계산대 안쪽에서 본 가게, 담배 진열장·포스기·온장고, 유리문 밖 거리, 들어오는 손님 ──
+  A.jobScenes.sv_store = {
+    alt: '편의점 계산대. 뒤로는 진열장과 커피 머신, 앞 유리문 밖으로 거리가 보인다. 조끼를 입은 사람이 포스기로 바코드를 찍고, 손님이 컵라면을 내민다.',
+    svg: svg120('<rect width="360" height="120" fill="#eef1ee"/><rect width="360" height="8" fill="#dfe4df"/>' + [50, 170, 290].map(x => '<rect x="' + (x - 30) + '" y="2" width="60" height="4" fill="#fffdf8"/>').join('') +
+      '<rect y="8" width="360" height="5" fill="#2f8a5a"/><rect y="13" width="360" height="2" fill="#e8b04a"/>' +
+      // 유리문과 바깥 (하늘이 하루를 돈다)
+      '<defs><clipPath id="svDoor"><rect x="12" y="22" width="76" height="74"/></clipPath></defs><g clip-path="url(#svDoor)"><rect class="sc-sky" fill="#bfdde8" x="12" y="22" width="76" height="74"/><g class="sc-stars"><circle cx="30" cy="30" r="1" fill="#f3e3b3"/><circle cx="70" cy="34" r="1" fill="#f3e3b3"/></g>' +
+      '<rect x="12" y="44" width="30" height="52" fill="#9aa9b0"/><rect x="50" y="52" width="38" height="44" fill="#8a9aa3"/>' + windows(16, 48, 3, 4, 5, 5, 4, '#cfd8dc') + '<rect x="12" y="86" width="76" height="10" fill="#7a746c"/></g>' +
+      '<rect x="12" y="22" width="76" height="74" fill="none" stroke="#6f777f" stroke-width="3"/><path d="M50 22 V96" stroke="#6f777f" stroke-width="2"/><rect x="44" y="56" width="2" height="12" fill="#c9ced4"/><rect x="54" y="56" width="2" height="12" fill="#c9ced4"/>' + T(50, 32, 5, 'PUSH', '#6f777f') +
+      // 진열장 (과자·음료·라면)
+      '<rect x="100" y="20" width="120" height="58" fill="#d9dedb"/>' + [0, 1, 2].map(r => '<rect x="100" y="' + (38 + r * 20) + '" width="120" height="2" fill="#a9b0ac"/>' +
+        Array.from({ length: 12 }, (_, i) => '<rect x="' + (103 + i * 9.6) + '" y="' + (24 + r * 20 - (i % 3)) + '" width="7" height="' + (14 + (i % 3)) + '" rx="1" fill="' + ['#c2492f', '#e8b04a', '#2f5aa0', '#3f8a4a', '#e98aa6', '#f3d98a'][(i + r * 2) % 6] + '"/>').join('')).join('') +
+      // 커피 머신과 온장고
+      '<rect x="232" y="30" width="30" height="40" rx="2" fill="#2b2f3a"/><rect x="236" y="34" width="22" height="10" fill="#4a8ac0"/><rect x="242" y="54" width="10" height="10" fill="#fffdf8"/><path class="sc-steam" d="M247 52 q-2 -3 0 -6" stroke="#c9ced4" stroke-width="1" fill="none"/>' +
+      '<rect x="270" y="24" width="38" height="46" fill="#c9d6dc" stroke="#8a929a"/>' + [0, 1].map(r => Array.from({ length: 4 }, (_, i) => '<rect x="' + (273 + i * 9) + '" y="' + (28 + r * 20) + '" width="6" height="14" rx="1" fill="' + ['#c2492f', '#e8b04a', '#8a5a3a', '#3f8a4a'][(i + r) % 4] + '"/>').join('')).join('') +
+      '<rect x="316" y="22" width="34" height="28" fill="#fffdf8" stroke="#c9ced4"/>' + T(333, 32, 4.6, '1+1', '#c2492f') + T(333, 42, 4, '이번 주 행사', '#2f8a5a') +
+      // 계산대 안쪽의 점원 (허리 아래는 계산대에 가린다)
+      vest(180, 104, 1.0, '#2f8a5a') + '<line class="sc-arm" x1="186" y1="70" x2="202" y2="68" stroke="#2f8a5a" stroke-width="3.4" stroke-linecap="round"/><rect x="202" y="64" width="8" height="5" rx="1" fill="#3a3f46"/><path class="sc-blinkA" d="M210 66 l12 8" stroke="#e2604a" stroke-width="1"/>' +
+      // 계산대: 포스기·카드기·컵라면
+      '<rect y="96" width="360" height="24" fill="#c9c4b8"/><rect x="96" y="78" width="264" height="6" fill="#e9e4da"/><rect x="96" y="84" width="264" height="36" fill="#d6d0c4"/>' +
+      '<rect x="140" y="64" width="22" height="14" rx="1" fill="#3a3f46"/><rect x="142" y="66" width="18" height="9" fill="#8fd19e"/><rect x="252" y="70" width="10" height="8" rx="1" fill="#3a3f46"/>' +
+      '<path d="M216 78 l2 -8 h12 l2 8 z" fill="#c2492f"/><rect x="217" y="69" width="14" height="2" fill="#fffdf8"/>' +
+      // 손님 (계산대 앞, 뒷모습): 컵라면을 내민다, 뒤에 한 사람 더
+      fig(250, 124, 1.05, '#5a6a8a') + '<line x1="244" y1="86" x2="232" y2="78" stroke="#5a6a8a" stroke-width="3.6" stroke-linecap="round"/>' + fig(300, 126, 1.0, '#b5654a'))
+  };
+  // ── 배달: 해 질 녘 아파트 단지 입구, 배달통을 단 오토바이, 휴대폰 거치대의 배달 앱, 지나가는 다른 라이더 ──
+  A.jobScenes.sv_delivery = {
+    alt: '아파트 단지 입구. 배달통을 단 오토바이를 세워 두고, 헬멧을 쓴 사람이 휴대폰의 배달 앱을 확인한다. 화면에는 다음 콜과 남은 시간. 다른 라이더가 앞을 지나간다.',
+    svg: outdoor({
+      back: '<rect x="150" y="16" width="56" height="84" fill="#c9c0b0"/><rect x="214" y="26" width="52" height="74" fill="#b9b0a0"/><rect x="274" y="10" width="60" height="90" fill="#d3c8b6"/>' +
+        windows(156, 22, 4, 8, 8, 6, 5, '#9aa9b0') + windows(220, 32, 4, 6, 7, 6, 5, '#9aa9b0') + windows(280, 16, 4, 8, 9, 6, 5, '#9aa9b0') + T(304, 26, 6, '101', '#6f655c') +
+        '<rect x="0" y="40" width="140" height="60" fill="#a8b4a0"/><path d="M0 40 q20 -12 40 0 q20 -10 40 0 q20 -12 60 0 z" fill="#8fa38a"/>',
+      body: '<rect x="100" y="66" width="10" height="34" fill="#8a929a"/><rect x="96" y="60" width="18" height="8" fill="#6f777f"/><path d="M110 70 h40" stroke="#e8b04a" stroke-width="3"/><path d="M110 70 h40" stroke="#2b2622" stroke-width="3" stroke-dasharray="5 5"/>' + T(105, 66, 3.6, '정문', '#fffdf8') +
+        '<rect y="96" width="360" height="24" fill="#6a6560"/><rect y="94" width="360" height="3" fill="#b9b2a6"/>' +
+        // 세워 둔 오토바이와 배달통
+        '<g transform="translate(40 112)"><circle cx="-14" cy="0" r="7" fill="#2b2622"/><circle cx="-14" cy="0" r="3" fill="#8a929a"/><circle cx="18" cy="0" r="7" fill="#2b2622"/><circle cx="18" cy="0" r="3" fill="#8a929a"/>' +
+        '<path d="M-18 -6 L12 -6 L22 -16 L16 -18 L8 -10 L-14 -10 Z" fill="#2f5aa0"/><path d="M14 -18 l4 -10 h4" stroke="#2b2622" stroke-width="2" fill="none"/><rect x="-30" y="-34" width="20" height="20" rx="2" fill="#fffdf8" stroke="#c2492f" stroke-width="1.4"/>' + T(-20, -21, 5, '배달', '#c2492f') + '</g>' +
+        // 휴대폰을 보는 라이더
+        fig(84, 110, 1.0, '#2b3a4a') + '<path d="M76 66 a8 8 0 0 1 16 0 v2 h-16 z" fill="#c2492f"/><rect x="76" y="66" width="16" height="2.4" fill="#2b2622"/>' +
+        '<line x1="90" y1="80" x2="100" y2="72" stroke="#2b3a4a" stroke-width="3.4" stroke-linecap="round"/><rect x="98" y="62" width="9" height="14" rx="1.5" fill="#1d232c"/><rect x="99" y="64" width="7" height="10" fill="#e8f0f2"/><rect x="99" y="64" width="7" height="3" fill="#3fbf7a"/><rect class="sc-blinkA" x="100" y="69" width="5" height="1.6" fill="#c2492f"/>' +
+        // 큰 앱 화면 말풍선
+        '<rect x="110" y="30" width="34" height="26" rx="3" fill="#fffdf8" stroke="#a9b0b8"/><path d="M114 56 l-6 6 l2 -6" fill="#fffdf8"/><rect x="110" y="30" width="34" height="6" rx="2" fill="#3fbf7a"/>' + T(127, 35, 3.6, '다음 콜', '#fffdf8') + T(127, 44, 4.6, '1.2km · 3,500원', '#2b2622') + T(127, 51, 3.8, '남은 시간 12분', '#c2492f', 400) +
+        '<g class="sc-ride"><g transform="translate(0 112)"><circle cx="-14" cy="0" r="6" fill="#2b2622"/><circle cx="16" cy="0" r="6" fill="#2b2622"/><path d="M-16 -4 L10 -4 L18 -12 L12 -14 L4 -8 L-12 -8 Z" fill="#e8b04a"/>' +
+          '<rect x="-24" y="-26" width="15" height="15" rx="2" fill="#3fbf7a"/><path d="M-4 -26 Q2 -30 8 -26 L8 -10 L-4 -10 Z" fill="#3f4a5a"/><circle cx="2" cy="-32" r="6" fill="#fffdf8"/><path d="M-4 -32 a6 6 0 0 1 12 0" fill="#3fbf7a"/></g></g>',
+      lit: windows(156, 22, 4, 8, 8, 6, 5, ['#f3d98a', 'none', 'none', '#f3d98a']) + windows(280, 16, 4, 8, 9, 6, 5, ['none', '#f3d98a', 'none']) + '<rect x="99" y="64" width="7" height="10" fill="#e8f0f2" opacity=".9"/><circle cx="102" cy="69" r="10" fill="#e8f0f2" opacity=".15"/>'
+    })
+  };
+  // ── 물류센터: 끝없는 선반, 천장 등, 컨베이어 위 상자, 스캐너를 든 사람, 롤테이너, 시간당 처리량 전광판 ──
+  A.jobScenes.sv_warehouse = {
+    alt: '물류센터. 천장까지 닿는 선반 사이로 컨베이어가 상자를 실어 나르고, 조끼를 입은 사람이 스캐너로 송장을 찍는다. 벽의 전광판에는 시간당 처리량, 바퀴 달린 철망 카트에 상자가 쌓인다.',
+    svg: svg120('<rect width="360" height="120" fill="#c8ccc6"/><rect width="360" height="12" fill="#6f747a"/>' + [40, 130, 220, 310].map(x => '<rect x="' + (x - 20) + '" y="12" width="40" height="3" fill="#fffdf8"/><path d="M' + (x - 20) + ' 15 l-8 20 h56 l-8 -20 z" fill="#fff6cf" opacity=".25"/>').join('') +
+      // 선반 (뒤)
+      [0, 1, 2, 3].map(k => { const x = 6 + k * 90; return '<rect x="' + x + '" y="18" width="4" height="78" fill="#2f5aa0"/><rect x="' + (x + 74) + '" y="18" width="4" height="78" fill="#2f5aa0"/>' +
+        [0, 1, 2].map(r => '<rect x="' + x + '" y="' + (40 + r * 22) + '" width="78" height="3" fill="#e07b2c"/>' + Array.from({ length: 4 }, (_, i) => box(x + 6 + i * 18, 26 + r * 22 - (i % 2) * 3, 14, 14 + (i % 2) * 3)).join('')).join(''); }).join('') +
+      // 전광판
+      '<rect x="128" y="18" width="104" height="20" rx="2" fill="#1d232c"/>' + T(156, 31, 5.4, '시간당 처리', '#9aa1a8', 400) + T(206, 32, 8, '1,240', '#e2604a') +
+      // 바닥과 컨베이어
+      '<rect y="96" width="360" height="24" fill="#a3a79f"/><path d="M0 100 H360" stroke="#e8c84a" stroke-width="2"/>' +
+      '<g class="sc-train">' + box(10, 68, 16, 12) + box(90, 70, 14, 10) + box(170, 67, 18, 13) + '</g><g class="sc-train sc-late">' + box(50, 69, 15, 11) + box(130, 68, 16, 12) + '</g>' +
+      '<rect y="80" width="250" height="4" fill="#3a3f46"/><rect y="84" width="250" height="6" fill="#6f777f"/>' + Array.from({ length: 18 }, (_, i) => '<circle cx="' + (6 + i * 14) + '" cy="87" r="2" fill="#8a929a"/>').join('') + [30, 130, 230].map(x => '<rect x="' + x + '" y="90" width="4" height="8" fill="#5a6068"/>').join('') +
+      // 스캐너를 든 사람
+      vest(150, 104, 0.95, '#e8c84a') + '<line x1="156" y1="74" x2="166" y2="70" stroke="#e8c84a" stroke-width="3.2" stroke-linecap="round"/><path d="M164 66 h8 v4 h-4 v4 h-3 z" fill="#2b2622"/><path class="sc-blinkA" d="M172 67 l8 2" stroke="#e2604a" stroke-width="1.2"/>' +
+      // 롤테이너(철망 카트)와 상자
+      '<rect x="268" y="56" width="44" height="44" fill="none" stroke="#8a929a" stroke-width="1.6"/><path d="M268 70 H312 M268 84 H312 M282 56 V100 M296 56 V100" stroke="#8a929a" stroke-width=".8"/>' + box(271, 74, 18, 24) + box(290, 80, 19, 18) + box(274, 60, 16, 13) +
+      '<circle cx="272" cy="104" r="3" fill="#2b2622"/><circle cx="308" cy="104" r="3" fill="#2b2622"/>' +
+      vest(330, 104, 0.9, '#e8c84a') + '<line x1="324" y1="76" x2="312" y2="78" stroke="#e8c84a" stroke-width="3.2" stroke-linecap="round"/>')
+  };
+  // ── 경비실: 아파트 단지 앞 작은 경비 초소, CCTV 화면, 쌓인 택배, 빗자루, 창밖을 보는 경비원, 지나가는 주민 ──
+  A.jobScenes.sv_guard = {
+    alt: '아파트 경비실. 단지 입구의 작은 초소 안에서 제복을 입은 경비원이 CCTV 화면을 지켜본다. 초소 옆에는 택배 상자가 쌓여 있고, 빗자루와 쓰레받기가 기대어 있다. 주민이 인사하며 지나간다.',
+    svg: outdoor({
+      back: '<rect x="170" y="12" width="70" height="88" fill="#d3c8b6"/><rect x="250" y="20" width="70" height="80" fill="#c9c0b0"/>' + windows(176, 18, 5, 9, 8, 6, 5, '#9aa9b0') + windows(256, 26, 5, 8, 8, 6, 5, '#9aa9b0') + T(205, 96, 6, '102동', '#6f655c') +
+        '<rect x="0" y="50" width="160" height="50" fill="#a8b4a0"/><circle cx="30" cy="54" r="16" fill="#8fa38a"/><circle cx="130" cy="50" r="18" fill="#8fa38a"/><rect x="28" y="60" width="4" height="40" fill="#6f5a46"/><rect x="128" y="58" width="4" height="42" fill="#6f5a46"/>',
+      body: '<rect y="96" width="360" height="24" fill="#a59d92"/>' +
+        // 초소
+        '<rect x="40" y="48" width="96" height="50" fill="#e9e4da"/><path d="M34 48 h108 l-6 -10 h-96 z" fill="#2f5aa0"/><rect x="40" y="48" width="96" height="3" fill="#24467e"/>' + T(88, 46, 6, '경비실', '#fffdf8') +
+        '<rect x="48" y="56" width="58" height="30" fill="#cfe0e3" stroke="#8a929a" stroke-width="2"/><path d="M77 56 V86" stroke="#8a929a" stroke-width="1.4"/>' +
+        // 초소 안: CCTV 화면과 경비원
+        '<rect x="52" y="60" width="20" height="14" fill="#1d232c"/>' + [0, 1, 2, 3].map(i => '<rect x="' + (53 + (i % 2) * 9.6) + '" y="' + (61 + Math.floor(i / 2) * 6.4) + '" width="8.6" height="5.6" fill="#4a6a5a"/>').join('') +
+        fig(92, 96, 0.82, '#3a4a6a') + '<path d="M84 64 a8 6 0 0 1 16 0 z" fill="#2a3a5a"/><rect x="82" y="63" width="20" height="2" fill="#2a3a5a"/><rect x="90" y="64" width="4" height="1.4" fill="#e8c84a"/>' +
+        '<rect x="112" y="58" width="18" height="38" fill="#b9b0a0"/><circle cx="127" cy="78" r="1.4" fill="#6f655c"/>' +
+        '<rect x="48" y="86" width="58" height="12" fill="#d6d0c4"/>' +
+        // 택배 더미와 빗자루
+        box(140, 78, 20, 18) + box(158, 84, 16, 12) + box(144, 66, 14, 12) + box(162, 72, 12, 12, '#d9b07a') + '<rect x="138" y="96" width="40" height="2" fill="#6f655c"/>' +
+        '<line x1="28" y1="96" x2="36" y2="56" stroke="#8a6a4f" stroke-width="2"/><path d="M22 96 l4 -12 h6 l-2 12 z" fill="#c9a24a"/><path d="M14 96 h12 l-2 -6 h-8 z" fill="#3f8a4a"/>' +
+        // 인사하며 지나가는 주민
+        '<g class="sc-pass"><g transform="translate(0 112)">' + walker('#b5654a', 0.85, '', '<rect x="5" y="-26" width="8" height="10" fill="#fffdf8"/>') + '</g></g>',
+      lit: '<rect x="48" y="56" width="58" height="30" fill="#f3e3b3" opacity=".55"/>' + windows(176, 18, 5, 9, 8, 6, 5, ['none', '#f3d98a', 'none', 'none', '#f3d98a']) + windows(256, 26, 5, 8, 8, 6, 5, ['#f3d98a', 'none', 'none'])
+    })
+  };
+  // ── 요양원: 창가 침대, 휠체어의 어르신 곁에 쪼그려 앉아 손을 잡은 요양보호사, 벽의 프로그램 표 ──
+  A.jobScenes.sv_care = {
+    alt: '요양원의 오후. 창가 침대 옆, 휠체어에 앉은 어르신 곁에 분홍 유니폼의 요양보호사가 쪼그려 앉아 손을 잡고 이야기를 듣는다. 벽에는 이번 주 프로그램 표와 어르신들이 그린 그림.',
+    svg: room('<rect x="124" y="16" width="70" height="44" fill="#fffdf8" stroke="#c9c0b0"/>' + T(159, 25, 5, '이번 주 프로그램', '#2b2622') +
+      [['월', '노래 교실'], ['수', '종이 접기'], ['금', '산책']].map(([d, p], i) => T(140, 35 + i * 8, 4.2, d, '#c2492f') + T(166, 35 + i * 8, 4.2, p, '#6f655c', 400)).join('') +
+      [[206, 18, '#e8b04a'], [236, 20, '#3f8a4a'], [266, 17, '#e98aa6']].map(([x, y, c]) => '<rect x="' + x + '" y="' + y + '" width="24" height="20" fill="#fffdf8" transform="rotate(' + ((x % 7) - 3) + ' ' + (x + 12) + ' ' + (y + 10) + ')"/><circle cx="' + (x + 12) + '" cy="' + (y + 9) + '" r="5" fill="' + c + '"/><path d="M' + (x + 12) + ' ' + (y + 14) + ' v5" stroke="#3f8a4a" stroke-width="1.4"/>').join('') +
+      // 침대
+      '<rect x="128" y="70" width="90" height="10" rx="2" fill="#fffdf8"/><rect x="128" y="80" width="90" height="10" fill="#c9d6dc"/><rect x="124" y="60" width="6" height="36" fill="#a9b0b8"/><rect x="216" y="66" width="6" height="30" fill="#a9b0b8"/><rect x="134" y="64" width="20" height="8" rx="3" fill="#fffdf8" stroke="#c9ced4"/>' +
+      '<rect x="160" y="68" width="54" height="8" rx="2" fill="#e8d0d8"/>' +
+      // 휠체어의 어르신
+      '<circle cx="262" cy="92" r="12" fill="none" stroke="#5a6068" stroke-width="2.4"/><path d="M252 64 v20 h24" stroke="#5a6068" stroke-width="2.4" fill="none"/>' + seat(262, 90, 0.95, '#8a6a9a', '#d9d4ce') +
+      '<path d="M253 54 a9 8 0 0 1 18 0" fill="#e9e6e1"/><rect x="250" y="82" width="26" height="8" rx="2" fill="#c9b8a0"/>' +
+      // 쪼그려 앉은 요양보호사 (손을 잡는다)
+      '<path d="M226 96 q0 -10 8 -12 h8 q6 2 6 12 z" fill="#e98aa6"/><rect x="228" y="70" width="16" height="16" rx="4" fill="#e98aa6"/><circle cx="236" cy="63" r="7" fill="#e9c9a8"/><path d="M229 60 a7 7 0 0 1 14 0 v2 h-14 z" fill="#4a4038"/>' +
+      '<line class="sc-arm" x1="242" y1="78" x2="254" y2="80" stroke="#e98aa6" stroke-width="3.6" stroke-linecap="round"/><circle cx="255" cy="80" r="2.6" fill="#e9c9a8"/>' +
+      '<rect x="290" y="74" width="16" height="22" fill="#d9cdb8"/><rect x="292" y="68" width="8" height="6" fill="#fffdf8"/><path class="sc-steam" d="M296 66 q-2 -3 0 -6" stroke="#c9ced4" stroke-width="1" fill="none"/><path d="M300 72 v-6 q4 -2 4 2" stroke="#3f8a4a" stroke-width="1.2" fill="none"/>')
+  };
+  A.jobScenes.survival = A.jobScenes.sv_store;   // 옛 키 (엔딩 '끝까지 버틴 사람' 등)
 })();
 })();
