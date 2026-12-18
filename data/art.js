@@ -536,16 +536,28 @@
       return svg120(
         '<defs><clipPath id="scWinOf"><rect x="20" y="12" width="110" height="64"/></clipPath></defs>' +
         '<rect width="360" height="120" fill="' + wall + '"/><rect y="100" width="360" height="20" fill="#8a6a4f"/>' +
+        // v1.36: 천장 몰딩과 매입등, 아래쪽 벽 판넬, 카펫
+        '<rect width="360" height="5" fill="#fffdf8" opacity=".6"/><rect y="5" width="360" height="1.4" fill="#000" opacity=".08"/>' + [160, 220, 300].map(x => '<ellipse cx="' + x + '" cy="5" rx="5" ry="1.6" fill="#fff6cf"/>').join('') +
+        '<rect y="86" width="360" height="14" fill="#000" opacity=".07"/><rect y="85" width="360" height="1.6" fill="#8a6a4f" opacity=".6"/>' + Array.from({ length: 12 }, (_, i) => '<rect x="' + (6 + i * 30) + '" y="89" width="24" height="8" fill="none" stroke="#000" stroke-opacity=".08"/>').join('') +
+        '<rect x="84" y="103" width="222" height="17" fill="#7a2e2a"/><rect x="88" y="106" width="214" height="14" fill="none" stroke="#c9a23a" stroke-width="1" opacity=".7"/>' +
         '<g clip-path="url(#scWinOf)"><rect class="sc-sky" fill="#bfdde8" width="360" height="120"/><circle class="sc-sunO" r="10" fill="#f0b048"/><circle class="sc-moonO" r="8" fill="#f3e3b3"/>' + view + '</g>' +
         '<rect x="20" y="12" width="110" height="64" fill="none" stroke="#fffdf8" stroke-width="4"/><line x1="75" y1="12" x2="75" y2="76" stroke="#fffdf8" stroke-width="3"/>' +
         '<circle cx="150" cy="22" r="7" fill="#fffdf8" stroke="#6f655c" stroke-width="1.5"/><line class="sc-hand" x1="150" y1="22" x2="150" y2="17" stroke="#2b2622" stroke-width="1.2"/>' +   // 벽시계
-        decor + person +
+        // 창 아래 낮은 장식장 (도자기·액자)
+        '<rect x="14" y="82" width="92" height="18" fill="#5a3f2a"/><rect x="12" y="80" width="96" height="3" fill="#6f4c33"/><path d="M44 83 V100 M76 83 V100" stroke="#3f2a1c" stroke-width="1"/><circle cx="40" cy="91" r="1" fill="#c9a23a"/><circle cx="48" cy="91" r="1" fill="#c9a23a"/>' +
+        '<path d="M26 80 q-3 -3 0 -6 h6 q3 3 0 6 z" fill="#3f6a8a"/><rect x="86" y="78" width="12" height="2" fill="#c9a23a"/>' +
+        decor + '<rect x="168" y="28" width="44" height="58" rx="9" fill="#5a3a2e"/><rect x="172" y="32" width="36" height="50" rx="7" fill="#6b4636"/><path d="M176 36 h28 M176 46 h28" stroke="#4a2e24" stroke-width="1.2"/><rect x="162" y="62" width="8" height="18" rx="3" fill="#5a3a2e"/><rect x="210" y="62" width="8" height="18" rx="3" fill="#5a3a2e"/>' + person +
         '<line class="sc-type" x1="200" y1="72" x2="216" y2="80" stroke="#6f655c" stroke-width="4.5" stroke-linecap="round" opacity=".0"/>' +
-        '<rect x="110" y="80" width="170" height="8" fill="#5a3f2a"/><rect x="116" y="88" width="158" height="12" fill="#6f4c33"/>' + desk +
+        '<rect x="110" y="80" width="170" height="8" fill="#5a3f2a"/><rect x="110" y="80" width="170" height="1.4" fill="#c9a23a" opacity=".7"/><rect x="116" y="88" width="158" height="12" fill="#6f4c33"/>' +
+        [122, 172, 222].map(x => '<rect x="' + x + '" y="90" width="46" height="8" fill="none" stroke="#4a3222" stroke-width="1"/>').join('') + desk +
+        '<rect x="150" y="73" width="5" height="7" fill="#2b2622"/><path d="M151 73 l-1 -5 M153 73 l1 -6" stroke="#c9a23a" stroke-width="1"/>' +
         '<rect x="260" y="74" width="10" height="6" rx="1" fill="#fffdf8"/><path class="sc-steam" d="M265 70 q-2 -4 0 -8" fill="none" stroke="#b8b0a4" stroke-width="1.2"/>' +
         // 명패: 금색 테 두른 검은 판
         '<path d="M156 80 L162 69 L218 69 L224 80 Z" fill="#2b2622" stroke="#c9a23a" stroke-width="1.2"/>' +
         '<text x="190" y="77.5" text-anchor="middle" font-size="' + (plate.length > 6 ? 6.2 : 7.5) + '" font-weight="700" fill="#e8c45a">' + plate + '</text>' +
+        // 손님 소파와 낮은 탁자의 찻잔 (앞쪽)
+        '<rect x="300" y="96" width="60" height="24" rx="5" fill="#4a3a30"/><rect x="304" y="104" width="56" height="16" rx="3" fill="#5a4638"/><rect x="296" y="100" width="10" height="20" rx="4" fill="#3a2c24"/>' +
+        '<rect x="8" y="106" width="64" height="4" fill="#3f2a1c"/><rect x="12" y="110" width="3" height="10" fill="#3f2a1c"/><rect x="65" y="110" width="3" height="10" fill="#3f2a1c"/><path d="M24 106 l1 -5 h8 l1 5 z M44 106 l1 -5 h8 l1 5 z" fill="#fffdf8"/>' +
         '<rect class="sc-dark" width="360" height="120" fill="#141c2c"/><circle class="sc-glow" cx="190" cy="62" r="40" fill="#f3d98a"/>'
       );
     },
