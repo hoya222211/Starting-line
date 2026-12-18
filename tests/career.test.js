@@ -294,3 +294,12 @@ test('의사 전공 과 (v0.34): 인턴을 마치면 과를 고르고, 인원이
   assert.strictEqual(sp.stats.mental, m0 + D.career.duty.levels[3].mental);
   assert.ok(c.lines.some(l => l.startsWith('🌙')), c.lines.join('|'));
 });
+
+test('씀씀이 구간 (v1.26): 5천까지 60% · 1억까지 40% · 그 위 25%', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  assert.strictEqual(LifeSim.incomeSpend(0, D), 0);
+  assert.strictEqual(LifeSim.incomeSpend(-500, D), 0);
+  assert.strictEqual(LifeSim.incomeSpend(4000, D), 2400);
+  assert.strictEqual(LifeSim.incomeSpend(10000, D), 5000);
+  assert.strictEqual(LifeSim.incomeSpend(20000, D), 7500);
+});

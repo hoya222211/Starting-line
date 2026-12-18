@@ -102,6 +102,19 @@
     return Math.min(max, start + (j.years || 0) + mil);
   };
 
+  // 수입이 늘어 함께 느는 씀씀이 (v1.26): 실수령을 구간으로 나눠 구간마다 다른 비율 (data/career.js incomeSpend)
+  LifeSim.incomeSpend = function (net, data) {
+    const tiers = data.career && data.career.incomeSpend;
+    if (!tiers || net <= 0) return 0;
+    let spend = 0, from = 0;
+    for (const t of tiers) {
+      if (net <= from) break;
+      spend += (Math.min(net, t.upTo) - from) * t.rate;
+      from = t.upTo;
+    }
+    return Math.round(spend);
+  };
+
   // 장사의 그해 운: 시드와 나이로 정해지는 값 (같은 판을 다시 불러와도 같게). 0.6~1.4
   LifeSim.bizLuck = function (state, data) {
     const B = data.business;

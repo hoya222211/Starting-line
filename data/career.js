@@ -53,7 +53,9 @@ window.GAME_DATA.career = {
   basicPensionAssetLimit: 20000,  // 기초연금: 자산이 이보다 적으면 받는다 (실제는 소득인정액 기준)
 
   takeHome: 0.85,      // 실수령 비율 (세금·4대보험, 게임 값)
-  incomeSpend: 0.6,     // 수입이 늘면 씀씀이도 는다: 실수령의 이 비율이 생활비에 더해진다 (게임 값)
+  // 수입이 늘면 씀씀이도 는다: 실수령의 일부가 생활비에 더해진다 (게임 값).
+  // v1.26: 한 비율(60%)이면 2억을 버는 사람이 1억 넘게 썼다 → 세금처럼 구간마다 비율을 낮춘다 (upTo 만원까지 rate)
+  incomeSpend: [{ upTo: 5000, rate: 0.6 }, { upTo: 10000, rate: 0.4 }, { upTo: Infinity, rate: 0.25 }],
 
   // 전문직 (의치한약수). paySource: 'stats' 면 data/stats.js medicalPay, 아니면 pay(게임 값)
   professions: {
