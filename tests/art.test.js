@@ -48,6 +48,25 @@ test('하는 일별 인생 창 (v0.68): 일마다 장면이 있고, 회사원·�
   assert.strictEqual(of(null, { inService: true }), 'military', '복무 중이면 부대');
 });
 
+test('미술·게임 일터 (v1.32): 전향 직업마다 그림이 다르다', () => {
+  const { GAME_DATA: D } = load();
+  const A = D.art;
+  const of = (field, stage) => A.jobOf({ job: { kind: 'pro', field, stage }, flags: {} });
+  const want = {
+    art: { emerging: 'art', artist: 'art', star: 'art_gallery', illustrator: 'art_illust', designer: 'art_design', teacher: 'art_teacher', webtoon: 'art_webtoon' },
+    esports: { semi: 'esports', pro: 'esports', star: 'esports', coach: 'esports_coach', manager: 'esports_coach', streamer: 'esports_stream', caster: 'esports_caster' }
+  };
+  for (const field of ['art', 'esports']) {
+    // pro.js 의 단계가 하나도 빠지지 않게
+    assert.deepStrictEqual(Object.keys(D.pro.fields[field].stages).sort(), Object.keys(want[field]).sort());
+    for (const [stage, id] of Object.entries(want[field])) {
+      assert.strictEqual(of(field, stage), id, field + ' ' + stage);
+      assert.match(A.jobScenes[id].svg, /^<svg[\s\S]*<\/svg>$/);
+      assert.ok(A.jobScenes[id].alt);
+    }
+  }
+});
+
 test('가게·창업 일터 (v1.31): 단계마다 그림이 다르다', () => {
   const { GAME_DATA: D } = load();
   const A = D.art;

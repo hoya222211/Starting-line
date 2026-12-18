@@ -419,3 +419,6 @@ button { font: inherit; cursor: pointer; }
 .ending-art { border-radius: 14px; overflow: hidden; margin: 4px 0 14px; aspect-ratio: 3 / 1; }
 .ending-art svg { display: block; width: 100%; height: 100%; }
 .ending-art * { animation: none !important; }
+/* v1.32 스트리머 방송 채팅이 위로 흘러간다 */
+.sc-chat { animation: scChat calc(6s / var(--spd)) linear infinite; }
+@keyframes scChat { from { transform: translateY(0); } to { transform: translateY(-56px); } }

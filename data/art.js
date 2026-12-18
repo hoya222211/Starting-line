@@ -365,7 +365,9 @@
       if (!j) return null;
       if (j.kind === 'public') return j.branch === 'police' ? 'police' : j.branch === 'civil' ? 'civil' : j.branch === 'teacher' ? 'teacher_elem' : j.branch === 'teacherSec' ? 'teacher_sec' : 'military';   // 교사는 교실 — 칠판이 초등·중고등 다르다 (v1.10)
       if (j.kind === 'pro' && j.field === 'sports') return sportScene(s.flags && s.flags.sport, j.stage);   // v1.29: 종목·단계마다
-      if (j.kind === 'pro') return { art: 'art', esports: 'esports' }[j.field] || null;
+      if (j.kind === 'pro' && j.field === 'art') return { star: 'art_gallery', illustrator: 'art_illust', designer: 'art_design', teacher: 'art_teacher', webtoon: 'art_webtoon' }[j.stage] || 'art';   // v1.32
+      if (j.kind === 'pro' && j.field === 'esports') return { coach: 'esports_coach', manager: 'esports_coach', streamer: 'esports_stream', caster: 'esports_caster' }[j.stage] || 'esports';
+      if (j.kind === 'pro') return null;
       if (j.kind === 'music') return { trainee: 'music_trainee', trainer: 'music_lesson', teacher: 'music_lesson', academy: 'music_lesson', composer: 'music_composer', creator: 'music_creator', actor: 'music_set', broadcaster: 'music_onair' }[j.stage] || 'music';   // v0.80·v0.83 (솔로는 무대)
       if (j.kind === 'company') return companyScene(j);   // v1.30: 규모·직무·업종마다
       if (j.kind === 'medical') return LifeSimMed(j.profession);   // v1.28: 치과·한의원·약국·동물병원 (의사는 병실)
@@ -1827,5 +1829,155 @@
       laptop(246, 80) + '<rect x="178" y="74" width="12" height="6" fill="#fffdf8"/><rect x="180" y="72" width="12" height="6" fill="#f6f1e7"/>' + plant(340, 104))
   };
   A.jobScenes.business = A.jobScenes.biz_shop;   // 단계를 모르는 옛 저장본·엔딩
+})();
+// v1.32 미술·게임 전향 직업의 일터: 예전엔 미술은 모두 이젤 작업실, 게임은 모두 경기 부스였다.
+// 미술: 주목받는 작가 → 전시장, 일러스트레이터 → 태블릿 책상, 디자이너 → 디자인 스튜디오, 학원 강사 → 입시 미술 학원, 웹툰 작가 → 마감 밤 책상
+// 게임: 코치·감독 → 연습실, 스트리머 → 방송 방, 해설 → 중계석. jobOf 가 field·stage 로 고른다.
+(function () {
+  const A = window.GAME_DATA.art;
+  const T = (x, y, size, txt, c, w) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + size + '" font-weight="' + (w || 700) + '" font-family="sans-serif" fill="' + c + '">' + txt + '</text>';
+  const monitor = (x, y, w, h, scr) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="1.5" fill="#22262e"/><rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="' + (w - 4) + '" height="' + (h - 4) + '" fill="' + (scr || '#e9eef2') + '"/><rect x="' + (x + w / 2 - 2) + '" y="' + (y + h) + '" width="4" height="5" fill="#22262e"/><rect x="' + (x + w / 2 - 7) + '" y="' + (y + h + 5) + '" width="14" height="2" fill="#22262e"/>';
+  const frame = (x, y, w, h, inner, fc) => '<rect x="' + (x - 2) + '" y="' + (y - 2) + '" width="' + (w + 4) + '" height="' + (h + 4) + '" fill="' + (fc || '#8a6a4f') + '"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#fffdf8"/>' + inner;
+  const plant = (x, y) => '<path d="M' + (x - 5) + ' ' + y + ' l1 -9 h8 l1 9 z" fill="#b5654a"/><path d="M' + x + ' ' + (y - 9) + ' q-8 -10 -4 -18 q4 8 4 18 q1 -14 8 -16 q-2 10 -8 16" fill="#4f8a5b"/>';
+  const headset = (x, y, s) => '<path d="M' + (x - 7.5 * s) + ' ' + y + ' a' + (7.5 * s) + ' ' + (7.5 * s) + ' 0 0 1 ' + (15 * s) + ' 0" fill="none" stroke="#2b2622" stroke-width="' + (2 * s) + '"/><rect x="' + (x - 9 * s) + '" y="' + (y - 1 * s) + '" width="' + (3.4 * s) + '" height="' + (5 * s) + '" rx="1" fill="#2b2622"/><rect x="' + (x + 5.6 * s) + '" y="' + (y - 1 * s) + '" width="' + (3.4 * s) + '" height="' + (5 * s) + '" rx="1" fill="#2b2622"/>';
+  const lamp = (x, y) => '<path d="M' + x + ' ' + y + ' l10 -22 l12 6" stroke="#3a3f46" stroke-width="2" fill="none"/><path d="M' + (x + 18) + ' ' + (y - 20) + ' l10 4 l-4 8 z" fill="#3a3f46"/><path d="M' + (x + 24) + ' ' + (y - 10) + ' l-12 30 h40 z" fill="#f3e3b3" opacity=".35"/><rect x="' + (x - 5) + '" y="' + y + '" width="10" height="2" fill="#3a3f46"/>';
+  // 액자 속 작은 그림: 산과 해 / 인물 / 추상
+  const pics = [
+    (x, y, w, h) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#bfdde8"/><path d="M' + x + ' ' + (y + h) + ' L' + (x + w * 0.35) + ' ' + (y + h * 0.4) + ' L' + (x + w * 0.6) + ' ' + (y + h * 0.75) + ' L' + (x + w * 0.8) + ' ' + (y + h * 0.5) + ' L' + (x + w) + ' ' + (y + h) + ' Z" fill="#6f8f6a"/><circle cx="' + (x + w * 0.75) + '" cy="' + (y + h * 0.3) + '" r="' + (h * 0.12) + '" fill="#e8b04a"/>',
+    (x, y, w, h) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#2f3a5a"/><circle cx="' + (x + w / 2) + '" cy="' + (y + h * 0.38) + '" r="' + (h * 0.16) + '" fill="#e9c9a8"/><path d="M' + (x + w * 0.25) + ' ' + (y + h) + ' q' + (w * 0.25) + ' ' + (-h * 0.55) + ' ' + (w * 0.5) + ' 0" fill="#c2492f"/>',
+    (x, y, w, h) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#f3e9d6"/><circle cx="' + (x + w * 0.35) + '" cy="' + (y + h * 0.45) + '" r="' + (h * 0.28) + '" fill="#2f5aa0" opacity=".85"/><rect x="' + (x + w * 0.5) + '" y="' + (y + h * 0.2) + '" width="' + (w * 0.35) + '" height="' + (h * 0.55) + '" fill="#e8b04a" opacity=".85"/><path d="M' + (x + w * 0.1) + ' ' + (y + h * 0.85) + ' h' + (w * 0.8) + '" stroke="#c2492f" stroke-width="2"/>'
+  ];
+
+  // ── 전시장: 하얀 벽에 조명 받은 그림들, 관람객, 가운데 작가 ──
+  A.jobScenes.art_gallery = {
+    alt: '개인전이 열린 전시장. 하얀 벽에 조명을 받은 그림들이 걸려 있고, 관람객이 그림 앞에 멈춰 선다. 가운데서 작가가 손님과 이야기를 나눈다.',
+    svg: svg120('<rect width="360" height="120" fill="#f4f1eb"/><rect width="360" height="10" fill="#e3ded5"/><rect y="9" width="360" height="2" fill="#3a3f46"/>' +
+      [[20, 30, 60, 40, 0], [110, 24, 50, 52, 1], [190, 34, 70, 34, 2], [290, 28, 50, 44, 0]].map(([x, y, w, h, k]) => '<path d="M' + (x + w / 2) + ' 11 l-6 6 h12 z" fill="#3a3f46"/><path d="M' + (x + w / 2 - 4) + ' 17 L' + (x - 6) + ' ' + (y + h + 10) + ' H' + (x + w + 6) + ' L' + (x + w / 2 + 4) + ' 17 Z" fill="#fff6cf" opacity=".45"/>' +
+        frame(x, y, w, h, pics[k](x + 3, y + 3, w - 6, h - 6), '#2b2622') + '<rect x="' + (x + w + 4) + '" y="' + (y + h - 8) + '" width="8" height="5" fill="#fffdf8" stroke="#c9c0b0" stroke-width=".5"/>').join('') +
+      T(180, 7.6, 4.6, '개인전', '#6f655c') + '<rect y="92" width="360" height="28" fill="#c9b79a"/><path d="M0 100 H360 M0 110 H360" stroke="#b8a688" stroke-width=".6"/>' +
+      fig(48, 108, 0.82, '#3f6f8f') + fig(64, 108, 0.74, '#a0574a') + fig(214, 108, 0.82, '#6a8a5a') +
+      fig(156, 110, 0.92, '#2b2622') + fig(176, 110, 0.86, '#c9b8a0') + '<line class="sc-arm" x1="162" y1="80" x2="150" y2="66" stroke="#2b2622" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<rect x="300" y="84" width="40" height="6" fill="#fffdf8"/><rect x="304" y="90" width="3" height="16" fill="#8a929a"/><rect x="333" y="90" width="3" height="16" fill="#8a929a"/><path d="M310 84 v-6 h4 v6 M320 84 v-8 h4 v8" fill="#e98aa6"/>' + T(320, 74, 4, '방명록', '#6f655c') +
+      '<g class="sc-pass sc-late"><g transform="translate(0 112)">' + walker('#7a5a8a', 0.8) + '</g></g>')
+  };
+  // ── 일러스트레이터: 창가 책상, 액정 태블릿에 그리는 손, 참고 모니터, 조는 고양이 ──
+  A.jobScenes.art_illust = {
+    alt: '프리랜서 일러스트레이터의 방. 책상에서 액정 태블릿에 펜으로 그림을 그리고, 옆 모니터에는 참고 그림과 의뢰 메일. 벽에는 작업물이 붙어 있고 고양이가 책상 끝에서 존다.',
+    svg: room('<rect x="128" y="14" width="190" height="60" fill="#f1e6d2" opacity=".6"/>' +
+      [[134, 18, 0], [168, 22, 2], [202, 18, 1], [236, 24, 0], [270, 18, 2]].map(([x, y, k], i) => '<g transform="rotate(' + [-3, 2, -1, 3, -2][i] + ' ' + (x + 13) + ' ' + (y + 14) + ')"><rect x="' + x + '" y="' + y + '" width="26" height="28" fill="#fffdf8"/>' + pics[k](x + 2, y + 2, 22, 24) + '</g><circle cx="' + (x + 13) + '" cy="' + (y + 1) + '" r="1.4" fill="#c2492f"/>').join('') +
+      '<rect x="120" y="76" width="200" height="4" fill="#d9c094"/><rect x="124" y="80" width="4" height="16" fill="#8a6a4f"/><rect x="312" y="80" width="4" height="16" fill="#8a6a4f"/>' +
+      monitor(236, 50, 40, 24, '#2b3442') + pics[1](241, 54, 14, 16) + '<rect x="258" y="55" width="14" height="2" fill="#e8b04a"/><path d="M258 60 h12 M258 63 h10 M258 66 h12" stroke="#8a929a" stroke-width="1"/>' +
+      '<path d="M162 76 l6 -16 h40 l4 16 z" fill="#22262e"/><path d="M166 74 l5 -12 h34 l3 12 z" fill="#f3e9d6"/><path class="sc-chalk" d="M174 70 q8 -8 14 -2 t14 -2" stroke="#2f5aa0" stroke-width="1.6" fill="none"/>' +
+      seat(190, 112, 1.1, '#6a8a5a') + '<g class="sc-write"><line x1="198" y1="88" x2="192" y2="72" stroke="#6a8a5a" stroke-width="3.6" stroke-linecap="round"/><line x1="192" y1="72" x2="188" y2="66" stroke="#2b2622" stroke-width="1.4"/></g>' +
+      '<rect x="140" y="70" width="8" height="6" rx="1" fill="#fffdf8"/><path class="sc-steam" d="M144 68 q-2 -3 0 -6" stroke="#c9ced4" stroke-width="1" fill="none"/>' +
+      '<g class="sc-bob"><path d="M282 76 q0 -10 10 -10 q10 0 10 10 z" fill="#e8a84a"/><circle cx="284" cy="70" r="4.6" fill="#e8a84a"/><path d="M280 66 l1 -4 l3 3 M285 65 l2 -4 l1 4" fill="#e8a84a"/><path d="M302 74 q6 2 4 -6" stroke="#e8a84a" stroke-width="2.4" fill="none"/></g>')
+  };
+  // ── 디자이너: 큰 모니터의 앱 화면 시안과 색상표, 무드보드, 화면을 가리키는 동료 ──
+  A.jobScenes.art_design = {
+    alt: '디자인 스튜디오. 큰 모니터에 앱 화면 시안과 색상표가 떠 있고, 벽의 무드보드에는 사진과 색 견본이 붙어 있다. 동료가 화면을 가리키며 의견을 낸다.',
+    svg: svg120('<rect width="360" height="120" fill="#f2f2ef"/><rect width="360" height="8" fill="#e2e2dd"/><path d="M0 8 H360" stroke="#d0d0ca"/>' +
+      '<rect x="12" y="16" width="100" height="62" fill="#d9cdb8"/>' + [[16, 20, 30, 22, 0], [50, 20, 26, 30, 2], [80, 22, 28, 20, 1], [18, 46, 26, 28, 1], [48, 54, 30, 20, 0]].map(([x, y, w, h, k]) => pics[k](x, y, w, h)).join('') +
+      ['#c2492f', '#e8b04a', '#3f7a5a', '#2f5aa0'].map((c, i) => '<rect x="' + (82 + (i % 2) * 13) + '" y="' + (46 + Math.floor(i / 2) * 14) + '" width="11" height="12" fill="' + c + '"/>').join('') +
+      '<rect x="128" y="14" width="124" height="66" rx="2" fill="#22262e"/><rect x="132" y="18" width="116" height="58" fill="#e9ecef"/>' +
+      [140, 170].map((x, i) => '<rect x="' + x + '" y="22" width="24" height="46" rx="3" fill="#fffdf8" stroke="#c9ced4"/><rect x="' + (x + 2) + '" y="26" width="20" height="10" fill="' + (i ? '#e8b04a' : '#2f5aa0') + '"/><path d="M' + (x + 3) + ' 40 h18 M' + (x + 3) + ' 44 h12 M' + (x + 3) + ' 48 h16" stroke="#a9b0b8" stroke-width="1.2"/><rect x="' + (x + 4) + '" y="56" width="16" height="6" rx="3" fill="' + (i ? '#c2492f' : '#3f7a5a') + '"/>').join('') +
+      ['#2f5aa0', '#3f7a5a', '#e8b04a', '#c2492f'].map((c, i) => '<rect x="' + (204 + (i % 2) * 18) + '" y="' + (26 + Math.floor(i / 2) * 18) + '" width="14" height="14" rx="2" fill="' + c + '"/>').join('') +
+      '<path class="sc-blinkA" d="M218 60 l0 8 l2 -2 l2 4 l1 -1 l-2 -4 l3 0 z" fill="#2b2622"/>' +
+      '<rect x="186" y="80" width="8" height="6" fill="#22262e"/><rect x="176" y="86" width="28" height="2" fill="#22262e"/>' +
+      '<rect x="266" y="16" width="36" height="48" fill="#2b2622"/>' + T(284, 34, 7, 'Aa', '#f3d98a') + '<path d="M272 44 h24 M272 50 h18" stroke="#8a929a"/>' +
+      '<rect x="312" y="16" width="38" height="28" fill="#fffdf8" stroke="#c9ced4"/>' + T(331, 26, 4.4, '시안 마감', '#c2492f') + T(331, 37, 6, 'D-2', '#2b2622') +
+      '<rect y="88" width="360" height="32" fill="#d6d3cc"/><rect x="100" y="86" width="190" height="4" fill="#fffdf8"/><rect x="104" y="90" width="3" height="20" fill="#8a929a"/><rect x="283" y="90" width="3" height="20" fill="#8a929a"/>' +
+      seat(180, 124, 1.15, '#2b2622') + '<line class="sc-type" x1="188" y1="96" x2="198" y2="90" stroke="#2b2622" stroke-width="3.6" stroke-linecap="round"/><rect x="196" y="84" width="16" height="3" rx="1" fill="#c9ced4"/>' +
+      fig(244, 118, 1.0, '#e8b04a') + '<line x1="238" y1="80" x2="226" y2="60" stroke="#e8b04a" stroke-width="3.6" stroke-linecap="round"/>' + plant(330, 88))
+  };
+  // ── 미술 학원: 석고상과 정물, 이젤 앞 학생들, 연필로 비례를 재 보이는 선생님, 합격 작품 ──
+  A.jobScenes.art_teacher = {
+    alt: '입시 미술 학원. 가운데 석고상과 과일 정물을 놓고 학생들이 이젤 앞에서 소묘를 한다. 선생님이 연필을 들어 비례를 재 보인다. 벽에는 합격 작품들.',
+    svg: svg120('<rect width="360" height="120" fill="#ece6da"/><rect width="360" height="8" fill="#ddd5c6"/>' + [60, 180, 300].map(x => '<rect x="' + (x - 18) + '" y="3" width="36" height="3" fill="#fffdf8"/>').join('') +
+      T(180, 20, 7, '★ 합격 작품 ★', '#c2492f') + [24, 70, 116, 216, 262, 308].map(x => frame(x, 26, 32, 24, '<rect x="' + x + '" y="26" width="32" height="24" fill="#f3efe6"/><path d="M' + (x + 8) + ' 48 q8 -14 16 0 z" fill="#a9a9a9" opacity=".7"/><ellipse cx="' + (x + 16) + '" cy="36" rx="5" ry="6" fill="#bcbcbc"/>', '#6f655c')).join('') +
+      '<rect x="160" y="28" width="40" height="22" fill="#fffdf8" stroke="#c9c0b0"/>' + T(180, 37, 4.6, '실기 D-87', '#2b2622') + T(180, 45, 3.8, '오늘: 석고 소묘', '#6f655c', 400) +
+      '<rect y="96" width="360" height="24" fill="#b9ad98"/>' +
+      '<rect x="160" y="72" width="40" height="24" fill="#fffdf8" stroke="#c9c0b0"/>' +
+      '<path d="M174 72 l2 -8 q-6 -2 -4 -10 q2 -8 8 -8 q6 0 8 8 q2 8 -4 10 l2 8 z" fill="#f4f2ee" stroke="#b9b9b9" stroke-width=".7"/>' +
+      '<circle cx="168" cy="70" r="3.4" fill="#c2492f"/><circle cx="193" cy="70" r="3" fill="#e8b04a"/>' +
+      [[50, '#3f6f8f'], [104, '#a0574a'], [240, '#6a8a5a'], [300, '#7a5a8a']].map(([x, c]) =>
+        '<rect x="' + (x + 6) + '" y="56" width="2.4" height="54" fill="#8a6a4f" transform="rotate(-6 ' + (x + 7) + ' 80)"/><rect x="' + (x + 30) + '" y="56" width="2.4" height="54" fill="#8a6a4f" transform="rotate(6 ' + (x + 31) + ' 80)"/>' +
+        '<rect x="' + (x + 4) + '" y="58" width="32" height="26" fill="#fffdf8" stroke="#8a6a4f"/><path d="M' + (x + 14) + ' 80 q6 -12 12 0 z" fill="#9a9a9a" opacity=".6"/><ellipse cx="' + (x + 20) + '" cy="69" rx="4" ry="5" fill="none" stroke="#6f6f6f" stroke-width=".8"/>' +
+        seat(x - 6, 120, 0.85, c) + '<line class="sc-write" x1="' + x + '" y1="96" x2="' + (x + 12) + '" y2="80" stroke="' + c + '" stroke-width="3" stroke-linecap="round"/>').join('') +
+      fig(214, 112, 0.95, '#2b2622') + '<path d="M208 76 h12 v14 h-12 z" fill="#c9b79a"/><line x1="208" y1="74" x2="196" y2="62" stroke="#2b2622" stroke-width="3.4" stroke-linecap="round"/><line x1="195" y1="54" x2="195" y2="66" stroke="#e8b04a" stroke-width="1.6"/>')
+  };
+  // ── 웹툰 작가: 마감 밤, 스탠드 불빛, 모니터 속 세로 컷, 연재 달력, 빈 캔 ──
+  A.jobScenes.art_webtoon = {
+    alt: '웹툰 작가의 마감 밤. 스탠드 불빛 아래 큰 모니터에 세로로 이어진 컷들이 떠 있고, 액정 태블릿에 펜으로 말풍선을 채운다. 벽의 달력에는 연재 요일마다 동그라미, 책상엔 빈 캔들.',
+    svg: svg120('<defs><radialGradient id="atWt" cx=".6" cy=".75" r=".6"><stop offset="0" stop-color="#f3e3b3" stop-opacity=".35"/><stop offset="1" stop-color="#f3e3b3" stop-opacity="0"/></radialGradient></defs><rect width="360" height="120" fill="#2a3048"/><rect width="360" height="120" fill="url(#atWt)"/>' +
+      '<rect x="14" y="14" width="64" height="48" fill="#141c2c" stroke="#4a5068" stroke-width="3"/><circle cx="62" cy="26" r="5" fill="#f3e3b3"/>' + windows(20, 36, 4, 2, 6, 6, 8, ['#f3d98a', 'none']) +
+      '<rect x="92" y="14" width="44" height="40" fill="#fffdf8"/><rect x="92" y="14" width="44" height="8" fill="#c2492f"/>' + T(114, 20.5, 4.6, '연재', '#fffdf8') +
+      Array.from({ length: 20 }, (_, i) => { const cx = 95 + (i % 5) * 8, cy = 25 + Math.floor(i / 5) * 7; return '<rect x="' + cx + '" y="' + cy + '" width="6" height="5" fill="#ece6da"/>' + (i % 5 === 1 ? '<circle cx="' + (cx + 3) + '" cy="' + (cy + 2.5) + '" r="3.4" fill="none" stroke="#c2492f" stroke-width=".9"/>' : '') + (i < 11 ? '<path d="M' + cx + ' ' + cy + ' l6 5" stroke="#6f655c" stroke-width=".6"/>' : ''); }).join('') +
+      '<rect x="148" y="12" width="96" height="66" rx="2" fill="#15181e"/><rect x="152" y="16" width="88" height="58" fill="#e9eef2"/>' +
+      '<rect x="154" y="18" width="24" height="54" fill="#d6dbe0"/>' + [0, 1, 2, 3, 4].map(i => '<rect x="156" y="' + (20 + i * 10) + '" width="20" height="8" fill="#eef1f4"/>').join('') +
+      '<rect x="216" y="18" width="22" height="54" fill="#d6dbe0"/>' + ['#2b2622', '#c2492f', '#2f5aa0', '#e8b04a', '#3f7a5a'].map((c, i) => '<rect x="' + (219 + (i % 2) * 9) + '" y="' + (22 + Math.floor(i / 2) * 9) + '" width="7" height="7" fill="' + c + '"/>').join('') +
+      '<rect x="182" y="18" width="30" height="16" fill="#fffdf8" stroke="#2b2622" stroke-width=".8"/>' + pics[1](183, 19, 28, 14) +
+      '<rect x="182" y="37" width="30" height="16" fill="#fffdf8" stroke="#2b2622" stroke-width=".8"/>' + pics[0](183, 38, 28, 14) +
+      '<rect x="182" y="56" width="30" height="16" fill="#fffdf8" stroke="#2b2622" stroke-width=".8"/><ellipse cx="197" cy="64" rx="11" ry="5.4" fill="#fffdf8" stroke="#2b2622" stroke-width=".8"/><path class="sc-chalk" d="M190 64 h14" stroke="#2b2622" stroke-width="1.2"/>' +
+      '<rect x="192" y="78" width="8" height="5" fill="#15181e"/>' +
+      '<rect y="84" width="360" height="36" fill="#3a3248"/><rect x="100" y="82" width="200" height="4" fill="#6f5a46"/>' +
+      '<g transform="translate(560 0) scale(-1 1)">' + lamp(296, 82) + '</g>' + [[118, 72], [126, 72], [134, 72], [122, 62]].map(([x, y], i) => '<rect x="' + x + '" y="' + y + '" width="6" height="10" rx="1" fill="' + ['#c2492f', '#2f8ad0', '#e8b04a', '#3f7a5a'][i] + '"/>').join('') +
+      '<path d="M206 82 l4 -10 h34 l3 10 z" fill="#15181e"/>' + seat(214, 118, 1.15, '#7a5a8a') + '<g class="sc-write"><line x1="222" y1="92" x2="232" y2="78" stroke="#7a5a8a" stroke-width="3.6" stroke-linecap="round"/><line x1="232" y1="78" x2="236" y2="72" stroke="#2b2622" stroke-width="1.4"/></g>' +
+      '<rect x="300" y="18" width="44" height="30" fill="#fffdf8" transform="rotate(4 322 33)"/>' + T(323, 30, 4.4, '마감 23:59', '#c2492f') + T(323, 40, 4, '댓글 2,431', '#2f5aa0', 400))
+  };
+
+  // ── e스포츠 연습실: 다섯 선수, 작전 화이트보드, 스크림 결과, 트로피 장, 뒤에서 지켜보는 코치 ──
+  A.jobScenes.esports_coach = {
+    alt: 'e스포츠 팀 연습실. 다섯 선수가 나란히 PC 앞에서 연습 경기를 하고, 뒤에서 코치가 태블릿을 들고 지나며 화면을 본다. 화이트보드에는 세 갈래 길 지도와 작전 화살표.',
+    svg: svg120('<rect width="360" height="120" fill="#1f2838"/><rect width="360" height="10" fill="#18202d"/>' + [60, 180, 300].map(x => '<rect x="' + (x - 24) + '" y="4" width="48" height="2" fill="#8ad0f3" opacity=".6"/>').join('') +
+      '<path d="M14 16 h44 v30 l-22 8 l-22 -8 z" fill="#c2492f"/>' + T(36, 34, 8, 'WIN', '#fffdf8') +
+      '<rect x="72" y="14" width="96" height="54" fill="#fffdf8"/><rect x="78" y="20" width="44" height="44" fill="#e8f0e6"/><path d="M82 60 L82 24 L118 24 M82 60 L118 60 L118 24 M82 60 L118 24" fill="none" stroke="#b9a27a" stroke-width="2"/>' +
+      '<circle cx="84" cy="58" r="3" fill="#2f8ad0"/><circle cx="116" cy="26" r="3" fill="#c2492f"/><path d="M90 50 Q100 30 112 30" stroke="#2f8ad0" stroke-width="1.4" fill="none"/><path d="M110 28 l3 2 l-3 2" stroke="#2f8ad0" fill="none"/>' +
+      '<path d="M128 26 h30 M128 34 h24 M128 42 h28" stroke="#2b2622" stroke-width="1.2"/>' + T(144, 58, 4.6, '초반 운영', '#c2492f') +
+      '<rect x="180" y="14" width="80" height="44" rx="2" fill="#0d141d"/><rect x="184" y="18" width="72" height="36" fill="#26303e"/>' + T(220, 30, 5, '스크림 3승 1패', '#e9eef2') + '<rect x="190" y="38" width="60" height="4" fill="#3a4658"/><rect x="190" y="38" width="45" height="4" fill="#8fd19e"/>' +
+      '<rect x="272" y="14" width="78" height="54" fill="#2a3443"/><rect x="272" y="38" width="78" height="2" fill="#3a4658"/>' +
+      '<path d="M286 36 v-6 h10 v6 z" fill="#e8c84a"/><path d="M283 20 h16 q0 10 -8 10 q-8 0 -8 -10 z" fill="#e8c84a"/><rect x="308" y="22" width="12" height="14" fill="#c9ced4"/><path d="M328 36 v-12 h8 v12 z" fill="#e8c84a"/><rect x="280" y="50" width="30" height="12" fill="#c2492f"/>' +
+      '<rect y="96" width="360" height="24" fill="#2a3443"/><rect x="10" y="88" width="340" height="6" fill="#3a4658"/>' +
+      [40, 108, 176, 244, 312].map(x => '<rect x="' + (x - 18) + '" y="66" width="36" height="20" rx="2" fill="#0d141d"/><rect x="' + (x - 15) + '" y="69" width="30" height="14" fill="#2f8ad0" opacity=".75"/>' +
+        seat(x, 126, 1.15, '#c2492f') + headset(x, 83, 1) + '<line class="sc-type" x1="' + (x + 5) + '" y1="100" x2="' + (x + 16) + '" y2="94" stroke="#c2492f" stroke-width="3.4" stroke-linecap="round"/>').join('') +
+      '<g class="sc-pass"><g transform="translate(0 92)">' + walker('#2b2f3a', 0.9, '', '<rect x="4" y="-34" width="10" height="13" rx="1" fill="#22262e"/><rect x="5" y="-33" width="8" height="11" fill="#4a8ac0"/>') + '</g></g>')
+  };
+  // ── 스트리머 방: 링 라이트·마이크 암, 방송 화면과 흘러가는 채팅, 보라·파랑 조명, 구독자 기념패 ──
+  A.jobScenes.esports_stream = {
+    alt: '스트리머의 방송 방. 링 라이트와 마이크 앞에서 헤드셋을 쓴 사람이 손을 흔든다. 모니터에는 방송 화면과 쉴 새 없이 올라가는 채팅, 벽에는 보라·파랑 조명과 구독자 기념패.',
+    svg: svg120('<defs><linearGradient id="esSt" x1="0" x2="1"><stop offset="0" stop-color="#8a5ac0" stop-opacity=".35"/><stop offset=".5" stop-color="#241f36" stop-opacity="0"/><stop offset="1" stop-color="#2f8ad0" stop-opacity=".35"/></linearGradient><clipPath id="esChat"><rect x="220" y="20" width="54" height="58"/></clipPath></defs>' +
+      '<rect width="360" height="120" fill="#241f36"/><rect width="360" height="120" fill="url(#esSt)"/><rect x="0" y="10" width="360" height="3" fill="#b07ae0" opacity=".9"/>' +
+      Array.from({ length: 12 }, (_, i) => '<path d="M' + (14 + (i % 4) * 14) + ' ' + (22 + Math.floor(i / 4) * 14) + ' l6 -5 l6 5 l-6 5 z" fill="#3a3352"/>').join('') +
+      '<rect x="290" y="18" width="34" height="42" fill="#e8c84a"/><rect x="294" y="22" width="26" height="28" fill="#c9ced4"/><path d="M302 30 l8 5 l-8 5 z" fill="#c2492f"/>' + T(307, 57, 4, '구독자 10만', '#3b2a18') +
+      '<rect x="330" y="22" width="20" height="34" fill="#3a3352"/>' + T(340, 43, 10, '♥', '#e98aa6', 400) +
+      '<rect x="88" y="16" width="120" height="66" rx="2" fill="#0d141d"/><rect x="92" y="20" width="112" height="58" fill="#3f6a3a"/><path d="M96 74 L96 24 L200 24 M96 74 L200 74 L200 24 M96 74 L200 24" stroke="#b9a27a" stroke-width="3" fill="none"/>' +
+      '<rect x="176" y="56" width="26" height="20" fill="#2a3048" stroke="#fffdf8" stroke-width=".6"/><circle cx="189" cy="64" r="4" fill="#e9c9a8"/><path d="M182 76 q7 -8 14 0" fill="#8a5ac0"/>' +
+      '<rect class="sc-blinkA" x="96" y="24" width="16" height="6" rx="1" fill="#e2604a"/>' + T(104, 28.6, 3.6, 'LIVE', '#fffdf8') + '<rect x="114" y="24" width="24" height="6" rx="1" fill="#0d141d" opacity=".6"/>' + T(126, 28.6, 3.6, '3,201명', '#fffdf8', 400) +
+      '<rect x="216" y="16" width="62" height="66" rx="2" fill="#0d141d"/><rect x="220" y="20" width="54" height="58" fill="#18181f"/>' +
+      '<g clip-path="url(#esChat)"><g class="sc-chat">' + Array.from({ length: 16 }, (_, i) => '<rect x="223" y="' + (22 + i * 7) + '" width="' + (8 + (i * 5) % 9) + '" height="3" rx="1" fill="' + ['#8ad0f3', '#e98aa6', '#f3d98a', '#8fd19e'][i % 4] + '"/><rect x="' + (234 + (i * 5) % 9) + '" y="' + (22 + i * 7) + '" width="' + (14 + (i * 11) % 22) + '" height="3" rx="1" fill="#9aa1a8"/>').join('') + '</g></g>' +
+      '<rect y="90" width="360" height="30" fill="#2e2843"/><rect x="60" y="86" width="250" height="5" fill="#141018"/><rect x="150" y="83" width="60" height="3" rx="1" fill="#3a3f46"/>' +
+      Array.from({ length: 8 }, (_, i) => '<rect x="' + (152 + i * 7) + '" y="83.5" width="5" height="2" fill="' + ['#e2604a', '#e8b04a', '#8fd19e', '#2f8ad0', '#8a5ac0', '#e98aa6', '#e2604a', '#e8b04a'][i] + '"/>').join('') +
+      '<rect x="40" y="58" width="2.4" height="40" fill="#3a3f46"/><circle cx="41" cy="46" r="14" fill="#fff6e0" opacity=".12"/><circle cx="41" cy="46" r="14" fill="none" stroke="#fff6e0" stroke-width="4"/><rect x="36" y="42" width="10" height="7" rx="1" fill="#22262e"/><circle cx="41" cy="45.5" r="2.2" fill="#4a5068"/>' +
+      '<path d="M300 86 L290 60 L254 54" stroke="#22262e" stroke-width="2.4" fill="none"/><rect x="248" y="50" width="8" height="14" rx="4" fill="#3a3f46"/>' +
+      seat(232, 124, 1.25, '#8a5ac0') + headset(232, 76, 1.1) + '<line class="sc-arm" x1="244" y1="90" x2="258" y2="72" stroke="#8a5ac0" stroke-width="4" stroke-linecap="round"/>' +
+      '<rect x="306" y="70" width="10" height="16" rx="2" fill="#2f8ad0"/><rect x="306" y="66" width="10" height="4" fill="#c9ced4"/>')
+  };
+  // ── e스포츠 중계석: 유리 너머 무대와 큰 화면, 양쪽 선수 부스, 응원봉 관중, ON AIR, 해설 둘 ──
+  A.jobScenes.esports_caster = {
+    alt: 'e스포츠 중계석. 유리 너머 아래로 경기장 무대와 큰 화면, 양쪽 선수 부스가 내려다보인다. ON AIR 불이 들어오고, 헤드셋을 쓴 해설 둘이 손짓하며 경기를 전한다.',
+    svg: svg120('<rect width="360" height="120" fill="#141a26"/><rect x="10" y="10" width="340" height="62" fill="#0b1018"/>' +
+      Array.from({ length: 30 }, (_, i) => '<circle cx="' + (16 + i * 11.4) + '" cy="' + (63 + (i % 3) * 3) + '" r="3" fill="' + ['#2f8ad0', '#c2492f', '#8a5ac0'][i % 3] + '" opacity=".55"/>').join('') +
+      '<rect x="120" y="16" width="120" height="34" fill="#0d141d" stroke="#3a4658"/><rect x="124" y="20" width="112" height="26" fill="#3f6a3a"/><path d="M128 42 L128 24 L232 24 M128 42 L232 42 L232 24 M128 42 L232 24" stroke="#b9a27a" stroke-width="2.4" fill="none"/><circle class="sc-clash" cx="180" cy="33" r="4" fill="#f3d98a"/>' +
+      [[40, '#2f8ad0'], [254, '#c2492f']].map(([x, c]) => '<rect x="' + x + '" y="32" width="66" height="22" fill="' + c + '" fill-opacity=".3" stroke="' + c + '"/>' + [0, 1, 2, 3, 4].map(i => '<circle cx="' + (x + 8 + i * 12.5) + '" cy="44" r="3" fill="' + c + '"/>').join('')).join('') +
+      '<rect x="150" y="52" width="60" height="6" fill="#3a4658"/>' + T(180, 57, 4.4, 'FINAL', '#e8c84a') +
+      '<path d="M60 12 l-20 44 h40 z M300 12 l-20 44 h40 z" fill="#f3e3b3" opacity=".12"/>' +
+      '<rect x="10" y="10" width="340" height="62" fill="#8ad0f3" fill-opacity=".05" stroke="#3a4658" stroke-width="3"/><path d="M120 10 V72 M240 10 V72" stroke="#3a4658" stroke-width="2"/>' +
+      '<rect x="300" y="76" width="44" height="12" rx="2" fill="#2a1a1a"/><rect class="sc-blinkA" x="302" y="78" width="40" height="8" rx="1" fill="#e2604a"/>' + T(322, 84.5, 5, 'ON AIR', '#fffdf8') +
+      '<rect y="94" width="360" height="26" fill="#22293a"/><rect x="60" y="90" width="230" height="6" fill="#3a4658"/>' +
+      '<rect x="160" y="76" width="30" height="14" rx="1" fill="#0d141d"/><rect x="162" y="78" width="26" height="10" fill="#2f8ad0" opacity=".7"/>' +
+      [[120, '#2b2f3a', 1], [230, '#5a3f6a', -1]].map(([x, c, d]) => seat(x, 128, 1.3, c) + headset(x, 81, 1.2) + '<path d="M' + (x + 9 * d) + ' 85 q' + (6 * d) + ' 4 ' + (8 * d) + ' 2" stroke="#2b2622" stroke-width="1.2" fill="none"/>' +
+        '<path d="M' + (x - 4) + ' 92 L' + x + ' 99 L' + (x + 4) + ' 92" fill="#fffdf8"/>').join('') +
+      '<line class="sc-arm" x1="132" y1="104" x2="146" y2="84" stroke="#2b2f3a" stroke-width="4.4" stroke-linecap="round"/>' +
+      '<rect x="80" y="84" width="20" height="6" fill="#fffdf8"/><rect x="250" y="84" width="16" height="6" fill="#fffdf8" transform="rotate(-6 258 87)"/>')
+  };
 })();
 })();
