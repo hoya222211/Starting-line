@@ -355,6 +355,23 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['다른 이름이 불렸다.']
   });
 
+  // ── 방송인 (v1.44). 목표치는 게임 값. 여러 이벤트가 함께 쓰므로 문장은 상황을 가리지 않는 것만 ──
+  C.push({
+    id: 'check_talk', name: '입담', base: 13, stat: 'social', talent: 'speech',
+    successText: ['말이 꼭 맞는 때에 나왔다.', '듣는 사람의 몸이 조금 앞으로 기울었다.'],
+    failText: ['말이 생각보다 길어졌다.', '하려던 말과 나온 말이 조금 달랐다.']
+  });
+  C.push({
+    id: 'check_live', name: '순발력', base: 13, stat: 'reflex', talent: 'speech',
+    successText: ['생각하기 전에 몸이 먼저 움직였다.', '망설일 틈도 없이 다음 수가 떠올랐다.'],
+    failText: ['반 박자 늦었다.', '머리가 하얘졌다가 천천히 돌아왔다.']
+  });
+  C.push({
+    id: 'check_talk_award', name: '예능상', base: 16, stat: 'social', minStat: 50, talent: 'speech',
+    successText: ['내 이름이 불렸다.'],
+    failText: ['옆 원탁에서 환호가 터졌다.']
+  });
+
   // ── 체육 루트 (기획서 7-4-2, v0.10). 목표치는 게임 값 ──
   C.push({
     id: 'check_sp_draft', name: '입단 테스트·드래프트', base: 15, stat: 'health', minStat: 40, talent: 'athletic',
