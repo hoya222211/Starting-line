@@ -119,7 +119,7 @@
     choices: [
       { label: '코치로 남는다', proStage: 'coach', setFlag: DONE, setFlagAge: { managerAt: 4 }, effects: { social: 2 },
         result: '어린 선수들의 실수를 보며 예전의 나를 봤다.' },
-      { label: '스트리머가 된다', setFlag: DONE, check: { id: 'check_creator',
+      { label: '스트리머가 된다', setFlag: DONE, check: { id: 'check_stream',
           onSuccess: { proStage: 'streamer', effects: { fame: 8 } },
           onFail: { proStage: 'coach', setFlagAge: { managerAt: 4 }, result: '방송 시청자는 스무 명 남짓이었다. 결국 팀 코치 제안을 받아들였다.' } } },
       { label: '해설에 도전한다', setFlag: DONE, check: { id: 'check_caster',

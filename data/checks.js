@@ -309,6 +309,23 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['영상 조회수는 가족과 친구 수를 넘지 못했다.', '알고리즘은 끝내 내 편이 아니었다.']
   });
 
+  // ── 스트리머 (v1.41). 목표치는 게임 값. 여러 이벤트가 함께 쓰므로 문장은 상황을 가리지 않는 것만 ──
+  C.push({
+    id: 'check_stream', name: '시청자 반응', base: 13, stat: 'social', talent: 'speech',
+    successText: ['채팅창이 읽을 수 없을 만큼 빨리 올라갔다.', '시청자 수 옆의 숫자가 계속 올랐다.'],
+    failText: ['채팅창은 생각보다 조용했다.', '시청자 수가 하나둘 줄어드는 것이 보였다.']
+  });
+  C.push({
+    id: 'check_stream_play', name: '실력 승부', base: 14, stat: 'reflex', talent: 'reflex',
+    successText: ['손이 머리보다 먼저 움직였다. 오랜만의 감각이었다.', '"아직 안 죽었네"라는 말이 여기저기서 나왔다.'],
+    failText: ['눈으로는 보았는데 손이 반 박자 늦었다.', '마지막 순간에 손이 미끄러졌다.']
+  });
+  C.push({
+    id: 'check_stream_deal', name: '계약 협상', base: 13, stat: 'social', talent: 'business',
+    successText: ['준비해 간 자료를 펼치자 상대의 말투가 달라졌다.', '상대가 먼저 "조건을 다시 맞춰 보죠"라고 했다.'],
+    failText: ['"원래 다 이렇게 합니다"라는 말에서 이야기가 멈췄다.', '회의는 20분 만에 끝났다.']
+  });
+
   // ── 체육 루트 (기획서 7-4-2, v0.10). 목표치는 게임 값 ──
   C.push({
     id: 'check_sp_draft', name: '입단 테스트·드래프트', base: 15, stat: 'health', minStat: 40, talent: 'athletic',
