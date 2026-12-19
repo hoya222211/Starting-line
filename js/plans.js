@@ -21,6 +21,7 @@
     // 집 계약금이 모자라다 (v0.11, 'sub' 또는 집 id)
     if (cond.cantAfford && LifeSim.homeDownShort && LifeSim.homeDownShort(state, root.GAME_DATA, cond.cantAfford) > 0) return true;
     if (cond.musicStage && state.job && state.job.kind === 'music' && cond.musicStage.includes(state.job.stage)) return true;   // v0.83
+    if (cond.pro && LifeSim.matchesCondition({ pro: cond.pro }, state)) return true;   // v1.45
     if (cond.flagIs && Object.entries(cond.flagIs).every(([k, v]) => state.flags && state.flags[k] === v)) return true;
     return false;
   };

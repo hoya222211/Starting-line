@@ -3,10 +3,14 @@
 // - 이어지는 이야기: 후배에게 가해진 폭언을 못 본 척하면 3년 뒤부터 '그 현장의 이름', 소극장 연극을 하면 6년 뒤부터 '의자를 나르던 사람'.
 // - 금액·목표치는 모두 게임 값. 작품·방송사·사람 이름은 쓰지 않고 실제 사건을 떠올리게 하지 않는다 (14장 규칙 5·8).
 (function (E) {
+  // v1.45: 아이돌이었던 사람에게만 / 무명을 벗어난 뒤에만 나오는 이벤트. 그 밖의 출신별 이벤트는 events_showbiz.js
+  const IDOL = ['act_label', 'act_coffee_truck'];
+  const KNOWN = ['act_villain', 'act_coffee_truck', 'act_flop', 'act_award', 'act_typecast', 'act_face_scan', 'act_body_role'];
   // 배우일 때만, 군 복무 중에는 나오지 않는다
   const add = (id, title, ageMin, ageMax, weight, text, choices, cond, forced) => {
+    const flags = { has: IDOL.includes(id) ? ['idolDebut'] : [], not: KNOWN.includes(id) ? ['inService', 'unknown'] : ['inService'] };
     E.push({ id, title, ageMin, ageMax, route: ['music'], weight, forced: !!forced, once: true, text, choices,
-      condition: Object.assign({ musicStage: ['actor'], flags: { not: ['inService'] } }, cond) });
+      condition: Object.assign({ musicStage: ['actor'], flags }, cond) });
   };
 
   // ── 처음 ──
@@ -135,7 +139,7 @@
       { label: '우산 회사에 광고를 제안한다', check: { id: 'check_stream_deal',
           onSuccess: { effects: { money: 1000, fame: 3 }, result: '둘이 우산을 하나씩 따로 쓰고 나왔다. 사람들이 웃었고, 소문도 거기서 끝났다. 광고료는 1,000만원이었다.' },
           onFail: { effects: { mental: -1 }, result: '우산은 이미 잘 팔리고 있다고 했다.' } } }
-    ], { flags: { not: ['inService', 'married'] } });
+    ], { flags: { not: ['inService', 'married', 'unknown'] } });
   add('act_flop', '관객 삼만 명', 25, 62, 10,
     '첫 주연 영화가 개봉했다. 2주 만에 상영관이 사라졌다. 마지막 날 마지막 회차, 극장에는 네 명이 앉아 있었다. 나까지.', [
       { label: '끝나고 관객 세 명에게 인사한다', effects: { bond: 4, mental: 2 }, result: '한 명이 말했다. "저 이거 세 번째예요." 그 말로 1년을 버텼다.' },

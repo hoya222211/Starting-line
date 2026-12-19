@@ -14,6 +14,12 @@
     return 50;
   };
 
+  // 음악·방송 일의 지금 자리 (v1.45: 무명이면 이름·수입이 다르다)
+  LifeSim.musicStageOf = (state, data) => {
+    const st = data.music.stages[state.job.stage];
+    return st.unknown && state.flags.unknown ? Object.assign({}, st, st.unknown) : st;
+  };
+
   // 지금 직업의 세전 연봉 (만원/년). 출처 표시에 필요한 정보도 함께 돌려준다.
   LifeSim.salaryOf = function (state, data) {
     const j = state.job;
@@ -22,7 +28,7 @@
     if (!j) return { gross: 0 };
     // 코치·해설·강사처럼 grow 자리는 같은 자리에서 일한 햇수만큼 오른다 (v0.33, 게임 값)
     const grown = st => st.grow ? Math.round(st.pay * (1 + C.expGrowth.rate * Math.min(j.stageYears || 0, C.expGrowth.maxYears))) : st.pay;
-    if (j.kind === 'music') return { gross: grown(data.music.stages[j.stage]), gameValue: true };
+    if (j.kind === 'music') return { gross: grown(LifeSim.musicStageOf(state, data)), gameValue: true };
     if (j.kind === 'pro') return { gross: grown(data.pro.fields[j.field].stages[j.stage]), gameValue: true, proPay: true };
     if (j.kind === 'business') {
       // 장사·창업: 단계 이익 × 배율 × 그해 운 (모두 게임 값)
@@ -276,7 +282,7 @@
     s.job.stage = stage;
     s.job.stageYears = 0;
     s.route = 'music';
-    const st = MU.stages[stage];
+    const st = LifeSim.musicStageOf(s, data);
     // v0.81: 데뷔하면 그룹이 생긴다 (이름·인원·팬덤·내 포지션)
     if (stage === 'debut' && MU.group && !s.job.group) {
       const G = MU.group, rng = LifeSim.createRng((s.seed * 97 + s.age * 13) >>> 0);
@@ -496,7 +502,7 @@
     if ((j.kind === 'survival' || j.kind === 'music' || j.kind === 'pro') && s.age >= C.survivalUntil) {
       const t = j.kind === 'music' ? data.music.text.musicEnd : j.kind === 'pro' ? data.pro.text.end : C.text.survivalEnd;
       s.job = null;
-      s.milestones.push({ age: s.age, icon: j.kind === 'music' ? '🎵' : j.kind === 'pro' ? '🏁' : '🧺', text: t });
+      s.milestones.push({ age: s.age, icon: j.kind === 'music' ? data.music.stages[j.stage].icon : j.kind === 'pro' ? '🏁' : '🧺', text: t });
       lines.push(t);
       return { gross: 0, net: 0, lines };
     }
@@ -583,7 +589,7 @@
       return `${br.icon} ${br.name} · ${br.ranks[j.rank].name}${hb}${br.ranks[j.rank].post ? ` (${br.ranks[j.rank].post})` : ""} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
     }
     if (j.kind === 'music') {
-      const st = data.music.stages[j.stage];
+      const st = LifeSim.musicStageOf(state, data);
       const grp = j.group && data.music.idolStages.includes(j.stage) ? `${data.music.text.jobLine.replace('{group}', j.group.name).replace('{pos}', j.group.pos)} · ` : '';
       return `${st.icon} ${grp}${st.name} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
     }

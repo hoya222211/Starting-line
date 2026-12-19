@@ -312,6 +312,11 @@
       { label: '해설위원에 도전한다', setFlag: DONE, check: { id: 'check_caster',
           onSuccess: { proStage: 'caster', effects: { fame: 5 } },
           onFail: { proStage: 'coach', setFlagAge: { managerAt: 5 }, result: '마이크 대신 호루라기를 잡았다. 유소년 팀 코치가 되었다.' } } },
+      // v1.45: 국가대표였으면 예능에서 부른다
+      { label: '예능에 나가 방송인이 된다', lockedIf: { pro: { field: 'sports', stage: ['rookie', 'regular'] } }, lockedReason: '예능에서 찾을 만큼 얼굴이 알려지지 않았다',
+        setFlag: DONE, check: { id: 'check_talk',
+          onSuccess: { musicStage: 'broadcaster', setFlag: { bcFrom: 'athlete' }, effects: { fame: 5 }, result: '첫 방송에서 은퇴 소감보다 라면 끓이는 장면이 더 길게 나갔다. 다음 주에도 불렀다.' },
+          onFail: { proStage: 'coach', setFlagAge: { managerAt: 5 }, result: '두 번째 섭외는 오지 않았다. 유소년 팀 코치가 되었다.' } } },
       { label: '운동을 내려놓고 일을 찾는다', changeRoute: 'survival', setFlag: Object.assign({ proPivot: 'sports' }, DONE), effects: { mental: -3 },
         result: '이력서 경력란에 무엇을 써야 할지 한참 고민했다.' }
     ] });

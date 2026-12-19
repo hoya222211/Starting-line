@@ -87,8 +87,14 @@
   add('sv_contract', '계약서의 "계약 기간" 칸을 오래 들여다봤다.', { route: ['survival'] });
   add('bz_rent', '가게 월세 날이 돌아왔다.', { route: ['business'] }, { money: -50 });
   add('bz_review', '가게에 좋은 리뷰가 달렸다.', { route: ['business'] }, { mental: 1, fame: 1 });
-  add('mu_practice', '연습실 불을 마지막으로 껐다.', { route: ['music'] }, { sense: 1 });
-  add('mu_busking', '거리에서 노래를 불렀다. 세 명이 멈춰 섰다.', { route: ['music'] }, { fame: 1 });
+  add('mu_practice', '연습실 불을 마지막으로 껐다.', { musicStage: ['trainee', 'debut', 'mid', 'hot', 'star', 'solo', 'trainer', 'teacher', 'academy'] }, { sense: 1 });
+  add('mu_busking', '거리에서 노래를 불렀다. 세 명이 멈춰 섰다.', { musicStage: ['creator'] }, { fame: 1 });
+
+  // v1.45: 배우·방송인에게는 음악 이야기 대신
+  add('ac_bus_ad', '버스 옆면에서 함께 촬영한 사람의 얼굴을 봤다.', { musicStage: ['actor'] });
+  add('ac_lines', '설거지를 하며 대사를 외웠다. 그릇이 오늘따라 깨끗했다.', { musicStage: ['actor'] }, { sense: 1 });
+  add('bc_taxi', '택시 기사님이 목소리를 먼저 알아들었다.', { musicStage: ['broadcaster'] }, { mental: 1 });
+  add('bc_water', '녹화가 길어져 저녁을 김밥 한 줄로 때웠다.', { musicStage: ['broadcaster'] });
 
   // ── 결혼·육아·가족 ──
   add('fm_anniversary', '결혼기념일을 깜빡할 뻔했다.', { flags: { has: ['married'] } });

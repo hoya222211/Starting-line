@@ -340,7 +340,7 @@ window.GAME_DATA.mentalPenalty = {
 
   // ── 배우 (v1.43). 목표치는 게임 값. 여러 이벤트가 함께 쓰므로 문장은 상황을 가리지 않는 것만 ──
   C.push({
-    id: 'check_act', name: '연기', base: 13, stat: 'sense', talent: 'speech',
+    id: 'check_act', planBonus: ['yo_stage'], planLabel: '연기·코미디 연습', name: '연기', base: 13, stat: 'sense', talent: 'speech',
     successText: ['준비한 것을 잊고 나니 몸이 알아서 움직였다.', '힘을 빼자 오히려 선명해졌다.'],
     failText: ['머릿속의 장면과 실제 장면이 조금 달랐다.', '잘하려는 힘이 끝까지 빠지지 않았다.']
   });
@@ -357,7 +357,7 @@ window.GAME_DATA.mentalPenalty = {
 
   // ── 방송인 (v1.44). 목표치는 게임 값. 여러 이벤트가 함께 쓰므로 문장은 상황을 가리지 않는 것만 ──
   C.push({
-    id: 'check_talk', name: '입담', base: 13, stat: 'social', talent: 'speech',
+    id: 'check_talk', planBonus: ['yo_stage'], planLabel: '연기·코미디 연습', name: '입담', base: 13, stat: 'social', talent: 'speech',
     successText: ['말이 꼭 맞는 때에 나왔다.', '듣는 사람의 몸이 조금 앞으로 기울었다.'],
     failText: ['말이 생각보다 길어졌다.', '하려던 말과 나온 말이 조금 달랐다.']
   });
@@ -370,6 +370,24 @@ window.GAME_DATA.mentalPenalty = {
     id: 'check_talk_award', name: '예능상', base: 16, stat: 'social', minStat: 50, talent: 'speech',
     successText: ['내 이름이 불렸다.'],
     failText: ['옆 원탁에서 환호가 터졌다.']
+  });
+
+  // ── 방송인·배우가 되는 길 (v1.45). 목표치는 게임 값. 돈을 벌며 준비해야 하는 만큼 형편이 작용한다 ──
+  const LEAN = { wealthMod: { rich: 0, normal: 1, poor: 3 }, wealthReason: { normal: '연습과 아르바이트를 번갈아 했다', poor: '연습할 시간에 일을 해야 했다' } };
+  C.push(Object.assign({
+    id: 'check_comic', planBonus: ['yo_stage'], planLabel: '연기·코미디 연습', name: '개그 공채', base: 14, stat: 'social', minStat: 45, talent: 'speech',
+    successText: ['다섯 명 중 네 명이 웃었다. 남은 한 명은 벽을 보고 있었는데, 어깨가 흔들렸다.'],
+    failText: ['3분이 끝나고 "수고하셨습니다"가 나오기까지 아주 조용했다.']
+  }, LEAN));
+  C.push(Object.assign({
+    id: 'check_troupe', name: '극단 오디션', base: 13, stat: 'sense', minStat: 45, talent: 'speech', planBonus: ['yo_stage'], planLabel: '연기·코미디 연습',
+    successText: ['대표가 대본을 덮으며 물었다. "계단 청소부터 할 수 있어요?"'],
+    failText: ['대사는 끝까지 했는데 아무도 고개를 들지 않았다.']
+  }, LEAN));
+  C.push({
+    id: 'check_first_line', planBonus: ['yo_stage'], planLabel: '연기·코미디 연습', name: '첫 대사', base: 13, stat: 'sense', talent: 'looks', extraTalents: [{ talent: 'speech', value: 2 }],
+    successText: ['카메라가 나를 향해 돌아오는 소리가 들렸다.'],
+    failText: ['"액션" 소리에 머릿속이 하얘졌다.']
   });
 
   // ── 체육 루트 (기획서 7-4-2, v0.10). 목표치는 게임 값 ──

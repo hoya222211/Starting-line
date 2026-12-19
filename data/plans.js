@@ -107,6 +107,12 @@ window.GAME_DATA.planChange = {
     growth: { sense: 3, social: 1 }, cost: 200,
     talentHint: { talent: 'pitch', chance: 0.25, text: '합주실 사장님이 "너 귀가 좋다"며 녹음을 공짜로 해 줬다.' },
     yearText: ['합주실 예약표에 내 이름이 매주 있었다.', '작은 공연장 무대에 세 번 섰다.'] });
+  // v1.45: 배우·방송인은 아이돌이 아니어도 도전할 수 있다 (events_showbiz.js sb_plan)
+  add({ id: 'yo_stage', periods: ['youth'], label: '연기·코미디 연습', emoji: '🎭',
+    perks: '극단·개그 공채에 도전할 기회 · 판정 +2',
+    growth: { sense: 2, social: 2 }, cost: 150,
+    talentHint: { talent: 'speech', chance: 0.25, text: '연습실에서 한마디 했을 뿐인데 다들 배를 잡았다.' },
+    yearText: ['지하 연습실에서 같은 장면을 마흔 번 했다.', '거울 앞에서 우는 법과 웃기는 법을 번갈아 연습했다.', '독백 하나를 외워 버스 맨 뒷자리에서 중얼거렸다.'] });
   add({ id: 'yo_art', periods: ['youth'], label: '작업에 몰두', emoji: '🎨',
     growth: { sense: 3, mental: 1 }, cost: 200,
     talentHint: { talent: 'aesthetic', chance: 0.25, text: '작업실 옆자리 작가가 "색을 쓰는 게 다르다"고 했다.' },

@@ -3,10 +3,14 @@
 // - 이어지는 이야기: 사람을 깎아내리는 농담을 하면 3년 뒤부터 '다시보기 속의 나', 새벽 라디오를 맡으면 7년 뒤부터 '사연을 보낸 사람'.
 // - 금액·목표치는 모두 게임 값. 프로그램·방송사·사람 이름은 쓰지 않는다 (14장 규칙 5·8).
 (function (E) {
+  // v1.45: 아이돌이었던 사람에게만 / 무명을 벗어난 뒤에만 나오는 이벤트. 그 밖의 출신별 이벤트는 events_showbiz.js
+  const IDOL = ['bc_expose', 'bc_member_show'];
+  const KNOWN = ['bc_first_mc', 'bc_observation', 'bc_name_food', 'bc_award', 'bc_quiz', 'bc_morning', 'bc_replacement', 'bc_family_offer'];
   // 방송인일 때만, 군 복무 중에는 나오지 않는다
   const add = (id, title, ageMin, ageMax, weight, text, choices, cond, forced) => {
+    const flags = { has: IDOL.includes(id) ? ['idolDebut'] : [], not: KNOWN.includes(id) ? ['inService', 'unknown'] : ['inService'] };
     E.push({ id, title, ageMin, ageMax, route: ['music'], weight, forced: !!forced, once: true, text, choices,
-      condition: Object.assign({ musicStage: ['broadcaster'], flags: { not: ['inService'] } }, cond) });
+      condition: Object.assign({ musicStage: ['broadcaster'], flags }, cond) });
   };
 
   // ── 처음 ──
@@ -16,7 +20,8 @@
           onSuccess: { effects: { social: 3, fame: 2 }, result: '"재미있었는데 다 남의 말을 끊고 하셨어요." 다음 주에는 기다렸다가 말했고, 2분이 나왔다.' },
           onFail: { effects: { mental: -2 }, result: '"편집은 원래 그래요." 통화는 7초보다 조금 길었다.' } } },
       { label: '살아남은 장면들만 골라 공부한다', effects: { study: 2, social: 2 }, result: '방송에 남는 말은 대체로 짧았고, 다음 사람이 받을 수 있는 말이었다.' },
-      { label: '7초를 캡처해 멤버들에게 보낸다', effects: { bond: 3, mental: 2 }, result: '"뒷모습 연기 좋다"는 답이 왔다. 한참 웃고 나니 괜찮아졌다.' }
+      { label: '7초를 캡처해 멤버들에게 보낸다', showIf: { flags: { has: ['idolDebut'] } }, effects: { bond: 3, mental: 2 }, result: '"뒷모습 연기 좋다"는 답이 왔다. 한참 웃고 나니 괜찮아졌다.' },
+      { label: '가족과 7초를 여러 번 돌려 본다', showIf: { flags: { not: ['idolDebut'] } }, effects: { bond: 3, mental: 2 }, result: '열 번을 보니 1분이 넘었다. 다들 뒷모습이 듬직하다고 했다.' }
     ]);
   add('bc_reaction', '놀라는 사람', 20, 40, 14,
     '내 역할은 놀라는 것이었다. "우와"와 "진짜요?"를 세 시간 동안 번갈아 했다. 광대뼈가 아팠다.', [
@@ -78,7 +83,8 @@
       { label: '방청객에게 마이크를 건넨다', check: { id: 'check_live',
           onSuccess: { effects: { fame: 5, social: 2 }, result: '결혼 50년 된 부부가 노래를 불렀다. 출연자가 도착했는데 아무도 들여보내지 않았다.' },
           onFail: { effects: { mental: -2 }, result: '마이크를 받은 분이 카메라를 보고 굳었다. 나도 같이 굳었다. 3분은 길었다.' } } },
-      { label: '그룹 시절 노래를 반주 없이 부른다', effects: { fame: 3, mental: 2 }, result: '2절에서 방청석이 따라 불렀다. 안무는 몸이 먼저 기억하고 있었다.' },
+      { label: '그룹 시절 노래를 반주 없이 부른다', showIf: { flags: { has: ['idolDebut'] } }, effects: { fame: 3, mental: 2 }, result: '2절에서 방청석이 따라 불렀다. 안무는 몸이 먼저 기억하고 있었다.' },
+      { label: '할 줄 아는 노래를 반주 없이 부른다', showIf: { flags: { not: ['idolDebut'] } }, effects: { fame: 2, mental: 1 }, result: '음은 절반쯤 맞았다. 방청석이 나머지 절반을 불러 주었다.' },
       { label: '무슨 일이 있는지 그대로 말한다', effects: { social: 2, mental: 1 }, result: '"출연자가 지금 주차장에 계십니다." 3분 동안 주차장 중계를 했다.' }
     ]);
   add('bc_cancelled', '마지막 회 자막', 22, 64, 11,
@@ -148,9 +154,10 @@
   add('bc_award', '연말의 원탁', 25, 66, 10,
     '연말 시상식 원탁에 앉았다. 앞에는 이름표와 물 한 병. 예능 부문 후보로 내 얼굴이 떴다. 하필 물을 마시는 장면이었다.', [
       { label: '떨리는 손으로 기다린다', check: { id: 'check_talk_award',
-          onSuccess: { effects: { fame: 8, mental: 5 }, milestone: { icon: '🏆', text: '예능으로 첫 상을 받았다' }, result: '"7초 나오던 사람입니다." 소감의 첫 문장이었다.' },
+          onSuccess: { effects: { fame: 8, mental: 5 }, milestone: { icon: '🏆', text: '예능으로 첫 상을 받았다' }, result: '"통편집되던 사람입니다." 소감의 첫 문장이었다.' },
           onFail: { effects: { mental: -1, fame: 1 }, result: '빈 물병을 들고 한참 박수를 쳤다. 물병 부딪는 소리가 마이크에 잡혔다.' } } },
-      { label: '축하 무대를 맡는다', effects: { fame: 4, health: -2, mental: 2 }, result: '오랜만에 춤을 췄다. 무릎은 사흘 뒤에 알아차렸다.' }
+      { label: '축하 무대를 맡는다', showIf: { flags: { has: ['idolDebut'] } }, effects: { fame: 4, health: -2, mental: 2 }, result: '오랜만에 춤을 췄다. 무릎은 사흘 뒤에 알아차렸다.' },
+      { label: '옆자리 후보와 떡볶이 내기를 한다', showIf: { flags: { not: ['idolDebut'] } }, effects: { bond: 4, mental: 2, fame: 1 }, result: '둘 다 빈손으로 나왔다. 정장 두 벌이 분식집 구석에 나란히 앉았다.' }
     ]);
 
   // ── 화면 밖 ──
@@ -235,8 +242,8 @@
       { label: '왜 미리 말하지 않았는지 묻는다', effects: { mental: 2, social: 1 }, result: '국장은 한참 말이 없다가 미안하다고 했다. 다음 사람에게는 먼저 전화하겠다고 했다.' }
     ]);
   add('bc_mentor_stage', '무대 아래의 선배', 34, 64, 10,
-    '후배 아이돌이 예능 대기실 구석에서 떨고 있었다. 손에는 질문지, 여백마다 빼곡한 글씨. 예전의 나였다.', [
-      { label: '첫 질문을 쉬운 것으로 바꿔 던진다', effects: { bond: 4, social: 2 }, result: '"오늘 아침 뭐 드셨어요?" 후배의 어깨가 내려갔다. 그날 후배는 7초보다 훨씬 오래 나왔다.' },
+    '예능이 처음인 후배가 대기실 구석에서 떨고 있었다. 손에는 질문지, 여백마다 빼곡한 글씨. 예전의 나였다.', [
+      { label: '첫 질문을 쉬운 것으로 바꿔 던진다', effects: { bond: 4, social: 2 }, result: '"오늘 아침 뭐 드셨어요?" 후배의 어깨가 내려갔다. 그날 후배는 내 첫 방송보다 훨씬 오래 나왔다.' },
       { label: '떨리면 물을 마시라고 알려 준다', effects: { bond: 3, mental: 1 }, result: '후배는 물을 네 병 마셨고, 녹화 중에 세 번 화장실에 갔다.' },
       { label: '일부러 어려운 질문으로 기회를 준다', check: { id: 'check_live',
           onSuccess: { effects: { fame: 3, bond: 4 }, result: '후배가 잠깐 생각하더니 엉뚱하고 좋은 대답을 했다. 다음 주 섭외가 세 개 들어왔다고 했다.' },

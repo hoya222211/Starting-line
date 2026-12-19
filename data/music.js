@@ -13,8 +13,8 @@ window.GAME_DATA.music = {
     creator:  { name: '버스킹·크리에이터', icon: '📹', pay: 2500, grow: true },
     // v0.83: 아이돌 다음의 길 (30대 갈림길)
     solo:     { name: '솔로 가수',        icon: '🎙️', pay: 8000, grow: true },
-    actor:    { name: '배우',             icon: '🎬', pay: 9000, grow: true },
-    broadcaster: { name: '방송인',        icon: '📺', pay: 7000, grow: true },
+    actor:    { name: '배우',             icon: '🎬', pay: 9000, grow: true, unknown: { name: '무명 배우', pay: 1200 } },     // v1.45: 무명(플래그 unknown)이면 이름과 수입이 이것으로
+    broadcaster: { name: '방송인',        icon: '📺', pay: 7000, grow: true, unknown: { name: '신인 개그맨', pay: 1500 } },
     academy:  { name: '실용음악 입시학원 원장', icon: '🏫', pay: 4500, grow: true }
   },
   firstDebutAge: 19,   // 데뷔 평가를 처음 받을 수 있는 나이
