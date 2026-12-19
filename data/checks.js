@@ -338,6 +338,23 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['알 것 같았는데 마지막 한 조각이 맞지 않았다.', '준비한 만큼 풀리지 않았다.']
   });
 
+  // ── 배우 (v1.43). 목표치는 게임 값. 여러 이벤트가 함께 쓰므로 문장은 상황을 가리지 않는 것만 ──
+  C.push({
+    id: 'check_act', name: '연기', base: 13, stat: 'sense', talent: 'speech',
+    successText: ['준비한 것을 잊고 나니 몸이 알아서 움직였다.', '힘을 빼자 오히려 선명해졌다.'],
+    failText: ['머릿속의 장면과 실제 장면이 조금 달랐다.', '잘하려는 힘이 끝까지 빠지지 않았다.']
+  });
+  C.push({
+    id: 'check_act_cast', name: '설득', base: 13, stat: 'social', talent: 'looks', extraTalents: [{ talent: 'speech', value: 2 }],
+    successText: ['짧은 침묵 뒤에 고개를 끄덕이는 사람이 보였다.', '내 말이 끝나자 분위기가 조금 바뀌었다.'],
+    failText: ['말은 정중하게 흩어졌다.', '아무도 바로 대답하지 않았다.']
+  });
+  C.push({
+    id: 'check_act_award', name: '조연상', base: 16, stat: 'sense', minStat: 50, talent: 'speech',
+    successText: ['봉투에서 나온 것은 내 이름이었다.'],
+    failText: ['다른 이름이 불렸다.']
+  });
+
   // ── 체육 루트 (기획서 7-4-2, v0.10). 목표치는 게임 값 ──
   C.push({
     id: 'check_sp_draft', name: '입단 테스트·드래프트', base: 15, stat: 'health', minStat: 40, talent: 'athletic',
