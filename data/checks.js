@@ -326,6 +326,18 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['"원래 다 이렇게 합니다"라는 말에서 이야기가 멈췄다.', '회의는 20분 만에 끝났다.']
   });
 
+  // ── e스포츠 해설 (v1.42). 목표치는 게임 값. 여러 이벤트가 함께 쓰므로 문장은 상황을 가리지 않는 것만 ──
+  C.push({
+    id: 'check_cast', name: '말의 힘', base: 13, stat: 'social', talent: 'speech',
+    successText: ['하고 싶은 말이 하고 싶은 순서대로 나왔다.', '말이 끝날 때까지 아무도 끼어들지 않았다.'],
+    failText: ['말이 생각보다 반 박자 늦게 나왔다.', '하려던 말의 절반만 입 밖으로 나왔다.']
+  });
+  C.push({
+    id: 'check_cast_read', name: '분석', base: 13, stat: 'study', talent: 'math',
+    successText: ['흩어져 있던 조각들이 한 줄로 이어졌다.', '남들이 지나친 작은 부분이 눈에 들어왔다.'],
+    failText: ['알 것 같았는데 마지막 한 조각이 맞지 않았다.', '준비한 만큼 풀리지 않았다.']
+  });
+
   // ── 체육 루트 (기획서 7-4-2, v0.10). 목표치는 게임 값 ──
   C.push({
     id: 'check_sp_draft', name: '입단 테스트·드래프트', base: 15, stat: 'health', minStat: 40, talent: 'athletic',
