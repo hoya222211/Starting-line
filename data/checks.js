@@ -390,6 +390,28 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['"액션" 소리에 머릿속이 하얘졌다.']
   });
 
+  // ── 작곡가 (v1.46, events_composer.js). 목표치는 게임 값. check_compose 는 여러 이벤트가 함께 쓰므로 상황을 가리지 않는 문장만 ──
+  C.push(Object.assign({
+    id: 'check_demo', name: '데모곡', base: 14, stat: 'sense', minStat: 50, talent: 'pitch', planBonus: ['yo_music'], planLabel: '음악 활동',
+    successText: ['보낸 곡을 누군가 끝까지 들었다.'],
+    failText: ['요즘 하루에 도착하는 데모곡이 수백 곡이라고 했다.']
+  }, LEAN));
+  C.push(Object.assign({
+    id: 'check_band', name: '밴드의 첫 노래', base: 13, stat: 'sense', minStat: 45, talent: 'pitch', planBonus: ['yo_music'], planLabel: '음악 활동',
+    successText: ['네 명의 소리가 처음으로 하나로 들렸다.'],
+    failText: ['네 명이 각자 다른 노래를 하는 것 같았다.']
+  }, LEAN));
+  C.push({
+    id: 'check_compose', name: '곡 쓰기', base: 13, stat: 'sense', talent: 'pitch', extraTalents: [{ talent: 'language', value: 2 }], planBonus: ['yo_music'], planLabel: '음악 활동',
+    successText: ['머릿속에서 울리던 소리가 그대로 손으로 내려왔다.', '마지막 음을 누르고 나서야 숨을 쉬었다.'],
+    failText: ['머릿속에서는 좋았는데 들어 보면 조금씩 달랐다.', '한 음이 모자란 것 같은데 어느 음인지 알 수 없었다.']
+  });
+  C.push({
+    id: 'check_compose_award', name: '작곡가상', base: 16, stat: 'sense', minStat: 55, talent: 'pitch',
+    successText: ['봉투를 연 시상자가 내 이름의 받침까지 또박또박 읽었다.'],
+    failText: ['봉투 속의 이름은 다른 사람이었다.']
+  });
+
   // ── 체육 루트 (기획서 7-4-2, v0.10). 목표치는 게임 값 ──
   C.push({
     id: 'check_sp_draft', name: '입단 테스트·드래프트', base: 15, stat: 'health', minStat: 40, talent: 'athletic',

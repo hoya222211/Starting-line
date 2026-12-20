@@ -88,6 +88,8 @@
       if (cond.jobYears.min != null && y < cond.jobYears.min) return false;
       if (cond.jobYears.max != null && y > cond.jobYears.max) return false;
     }
+    // v1.46: 지금 자리(선수·음악)에서 일한 햇수
+    if (cond.stageYears && !(state.job && (state.job.stageYears || 0) >= cond.stageYears.min)) return false;
     // 지금 계획 (예: '음악 활동' 계획이면 오디션 기회)
     if (cond.plan && !cond.plan.includes(state.plan)) return false;
     // 지금 사는 곳 (생활 설정, v0.45: 전세 보증금 이벤트)

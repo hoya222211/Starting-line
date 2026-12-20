@@ -7,8 +7,9 @@
   // 아직 다른 길에 묶이지 않은 어른 (남성은 병역을 마친 뒤)
   const FREE = {
     graduated: true, jobKind: ['none', 'survival', 'company'],
-    flags: { not: ['inService', 'examTrack', 'teacherTrack', 'academy', 'retaking', 'proField', 'musicTrainee', 'musicPivot', 'medical', 'publicCareer', 'rotcPending', 'kyodae', 'sabeom', 'acFrom', 'bcFrom'] }
+    flags: { not: ['inService', 'examTrack', 'teacherTrack', 'academy', 'retaking', 'proField', 'musicTrainee', 'musicPivot', 'medical', 'publicCareer', 'rotcPending', 'kyodae', 'sabeom', 'acFrom', 'bcFrom', 'cpFrom'] }
   };
+  window.GAME_DATA.freeAdult = FREE;   // 작곡가가 되는 길도 같은 조건 (events_composer.js)
   const entry = (id, title, ageMin, ageMax, weight, text, choices, who) => {
     E.push({ id, title, ageMin, ageMax, route: [], weight, once: true, text, choices,
       condition: Object.assign({}, FREE, { anyOf: who.flatMap(w => [Object.assign({ gender: 'f' }, w), Object.assign({ gender: 'm' }, w, { flags: { has: ['served'] } })]) }) });

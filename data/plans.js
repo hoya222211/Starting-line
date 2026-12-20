@@ -104,6 +104,7 @@ window.GAME_DATA.planChange = {
     talentHint: { talent: 'speech', chance: 0.2, text: '모임에서 당신이 말할 때마다 다들 웃었다.' },
     yearText: ['주말 약속이 빈 적이 없었다.'] });
   add({ id: 'yo_music', periods: ['youth'], label: '음악 활동', emoji: '🎸',
+    perks: '공개 오디션·작곡에 도전할 기회 · 판정 +2',
     growth: { sense: 3, social: 1 }, cost: 200,
     talentHint: { talent: 'pitch', chance: 0.25, text: '합주실 사장님이 "너 귀가 좋다"며 녹음을 공짜로 해 줬다.' },
     yearText: ['합주실 예약표에 내 이름이 매주 있었다.', '작은 공연장 무대에 세 번 섰다.'] });

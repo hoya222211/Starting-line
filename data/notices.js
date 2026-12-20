@@ -95,6 +95,9 @@
   add('ac_lines', '설거지를 하며 대사를 외웠다. 그릇이 오늘따라 깨끗했다.', { musicStage: ['actor'] }, { sense: 1 });
   add('bc_taxi', '택시 기사님이 목소리를 먼저 알아들었다.', { musicStage: ['broadcaster'] }, { mental: 1 });
   add('bc_water', '녹화가 길어져 저녁을 김밥 한 줄로 때웠다.', { musicStage: ['broadcaster'] });
+  // v1.46: 작곡가
+  add('cm_hum', '버스에서 떠오른 가락을 휴대폰에 대고 흥얼거렸다. 앞자리 사람이 돌아봤다.', { musicStage: ['composer'] }, { sense: 1 });
+  add('cm_file', '"최종"이라는 이름의 파일이 일곱 개가 되었다.', { musicStage: ['composer'] });
 
   // ── 결혼·육아·가족 ──
   add('fm_anniversary', '결혼기념일을 깜빡할 뻔했다.', { flags: { has: ['married'] } });

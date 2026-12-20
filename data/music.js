@@ -8,7 +8,7 @@ window.GAME_DATA.music = {
     hot:      { name: '대세 아이돌',      icon: '🔥', pay: 10000 },
     star:     { name: '톱스타',           icon: '🌟', pay: 20000 },
     trainer:  { name: '보컬 트레이너',    icon: '🎙️', pay: 3000, grow: true },
-    composer: { name: '작곡가',           icon: '🎼', pay: 4500, grow: true },
+    composer: { name: '작곡가',           icon: '🎼', pay: 4500, grow: true, unknown: { name: '무명 작곡가', pay: 1000 } },   // v1.46
     teacher:  { name: '음악 학원 강사',   icon: '🎹', pay: 3000, grow: true },
     creator:  { name: '버스킹·크리에이터', icon: '📹', pay: 2500, grow: true },
     // v0.83: 아이돌 다음의 길 (30대 갈림길)
