@@ -104,6 +104,9 @@
   // v1.48: 게임 코치·감독
   add('gc_posture', '식당에서도 남의 앉은 자세를 고쳐 주고 싶어졌다.', { pro: { field: 'esports', stage: ['coach', 'manager'] } });
   add('gc_cushion', '선수들이 생일 선물로 허리 쿠션을 주었다. 카드에는 "오래 앉으세요"라고 적혀 있었다.', { pro: { field: 'esports', stage: ['coach', 'manager'] } }, { mental: 1 });
+  // v1.50: 일러스트레이터·디자이너
+  add('il_cafe', '카페에서 앞사람의 손을 그리다가 눈이 마주쳤다. 커피잔을 그리는 척했다.', { pro: { field: 'art', stage: ['illustrator'] } });
+  add('ds_menu', '식당 메뉴판의 줄이 안 맞아서 밥맛이 조금 없었다.', { pro: { field: 'art', stage: ['designer'] } });
 
   // ── 결혼·육아·가족 ──
   add('fm_anniversary', '결혼기념일을 깜빡할 뻔했다.', { flags: { has: ['married'] } });

@@ -24,8 +24,8 @@ window.GAME_DATA.pro = {
         emerging:    { name: '신진 작가', icon: '🖌️', pay: 1200, grow: true },
         artist:      { name: '전업 작가', icon: '🎨', pay: 3000, grow: true },
         star:        { name: '주목받는 작가', icon: '🖼️', pay: 12000, star: true, grow: true },
-        illustrator: { name: '일러스트레이터', icon: '✏️', pay: 3200, grow: true },
-        designer:    { name: '디자이너', icon: '📐', pay: 3800, grow: true },
+        illustrator: { name: '일러스트레이터', icon: '✏️', pay: 3200, grow: true, unknown: { name: '외주 그림 작가', pay: 1500 } },
+        designer:    { name: '디자이너', icon: '📐', pay: 3800, grow: true, unknown: { name: '수습 디자이너', pay: 2400 } },
         teacher:     { name: '미술 학원 강사', icon: '🖍️', pay: 3000, grow: true },
         webtoon:     { name: '웹툰 작가', icon: '📱', pay: 5000, grow: true }
       },

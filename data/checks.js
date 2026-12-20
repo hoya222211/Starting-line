@@ -559,6 +559,25 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['도전 만화 조회수는 좀처럼 오르지 않았다.', '"그림은 좋은데 이야기가…"라는 답을 받았다.']
   });
 
+  // v1.50: 일러스트레이터·디자이너 (events_illust.js). 목표치는 게임 값
+  const DRAW = { stat: 'sense', talent: 'aesthetic', planBonus: ['yo_art'], planLabel: '작업에 몰두' };
+  C.push(Object.assign({
+    id: 'check_dr_first', name: '첫 포트폴리오', base: 13, majorBonus: { design: 2, painting: 2 },
+    wealthMod: { rich: 0, normal: 1, poor: 3 }, wealthReason: { normal: '좋은 장비는 조금씩 모아야 했다', poor: '그릴 시간에 일을 해야 했다' },
+    successText: ['첫 장을 넘기는 손이 거기서 멈췄다.'],
+    failText: ['좋은 장은 있었지만 한 권이 되지는 못했다.']
+  }, DRAW));
+  C.push(Object.assign({
+    id: 'check_draw', name: '그림', base: 13, majorBonus: { painting: 2, design: 1 },
+    successText: ['머릿속의 장면이 그대로 손끝으로 내려왔다.', '마지막 선을 긋고 나서 더 손대지 않았다.'],
+    failText: ['무언가 빠졌는데 무엇인지 알 수 없었다.', '고칠수록 처음에서 멀어졌다.']
+  }, DRAW));
+  C.push(Object.assign({
+    id: 'check_design', name: '디자인', base: 13, majorBonus: { design: 2, painting: 1 }, extraTalents: [{ talent: 'speech', value: 2 }],
+    successText: ['설명을 덧붙이지 않아도 다들 알아보았다.', '더 뺄 것이 없을 때까지 뺐다.'],
+    failText: ['설명이 길어지는 순간 알았다.', '내 눈에 보이는 것이 다른 사람에게는 보이지 않았다.']
+  }, DRAW));
+
   // ── 게임(e스포츠) 루트 (기획서 7-4-2, v0.10) ──
   C.push({
     id: 'check_es_tryout', name: '준프로 입단 테스트', base: 14, stat: 'reflex', minStat: 40, talent: 'reflex',
