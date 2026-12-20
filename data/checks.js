@@ -412,6 +412,14 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['봉투 속의 이름은 다른 사람이었다.']
   });
 
+  // v1.47: 선수였던 적이 없는 사람의 첫 인터넷 중계 (events_sportscast.js). 목표치는 게임 값
+  C.push({
+    id: 'check_sc_net', name: '첫 인터넷 중계', base: 13, stat: 'social', talent: 'speech', extraTalents: [{ talent: 'math', value: 2 }],
+    wealthMod: { rich: 0, normal: 1, poor: 3 }, wealthReason: { normal: '경기장에 자주 갈 수는 없었다', poor: '경기를 볼 시간에 일을 해야 했다' },
+    successText: ['할 말과 경기의 속도가 어느 순간 맞아떨어졌다.'],
+    failText: ['경기는 빨랐고 말은 느렸다.']
+  });
+
   // ── 체육 루트 (기획서 7-4-2, v0.10). 목표치는 게임 값 ──
   C.push({
     id: 'check_sp_draft', name: '입단 테스트·드래프트', base: 15, stat: 'health', minStat: 40, talent: 'athletic',

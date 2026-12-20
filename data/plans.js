@@ -119,7 +119,7 @@ window.GAME_DATA.planChange = {
     talentHint: { talent: 'aesthetic', chance: 0.25, text: '작업실 옆자리 작가가 "색을 쓰는 게 다르다"고 했다.' },
     yearText: ['작업실 형광등 아래서 밤을 새웠다.', '캔버스가 방 한쪽 벽을 다 채웠다.'] });
   // 재능 루트 직업 계획: 선수·프로게이머일 때만 보인다
-  add({ id: 'yo_train', periods: ['youth'], label: '훈련에 매진', emoji: '🏋️', showIf: { pro: { field: 'sports' } },
+  add({ id: 'yo_train', periods: ['youth'], label: '훈련에 매진', emoji: '🏋️', showIf: { pro: { field: 'sports', stage: ['rookie', 'regular', 'star'] } },
     growth: { health: 4, mental: -1 }, cost: 0,
     yearText: ['전지훈련지에서 한 해의 절반을 보냈다.', '경기 영상을 돌려 보며 밤을 보냈다.'] });
   add({ id: 'yo_scrim', periods: ['youth'], label: '스크림에 매진', emoji: '🖱️', showIf: { pro: { field: 'esports' } },

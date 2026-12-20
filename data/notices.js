@@ -98,6 +98,9 @@
   // v1.46: 작곡가
   add('cm_hum', '버스에서 떠오른 가락을 휴대폰에 대고 흥얼거렸다. 앞자리 사람이 돌아봤다.', { musicStage: ['composer'] }, { sense: 1 });
   add('cm_file', '"최종"이라는 이름의 파일이 일곱 개가 되었다.', { musicStage: ['composer'] });
+  // v1.47: 체육 해설
+  add('sc_scarf', '경기장 앞 노점에서 목도리를 샀다. 어느 팀 것도 아닌 회색으로.', { pro: { field: 'sports', stage: ['caster'] } });
+  add('sc_dishes', '설거지하는 소리를 나도 모르게 중계하고 있었다.', { pro: { field: 'sports', stage: ['caster'] } }, { mental: 1 });
 
   // ── 결혼·육아·가족 ──
   add('fm_anniversary', '결혼기념일을 깜빡할 뻔했다.', { flags: { has: ['married'] } });

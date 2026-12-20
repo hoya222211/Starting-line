@@ -20,6 +20,12 @@
     return st.unknown && state.flags.unknown ? Object.assign({}, st, st.unknown) : st;
   };
 
+  // 체육·미술·게임 일의 지금 자리 (v1.47: 무명이면 이름·수입이 다르다)
+  LifeSim.proStageOf = (state, data) => {
+    const st = data.pro.fields[state.job.field].stages[state.job.stage];
+    return st.unknown && state.flags.unknown ? Object.assign({}, st, st.unknown) : st;
+  };
+
   // 지금 직업의 세전 연봉 (만원/년). 출처 표시에 필요한 정보도 함께 돌려준다.
   LifeSim.salaryOf = function (state, data) {
     const j = state.job;
@@ -29,7 +35,7 @@
     // 코치·해설·강사처럼 grow 자리는 같은 자리에서 일한 햇수만큼 오른다 (v0.33, 게임 값)
     const grown = st => st.grow ? Math.round(st.pay * (1 + C.expGrowth.rate * Math.min(j.stageYears || 0, C.expGrowth.maxYears))) : st.pay;
     if (j.kind === 'music') return { gross: grown(LifeSim.musicStageOf(state, data)), gameValue: true };
-    if (j.kind === 'pro') return { gross: grown(data.pro.fields[j.field].stages[j.stage]), gameValue: true, proPay: true };
+    if (j.kind === 'pro') return { gross: grown(LifeSim.proStageOf(state, data)), gameValue: true, proPay: true };
     if (j.kind === 'business') {
       // 장사·창업: 단계 이익 × 배율 × 그해 운 (모두 게임 값)
       const B = data.business;
@@ -225,7 +231,7 @@
       s.route = spec.field;
       s.flags.proNext = s.age + PR.promoGap;
       if (F.retireAge) s.flags.retireAt = Math.max(s.age + 2, F.retireAge);
-      const st = F.stages[spec.stage];
+      const st = LifeSim.proStageOf(s, data);
       const sp = spec.field === 'sports' && s.flags.sport ? PR.sports.find(x => x.id === s.flags.sport) : null;
       s.milestones.push({ age: s.age, icon: sp ? sp.icon : st.icon, text: PR.text.start.replace('{field}', sp ? sp.name : F.name).replace('{stage}', st.name) });
       // v0.90: 선수·프로게이머는 팀에 입단한다 (같은 판이면 늘 같은 팀)
@@ -269,6 +275,8 @@
   // 취직하면 공부·그럭저럭 계획을 그 시기의 직장 계획으로 바꾼다 (기획서 7-3, v0.8)
   LifeSim.autoWorkPlan = function (s, data) {
     const C = data.career;
+    // v1.47: 선수가 아닌 체육 일(해설로 시작)은 훈련 계획으로 바꾸지 않는다
+    if (s.job && s.job.kind === 'pro' && !data.pro.fields[s.job.field].athleteStages.includes(s.job.stage)) return;
     // 재능 루트는 분야별 계획 (예: 청년 '훈련에 매진')
     const proPlans = s.job && s.job.kind === 'pro' && data.pro.workPlans ? data.pro.workPlans[s.job.field] : null;
     const next = proPlans ? proPlans[s.periodId] : C.workPlans && C.workPlans[s.periodId];
@@ -573,7 +581,7 @@
       return `${sp ? sp.icon : p.icon} ${nm} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
     }
     if (j.kind === 'pro') {
-      const st = data.pro.fields[j.field].stages[j.stage];
+      const st = LifeSim.proStageOf(state, data);
       const sp = j.field === 'sports' && state.flags.sport ? data.pro.sports.find(x => x.id === state.flags.sport) : null;
       const team = j.team && data.pro.teamStages.includes(j.stage) ? j.team + ' ' : '';
       return `${st.icon} ${team}${sp ? sp.name + ' ' : ''}${st.name} · ${C.text.salaryLine} ${LifeSim.won(pay)}`;
