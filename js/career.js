@@ -150,6 +150,15 @@
     s.milestones.push({ age: s.age, icon: '🔁', text: PR.text.moved.replace('{team}', team) });
   };
 
+  // 팀에 있는 자리(선수·코치·감독)인데 아직 팀이 없으면 입단한다 (v1.48: 선수가 아니었던 코치도)
+  LifeSim.joinTeam = function (s, data, icon) {
+    const PR = data.pro;
+    const teams = PR.teams && PR.teams[s.job.field === 'sports' ? s.flags.sport : s.job.field];
+    if (!teams || s.job.team || !PR.teamStages.includes(s.job.stage)) return;
+    s.job.team = LifeSim.createRng((s.seed * 31 + s.age * 7) >>> 0).pick(teams);
+    s.milestones.push({ age: s.age, icon, text: PR.text.team.replace('{team}', s.job.team) });
+  };
+
   LifeSim.setProStage = function (s, stage, data) {
     const PR = data.pro;
     if (!s.job || s.job.kind !== 'pro') return;
@@ -161,6 +170,7 @@
     const pivot = wasAthlete && !F.athleteStages.includes(stage);
     if (pivot) s.flags.proPivot = s.job.field;
     s.milestones.push({ age: s.age, icon: st.icon, text: (pivot ? PR.text.pivot : PR.text.stage).replace('{stage}', st.name) });
+    LifeSim.joinTeam(s, data, st.icon);
     if (st.star) s.flags[F.starFlag] = true;
     // 주전·작가가 되면 몇 년 뒤 스타 판정, 다음 승격 판정 나이를 다시 잡는다
     s.flags.proNext = s.age + PR.promoGap;
@@ -235,11 +245,7 @@
       const sp = spec.field === 'sports' && s.flags.sport ? PR.sports.find(x => x.id === s.flags.sport) : null;
       s.milestones.push({ age: s.age, icon: sp ? sp.icon : st.icon, text: PR.text.start.replace('{field}', sp ? sp.name : F.name).replace('{stage}', st.name) });
       // v0.90: 선수·프로게이머는 팀에 입단한다 (같은 판이면 늘 같은 팀)
-      const teams = PR.teams && PR.teams[sp ? sp.id : spec.field];
-      if (teams && F.athleteStages.includes(spec.stage)) {
-        s.job.team = LifeSim.createRng((s.seed * 31 + s.age * 7) >>> 0).pick(teams);
-        s.milestones.push({ age: s.age, icon: sp ? sp.icon : st.icon, text: PR.text.team.replace('{team}', s.job.team) });
-      }
+      LifeSim.joinTeam(s, data, sp ? sp.icon : st.icon);
       if (st.star) s.flags[F.starFlag] = true;
       LifeSim.autoWorkPlan(s, data);
     } else if (spec.kind === 'business') {

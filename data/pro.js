@@ -37,7 +37,7 @@ window.GAME_DATA.pro = {
         semi:     { name: '준프로 (2군)', icon: '🕹️', pay: 1500 },
         pro:      { name: '프로게이머', icon: '🎮', pay: 6000 },
         star:     { name: '우승 스타', icon: '🏆', pay: 30000, star: true },
-        coach:    { name: '코치', icon: '📋', pay: 4500, grow: true },
+        coach:    { name: '코치', icon: '📋', pay: 4500, grow: true, unknown: { name: '전력 분석관', pay: 2200 } },
         manager:  { name: '감독', icon: '🧑‍💼', pay: 8000, grow: true },
         streamer: { name: '스트리머·크리에이터', icon: '📹', pay: 3500, grow: true },
         caster:   { name: '해설', icon: '🎙️', pay: 5000, grow: true }

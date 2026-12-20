@@ -101,6 +101,9 @@
   // v1.47: 체육 해설
   add('sc_scarf', '경기장 앞 노점에서 목도리를 샀다. 어느 팀 것도 아닌 회색으로.', { pro: { field: 'sports', stage: ['caster'] } });
   add('sc_dishes', '설거지하는 소리를 나도 모르게 중계하고 있었다.', { pro: { field: 'sports', stage: ['caster'] } }, { mental: 1 });
+  // v1.48: 게임 코치·감독
+  add('gc_posture', '식당에서도 남의 앉은 자세를 고쳐 주고 싶어졌다.', { pro: { field: 'esports', stage: ['coach', 'manager'] } });
+  add('gc_cushion', '선수들이 생일 선물로 허리 쿠션을 주었다. 카드에는 "오래 앉으세요"라고 적혀 있었다.', { pro: { field: 'esports', stage: ['coach', 'manager'] } }, { mental: 1 });
 
   // ── 결혼·육아·가족 ──
   add('fm_anniversary', '결혼기념일을 깜빡할 뻔했다.', { flags: { has: ['married'] } });

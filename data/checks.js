@@ -420,6 +420,19 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['경기는 빨랐고 말은 느렸다.']
   });
 
+  // v1.48: 게임 전력 분석관·감독 (events_gamecoach.js). 목표치는 게임 값
+  C.push({
+    id: 'check_gc_analyst', name: '전력 분석관 면접', base: 13, stat: 'study', talent: 'math', extraTalents: [{ talent: 'reflex', value: 2 }],
+    wealthMod: { rich: 0, normal: 1, poor: 3 }, wealthReason: { normal: '경기를 볼 시간이 넉넉하지는 않았다', poor: '경기를 볼 시간에 일을 해야 했다' },
+    successText: ['본 것을 짧게 말하는 데 성공했다.'],
+    failText: ['본 것은 많았고 말할 시간은 짧았다.']
+  });
+  C.push({
+    id: 'check_gc_title', name: '결승 마지막 세트', base: 16, stat: 'social', talent: 'speech', extraTalents: [{ talent: 'math', value: 2 }],
+    successText: ['준비한 것이 마지막 순간에 맞아떨어졌다.'],
+    failText: ['마지막 한 번의 싸움에서 밀렸다.']
+  });
+
   // ── 체육 루트 (기획서 7-4-2, v0.10). 목표치는 게임 값 ──
   C.push({
     id: 'check_sp_draft', name: '입단 테스트·드래프트', base: 15, stat: 'health', minStat: 40, talent: 'athletic',

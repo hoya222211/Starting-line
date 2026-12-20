@@ -128,13 +128,16 @@
       { label: '게임을 내려놓고 일을 찾는다', changeRoute: 'survival', setFlag: Object.assign({ proPivot: 'esports' }, DONE), effects: { mental: -3 },
         result: '고졸 경력란에 "프로게이머"라고 쓰고 한참 바라봤다.' }
     ] });
-  E.push({ id: 'es_manager', title: '감독 제의', ageMin: 24, ageMax: 60, route: ['esports'], forced: true, weight: 1, once: true,
-    condition: { pro: { field: 'esports', stage: ['coach'] }, ageReached: 'managerAt' },
-    text: '구단에서 새 시즌 감독을 맡아 달라고 했다. 선수 시절 감독님 얼굴이 떠올랐다.',
+  E.push({ id: 'es_manager', title: '감독 제의', ageMin: 24, ageMax: 60, route: ['esports'], forced: true, weight: 1, once: false,
+    // v1.48: 예전엔 평생 한 번. 4년마다 다시, 세 번까지 (게임 값)
+    condition: { pro: { field: 'esports', stage: ['coach'] }, ageReached: 'managerAt', counters: { managerTries: { max: 2 } }, flags: { not: ['inService', 'unknown'] } },
+    text: ['구단에서 새 시즌 감독을 맡아 달라고 했다. 그동안 모신 감독님들의 얼굴이 떠올랐다.',
+      '감독 자리가 다시 비었다. 구단 사무실의 의자에 앉자 지난번 면접 때의 긴장이 되살아났다.',
+      '또 한 번 감독 이야기가 나왔다. 이번에는 선수들이 먼저 내 이름을 적어 냈다고 했다.'],
     choices: [
-      { label: '감독을 맡는다', check: { id: 'check_manager',
+      { label: '감독을 맡는다', incFlag: { managerTries: 1 }, setFlagAge: { managerAt: 4 }, check: { id: 'check_manager',
           onSuccess: { proStage: 'manager', effects: { fame: 8, mental: 3 } },
           onFail: { effects: { mental: -2 } } } },
-      { label: '코치 자리가 좋다', effects: { mental: 2 }, result: '선수들 곁에서 같이 리플레이를 보는 게 좋았다.' }
+      { label: '코치 자리가 좋다', incFlag: { managerTries: 1 }, setFlagAge: { managerAt: 4 }, effects: { mental: 2 }, result: '선수들 곁에서 같이 리플레이를 보는 게 좋았다.' }
     ] });
 })(window.GAME_DATA.events);

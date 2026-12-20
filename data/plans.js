@@ -122,7 +122,7 @@ window.GAME_DATA.planChange = {
   add({ id: 'yo_train', periods: ['youth'], label: '훈련에 매진', emoji: '🏋️', showIf: { pro: { field: 'sports', stage: ['rookie', 'regular', 'star'] } },
     growth: { health: 4, mental: -1 }, cost: 0,
     yearText: ['전지훈련지에서 한 해의 절반을 보냈다.', '경기 영상을 돌려 보며 밤을 보냈다.'] });
-  add({ id: 'yo_scrim', periods: ['youth'], label: '스크림에 매진', emoji: '🖱️', showIf: { pro: { field: 'esports' } },
+  add({ id: 'yo_scrim', periods: ['youth'], label: '스크림에 매진', emoji: '🖱️', showIf: { pro: { field: 'esports', stage: ['semi', 'pro', 'star'] } },
     growth: { reflex: 4, health: -1 }, cost: 0,
     yearText: ['하루 열두 시간 연습 경기를 돌렸다.', '숙소 모니터 불빛이 새벽까지 꺼지지 않았다.'] });
   // officeText: 회사·공직·전문직일 때만 섞어 쓰는 문장 (v0.32, 해설위원·가게 주인에게 "상사"가 나오지 않게)
