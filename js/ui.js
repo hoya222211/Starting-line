@@ -411,14 +411,20 @@
       if (sal.business && D.business) note = D.business.text.note;
       flow.append(el('div', 'source', note));
     }
-    // 연금 출처 (받기 시작한 뒤에만)
-    if (G.s.flags.pensionStarted && D.stats.pension) {
+    // 연금 (v1.51): 받는 중이면 금액, 아직이면 지금까지 일한 햇수로 예상한 금액
+    const pens = LifeSim.pensionInfo(G.s, D);
+    if (pens.length) {
+      flow.append(el('div', 'life-label pension-label', D.career.text.pensionTitle));
+      for (const t of pens) flow.append(el('div', 'small muted', t));
+    }
+    // 국민연금·기초연금 출처
+    if (D.stats.pension && pens.some(t => t.startsWith(D.career.text.nationalPension) || t.startsWith(D.career.text.basicPension))) {
       flow.append(el('div', 'source', D.career.text.pensionSource.replace('{source}', D.stats.pension.source).replace('{year}', D.stats.pension.year)));
     }
     // 직역연금 계산 출처 (v0.59)
-    if (G.s.flags.publicPension && D.stats.publicPension) {
+    if (D.stats.publicPension && pens.some(t => t.startsWith(D.career.text.civilPension) || t.startsWith(D.career.text.militaryPension))) {
       const SP = D.stats.publicPension, T = D.career.text;
-      flow.append(el('div', 'source', T.publicPensionSource.replace('{kind}', G.s.flags.publicPensionKind === 'military' ? T.militaryPension : T.civilPension)
+      flow.append(el('div', 'source', T.publicPensionSource.replace('{kind}', G.s.flags.publicMil ? T.militaryPension : T.civilPension)
         .replace('{source}', SP.source).replace('{year}', SP.year).replace('{avg}', LifeSim.won(SP.monthlyAvg))));
     }
     box.append(flow);

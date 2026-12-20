@@ -44,7 +44,7 @@
   // 1년치 생활 설정 적용. income 은 올해 계획·직장에서 들어온 수입(이미 money 에 더해짐)
   // extraSpend 는 수입이 늘어 함께 는 씀씀이 (직장 연봉의 일부, 게임 값)
   // ownCosts: 상점·청약에서 이미 나간 돈의 설명 (js/shop.js ownedYear)
-  LifeSim.applyLifeYear = function (state, data, rng, income, extraSpend, ownCosts) {
+  LifeSim.applyLifeYear = function (state, data, rng, income, extraSpend, ownCosts, pensions) {
     const L = data.life;
     const s = LifeSim.clone(state);
     const flow = { income: income || 0, living: 0, invest: 0, donate: 0 };
@@ -100,7 +100,10 @@
       investText = T.nothingToInvest;
     }
     // 스타트업 초기처럼 수입이 마이너스일 수도 있다
-    if (flow.income) parts.push(`${T.income} ${flow.income > 0 ? '+' : ''}${LifeSim.won(flow.income)}`);
+    // v1.51: 연금은 수입에서 떼어 종류별로 보여 준다
+    const earned = flow.income - (pensions || []).reduce((a, p) => a + p.amount, 0);
+    if (earned) parts.push(`${T.income} ${earned > 0 ? '+' : ''}${LifeSim.won(earned)}`);
+    for (const p of pensions || []) parts.push(`${p.name} +${LifeSim.won(p.amount)}`);
     parts.push(`${T.living} -${LifeSim.won(flow.living)}`);
     if (flow.donate) parts.push(`${T.donate} -${LifeSim.won(flow.donate)}`);
     if (flow.insurance) parts.push(`${T.insurance} -${LifeSim.won(flow.insurance)}`);

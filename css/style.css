@@ -169,6 +169,7 @@ button { font: inherit; cursor: pointer; }
 .pill.locked { color: var(--lock); cursor: not-allowed; }
 .why { font-size: 12px; color: var(--lock); margin-top: 4px; }
 .flow { padding-top: 10px; }
+.pension-label { margin-top: 10px; }
 .life-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 4px; }
 .life-bar i { display: block; height: 100%; background: var(--accent); }
 .milestones, .family, .record { list-style: none; padding: 0; margin: 8px 0 0; }

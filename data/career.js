@@ -146,7 +146,17 @@ window.GAME_DATA.career = {
     publicPensionAge: '{n}세부터',
     publicLump: '퇴직일시금 +{n}',
     publicPensionSource: '{kind}: 재직 중 평균 봉급 × 재직 햇수 × 지급률(법정 계산식), 수당이 빠진 봉급을 {source} ({year}, 월 {avg}) 근처가 되게 보정한 게임 값.',
-    pensionLine: '🧓 연금이 들어왔다 ({kinds}) +{n}',
+    pensionLine: '🧓 연금이 들어오기 시작했다 ({list})',
+    pensionEach: '{kind} 월 {n}',
+    pensionPin: '{list} 수령 시작',
+    // 돈의 흐름 아래 연금 칸 (v1.51)
+    pensionTitle: '🧓 연금',
+    pensionNow: '{kind} 월 {n} 받는 중 (1년 {y})',
+    pensionExpect: '{kind} 월 {n} 예상 — 지금까지 {y}년, {from}',
+    pensionWait: '{kind} 월 {n} — {from}',
+    pensionShort: '{kind} {y}년 — {left}년 더 일하면 65세부터 월 {n}',
+    pensionShortPublic: '{kind} {y}년 — {left}년 더 근무하면 연금, 지금 그만두면 퇴직일시금 {n}',
+    pensionNone: '{kind} 없음 — 일한 햇수 {y}년 (10년부터 받는다)',
     pensionSource: '연금 기준: {source} ({year}). 받는 나이·기초연금 자산 기준은 게임 단순화 값.',
     jobless: '무직'
   }

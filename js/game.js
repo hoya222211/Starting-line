@@ -219,7 +219,7 @@
       }
     }
     // 노후 수입: 65세부터 국민연금·기초연금 (기획서 7-3-1). 생활비가 함께 늘지는 않는다.
-    let pension = 0;
+    let pension = 0, pensionItems = [];
     if (data.career && LifeSim.settlePublic) {
       const t = LifeSim.settlePublic(s, data);
       if (t) { line += ` ${t}`; s.milestones.push({ age: s.age, icon: '🏛️', text: t }); }
@@ -227,12 +227,19 @@
     if (data.career && data.stats.pension) {
       const p = LifeSim.pensionYear(s, data);
       pension = p.amount;
+      pensionItems = p.items;
       if (pension) {
         s.stats.money += pension;
-        if (!s.flags.pensionStarted) {
-          s.flags.pensionStarted = true;
-          line += ` ${data.career.text.pensionLine.replace('{kinds}', p.parts.join('·')).replace('{n}', LifeSim.won(pension))}`;
-          s.milestones.push({ age: s.age, icon: '🧓', text: `${p.parts.join('·')} 수령 시작` });
+        // v1.51: 연금 종류마다 처음 받는 해에 한 줄 (군인연금을 받다가 65세에 국민연금이 더해질 수도 있다)
+        const had = s.flags.pensionKinds || (s.flags.pensionStarted ? p.parts : []);   // 옛 저장: 이미 받던 것으로 친다
+        const fresh = p.items.filter(x => !had.includes(x.name));
+        s.flags.pensionStarted = true;
+        s.flags.pensionKinds = had.concat(fresh.map(x => x.name));
+        if (fresh.length) {
+          const T = data.career.text;
+          const list = fresh.map(x => T.pensionEach.replace('{kind}', x.name).replace('{n}', LifeSim.won(Math.round(x.amount / 12)))).join(' · ');
+          line += ` ${T.pensionLine.replace('{list}', list)}`;
+          s.milestones.push({ age: s.age, icon: '🧓', text: T.pensionPin.replace('{list}', list) });
         }
       }
     }
@@ -253,7 +260,7 @@
     if (data.life) {
       const plan = s.plan && data.plans.find(p => p.id === s.plan);
       const planIncome = (!s.job && !jobNet && !s.flags.inService && period.hasPlan && plan && s.age >= 20 && plan.growth.money > 0 && !(plan.incomeUntil && s.age > plan.incomeUntil)) ? plan.growth.money : 0;
-      const lr = LifeSim.applyLifeYear(s, data, rng, planIncome + jobNet + pension + kidMoney, LifeSim.incomeSpend(jobNet, data), own.costs);
+      const lr = LifeSim.applyLifeYear(s, data, rng, planIncome + jobNet + pension + kidMoney, LifeSim.incomeSpend(jobNet, data), own.costs, pensionItems);
       s = lr.state;
       s.lastFlow = lr.line ? { age: s.age, line: lr.line, flow: lr.flow } : null;
       out.moneyLine = lr.line;

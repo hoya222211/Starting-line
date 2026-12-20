@@ -343,30 +343,68 @@
   };
 
   // 노후 수입: 65세부터 국민연금(일한 햇수에 따라)과 기초연금(자산이 적으면) (기획서 7-3-1, v0.8)
-  // 돌려주는 값: { amount, parts } (만원/년)
+  // 돌려주는 값: { amount, parts, items: [{ name, amount }] } (만원/년)
   LifeSim.pensionYear = function (s, data) {
     const P = data.stats.pension;
     const C = data.career;
-    if (!P) return { amount: 0, parts: [] };
-    const parts = [];
-    let amount = 0;
+    const items = [];
+    const done = () => ({ amount: items.reduce((a, x) => a + x.amount, 0), parts: items.map(x => x.name), items });
+    if (!P) return done();
     // 공무원연금·군인연금 (v0.59): 군인은 전역 다음 해부터 나이와 상관없이
     const direct = Number(s.flags.publicPension || 0);
     if (direct && s.age >= Number(s.flags.publicPensionFrom || C.pensionAge)) {
-      amount += direct * 12;
-      parts.push(s.flags.publicPensionKind === 'military' ? C.text.militaryPension : C.text.civilPension);
+      items.push({ name: s.flags.publicPensionKind === 'military' ? C.text.militaryPension : C.text.civilPension, amount: direct * 12 });
     }
-    if (s.age < C.pensionAge) return { amount, parts };
-    // 국민연금은 공직에 있던 햇수를 빼고 센다
-    const w = Number(s.flags.workYears || 0) - Number(s.flags.publicYears || 0);
-    const nat = w >= 20 ? P.national.over20 : w >= 10 ? P.national.over10 : 0;
-    if (nat) { amount += Math.round(nat * 12); parts.push(C.text.nationalPension); }
+    if (s.age < C.pensionAge) return done();
+    const nat = nationalMonthly(nationalYears(s), P);
+    if (nat) items.push({ name: C.text.nationalPension, amount: Math.round(nat * 12) });
     // 직역연금을 받으면 기초연금 대상이 아니다
     if (!direct && s.stats.money < C.basicPensionAssetLimit) {
-      amount += Math.round(P.basic.monthly * 12);
-      parts.push(C.text.basicPension);
+      items.push({ name: C.text.basicPension, amount: Math.round(P.basic.monthly * 12) });
     }
-    return { amount, parts };
+    return done();
+  };
+
+  // 국민연금 가입 햇수 (공직에 있던 햇수는 뺀다)와 그 햇수의 월 수령액 (통계)
+  function nationalYears(s) { return Number(s.flags.workYears || 0) - Number(s.flags.publicYears || 0); }
+  function nationalMonthly(w, P) { return w >= 20 ? P.national.over20 : w >= 10 ? P.national.over10 : 0; }
+
+  // 지금까지의 공직 햇수로 계산한 직역연금 (만원/월). 최소 햇수(min)를 채워야 받는다
+  function publicPensionCalc(s, data) {
+    const PP = data.public.pension;
+    const kind = s.flags.publicMil ? 'military' : 'civil';
+    const y = Number(s.flags.publicYears || 0), payYears = Number(s.flags.publicPayYears || 0);
+    const base = payYears ? Number(s.flags.publicPaySum) / payYears / 12 * PP.adj : 0;   // 만원/월
+    return { kind, y, min: PP.minYears[kind], monthly: Math.round(base * Math.min(y, PP.maxYears[kind]) * PP.rate[kind]), lump: Math.round(base * y * PP.lumpRate) };
+  }
+
+  // 돈의 흐름에 보여 줄 연금 줄 (v1.51): 받는 중이면 금액, 아직이면 지금까지 일한 햇수로 예상한 금액
+  LifeSim.pensionInfo = function (s, data) {
+    const P = data.stats.pension, C = data.career, T = C.text;
+    if (!P || s.age < 20) return [];
+    const fill = (t, o) => Object.entries(o).reduce((x, [k, v]) => x.split(`{${k}}`).join(v), t);
+    const won = m => LifeSim.won(Math.round(m));
+    const year = LifeSim.pensionYear(s, data).items;
+    const rows = year.map(x => fill(T.pensionNow, { kind: x.name, n: won(x.amount / 12), y: won(x.amount) }));
+    const getting = new Set(year.map(x => x.name));
+    // 공무원연금·군인연금: 재직 중이면 지금까지의 햇수로, 떠났으면 정해진 금액으로
+    if (data.public && data.public.pension && Number(s.flags.publicYears || 0)) {
+      const c = publicPensionCalc(s, data);
+      const kind = c.kind === 'military' ? T.militaryPension : T.civilPension;
+      const from = c.kind === 'military' ? T.publicPensionNow : T.publicPensionAge.replace('{n}', C.pensionAge);
+      const serving = s.job && s.job.kind === 'public';
+      if (serving && c.y < c.min) rows.push(fill(T.pensionShortPublic, { kind, y: c.y, left: c.min - c.y, n: won(c.lump) }));
+      else if (serving) rows.push(fill(T.pensionExpect, { kind, y: c.y, from, n: won(c.monthly) }));
+      else if (s.flags.publicPension && !getting.has(kind)) rows.push(fill(T.pensionWait, { kind, from, n: won(s.flags.publicPension) }));
+    }
+    // 국민연금: 65세 전에만 예상 (그 뒤에는 받거나, 햇수가 모자라 받지 못한다)
+    const w = nationalYears(s), nat = nationalMonthly(w, P);
+    if (w > 0 && !getting.has(T.nationalPension)) {
+      if (s.age >= C.pensionAge) rows.push(fill(T.pensionNone, { kind: T.nationalPension, y: w }));
+      else if (nat) rows.push(fill(T.pensionExpect, { kind: T.nationalPension, y: w, from: T.publicPensionAge.replace('{n}', C.pensionAge), n: won(nat) }));
+      else rows.push(fill(T.pensionShort, { kind: T.nationalPension, y: w, left: 10 - w, n: won(P.national.over10) }));
+    }
+    return rows;
   };
 
   // 공직을 떠난 해에 한 번: 최소 햇수를 채웠으면 직역연금 수급권, 아니면 퇴직일시금 (v0.59)
@@ -377,11 +415,8 @@
     if (!PP || !y || s.flags.publicSettled || (s.job && s.job.kind === 'public')) return null;
     s.flags.publicSettled = true;
     const C = data.career;
-    const kind = s.flags.publicMil ? 'military' : 'civil';
-    const payYears = Number(s.flags.publicPayYears || 0);
-    const base = payYears ? Number(s.flags.publicPaySum) / payYears / 12 * PP.adj : 0;   // 만원/월
-    if (y >= PP.minYears[kind]) {
-      const monthly = Math.round(base * Math.min(y, PP.maxYears[kind]) * PP.rate[kind]);
+    const { kind, monthly, lump, min } = publicPensionCalc(s, data);
+    if (y >= min) {
       s.flags.publicPension = monthly;
       s.flags.publicPensionKind = kind;
       s.flags.publicPensionFrom = kind === 'military' ? s.age : C.pensionAge;
@@ -389,7 +424,6 @@
       return C.text.publicPensionSet.replace('{kind}', name).replace('{n}', LifeSim.won(monthly))
         .replace('{from}', kind === 'military' ? C.text.publicPensionNow : C.text.publicPensionAge.replace('{n}', C.pensionAge));
     }
-    const lump = Math.round(base * y * PP.lumpRate);
     s.stats.money += lump;
     return C.text.publicLump.replace('{n}', LifeSim.won(lump));
   };

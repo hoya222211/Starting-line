@@ -79,7 +79,7 @@ window.GAME_DATA.public = {
     teacherPassed: '{branch} {rank} 임용',
     promoted: '{rank} 진급',
     discharged: '전역',
-    payNote: '봉급(기본급)만, 수당 제외. 호봉 = 1 + 근무 햇수(병역 +2), 표의 마지막 호봉에서 멈추고 승진 때 호봉 재획정은 생략(게임 단순화).',
+    payNote: '봉급(기본급)만, 수당 제외. 호봉 = 1 + 근무 햇수(병역 +1), 표의 마지막 호봉에서 멈추고 승진 때 호봉 재획정은 생략(게임 단순화).',
     hobong: '{n}호봉',
     rotc: 'ROTC 후보생 선발',
     nco: '부사관 지원 합격'
