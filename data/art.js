@@ -257,7 +257,7 @@
     // ── 인생 창 (v0.53): 늘 위에 떠 있는 움직이는 장면. 360×120, 움직임은 css/style.css 의 .sc-* 클래스 ──
     // 해·달·하늘은 --cycle(하루), 나머지는 --spd(배속) 에 맞춰 움직인다. 없는 시기는 위 periods 그림을 쓴다.
     // stages 가 있으면 나이(to 세까지)에 따라 장면이 바뀐다 (v0.54).
-    text: { toggle: '🖼️', toggleLabel: '그림 창 접기/펴기', endingAlt: { plateCompany: '대표이사', plateRetire: '명예 퇴임', lonely: '불이 꺼진 늦은 밤의 대표이사실. 넓은 책상 앞에 혼자 앉아 있다.' }, officeAlt: { company: '{plate} 명패가 놓인 임원실. 높은 층 창밖으로 빌딩 숲이 보이고, 벽 화면에 실적 그래프가 오른다.', military: '{plate} 명패가 놓인 지휘관실. 베레모를 쓴 전투복 차림으로 작전 지도와 부대기 앞에 앉아 있다.', police: '{plate} 명패가 놓인 집무실. 정모를 쓴 근무복 차림, 벽에는 관할 지도와 CCTV 상황판, 경찰기와 태극기.', public: '{plate} 명패가 놓인 집무실. 청렴 액자와 법령집 책장 앞, 결재 서류가 쌓인 책상에서 일한다.' } },
+    text: { toggle: '🖼️', toggleLabel: '그림 창 접기/펴기', endingAlt: { plateCompany: '대표이사', plateRetire: '퇴임', plateReserve: '예비역 {rank}', lonely: '불이 꺼진 늦은 밤의 대표이사실. 넓은 책상 앞에 혼자 앉아 있다.' }, officeAlt: { company: '{plate} 명패가 놓인 임원실. 높은 층 창밖으로 빌딩 숲이 보이고, 벽 화면에 실적 그래프가 오른다.', military: '{plate} 명패가 놓인 지휘관실. 베레모를 쓴 전투복 차림으로 작전 지도와 부대기 앞에 앉아 있다.', police: '{plate} 명패가 놓인 집무실. 정모를 쓴 근무복 차림, 벽에는 관할 지도와 CCTV 상황판, 경찰기와 태극기.', public: '{plate} 명패가 놓인 집무실. 청렴 액자와 법령집 책장 앞, 결재 서류가 쌓인 책상에서 일한다.' } },
     // 계급장 (v0.61): 칭호의 insignia → 작은 SVG. 실제 규정 도안이 아니라 모양만 단순하게 옮긴 그림이다.
     insignia: function (ins) {
       const SIL = '#c9ced6', GOLD = '#d4a43a', EDGE = '#6b7380';
@@ -314,7 +314,12 @@
       if (id === 'lonely_success') return { svg: A.office('company', T.plateCompany).replace('</svg>', '<rect width="360" height="120" fill="#141c2c" opacity=".55"/></svg>'), alt: T.lonely };
       if (id === 'uniform') {
         const br = s.flags && s.flags.publicCareer, style = br === 'police' ? 'police' : br === 'civil' ? 'public' : 'military';
-        return { svg: A.office(style, T.plateRetire), alt: A.text.officeAlt[style].replace('{plate}', T.plateRetire) };
+        // 군인은 퇴임이 아니라 전역: 명패에 '예비역 + 마지막 계급' (복무 중에 생을 마쳤으면 계급만) (v1.52)
+        let plate = T.plateRetire;
+        const B = window.GAME_DATA.public.branches[br];
+        const rank = style === 'military' && B && B.ranks.find(r => r.id === s.flags['rank_' + br]);
+        if (rank) plate = s.job && s.job.kind === 'public' ? rank.name : T.plateReserve.replace('{rank}', rank.name);
+        return { svg: A.office(style, plate), alt: A.text.officeAlt[style].replace('{plate}', plate) };
       }
       if ((id === 'warm_family' || id === 'ordinary_happy') && A.home) {
         const h = A.home(A.homeOf(s, housing || 'own'));

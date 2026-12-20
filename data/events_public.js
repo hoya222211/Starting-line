@@ -156,11 +156,20 @@
 
   // 60세 정년
   E.push({ id: 'pub_retire', title: '정년 퇴임', ageMin: 60, ageMax: 70, route: [], forced: true, weight: 1, once: true,
-    condition: { jobKind: ['public'], branch: ['officer', 'nco', 'police', 'civil'] },   // 교원은 62세 (events_teacher.js tc_retire)
+    condition: { jobKind: ['public'], branch: ['police', 'civil'] },   // 군인은 아래 pub_retire_mil, 교원은 62세 (events_teacher.js tc_retire)
     text: '퇴임식에서 후배가 감사패를 읽었다. 첫 근무지 이름이 나오자 목이 메었다.',
     choices: [
       { label: '퇴직금을 받고 쉰다', retire: true, effects: { mental: 4, bond: 2 }, result: '다음 날 아침, 제복 대신 등산복을 입었다.' },
       { label: '경비·계약직으로 다시 일한다', retire: true, changeRoute: 'survival', result: '근무 일지를 쓰는 손이 여전히 반듯했다.' }
+    ] });
+
+  // 군인은 퇴임·퇴직이 아니라 전역 (v1.52)
+  E.push({ id: 'pub_retire_mil', title: '전역식', ageMin: 60, ageMax: 70, route: [], forced: true, weight: 1, once: true,
+    condition: { jobKind: ['public'], branch: ['officer', 'nco'] },
+    text: '연병장에 부대가 늘어섰다. 마지막 경례를 받는데 첫 부임지의 흙냄새가 떠올랐다. 손을 내리는 데 평소보다 오래 걸렸다.',
+    choices: [
+      { label: '군복을 벗고 쉰다', retire: 'dischargedAge', effects: { mental: 4, bond: 2 }, result: '다음 날 아침 여섯 시에 저절로 눈이 떠졌다. 기상나팔은 울리지 않았다.' },
+      { label: '경비·계약직으로 다시 일한다', retire: 'dischargedAge', changeRoute: 'survival', result: '근무 일지를 쓰는 손이 여전히 반듯했다.' }
     ] });
 
   // 공직 생활 이야기

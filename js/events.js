@@ -363,7 +363,7 @@
       s.job = null;
       s.route = 'retired';
       const rt = typeof o.retire === 'string' ? data.career.text[o.retire] : (wasCompany ? data.career.text.retired : data.career.text.retiredOther);
-      const icon = o.retire === 'discharged' ? '🎖️' : typeof o.retire === 'string' ? '📦' : '🎊';
+      const icon = ['discharged', 'dischargedAge'].includes(o.retire) ? '🎖️' : typeof o.retire === 'string' ? '📦' : '🎊';
       s.milestones.push({ age: s.age, icon, text: rt });
     }
     if (o.changeRoute) {

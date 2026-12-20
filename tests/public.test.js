@@ -308,3 +308,24 @@ test('임용시험은 붙을 때까지 (v1.10): 접는 길은 세 번 떨어진 
   assert.strictEqual(tc.ageMin, 62);
   assert.ok(!pub.condition.branch.includes('teacher') && !pub.condition.branch.includes('teacherSec'));
 });
+
+test('군인은 퇴임이 아니라 전역 (v1.52): 전역식 이벤트, 인생 기록, 엔딩 명패', () => {
+  const { LifeSim, GAME_DATA: D } = require('./load').load();
+  const ev = id => D.events.find(e => e.id === id);
+  const plate = s => D.art.endingScene('uniform', s).alt;
+  for (const [branch, rank, name] of [['officer', 5, '대령'], ['nco', 3, '원사'], ['police', 3, null], ['civil', 4, null]]) {
+    const s = LifeSim.newGame(5, D); s.age = 60;
+    LifeSim.startJob(s, { kind: 'public', branch, rank }, D);
+    const mil = !!name;
+    assert.strictEqual(LifeSim.isEligible(ev('pub_retire_mil'), s), mil, branch);
+    assert.strictEqual(LifeSim.isEligible(ev('pub_retire'), s), !mil, branch);
+    if (mil) assert.ok(plate(s).includes(name) && !plate(s).includes('예비역'), '복무 중이면 계급만');
+    const r = LifeSim.applyChoice(s, ev(mil ? 'pub_retire_mil' : 'pub_retire'), 0, D, LifeSim.createRng(1)).state;
+    assert.ok(!r.job);
+    if (mil) {
+      assert.ok(r.milestones.some(m => m.text === '정년 전역' && m.icon === '🎖️'));
+      assert.ok(plate(r).includes('예비역 ' + name), plate(r));
+    } else assert.ok(plate(r).includes('퇴임') && !plate(r).includes('명예'));
+    assert.ok(!/명예 퇴임/.test(D.art.endingScene('uniform', r).svg));
+  }
+});
