@@ -107,6 +107,9 @@
   // v1.50: 일러스트레이터·디자이너
   add('il_cafe', '카페에서 앞사람의 손을 그리다가 눈이 마주쳤다. 커피잔을 그리는 척했다.', { pro: { field: 'art', stage: ['illustrator'] } });
   add('ds_menu', '식당 메뉴판의 줄이 안 맞아서 밥맛이 조금 없었다.', { pro: { field: 'art', stage: ['designer'] } });
+  // v1.53: 미술 학원 강사·웹툰 작가
+  add('at_apron', '마트 계산대에서 점원이 물었다. "볼에 파란 물감 묻으셨어요." 아침부터였다.', { pro: { field: 'art', stage: ['teacher'] } });
+  add('wt_bus', '버스에서 싸우는 두 사람의 대사가 너무 좋아서 한 정거장을 더 갔다.', { pro: { field: 'art', stage: ['webtoon'] } });
 
   // ── 결혼·육아·가족 ──
   add('fm_anniversary', '결혼기념일을 깜빡할 뻔했다.', { flags: { has: ['married'] } });

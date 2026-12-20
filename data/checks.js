@@ -578,6 +578,18 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['설명이 길어지는 순간 알았다.', '내 눈에 보이는 것이 다른 사람에게는 보이지 않았다.']
   }, DRAW));
 
+  // v1.53: 미술 학원 강사·웹툰 작가 (events_artlife.js). 목표치는 게임 값
+  C.push({
+    id: 'check_at_teach', name: '가르치는 일', base: 12, stat: 'social', talent: 'aesthetic', extraTalents: [{ talent: 'speech', value: 2 }], majorBonus: { painting: 1, design: 1 },
+    successText: ['아이의 손이 다시 움직이기 시작했다.', '설명을 멈추자 오히려 다들 알아들었다.'],
+    failText: ['내가 아는 것과 전해지는 것은 달랐다.', '말이 길어질수록 눈들이 창밖으로 갔다.']
+  });
+  C.push(Object.assign({}, DRAW, {
+    id: 'check_wt_story', name: '이야기', base: 13, extraTalents: [{ talent: 'language', value: 2 }], majorBonus: { korean: 2, painting: 1, design: 1 },
+    successText: ['마지막 칸에서 다들 손가락을 멈췄다.', '댓글이 새벽까지 이어졌다.'],
+    failText: ['다음 칸이 궁금하지 않았다.', '나만 아는 이야기가 되어 있었다.']
+  }));
+
   // ── 게임(e스포츠) 루트 (기획서 7-4-2, v0.10) ──
   C.push({
     id: 'check_es_tryout', name: '준프로 입단 테스트', base: 14, stat: 'reflex', minStat: 40, talent: 'reflex',
