@@ -4,17 +4,28 @@
   const PR = window.GAME_DATA.pro;
   const ATH = PR.fields.sports.athleteStages;
 
+  // 종목 고르기 선택지 (야구는 장비값이 많이 들어 빠듯한 집이면 잠긴다. 다른 종목은 열려 있다)
+  const pickSport = (extra, joined, result) => PR.sports.map(sp => Object.assign(
+    { label: `${sp.icon} ${sp.name}`, effects: { health: 2 }, milestone: { icon: sp.icon, text: sp.name + joined }, result: result(sp.name) },
+    extra, { setFlag: Object.assign({ sport: sp.id }, extra.setFlag) },
+    sp.id === 'baseball' ? { lockedIf: { wealth: ['poor'] }, lockedReason: '글러브와 배트, 장비값을 감당할 형편이 아니었다' } : {}));
+
   // 중학교 운동부에서 종목을 고른다 (운동부 계획이면 반드시 한 번)
   E.push({ id: 'sp_pick', title: '종목 선택', ageMin: 14, ageMax: 16, route: [], forced: true, weight: 1, once: true,
     condition: { plan: ['mid_sports'], flags: { not: ['sport'] } },
     text: '운동부 감독이 체육관에 아이들을 모았다. "이제 한 종목에 집중할 때다."',
-    choices: PR.sports.map(sp => {
-      const c = { label: `${sp.icon} ${sp.name}`, setFlag: { sport: sp.id }, effects: { health: 2 },
-        milestone: { icon: sp.icon, text: `${sp.name}부 입단` }, result: `${sp.name}공을 처음 받은 날, 손바닥이 얼얼했다.` };
-      // 야구는 장비값이 많이 든다: 빠듯한 집이면 잠긴다 (다른 종목은 열려 있다)
-      if (sp.id === 'baseball') Object.assign(c, { lockedIf: { wealth: ['poor'] }, lockedReason: '글러브와 배트, 장비값을 감당할 형편이 아니었다' });
-      return c;
-    }).concat([{ label: '운동은 취미로 남긴다', effects: { social: 1 }, result: '주말 조기축구가 평생 취미가 되었다.' }]) });
+    choices: pickSport({}, '부 입단', name => `${name}공을 처음 받은 날, 손바닥이 얼얼했다.`).concat([{ label: '운동은 취미로 남긴다', effects: { social: 1 }, result: '주말 조기축구가 평생 취미가 되었다.' }]) });
+
+  // v1.49: 고등학교에서 뒤늦게 시작한다 ('운동부에 늦게 들어간다' 계획이면 반드시). 드래프트 점수 -2 (data/checks.js, lateSport)
+  // 중학교 때 이미 운동부였는데 종목을 못 고른 사람(sportsKid)은 늦은 것이 아니다
+  E.push({ id: 'sp_pick_late', title: '늦은 입부', ageMin: 17, ageMax: 18, route: [], forced: true, weight: 1, once: true,
+    condition: { plan: ['hi_sports'], flags: { not: ['sport', 'proField'] } },
+    text: '고등학교 운동부 감독이 나를 위아래로 보았다. "이제 시작하겠다고? 다들 몇 년씩 하고 온 애들이야." 그러고는 공을 하나 던져 주었다.',
+    choices: [true, false].flatMap(kid => pickSport(
+      { setFlag: kid ? { athleteTrack: true } : { athleteTrack: true, lateSport: true }, setPlan: 'hi_athlete', effects: { health: 3, study: -2 },
+        showIf: { flags: kid ? { has: ['sportsKid'] } : { not: ['sportsKid'] } } },
+      '부에 늦게 입단', name => `${name}부의 막내가 되었다. 나보다 어린 선배에게 기본자세부터 배웠다.`))
+      .concat([{ label: '구경만 하고 온다', effects: { mental: 1 }, result: '공은 돌려주고 왔다. 손바닥에 감촉이 한참 남았다.' }]) });
 
   // 고등학교 선수 생활 중 입단 테스트·드래프트 (18세, 반드시. 19세는 수능과 겹쳐 한 해에 하나만 나오므로 피한다)
   E.push({ id: 'sp_draft', title: '드래프트', ageMin: 18, ageMax: 18, route: [], forced: true, priority: 1, weight: 2, once: true,
@@ -34,7 +45,7 @@
       anyOf: [{ health: { min: 55 } }, { hiddenTalent: ['athletic'] }] },
     text: '체육 시간이 끝나자 선생님이 불러 세웠다. "너, 운동부 해 볼 생각 없니?"',
     choices: [
-      { label: '해 본다', setPlan: 'mid_sports', revealTalent: 'athletic', effects: { health: 2, study: -1 },
+      { label: '해 본다', setPlan: 'mid_sports', setFlag: { sportsKid: true }, revealTalent: 'athletic', effects: { health: 2, study: -1 },
         result: '다음 날부터 방과 후 운동장에 남았다.' },
       { label: '공부에 집중한다', effects: { study: 1 }, result: '선생님은 "생각 바뀌면 와라"며 웃었다.' }
     ] });
@@ -58,8 +69,16 @@
           onFail: { effects: { mental: -4 }, result: '이름은 끝내 불리지 않았다. 졸업 준비를 시작했다.' } } },
       { label: '졸업하고 취업한다', effects: { study: 1 }, result: '운동은 동호회에서 이어 갔다.' }
     ] });
+  // v1.49: 어른이 되어 처음 시작한다. 그 뒤 대학 리그 드래프트나 실업팀 테스트로 이어진다
+  E.push({ id: 'sp_club', title: '동호회의 새 얼굴', ageMin: 20, ageMax: 22, route: [], weight: 14, once: true,
+    condition: { flags: { not: ['sport', 'proField', 'inService', 'academy', 'musicTrainee'] }, jobKind: ['none', 'survival', 'company'],
+      anyOf: [{ hiddenTalent: ['athletic'] }, { health: { min: 60 } }] },
+    text: '머릿수를 채우러 나간 동호회 경기에서 혼자 펄펄 날았다. 상대 팀 코치가 물었다. "학교 때 어디서 뛰었어요?" 뛴 적이 없다고 했다. 코치가 다시 물었다. "진짜요?"',
+    choices: pickSport({ setFlag: { lateSport: true, clubSport: true }, revealTalent: 'athletic', effects: { health: 4, mental: 2 } },
+      ' 동호회에서 뒤늦게 운동 시작', name => `${name}을 새벽마다 배웠다. 코치가 선수 테스트 이야기를 꺼낼 때마다 못 들은 척했지만 다 듣고 있었다.`)
+      .concat([{ label: '주말 취미로 즐긴다', effects: { health: 2, social: 2 }, result: '일요일 아침마다 이겼다. 그거면 충분히 좋았다.' }]) });
   // 대학에 가지 않았다면: 실업팀·독립 구단 테스트
-  E.push({ id: 'sp_tryout_adult', title: '실업팀 테스트', ageMin: 19, ageMax: 22, route: [], weight: 9, once: true,
+  E.push({ id: 'sp_tryout_adult', title: '실업팀 테스트', ageMin: 19, ageMax: 24, route: [], weight: 14, once: true,
     condition: { flags: { has: ['sport'], not: ['proField', 'university', 'inService'] }, jobKind: ['none', 'survival', 'company'], health: { min: 45 } },
     text: '실업팀 공개 테스트 공고를 봤다. 몸은 아직 기억하고 있을까.',
     choices: [

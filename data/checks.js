@@ -439,6 +439,7 @@ window.GAME_DATA.mentalPenalty = {
     planBonus: ['hi_athlete'], planLabel: '선수 생활',
     wealthMod: { rich: 0, normal: 1, poor: 3 },
     wealthReason: { normal: '개인 트레이닝은 방학 때만 받았다', poor: '전지훈련에 따라갈 형편이 아니었다' },
+    extraMods: [{ if: { flagIs: { lateSport: true } }, add: 2, reason: '남들보다 몇 년 늦게 시작했다' }],   // v1.49, 게임 값
     successText: ['드래프트장에서 내 이름이 불렸다. 엄마가 먼저 일어섰다.', '테스트가 끝나고 스카우트가 명함을 건넸다.'],
     failText: ['마지막 라운드까지 이름은 불리지 않았다.', '"조금만 더 컸으면"이라는 말이 돌아왔다.']
   });

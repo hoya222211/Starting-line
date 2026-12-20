@@ -25,7 +25,8 @@
       { label: '지금처럼 취미로 남긴다', effects: { study: 2, mental: 2 }, result: '공책은 스무 권째가 되었다. 아무도 안 볼 것 같던 글에 "잘 봤습니다"가 하나 달렸다.' }
     ] });
   E.push({ id: 'sc_in_school', title: '체육관의 마이크', ageMin: 21, ageMax: 34, route: [], weight: 22, once: true,
-    condition: Object.assign({}, FREE, { anyOf: ADULT.map(a => a.flags ? { gender: 'm', flags: { has: ['served', 'sport'] } } : { gender: 'f', flags: { has: ['sport'] } }) }),
+    // 어른이 되어 동호회에서 시작한 사람(clubSport)은 학교 때 뛴 적이 없다
+    condition: Object.assign({}, FREE, { anyOf: ADULT.map(a => a.flags ? { gender: 'm', flags: { has: ['served', 'sport'], not: ['clubSport'] } } : { gender: 'f', flags: { has: ['sport'], not: ['clubSport'] } }) }),
     text: '학교 다닐 때 뛰던 종목의 동호회 대회에 심판 보조로 나갔다. 진행자가 늦자 누군가 내게 마이크를 쥐여 주었다. "그냥 보이는 대로 말하면 돼요."',
     choices: [
       { label: '보이는 대로 말한다', check: { id: 'check_sc_net',

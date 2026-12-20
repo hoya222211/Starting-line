@@ -45,6 +45,7 @@ window.GAME_DATA.planChange = {
     talentHint: { talent: 'dance', chance: 0.25, text: '학원 원장님이 기획사 오디션 영상을 찍어 보자고 했다.' },
     yearText: ['연습실 바닥에 운동화 자국이 늘었다.', '안무 영상을 0.5배속으로 돌려 보며 밤을 샜다.'] });
   add({ id: 'mid_sports', periods: ['middle'], label: '운동부', emoji: '🏃',
+    setFlag: { sportsKid: true },   // 종목을 못 고르고 졸업해도 고등학교에서 늦은 시작으로 치지 않는다
     growth: { health: 4, social: 1 }, cost: 0,
     talentHint: { talent: 'athletic', chance: 0.2, text: '체육 선생님이 기록지를 두 번 확인했다.' },
     yearText: ['아침 운동 때문에 6시에 일어났다.', '운동화 밑창이 한 해에 두 번 닳았다.'] });
@@ -76,6 +77,12 @@ window.GAME_DATA.planChange = {
     growth: { health: 5, study: -1 }, cost: 0,
     talentHint: { talent: 'athletic', chance: 0.25, text: '감독이 "저 녀석 몸이 다르다"고 스카우트에게 말하는 걸 들었다.' },
     yearText: ['새벽 훈련과 야간 훈련 사이에 수업을 들었다.', '전국대회 원정 버스에서 잠들었다.', '유니폼 등번호가 한 자리 숫자로 바뀌었다.'] });
+  // v1.49: 중학교 때 종목을 고르지 못했어도 고등학교에서 시작할 수 있다 (예전엔 운동 계획이 아예 안 보였다)
+  add({ id: 'hi_sports', periods: ['high'], label: '운동부에 늦게 들어간다', emoji: '🏃', showIf: { ageMax: 17, flags: { not: ['sport', 'proField'] } },
+    perks: '종목을 고르고 18세 드래프트에 도전',
+    growth: { health: 4, study: -1 }, cost: 0,
+    talentHint: { talent: 'athletic', chance: 0.25, text: '감독이 초시계를 흔들어 보더니 "한 번만 더 뛰어 봐"라고 했다.' },
+    yearText: ['기본기를 배우느라 공보다 바닥을 더 많이 보았다.', '남들이 쉬는 시간에 혼자 운동장을 돌았다.'] });
   add({ id: 'hi_art', periods: ['high'], label: '입시 미술', emoji: '🎨',
     growth: { sense: 5, study: -1 }, cost: 600, lockedIf: { wealth: ['poor'] }, lockedReason: '입시 미술 학원비를 낼 형편이 아니었다',
     setFlag: { artPrep: true },   // 미대 학과가 열린다 (v0.40)
