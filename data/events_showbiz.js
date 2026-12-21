@@ -7,7 +7,7 @@
   // 아직 다른 길에 묶이지 않은 어른 (남성은 병역을 마친 뒤)
   const FREE = {
     graduated: true, jobKind: ['none', 'survival', 'company'],
-    flags: { not: ['inService', 'examTrack', 'teacherTrack', 'academy', 'retaking', 'proField', 'musicTrainee', 'musicPivot', 'medical', 'publicCareer', 'rotcPending', 'kyodae', 'sabeom', 'acFrom', 'bcFrom', 'cpFrom', 'scFrom', 'gcFrom', 'drFrom', 'alFrom'] }
+    flags: { not: ['inService', 'examTrack', 'teacherTrack', 'academy', 'retaking', 'proField', 'musicTrainee', 'musicPivot', 'medical', 'publicCareer', 'rotcPending', 'kyodae', 'sabeom', 'acFrom', 'bcFrom', 'cpFrom', 'scFrom', 'gcFrom', 'drFrom', 'alFrom', 'ldFrom'] }
   };
   window.GAME_DATA.freeAdult = FREE;   // 작곡가·체육 해설이 되는 길도 같은 조건 (events_composer.js, events_sportscast.js)
   const entry = (id, title, ageMin, ageMax, weight, text, choices, who) => {

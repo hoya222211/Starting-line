@@ -578,6 +578,17 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['설명이 길어지는 순간 알았다.', '내 눈에 보이는 것이 다른 사람에게는 보이지 않았다.']
   }, DRAW));
 
+  // v1.54: 체육 코치·감독, 입시 체육학원 (events_sportslead.js). 목표치는 게임 값
+  C.push({
+    id: 'check_ct_lead', name: '이끄는 일', base: 12, stat: 'social', talent: 'athletic', extraTalents: [{ talent: 'speech', value: 2 }],
+    successText: ['말이 끝나기도 전에 다들 움직이기 시작했다.', '한마디가 몸으로 옮겨 가는 것이 보였다.'],
+    failText: ['아는 것을 전하는 일은 하는 것보다 어려웠다.', '다들 고개는 끄덕였지만 몸은 그대로였다.']
+  });
+  C.push({
+    id: 'check_ct_title', name: '우승이 걸린 마지막 작전', base: 16, stat: 'social', talent: 'athletic', extraTalents: [{ talent: 'speech', value: 2 }],
+    successText: ['그린 그대로 공이 움직였다.'],
+    failText: ['한 뼘이 모자랐다.']
+  });
   // v1.53: 미술 학원 강사·웹툰 작가 (events_artlife.js). 목표치는 게임 값
   C.push({
     id: 'check_at_teach', name: '가르치는 일', base: 12, stat: 'social', talent: 'aesthetic', extraTalents: [{ talent: 'speech', value: 2 }], majorBonus: { painting: 1, design: 1 },

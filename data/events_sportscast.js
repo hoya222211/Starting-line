@@ -35,7 +35,7 @@
       { label: '마이크를 넘기고 같이 뛴다', effects: { health: 3, bond: 2 }, result: '20분 만에 숨이 찼다. 몸은 자리를 기억했고 다리는 기억하지 못했다.' }
     ] });
   E.push({ id: 'sc_in_coach', title: '중계석에서 온 전화', ageMin: 38, ageMax: 62, route: ['sports'], weight: 14, once: true,
-    condition: { pro: { field: 'sports', stage: ['coach', 'manager'] }, stageYears: { min: 3 }, flags: { not: ['inService'] } },
+    condition: { pro: { field: 'sports', stage: ['coach', 'manager'] }, stageYears: { min: 3 }, flags: { not: ['inService', 'unknown'] } },
     text: '방송국에서 전화가 왔다. "경기 중에 작전판 앞에서 하시는 말씀을 시청자들도 들었으면 해서요." 벤치를 떠나 중계석으로 오라는 이야기였다.',
     choices: [
       { label: '중계석으로 간다', check: { id: 'check_caster',

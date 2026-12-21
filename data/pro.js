@@ -11,9 +11,9 @@ window.GAME_DATA.pro = {
         rookie:  { name: '신인 (2군)', icon: '🧢', pay: 3000 },
         regular: { name: '1군 주전', icon: '🏟️', pay: 12000 },
         star:    { name: '스타·국가대표', icon: '🌟', pay: 40000, star: true },
-        coach:   { name: '코치', icon: '📋', pay: 5000, grow: true },
+        coach:   { name: '코치', icon: '📋', pay: 5000, grow: true, unknown: { name: '유소년 보조 코치', pay: 2200 } },
         manager: { name: '감독', icon: '🧑‍💼', pay: 10000, grow: true },
-        academy: { name: '입시 체육학원 원장', icon: '🏫', pay: 4500, grow: true },
+        academy: { name: '입시 체육학원 원장', icon: '🏫', pay: 4500, grow: true, unknown: { name: '입시 체육학원 강사', pay: 2200 } },
         caster:  { name: '해설위원', icon: '🎙️', pay: 6000, grow: true, unknown: { name: '인터넷 중계 해설', pay: 1800 } }   // v1.47: 무명(플래그 unknown)이면 이름과 수입이 이것으로
       },
       athleteStages: ['rookie', 'regular', 'star']

@@ -340,14 +340,17 @@
         result: '이력서 경력란에 무엇을 써야 할지 한참 고민했다.' }
     ] });
   // 코치 → 감독
-  E.push({ id: 'sp_manager', title: '감독 제의', ageMin: 30, ageMax: 65, route: ['sports'], forced: true, weight: 1, once: true,
-    condition: { pro: { field: 'sports', stage: ['coach'] }, ageReached: 'managerAt' },
-    text: '구단 단장이 저녁을 먹자고 했다. 감독 자리가 비었다는 소문이 돌고 있었다.',
+  E.push({ id: 'sp_manager', title: '감독 제의', ageMin: 30, ageMax: 65, route: ['sports'], forced: true, weight: 1, once: false,
+    // v1.54: 예전엔 평생 한 번. 4년마다 다시, 세 번까지 (게임 값, 게임 감독과 같은 규칙)
+    condition: { pro: { field: 'sports', stage: ['coach'] }, ageReached: 'managerAt', counters: { managerTries: { max: 2 } }, flags: { not: ['inService', 'unknown'] } },
+    text: ['구단 단장이 저녁을 먹자고 했다. 감독 자리가 비었다는 소문이 돌고 있었다.',
+      '감독 자리가 다시 비었다. 단장이 고른 식당은 지난번과 같은 곳이었다.',
+      '또 한 번 감독 이야기가 나왔다. 이번에는 선수들이 먼저 단장을 찾아갔다고 했다.'],
     choices: [
-      { label: '감독 면접을 본다', check: { id: 'check_manager',
+      { label: '감독 면접을 본다', incFlag: { managerTries: 1 }, setFlagAge: { managerAt: 4 }, check: { id: 'check_manager',
           onSuccess: { proStage: 'manager', effects: { fame: 10, mental: 3 } },
           onFail: { effects: { mental: -2 } } } },
-      { label: '지금 자리가 좋다', effects: { mental: 2, bond: 2 }, result: '선수들과 함께 뛰는 코치가 더 좋았다.' }
+      { label: '지금 자리가 좋다', incFlag: { managerTries: 1 }, setFlagAge: { managerAt: 4 }, effects: { mental: 2, bond: 2 }, result: '선수들과 함께 뛰는 코치가 더 좋았다.' }
     ] });
   E.push({ id: 'sp_kid', title: '눈에 띄는 아이', ageMin: 30, ageMax: 70, route: ['sports'], weight: 8, once: true,
     condition: { pro: { field: 'sports', stage: ['coach', 'academy', 'manager'] } },

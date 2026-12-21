@@ -107,6 +107,11 @@
   // v1.50: 일러스트레이터·디자이너
   add('il_cafe', '카페에서 앞사람의 손을 그리다가 눈이 마주쳤다. 커피잔을 그리는 척했다.', { pro: { field: 'art', stage: ['illustrator'] } });
   add('ds_menu', '식당 메뉴판의 줄이 안 맞아서 밥맛이 조금 없었다.', { pro: { field: 'art', stage: ['designer'] } });
+  // v1.54: 체육 코치·감독, 입시 체육학원
+  add('ct_whistle_home', '집에서 물을 달라고 하면서 손뼉을 두 번 쳤다. 가족들이 모였다.', { pro: { field: 'sports', stage: ['coach', 'manager'] } });
+  add('ct_kids_shoes', '신발장에 선수들이 놓고 간 음료수가 하나 있었다. 뚜껑에 "코치님 거"라고 적혀 있었다.', { pro: { field: 'sports', stage: ['coach'] } }, { mental: 1 });
+  add('pa_tape', '주머니에서 동전을 꺼내려다 줄자가 나왔다. 편의점 직원이 놀랐다.', { pro: { field: 'sports', stage: ['academy'] } });
+  add('pa_puddle', '비 온 길에서 물웅덩이를 뛰어넘었다. 무심코 거리를 재고 있었다.', { pro: { field: 'sports', stage: ['academy'] } }, { mental: 1 });
   // v1.53: 미술 학원 강사·웹툰 작가
   add('at_apron', '마트 계산대에서 점원이 물었다. "볼에 파란 물감 묻으셨어요." 아침부터였다.', { pro: { field: 'art', stage: ['teacher'] } });
   add('wt_bus', '버스에서 싸우는 두 사람의 대사가 너무 좋아서 한 정거장을 더 갔다.', { pro: { field: 'art', stage: ['webtoon'] } });
