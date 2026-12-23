@@ -107,6 +107,11 @@
   // v1.50: 일러스트레이터·디자이너
   add('il_cafe', '카페에서 앞사람의 손을 그리다가 눈이 마주쳤다. 커피잔을 그리는 척했다.', { pro: { field: 'art', stage: ['illustrator'] } });
   add('ds_menu', '식당 메뉴판의 줄이 안 맞아서 밥맛이 조금 없었다.', { pro: { field: 'art', stage: ['designer'] } });
+  // v1.55: 음악을 가르치는 사람, 거리·영상의 가수
+  add('ml_elevator', '엘리베이터 안내음이 반음 낮다는 것을 혼자 알아챘다. 아무에게도 말하지 않았다.', { musicStage: ['trainer', 'teacher', 'academy'] });
+  add('ml_hum', '길에서 학생이 내가 가르친 노래를 흥얼거리며 지나갔다. 부르지 않고 끝까지 들었다.', { musicStage: ['trainer', 'teacher', 'academy'] }, { mental: 1 });
+  add('mk_coin', '세탁기에서 백 원짜리 여섯 개가 나왔다. 공연 때 입은 바지였다.', { musicStage: ['creator'] });
+  add('mk_weather', '일기 예보를 하루에 네 번 봤다. 비 올 확률 30퍼센트는 참 어려운 숫자였다.', { musicStage: ['creator'] });
   // v1.54: 체육 코치·감독, 입시 체육학원
   add('ct_whistle_home', '집에서 물을 달라고 하면서 손뼉을 두 번 쳤다. 가족들이 모였다.', { pro: { field: 'sports', stage: ['coach', 'manager'] } });
   add('ct_kids_shoes', '신발장에 선수들이 놓고 간 음료수가 하나 있었다. 뚜껑에 "코치님 거"라고 적혀 있었다.', { pro: { field: 'sports', stage: ['coach'] } }, { mental: 1 });

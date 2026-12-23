@@ -7,10 +7,10 @@ window.GAME_DATA.music = {
     mid:      { name: '중견 아이돌',      icon: '🎤', pay: 4000 },    // v0.81: 인지도 단계
     hot:      { name: '대세 아이돌',      icon: '🔥', pay: 10000 },
     star:     { name: '톱스타',           icon: '🌟', pay: 20000 },
-    trainer:  { name: '보컬 트레이너',    icon: '🎙️', pay: 3000, grow: true },
+    trainer:  { name: '보컬 트레이너',    icon: '🎙️', pay: 3000, grow: true, unknown: { name: '보컬 학원 보조 강사', pay: 1800 } },
     composer: { name: '작곡가',           icon: '🎼', pay: 4500, grow: true, unknown: { name: '무명 작곡가', pay: 1000 } },   // v1.46
-    teacher:  { name: '음악 학원 강사',   icon: '🎹', pay: 3000, grow: true },
-    creator:  { name: '버스킹·크리에이터', icon: '📹', pay: 2500, grow: true },
+    teacher:  { name: '음악 학원 강사',   icon: '🎹', pay: 3000, grow: true, unknown: { name: '음악 학원 보조 강사', pay: 1800 } },
+    creator:  { name: '버스킹·크리에이터', icon: '📹', pay: 2500, grow: true, unknown: { name: '거리의 무명 가수', pay: 1000 } },
     // v0.83: 아이돌 다음의 길 (30대 갈림길)
     solo:     { name: '솔로 가수',        icon: '🎙️', pay: 8000, grow: true },
     actor:    { name: '배우',             icon: '🎬', pay: 9000, grow: true, unknown: { name: '무명 배우', pay: 1200 } },     // v1.45: 무명(플래그 unknown)이면 이름과 수입이 이것으로

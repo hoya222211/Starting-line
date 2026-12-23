@@ -578,6 +578,17 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['설명이 길어지는 순간 알았다.', '내 눈에 보이는 것이 다른 사람에게는 보이지 않았다.']
   }, DRAW));
 
+  // v1.55: 음악을 가르치는 일, 거리·영상의 노래 (events_musiclife.js). 목표치는 게임 값
+  C.push({
+    id: 'check_ml_teach', name: '음악을 가르치는 일', base: 12, stat: 'social', talent: 'pitch', extraTalents: [{ talent: 'speech', value: 2 }],
+    successText: ['막혀 있던 소리가 어느 순간 지나갔다.', '설명을 멈추자 학생이 스스로 찾아냈다.'],
+    failText: ['내게는 쉬운 것이 왜 어려운지 설명하기가 제일 어려웠다.', '고개는 끄덕였지만 소리는 그대로였다.']
+  });
+  C.push({
+    id: 'check_mk_live', name: '사람을 멈춰 세우는 노래', base: 13, stat: 'sense', talent: 'pitch', extraTalents: [{ talent: 'speech', value: 2 }, { talent: 'looks', value: 1 }], planBonus: ['yo_music'], planLabel: '음악 활동',
+    successText: ['지나가던 발소리 하나가 멈췄다. 그다음부터는 쉬웠다.', '첫 소절이 끝나기 전에 누군가 이어폰을 뺐다.'],
+    failText: ['발소리들은 같은 속도로 지나갔다.', '소리는 나갔는데 어디에도 닿지 않은 것 같았다.']
+  });
   // v1.54: 체육 코치·감독, 입시 체육학원 (events_sportslead.js). 목표치는 게임 값
   C.push({
     id: 'check_ct_lead', name: '이끄는 일', base: 12, stat: 'social', talent: 'athletic', extraTalents: [{ talent: 'speech', value: 2 }],
