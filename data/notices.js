@@ -107,6 +107,17 @@
   // v1.50: 일러스트레이터·디자이너
   add('il_cafe', '카페에서 앞사람의 손을 그리다가 눈이 마주쳤다. 커피잔을 그리는 척했다.', { pro: { field: 'art', stage: ['illustrator'] } });
   add('ds_menu', '식당 메뉴판의 줄이 안 맞아서 밥맛이 조금 없었다.', { pro: { field: 'art', stage: ['designer'] } });
+  // v1.59: 회사원 직무
+  const role = r => ({ role: [r] });
+  add('wr_mk', '친구의 문자에 맞춤법보다 문구를 먼저 고쳐 주었다.', role('marketing'));
+  add('wr_hr', '소개팅에서 "본인의 장단점은요?"라고 물었다. 정적이 흘렀다.', role('hr'));
+  add('wr_fi', '모임 회비가 1원까지 맞았다. 혼자 기뻐했다.', role('finance'));
+  add('wr_sl', '택시에서 내리며 기사님께 명함을 드렸다.', role('sales'));
+  add('wr_pn', '가족 여행 일정표에 "기대 효과" 칸을 만들었다.', role('planning'));
+  add('wr_dv', '엘리베이터가 멈추자 다들 나를 보았다. 개발자라는 이유였다.', role('dev'));
+  add('wr_rs', '라면 물을 비커로 재고 싶어졌다.', role('research'));
+  add('wr_pd', '마트 계산대의 벨트가 조금 느리다는 생각을 했다.', role('production'));
+  add('wr_ds', '식당 메뉴판의 줄 간격 때문에 주문을 늦게 했다.', role('design'));
   // v1.58: 공직
   const pub = b => ({ branch: [b] });
   add('of_salute', '편의점 문을 나서다 유리에 비친 나에게 경례할 뻔했다.', pub('officer'));

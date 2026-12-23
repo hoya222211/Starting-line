@@ -498,4 +498,7 @@
           { effects: { health: -1, mental: 1 }, result: '아홉 번째 의자에서 허리가 멈췄다. 지나가던 동료가 일으켜 주었다.' }) },
       { label: '숙제를 왼쪽 위로 옮겨 적는다', effects: { study: 1, mental: 1 }, result: '그 줄의 숙제가 모두 들어왔다. 이번에는 반대쪽 줄이 잊었다.' }
     ]);
+
+  // 돌아오는 이야기는 그 선택을 한 사람에게 꼭 한 번 온다 (v1.59)
+  E.forEach(e => { if (/^(of|nc|pl|cv)_.*_after$/.test(e.id)) e.forced = true; });
 })(window.GAME_DATA.events);
