@@ -107,6 +107,9 @@
   // v1.50: 일러스트레이터·디자이너
   add('il_cafe', '카페에서 앞사람의 손을 그리다가 눈이 마주쳤다. 커피잔을 그리는 척했다.', { pro: { field: 'art', stage: ['illustrator'] } });
   add('ds_menu', '식당 메뉴판의 줄이 안 맞아서 밥맛이 조금 없었다.', { pro: { field: 'art', stage: ['designer'] } });
+  // v1.61: 솔로 가수
+  add('sl_shower', '욕실에서 부른 노래가 제일 좋았다. 욕실에는 관객석이 없었다.', { musicStage: ['solo'] });
+  add('sl_cafe', '카페에서 내 노래가 나왔다. 옆자리 사람이 이어폰을 꽂았다.', { musicStage: ['solo'] });
   // v1.60: 연습생·아이돌
   const mst = (...m) => ({ musicStage: m });
   add('tr_step', '횡단보도의 하얀 줄을 여덟 박자에 맞춰 건넜다.', mst('trainee'));
