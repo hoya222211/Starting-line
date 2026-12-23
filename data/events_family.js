@@ -182,24 +182,43 @@
       { label: '정중히 거절한다', effects: { mental: 1 }, result: '혼자 보는 영화도 괜찮았다.' }
     ] });
   // 결혼하고 처음 한 번은 아이 이야기를 꼭 나눈다 (v0.8). 둘째는 아래 fam_child.
-  E.push({ id: 'fam_first_child', title: '아이 이야기', ageMin: 28, ageMax: 42, route: [], forced: true, weight: 1, once: true,
-    condition: { flags: { has: ['married'] }, counters: { childCount: { max: 0 } } },
-    text: '신혼집 거실에서 배우자가 조카 사진을 한참 들여다보았다. "우리도… 생각해 볼까?"',
+  // v1.57: 예전엔 '둘이서 지내기로'를 고르면 사실상 끝이었다. 미루면 3년 뒤(게임 값) 다시 묻고, 원하면 그만 물을 수 있다.
+  // childAskAt: 다시 물을 나이 (아이를 가지면 비운다), childDone: 더 묻지 않기로 함
+  const NOT_YET = { childAskAt: 3 };
+  const ASK = [{ flags: { not: ['childAskAt'] } }, { ageReached: 'childAskAt' }];
+  const STOP = { label: '이 이야기는 이제 그만하기로 한다 (다시 묻지 않음)', showIf: { ageReached: 'childAskAt' }, setFlag: { childDone: true }, effects: { mental: 2, bond: 1 } };
+  E.push({ id: 'fam_first_child', title: '아이 이야기', ageMin: 28, ageMax: 44, route: [], forced: true, weight: 1, once: false,
+    condition: { flags: { has: ['married'], not: ['childDone'] }, counters: { childCount: { max: 0 } }, anyOf: ASK },
+    text: ['신혼집 거실에서 배우자가 조카 사진을 한참 들여다보았다. "우리도… 생각해 볼까?"',
+      '마트에서 배우자가 아주 작은 양말 앞에 멈춰 섰다. 몇 해 전에 미뤄 둔 이야기가 다시 나왔다.',
+      '친구네 돌잔치에서 돌아오는 길이었다. "우리, 그때랑 생각이 같아?" 신호등이 바뀔 때까지 둘 다 창밖을 보았다.',
+      '작은방에는 아직 상자가 쌓여 있었다. 배우자가 말했다. "저 방, 뭐로 쓸지 이제 정할까?"'],
     choices: [
-      { label: '아이를 갖는다', haveChild: true, effects: { bond: 6, mental: -1 }, result: '아기 침대를 조립하느라 주말 하루가 다 갔다.' },
-      { label: '둘이서 지내기로 한다', effects: { mental: 1, bond: 1 }, result: '둘이서 떠나는 여행 계획을 세웠다.' }
+      { label: '아이를 갖는다', haveChild: true, setFlag: { childAskAt: null }, effects: { bond: 6, mental: -1 }, result: '아기 침대를 조립하느라 주말 하루가 다 갔다.' },
+      { label: '지금은 둘이서 지내기로 한다', setFlagAge: NOT_YET, effects: { mental: 1, bond: 1 }, result: '둘이서 떠나는 여행 계획을 세웠다. 이 이야기는 몇 해 뒤에 다시 하기로 했다.' },
+      Object.assign({}, STOP, { result: '작은방은 둘의 서재가 되었다. 책상 두 개가 나란히 놓였다.' })
     ] });
   E.push({ id: 'fam_child', title: '아이', ageMin: 28, ageMax: 44, route: [], weight: 14, once: false,
-    condition: { flags: { has: ['married'] }, counters: { childCount: { max: 1 } } },
+    condition: { flags: { has: ['married'], not: ['childDone'] }, counters: { childCount: { max: 1 } }, anyOf: ASK },
     text: '저녁 식탁에서 배우자가 아이 이야기를 꺼냈다.',
     choices: [
-      { label: '아이를 갖는다', haveChild: true, effects: { bond: 6, mental: -1 }, result: '집 안의 모든 모서리에 쿠션을 붙였다.' },
-      { label: '지금은 아니라고 한다', effects: { mental: 1 }, result: '둘이서 보내는 저녁도 나쁘지 않았다.' }
+      { label: '아이를 갖는다', haveChild: true, setFlag: { childAskAt: null }, effects: { bond: 6, mental: -1 }, result: '집 안의 모든 모서리에 쿠션을 붙였다.' },
+      { label: '지금은 아니라고 한다', setFlagAge: NOT_YET, effects: { mental: 1 }, result: '지금 이대로의 저녁도 나쁘지 않았다. 나중에 다시 이야기하기로 했다.' }
+    ] });
+  // 둘째를 미뤘으면 3년 뒤에 꼭 다시 (v1.57)
+  E.push({ id: 'fam_child_again', title: '둘째 이야기', ageMin: 28, ageMax: 44, route: [], forced: true, weight: 1, once: false,
+    condition: { flags: { has: ['married'], not: ['childDone'] }, counters: { childCount: { min: 1, max: 1 } }, ageReached: 'childAskAt' },
+    text: ['아이가 물었다. "나는 왜 동생 없어?" 배우자와 눈이 마주쳤다. 미뤄 둔 이야기였다.',
+      '작아진 아이 옷을 정리하다가 둘 다 손을 멈췄다. 버릴지 남길지 정해야 했다.'],
+    choices: [
+      { label: '둘째를 갖는다', haveChild: true, setFlag: { childAskAt: null }, effects: { bond: 6, mental: -2 }, result: '버리려던 아기 옷 상자를 다시 열었다.' },
+      { label: '조금 더 생각해 보기로 한다', setFlagAge: NOT_YET, effects: { mental: 1 }, result: '옷 상자는 옷장 위로 올라갔다.' },
+      Object.assign({}, STOP, { result: '아기 옷은 이웃집으로 갔다. 셋이서 찍은 사진을 현관에 걸었다.' })
     ] });
 
   // ── 육아 (v0.48): 아이가 생긴 뒤 한 번. 통계는 data/stats.js society.births ──
   E.push({ id: 'fam_childcare', title: '어린이집 대기 번호', parentWords: false, ageMin: 28, ageMax: 48, route: [], weight: 25, once: true,
-    condition: { counters: { childCount: { min: 1 } } },
+    condition: { counters: { childCount: { min: 1 } }, kidAge: [0, 5] },   // v1.57: 다 큰 아이에게 나오지 않게
     text: (B => `어린이집 대기 명단에 우리 아이는 서른일곱 번째였다. 복직은 석 달 뒤였다. (${B.year}년 합계출산율 ${B.tfr}, 출생아 ${B.births} — ${B.source})`)(window.GAME_DATA.stats.society.births),
     choices: [
       { label: '둘 다 일하며 자리를 기다린다', check: { id: 'check_daycare',

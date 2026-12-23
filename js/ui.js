@@ -539,12 +539,21 @@
       }
       row.innerHTML = '';
       row.append(el('div', 'small muted', T.sections[shopTab]));
+      if (shopTab === 'exp') row.append(el('div', 'small muted', T.yearlyHint));
       for (const x of list[shopTab]) {
         const b = button(`${x.locked ? '🔒 ' : ''}${x.icon} ${x.name} · ${LifeSim.won(x.price)}`, `choice small shop-item${x.locked ? ' locked' : ''}`, () => buyItem(x.id));
         if (x.locked) b.disabled = true;
         b.title = x.reason || x.desc || '';
         row.append(b);
-        row.append(el('div', 'small muted', x.locked ? `🔒 ${x.reason}` : x.desc || ''));
+        const info = el('div', 'small muted', x.locked ? `🔒 ${x.reason}` : x.desc || '');
+        row.append(info);
+        // 매년 하기 켜기·끄기 (v1.57): 올해 잠겨 있어도 켜고 끌 수 있다
+        if (x.yearly != null && G.s.age >= D.shop.fromAge) {
+          const y = button(x.yearly ? T.yearlyOn : T.yearlyOff, `pill shop-yearly${x.yearly ? ' on' : ''}`, () => applyShop(LifeSim.setYearly(G.s, x.id, !x.yearly, D)));
+          y.setAttribute('aria-pressed', String(x.yearly));
+          y.setAttribute('aria-label', `${x.name} ${T.yearlyOff}`);
+          info.append(y);
+        }
       }
     };
     draw();
@@ -555,11 +564,16 @@
 
   function buyItem(id) {
     const r = LifeSim.buy(G.s, id, D);
-    if (!r.text) return;
+    if (r.text) applyShop(r);
+  }
+  function applyShop(r) {
     G.s = r.state;
-    addLog(r.text, true, false, 'log-notice');
+    if (r.text) addLog(r.text, true, false, 'log-notice');
     save();
+    // 휴대폰 상점 창을 다시 그려도 보던 자리 그대로 (v1.57)
+    const at = (document.getElementById('sheet') || {}).scrollTop;
     renderTop();
+    if (document.getElementById('sheet')) document.getElementById('sheet').scrollTop = at;
   }
 
   function renderSides() {

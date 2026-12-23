@@ -80,3 +80,33 @@ test('빚 있는 집의 부모님 빚을 같이 갚으면 빚이 사라진다', 
   assert.strictEqual(s.debtNow, false);
   assert.strictEqual(s.birth.debt, true, '출발선은 그대로');
 });
+
+test('아이를 미루면 3년 뒤에 꼭 다시 묻고, 그만 묻기로 하면 묻지 않는다 (v1.57)', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  const ev = id => D.events.find(e => e.id === id);
+  const pick = (s, id, n) => LifeSim.applyChoice(s, ev(id), n, D, LifeSim.createRng(1)).state;
+  const ids = ['fam_first_child', 'fam_child', 'fam_child_again'];
+  const open = s => ids.filter(id => LifeSim.isEligible(ev(id), s)).join();
+  let s = LifeSim.newGame(3, D);
+  s.age = 30; s.flags.married = true;
+  assert.ok(open(s).startsWith('fam_first_child'));
+  assert.strictEqual(LifeSim.visibleChoices(ev('fam_first_child'), s).length, 2);
+  s = pick(s, 'fam_first_child', 1);
+  assert.strictEqual(open(s), '');
+  s.age = 33;
+  assert.ok(open(s).startsWith('fam_first_child'));
+  assert.strictEqual(open(pick(s, 'fam_first_child', 2)), '', '그만 묻기');
+  let one = pick(s, 'fam_first_child', 0);
+  assert.strictEqual(one.flags.childCount, 1);
+  assert.strictEqual(open(one), 'fam_child', '둘째는 가끔');
+  assert.ok(LifeSim.isEligible(ev('fam_childcare'), one));
+  one.family.children[0].age = 12;
+  assert.ok(!LifeSim.isEligible(ev('fam_childcare'), one), '어린이집은 어린아이만');
+  one = pick(one, 'fam_child', 1);
+  one.age += 3;
+  assert.ok(open(one).includes('fam_child_again') && ev('fam_child_again').forced);
+  assert.strictEqual(open(pick(one, 'fam_child_again', 0)), '', '둘까지');
+  // 예전 저장본: 미룬 기록 없이 이미 거절한 부부에게도 다시 묻는다
+  const old = LifeSim.newGame(4, D); old.age = 36; old.flags.married = true; old.seenEvents.push('fam_first_child');
+  assert.ok(open(old).startsWith('fam_first_child'));
+});

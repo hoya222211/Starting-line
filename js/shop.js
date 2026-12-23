@@ -92,6 +92,25 @@
     return Math.max(0, downOf(home.price, kind === 'sub', data) - have);
   };
 
+  // 경험 하나를 한다: 돈·효과·아이 학원 햇수. 효과 문장들을 돌려준다
+  function doExp(s, item, data) {
+    s.stats.money -= item.price;
+    s.owned.exp[item.id] = s.age;
+    // 아이 학원·과외 (v1.14): 8~18세 아이마다 학원 다닌 해를 센다
+    if (item.kidAcademy) for (const c of (s.family && s.family.children) || []) if (item.needs.kidAge && c.age >= item.needs.kidAge[0] && c.age <= item.needs.kidAge[1]) c.academy = (c.academy || 0) + 1;
+    return LifeSim.applyEffects(s, item.effects, data);
+  }
+
+  // 경험을 매년 자동으로 하기 (v1.57). 켜면 올해 아직 안 했을 때 바로 한 번 한다. { state, text }
+  LifeSim.setYearly = function (state, id, on, data) {
+    const s = LifeSim.ensureOwned(LifeSim.clone(state));
+    if (!data.shop.items.some(i => i.id === id && i.cat === 'exp')) return { state, text: null };
+    s.owned.yearly = (s.owned.yearly || []).filter(x => x !== id);
+    if (!on) return { state: s, text: null };
+    s.owned.yearly.push(id);
+    return LifeSim.buy(s, id, data);
+  };
+
   // 상점 목록: 섹션별로, 잠김과 이유를 함께
   LifeSim.shopList = function (state, data) {
     const S = data.shop;
@@ -110,7 +129,8 @@
       const trade = it.cat === 'car' && !young && LifeSim.carOf(s, data) ? LifeSim.carOf(s, data).value : 0;
       if (!reason && it.cat === 'car' && s.stats.money + trade < it.price) reason = T.noMoney;
       else if (!reason && it.cat !== 'car' && s.stats.money < it.price) reason = T.noMoney;
-      out[it.cat].push({ id: it.id, icon: it.icon, name: it.name, price: it.price, desc: it.desc, locked: !!reason, reason });
+      out[it.cat].push({ id: it.id, icon: it.icon, name: it.name, price: it.price, desc: it.desc, locked: !!reason, reason,
+        yearly: it.cat === 'exp' ? (s.owned.yearly || []).includes(it.id) : undefined });
     }
     for (const h of S.homes) {
       const down = downOf(h.price, false, data);
@@ -150,8 +170,8 @@
     const lines = [];
     const item = S.items.find(x => x.id === id);
     if (item) {
-      s.stats.money -= item.price;
       if (item.cat === 'goods' || item.cat === 'car') {
+        s.stats.money -= item.price;
         // 차는 하나만: 새로 사면 타던 차는 중고값을 받고 넘긴다 (v1.12)
         if (item.cat === 'car') {
           const c = LifeSim.carOf(s, data);
@@ -164,10 +184,7 @@
         s.owned.items.push(o);
         lines.unshift(fill(T.bought, { icon: item.icon, name: item.name, price: LifeSim.won(item.price) }));
       } else {
-        s.owned.exp[item.id] = s.age;
-        // 아이 학원·과외 (v1.14): 8~18세 아이마다 학원 다닌 해를 센다
-        if (item.kidAcademy) for (const c of (s.family && s.family.children) || []) if (item.needs.kidAge && c.age >= item.needs.kidAge[0] && c.age <= item.needs.kidAge[1]) c.academy = (c.academy || 0) + 1;
-        const parts = LifeSim.applyEffects(s, item.effects, data);
+        const parts = doExp(s, item, data);
         lines.push([fill(T.did, { icon: item.icon, name: item.name, price: LifeSim.won(item.price) })].concat(parts).join(' '));
       }
     } else if (id === 'sell_home') {
@@ -297,6 +314,15 @@
       s.owned.loan.left -= part;
       costs.push(`${T.flowLoan} -${LifeSim.won(part + interest)}`);
       if (s.owned.loan.left <= 0) { s.owned.loan = null; lines.push(T.loanDone); s.milestones.push({ age: s.age, icon: '🎉', text: '대출 상환 완료' }); }
+    }
+
+    // 매년 하기로 한 경험 (v1.57): 할 수 없는 해(나이·복무 등)는 조용히 건너뛰고, 돈이 모자라면 그렇게 적는다
+    for (const id of s.owned.yearly || []) {
+      const item = S.items.find(i => i.id === id);
+      const x = item && LifeSim.shopList(s, data).exp.find(e => e.id === id);
+      if (!x) continue;
+      if (!x.locked) { doExp(s, item, data); costs.push(`${item.icon} ${item.name} -${LifeSim.won(item.price)}`); }
+      else if (x.reason === T.noMoney) costs.push(fill(T.yearlyNoMoney, { icon: item.icon, name: item.name }));
     }
 
     // 물건 효과와 수명

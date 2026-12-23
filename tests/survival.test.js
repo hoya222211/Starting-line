@@ -77,7 +77,7 @@ test('육아 (v0.48): 아이가 있어야 나오고, 부모님이 살아 계셔�
   s.age = 33; s.periodId = 'thirties';
   const e = D.events.find(x => x.id === 'fam_childcare');
   assert.ok(!LifeSim.isEligible(e, s));
-  s.flags.childCount = 1;
+  s.flags.childCount = 1; s.family.children = [{ age: 1 }];
   assert.ok(LifeSim.isEligible(e, s));
   assert.strictEqual(LifeSim.visibleChoices(e, s).length, 3);
   s.family.father.alive = false; s.family.mother.alive = false;

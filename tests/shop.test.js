@@ -208,3 +208,29 @@ test('집 개편 (v1.15): 종류 5개, 집값이 움직이고, 팔기·갈아타
   for (let i = 0; i < 30; i++) { w.age++; LifeSim.ownedYear(w, D, rng); }
   assert.ok(w.owned.home.price > 150000);
 });
+
+test('매년 하기 (v1.57): 켜면 올해부터 해마다 한 번, 돈이 모자라거나 할 수 없는 해는 건너뛰고, 끄면 멈춘다', () => {
+  const { LifeSim, GAME_DATA: D } = load();
+  let s = adult(LifeSim, D, 5000);
+  s.family.children = [{ age: 10 }];
+  const next = () => { s = LifeSim.clone(s); s.age += 1; s.family.children[0].age += 1; return LifeSim.ownedYear(s, D, LifeSim.createRng(1)); };
+  const on = LifeSim.setYearly(s, 'academy', true, D);
+  s = on.state;
+  assert.ok(on.text, '올해 바로 한 번');
+  assert.strictEqual(s.stats.money, 4400);
+  assert.strictEqual(LifeSim.setYearly(s, 'academy', true, D).state.stats.money, 4400, '같은 해에 두 번 내지 않는다');
+  assert.ok(next().costs.some(c => c.includes('아이 학원')));
+  assert.strictEqual([s.stats.money, s.family.children[0].academy].join(), '3800,2');
+  s.stats.money = 100;
+  assert.ok(next().costs.some(c => c.includes('모자라')));
+  assert.strictEqual([s.stats.money, s.family.children[0].academy].join(), '100,2');
+  s.stats.money = 5000; s.family.children[0].age = 18;
+  next();   // 19세가 된 아이
+  assert.strictEqual(s.stats.money, 5000);
+  assert.ok(LifeSim.shopList(s, D).exp.find(x => x.id === 'academy').yearly, '켜 둔 것은 그대로');
+  s.family.children[0].age = 12;
+  s = LifeSim.setYearly(s, 'academy', false, D).state;
+  next();
+  assert.strictEqual(s.stats.money, 5000);
+  assert.ok(!LifeSim.setYearly(s, 'piano', true, D).text, '물건은 매년 하기가 없다');
+});
