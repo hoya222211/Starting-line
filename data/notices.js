@@ -107,6 +107,13 @@
   // v1.50: 일러스트레이터·디자이너
   add('il_cafe', '카페에서 앞사람의 손을 그리다가 눈이 마주쳤다. 커피잔을 그리는 척했다.', { pro: { field: 'art', stage: ['illustrator'] } });
   add('ds_menu', '식당 메뉴판의 줄이 안 맞아서 밥맛이 조금 없었다.', { pro: { field: 'art', stage: ['designer'] } });
+  // v1.56: 의료직
+  const med = p => ({ medical: { profession: p } });
+  add('md_handwash', '집에 와서도 손을 40초 동안 씻었다. 가족이 물을 잠갔다.', med('doctor'));
+  add('dt_movie', '영화 속 주인공이 울고 있는데 어금니가 먼저 보였다.', med('dentist'));
+  add('km_tea', '카페에서 대추차를 시켰다. 한 모금 마시고 무엇이 빠졌는지 알았다.', med('kdoctor'));
+  add('ph_beans', '저녁밥의 콩을 다섯 알씩 밀어 세고 있었다.', med('pharmacist'));
+  add('vt_hair', '검은 옷을 새로 샀다. 십 분 만에 회색이 되었다.', med('vet'));
   // v1.55: 음악을 가르치는 사람, 거리·영상의 가수
   add('ml_elevator', '엘리베이터 안내음이 반음 낮다는 것을 혼자 알아챘다. 아무에게도 말하지 않았다.', { musicStage: ['trainer', 'teacher', 'academy'] });
   add('ml_hum', '길에서 학생이 내가 가르친 노래를 흥얼거리며 지나갔다. 부르지 않고 끝까지 들었다.', { musicStage: ['trainer', 'teacher', 'academy'] }, { mental: 1 });

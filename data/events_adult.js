@@ -221,14 +221,14 @@
 
   // ── 전문직 (v0.8) ──
   E.push({ id: 'md_night_duty', title: '당직', ageMin: 26, ageMax: 50, route: ['medical'], weight: 6, once: true,
-    condition: { jobKind: ['medical'] },
+    condition: { anyOf: ['doctor', 'vet'].map(p => ({ medical: { profession: p } })) },   // v1.56: 치과·한의원·약국에는 새벽 호출이 없다
     text: '새벽 세 시, 응급 호출이 연달아 울렸다.',
     choices: [
       { label: '끝까지 자리를 지킨다', effects: { health: -3, fame: 2, mental: -2 }, result: '아침에 환자 보호자가 고개를 깊이 숙였다.' },
       { label: '동료와 나눠서 본다', effects: { social: 2, mental: 1 }, result: '라면 하나를 둘이 나눠 먹었다.' }
     ] });
   E.push({ id: 'md_patient', title: '오래된 환자', ageMin: 30, ageMax: 70, route: ['medical'], weight: 5, once: true,
-    condition: { jobKind: ['medical'] },
+    condition: { jobYears: { min: 10 }, anyOf: ['doctor', 'dentist', 'kdoctor', 'pharmacist'].map(p => ({ medical: { profession: p } })) },
     text: '십 년째 오는 환자가 손으로 쓴 편지를 놓고 갔다.',
     choices: [
       { label: '진료실 서랍에 넣어 둔다', effects: { mental: 4, bond: 2 }, result: '힘든 날이면 그 편지를 다시 꺼내 읽었다.' },

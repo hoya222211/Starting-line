@@ -578,6 +578,22 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['설명이 길어지는 순간 알았다.', '내 눈에 보이는 것이 다른 사람에게는 보이지 않았다.']
   }, DRAW));
 
+  // v1.56: 의료직의 일 (events_medlife.js). 목표치는 게임 값
+  C.push({
+    id: 'check_md_care', name: '전문가의 눈', base: 13, stat: 'study', talent: 'math',
+    successText: ['작은 것 하나가 눈에 걸렸다.', '배운 것과 겪은 것이 한자리에서 만났다.'],
+    failText: ['책에는 이런 날의 이야기가 없었다.', '아는 만큼 보였고, 보이지 않는 것이 남았다.']
+  });
+  C.push({
+    id: 'check_md_talk', name: '마음을 여는 대화', base: 12, stat: 'social', talent: 'speech',
+    successText: ['고개를 끄덕이는 속도가 조금씩 같아졌다.', '묻지 않은 이야기가 먼저 나왔다.'],
+    failText: ['맞는 말이었는데 때가 맞지 않았다.', '말은 다 했는데 마음은 문 앞에 서 있었다.']
+  });
+  C.push({
+    id: 'check_md_hand', name: '손끝의 일', base: 13, stat: 'study', talent: 'aesthetic', extraTalents: [{ talent: 'reflex', value: 2 }],
+    successText: ['손이 생각보다 먼저 길을 알고 있었다.', '숨을 멈춘 사이에 끝났다.'],
+    failText: ['머리로는 아는데 손이 반 박자 늦었다.', '한 뼘도 안 되는 곳이 아주 멀었다.']
+  });
   // v1.55: 음악을 가르치는 일, 거리·영상의 노래 (events_musiclife.js). 목표치는 게임 값
   C.push({
     id: 'check_ml_teach', name: '음악을 가르치는 일', base: 12, stat: 'social', talent: 'pitch', extraTalents: [{ talent: 'speech', value: 2 }],
