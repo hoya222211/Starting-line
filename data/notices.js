@@ -107,6 +107,12 @@
   // v1.50: 일러스트레이터·디자이너
   add('il_cafe', '카페에서 앞사람의 손을 그리다가 눈이 마주쳤다. 커피잔을 그리는 척했다.', { pro: { field: 'art', stage: ['illustrator'] } });
   add('ds_menu', '식당 메뉴판의 줄이 안 맞아서 밥맛이 조금 없었다.', { pro: { field: 'art', stage: ['designer'] } });
+  // v1.60: 연습생·아이돌
+  const mst = (...m) => ({ musicStage: m });
+  add('tr_step', '횡단보도의 하얀 줄을 여덟 박자에 맞춰 건넜다.', mst('trainee'));
+  add('tr_mirror', '유리창만 보면 저절로 안무가 시작됐다. 안에서 식사하던 손님이 박수를 쳤다.', mst('trainee'));
+  add('id_wake', '알람 소리가 우리 타이틀곡이었다. 이제 전주만 들어도 졸렸다.', mst('debut', 'mid', 'hot', 'star'));
+  add('id_wave', '택시가 섰는데 나도 모르게 손을 흔들어 주었다. 택시가 그냥 갔다.', mst('debut', 'mid', 'hot', 'star'));
   // v1.59: 회사원 직무
   const role = r => ({ role: [r] });
   add('wr_mk', '친구의 문자에 맞춤법보다 문구를 먼저 고쳐 주었다.', role('marketing'));

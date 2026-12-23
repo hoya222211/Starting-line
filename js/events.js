@@ -103,6 +103,8 @@
     if (cond.housing && !(state.life && cond.housing.includes(state.life.housing))) return false;
     // 음악 루트: 지금 음악 일의 단계
     if (cond.musicStage && !(state.job && state.job.kind === 'music' && cond.musicStage.includes(state.job.stage))) return false;
+    // 그룹에서 맡은 자리 (v1.60, data/music.js group.positions)
+    if (cond.idolPos && !(state.job && state.job.group && cond.idolPos.includes(state.job.group.pos))) return false;
     // 플래그에 적힌 나이가 됐는지 (예: 데뷔 평가 나이 debutAt). 플래그가 없으면 아니다.
     // v0.98: 따로 사는 부모님이 살아 계실 때
     if (cond.multicultural && !state.birth.multi) return false;
@@ -262,6 +264,11 @@
     if (!text) return text;
     data = data || root.GAME_DATA;
     if (text.includes('{uni:')) text = text.replace(/\{uni:(\w+)\}/g, (m, t) => LifeSim.uniName(state, t, data));
+    // {group}·{fandom}: 지금 활동하는 그룹과 팬덤 이름 (v1.60). 그룹이 없던 옛 저장본은 보통 말로
+    if (text.includes('{group}') || text.includes('{fandom}')) {
+      const g = state.job && state.job.group;
+      text = text.split('{group}').join(g ? g.name : '우리 그룹').split('{fandom}').join(g ? g.fandom : '팬');
+    }
     // {car}: 지금 타는 차 이름 (v1.12)
     if (text.includes('{car}') && data.shop && LifeSim.carOf) { const c = state.owned && LifeSim.carOf(state, data); text = text.split('{car}').join(c ? c.d.name : '차'); }
     const land = LifeSim.motherland(state, data);
