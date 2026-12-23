@@ -57,6 +57,11 @@
     if (cond.jobKind && !cond.jobKind.includes(state.job ? state.job.kind : 'none')) return false;
     // 공직: 갈래(장교·부사관·경찰·공무원), 계급 정년(진급 심사를 다 떨어짐)
     if (cond.branch && !(state.job && state.job.kind === 'public' && cond.branch.includes(state.job.branch))) return false;
+    // 계급 순서의 범위 (0부터, v1.58): 소대장 장면이 대대장에게 나오지 않게
+    if (cond.rank) {
+      const r = state.job && state.job.rank != null ? state.job.rank : -1;
+      if (r < (cond.rank.min || 0) || (cond.rank.max != null && r > cond.rank.max)) return false;
+    }
     if (cond.promoStuck != null && LifeSim.promoStuck(state, root.GAME_DATA) !== cond.promoStuck) return false;
     // 재능 루트 (체육·미술·게임): { field, stage: [...] } — 둘 다 생략 가능
     if (cond.pro) {

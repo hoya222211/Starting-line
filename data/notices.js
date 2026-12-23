@@ -107,6 +107,12 @@
   // v1.50: 일러스트레이터·디자이너
   add('il_cafe', '카페에서 앞사람의 손을 그리다가 눈이 마주쳤다. 커피잔을 그리는 척했다.', { pro: { field: 'art', stage: ['illustrator'] } });
   add('ds_menu', '식당 메뉴판의 줄이 안 맞아서 밥맛이 조금 없었다.', { pro: { field: 'art', stage: ['designer'] } });
+  // v1.58: 공직
+  const pub = b => ({ branch: [b] });
+  add('of_salute', '편의점 문을 나서다 유리에 비친 나에게 경례할 뻔했다.', pub('officer'));
+  add('nc_towel', '집에서 수건을 개는데 모서리가 칼 같았다. 가족이 자로 재 보았다.', pub('nco'));
+  add('pl_siren', '텔레비전에서 사이렌 소리가 났다. 신발을 신고 있었다.', pub('police'));
+  add('cv_stamp', '아이 숙제장을 보고 나도 모르게 "검토하였음"이라고 말했다.', pub('civil'));
   // v1.56: 의료직
   const med = p => ({ medical: { profession: p } });
   add('md_handwash', '집에 와서도 손을 40초 동안 씻었다. 가족이 물을 잠갔다.', med('doctor'));
