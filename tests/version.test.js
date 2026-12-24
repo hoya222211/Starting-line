@@ -18,3 +18,13 @@ test('검색엔진이 읽는 index.html 원본에 읽을거리 링크가 모두 
   const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
   for (const [, href] of D.intro.guides.items) assert.ok(html.includes('href="' + href + '"'), href);
 });
+
+test('모든 페이지에 링크 미리보기 그림과 제목이 있다 (v1.68)', () => {
+  const root = path.join(__dirname, '..');
+  const png = fs.readFileSync(path.join(root, 'assets/images/og.png'));
+  assert.strictEqual([png.readUInt32BE(16), png.readUInt32BE(20)].join(), '1200,630');
+  for (const f of fs.readdirSync(root).filter(x => x.endsWith('.html'))) {
+    const html = fs.readFileSync(path.join(root, f), 'utf8');
+    assert.ok(html.includes('content="https://hoya222211.github.io/Starting-line/assets/images/og.png"') && html.includes('property="og:title"'), f);
+  }
+});
