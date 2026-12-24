@@ -113,6 +113,10 @@
   // v1.50: 일러스트레이터·디자이너
   add('il_cafe', '카페에서 앞사람의 손을 그리다가 눈이 마주쳤다. 커피잔을 그리는 척했다.', { pro: { field: 'art', stage: ['illustrator'] } });
   add('ds_menu', '식당 메뉴판의 줄이 안 맞아서 밥맛이 조금 없었다.', { pro: { field: 'art', stage: ['designer'] } });
+  // v1.63: 미술 작가
+  add('hw_sleeve', '면접도 결혼식도 아닌데 옷장의 옷마다 물감이 조금씩 묻어 있었다.', { pro: { field: 'art', stage: ['emerging', 'artist', 'star'] } });
+  add('hw_sky', '노을을 보다가 "저건 너무 과하다"고 중얼거렸다.', { pro: { field: 'art', stage: ['emerging', 'artist', 'star'] } }, { sense: 1 });
+  add('hw_water', '붓 씻은 물을 커피인 줄 알고 마실 뻔했다. 색이 비슷했다.', { pro: { field: 'art', stage: ['emerging', 'artist', 'star'] } });
   // v1.61: 솔로 가수
   add('sl_shower', '욕실에서 부른 노래가 제일 좋았다. 욕실에는 관객석이 없었다.', { musicStage: ['solo'] });
   add('sl_cafe', '카페에서 내 노래가 나왔다. 옆자리 사람이 이어폰을 꽂았다.', { musicStage: ['solo'] });

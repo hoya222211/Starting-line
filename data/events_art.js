@@ -39,7 +39,7 @@
     ] });
 
   // 신진 작가 → 개인전 (2년마다, 3번까지). 다 실패하면 다른 길을 찾는다
-  E.push({ id: 'ar_solo', title: '첫 개인전', ageMin: 21, ageMax: 60, route: ['art'], forced: true, weight: 1, once: false,
+  E.push({ id: 'ar_solo', title: '첫 개인전', ageMin: 21, ageMax: 68, route: ['art'], forced: true, weight: 1, once: false,
     condition: { pro: { field: 'art', stage: ['emerging'] }, ageReached: 'proNext', counters: { proTries: { max: 2 } }, flags: { not: ['inService', 'proPivotNow'] } },
     text: ['작은 갤러리에서 전시 제안이 왔다. 벽 세 면을 내 그림으로 채울 수 있었다.',
       '다른 갤러리에서 다시 전시 제안이 왔다. 이번엔 새로 그린 그림만 걸기로 했다.',
@@ -49,7 +49,7 @@
           onSuccess: { proStage: 'artist', effects: { fame: 8, mental: 4 } },
           onFail: { setFlagAge: { proNext: 2 }, effects: { mental: -3 } } } }
     ] });
-  E.push({ id: 'ar_stuck', title: '작업실 계약 만료', ageMin: 22, ageMax: 60, route: ['art'], forced: true, weight: 1, once: true,
+  E.push({ id: 'ar_stuck', title: '작업실 계약 만료', ageMin: 22, ageMax: 68, route: ['art'], forced: true, weight: 1, once: true,
     condition: { pro: { field: 'art', stage: ['emerging'] }, counters: { proTries: { min: 3 } } },
     text: '작업실 계약이 끝났다. 쌓인 캔버스를 어디로 옮길지부터 정해야 했다.',
     choices: [
@@ -70,7 +70,7 @@
 
   // 35세 무렵의 압박 (한 번)
   E.push({ id: 'ar_age', title: '서른다섯의 작업실', ageMin: 35, ageMax: 45, route: ['art'], forced: true, weight: 1, once: true,
-    condition: { pro: { field: 'art', stage: ['emerging', 'artist'] }, flags: { not: ['proPivotNow'] } },
+    condition: { pro: { field: 'art', stage: ['emerging', 'artist'] }, flags: { not: ['proPivotNow', 'noArtAge'] } },
     text: '동창 모임에서 누군가 "아직도 그림 그려?"라고 물었다. 악의는 없었다.',
     choices: [
       { label: '그래도 계속 그린다', effects: { mental: -2, sense: 2 }, result: '그날 밤 작업실에 돌아가 새 캔버스를 폈다.' },
@@ -79,7 +79,7 @@
 
   // 전향
   const DONE = { proPivotNow: false };
-  E.push({ id: 'ar_pivot', title: '그림 다음의 길', ageMin: 21, ageMax: 65, route: ['art'], forced: true, weight: 1, once: true,
+  E.push({ id: 'ar_pivot', title: '그림 다음의 길', ageMin: 21, ageMax: 70, route: ['art'], forced: true, weight: 1, once: false,   // v1.63: 다시 작가가 되었다가 또 전향할 수 있다
     condition: { pro: { field: 'art', stage: ATH }, flags: { has: ['proPivotNow'] } },
     text: '그림으로 먹고사는 방법은 생각보다 여러 가지였다. 무엇을 할까?',
     choices: [
