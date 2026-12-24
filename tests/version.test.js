@@ -12,3 +12,9 @@ test('index.html 의 css·js 주소에 같은 ?v= 버전', () => {
   assert.ok(!vs.has(undefined), '버전 없는 주소: ' + refs.filter(r => !/\?v=/.test(r)).join(', '));
   assert.strictEqual(vs.size, 1, '버전이 섞여 있다: ' + [...vs].join(', '));
 });
+
+test('검색엔진이 읽는 index.html 원본에 읽을거리 링크가 모두 있다', () => {
+  const { GAME_DATA: D } = require('./load').load();
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+  for (const [, href] of D.intro.guides.items) assert.ok(html.includes('href="' + href + '"'), href);
+});

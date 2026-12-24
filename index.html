@@ -17,97 +17,110 @@
   <meta name="twitter:card" content="summary">
   <!-- 구글 애드센스: 게임 화면에는 광고를 두지 않고 사이트 확인만 (v1.19). 광고 코드는 글 페이지(guide.html 등)에만 -->
   <meta name="google-adsense-account" content="ca-pub-6296343553975849">
-  <link rel="stylesheet" href="css/style.css?v=1.64">
-  <script defer src="js/analytics.js?v=1.64"></script>
+  <link rel="stylesheet" href="css/style.css?v=1.65">
+  <script defer src="js/analytics.js?v=1.65"></script>
 </head>
 <body>
 <!-- v1.38: 인생 창 불빛(.sc-glow)을 가장자리가 흐린 빛으로 -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="scSoft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter></svg>
-  <main id="app"></main>
+  <!-- 게임이 켜지면 첫 화면으로 바뀐다. 검색엔진과 스크립트가 꺼진 브라우저가 읽는 소개와 글 링크 (글 목록은 data/intro.js guides 와 같게) -->
+  <main id="app">
+    <h1>출발선 — 대한민국에서 태어난다는 것</h1>
+    <p>한국에서 태어난 당신, 어떤 인생을 살다 갈 것인가. 형편·성별·지역이 다른 출발선에서 시작해 입시와 취업, 결혼, 노후까지 한 사람의 일생을 살아 보는 무료 웹게임입니다. 태어날 확률은 공식 통계를 따르고, 갈림길의 결과는 선택과 주사위가 정합니다.</p>
+    <ul>
+      <li><a href="guide.html">게임 방법</a> — 처음 하는 사람을 위한 한 판의 흐름</li>
+      <li><a href="routes.html">진로 안내</a> — 공부·공직·교사·의사·음악·체육·장사·생계의 길</li>
+      <li><a href="dice.html">주사위 판정</a> — 내 점수는 어떻게 계산되나</li>
+      <li><a href="endings.html">엔딩과 칭호</a> — 엔딩이 정해지는 방식과 도감</li>
+      <li><a href="stats.html">숫자로 본 출발선</a> — 게임에 쓴 실제 통계와 출처</li>
+      <li><a href="devlog.html">개발 기록</a> — 현실을 게임으로 옮기며 고민한 것들</li>
+      <li><a href="about.html">소개</a> · <a href="contact.html">문의하기</a> · <a href="privacy.html">개인정보처리방침</a></li>
+    </ul>
+  </main>
 
   <!-- 스크립트 순서 = 의존 순서. tests/load.js 도 이 순서를 그대로 읽는다. -->
-  <script src="data/init.js?v=1.64"></script>
-  <script src="data/stats.js?v=1.64"></script>
-  <script src="data/birth.js?v=1.64"></script>
-  <script src="data/plans.js?v=1.64"></script>
-  <script src="data/moods.js?v=1.64"></script>
-  <script src="data/childhood.js?v=1.64"></script>
-  <script src="data/life.js?v=1.64"></script>
-  <script src="data/shop.js?v=1.64"></script>
-  <script src="data/family.js?v=1.64"></script>
-  <script src="data/notices.js?v=1.64"></script>
-  <script src="data/checks.js?v=1.64"></script>
-  <script src="data/majors.js?v=1.64"></script>
-  <script src="data/career.js?v=1.64"></script>
-  <script src="data/music.js?v=1.64"></script>
-  <script src="data/public.js?v=1.64"></script>
-  <script src="data/business.js?v=1.64"></script>
-  <script src="data/donate.js?v=1.64"></script>
-  <script src="data/pro.js?v=1.64"></script>
-  <script src="data/endings.js?v=1.64"></script>
-  <script src="data/intro.js?v=1.64"></script>
-  <script src="data/titles.js?v=1.64"></script>
-  <script src="data/events_childhood.js?v=1.64"></script>
-  <script src="data/events_kids.js?v=1.64"></script>
-  <script src="data/events_study.js?v=1.64"></script>
-  <script src="data/events_survival.js?v=1.64"></script>
-  <script src="data/events_music.js?v=1.64"></script>
-  <script src="data/events_public.js?v=1.64"></script>
-  <script src="data/events_teacher.js?v=1.64"></script>
-  <script src="data/events_car.js?v=1.64"></script>
-  <script src="data/events_business.js?v=1.64"></script>
-  <script src="data/events_sports.js?v=1.64"></script>
-  <script src="data/events_art.js?v=1.64"></script>
-  <script src="data/events_esports.js?v=1.64"></script>
-  <script src="data/events_streamer.js?v=1.64"></script>
-  <script src="data/events_caster.js?v=1.64"></script>
-  <script src="data/events_actor.js?v=1.64"></script>
-  <script src="data/events_broadcaster.js?v=1.64"></script>
-  <script src="data/events_showbiz.js?v=1.64"></script>
-  <script src="data/events_composer.js?v=1.64"></script>
-  <script src="data/events_sportscast.js?v=1.64"></script>
-  <script src="data/events_gamecoach.js?v=1.64"></script>
-  <script src="data/events_illust.js?v=1.64"></script>
-  <script src="data/events_artlife.js?v=1.64"></script>
-  <script src="data/events_painter.js?v=1.64"></script>
-  <script src="data/events_progamer.js?v=1.64"></script>
-  <script src="data/events_sportslead.js?v=1.64"></script>
-  <script src="data/events_musiclife.js?v=1.64"></script>
-  <script src="data/events_idollife.js?v=1.64"></script>
-  <script src="data/events_solo.js?v=1.64"></script>
-  <script src="data/events_bizlife.js?v=1.64"></script>
-  <script src="data/events_medlife.js?v=1.64"></script>
-  <script src="data/events_publife.js?v=1.64"></script>
-  <script src="data/events_officelife.js?v=1.64"></script>
-  <script src="data/events_adult.js?v=1.64"></script>
-  <script src="data/events_family.js?v=1.64"></script>
-  <script src="data/events_care.js?v=1.64"></script>
-  <script src="data/events_midlife.js?v=1.64"></script>
-  <script src="data/events_meme.js?v=1.64"></script>
-  <script src="data/events_health.js?v=1.64"></script>
-  <script src="data/events_medical.js?v=1.64"></script>
-  <script src="data/events_clinic.js?v=1.64"></script>
-  <script src="data/events_twilight.js?v=1.64"></script>
-  <script src="data/events_elder.js?v=1.64"></script>
-  <script src="data/sound.js?v=1.64"></script>
-  <script src="data/art.js?v=1.64"></script>
-  <script src="js/core.js?v=1.64"></script>
-  <script src="js/birth.js?v=1.64"></script>
-  <script src="js/plans.js?v=1.64"></script>
-  <script src="js/checks.js?v=1.64"></script>
-  <script src="js/events.js?v=1.64"></script>
-  <script src="js/career.js?v=1.64"></script>
-  <script src="js/life.js?v=1.64"></script>
-  <script src="js/shop.js?v=1.64"></script>
-  <script src="js/notices.js?v=1.64"></script>
-  <script src="js/game.js?v=1.64"></script>
-  <script src="js/endings.js?v=1.64"></script>
-  <script src="js/save.js?v=1.64"></script>
-  <script src="js/peek.js?v=1.64"></script>
-  <script src="js/online-config.js?v=1.64"></script>
-  <script src="js/online.js?v=1.64"></script>
-  <script src="js/share.js?v=1.64"></script>
-  <script src="js/sound.js?v=1.64"></script>
-  <script src="js/ui.js?v=1.64"></script>
+  <script src="data/init.js?v=1.65"></script>
+  <script src="data/stats.js?v=1.65"></script>
+  <script src="data/birth.js?v=1.65"></script>
+  <script src="data/plans.js?v=1.65"></script>
+  <script src="data/moods.js?v=1.65"></script>
+  <script src="data/childhood.js?v=1.65"></script>
+  <script src="data/life.js?v=1.65"></script>
+  <script src="data/shop.js?v=1.65"></script>
+  <script src="data/family.js?v=1.65"></script>
+  <script src="data/notices.js?v=1.65"></script>
+  <script src="data/checks.js?v=1.65"></script>
+  <script src="data/majors.js?v=1.65"></script>
+  <script src="data/career.js?v=1.65"></script>
+  <script src="data/music.js?v=1.65"></script>
+  <script src="data/public.js?v=1.65"></script>
+  <script src="data/business.js?v=1.65"></script>
+  <script src="data/donate.js?v=1.65"></script>
+  <script src="data/pro.js?v=1.65"></script>
+  <script src="data/endings.js?v=1.65"></script>
+  <script src="data/intro.js?v=1.65"></script>
+  <script src="data/titles.js?v=1.65"></script>
+  <script src="data/events_childhood.js?v=1.65"></script>
+  <script src="data/events_kids.js?v=1.65"></script>
+  <script src="data/events_study.js?v=1.65"></script>
+  <script src="data/events_survival.js?v=1.65"></script>
+  <script src="data/events_music.js?v=1.65"></script>
+  <script src="data/events_public.js?v=1.65"></script>
+  <script src="data/events_teacher.js?v=1.65"></script>
+  <script src="data/events_car.js?v=1.65"></script>
+  <script src="data/events_business.js?v=1.65"></script>
+  <script src="data/events_sports.js?v=1.65"></script>
+  <script src="data/events_art.js?v=1.65"></script>
+  <script src="data/events_esports.js?v=1.65"></script>
+  <script src="data/events_streamer.js?v=1.65"></script>
+  <script src="data/events_caster.js?v=1.65"></script>
+  <script src="data/events_actor.js?v=1.65"></script>
+  <script src="data/events_broadcaster.js?v=1.65"></script>
+  <script src="data/events_showbiz.js?v=1.65"></script>
+  <script src="data/events_composer.js?v=1.65"></script>
+  <script src="data/events_sportscast.js?v=1.65"></script>
+  <script src="data/events_gamecoach.js?v=1.65"></script>
+  <script src="data/events_illust.js?v=1.65"></script>
+  <script src="data/events_artlife.js?v=1.65"></script>
+  <script src="data/events_painter.js?v=1.65"></script>
+  <script src="data/events_progamer.js?v=1.65"></script>
+  <script src="data/events_sportslead.js?v=1.65"></script>
+  <script src="data/events_musiclife.js?v=1.65"></script>
+  <script src="data/events_idollife.js?v=1.65"></script>
+  <script src="data/events_solo.js?v=1.65"></script>
+  <script src="data/events_bizlife.js?v=1.65"></script>
+  <script src="data/events_medlife.js?v=1.65"></script>
+  <script src="data/events_publife.js?v=1.65"></script>
+  <script src="data/events_officelife.js?v=1.65"></script>
+  <script src="data/events_adult.js?v=1.65"></script>
+  <script src="data/events_family.js?v=1.65"></script>
+  <script src="data/events_care.js?v=1.65"></script>
+  <script src="data/events_midlife.js?v=1.65"></script>
+  <script src="data/events_meme.js?v=1.65"></script>
+  <script src="data/events_health.js?v=1.65"></script>
+  <script src="data/events_medical.js?v=1.65"></script>
+  <script src="data/events_clinic.js?v=1.65"></script>
+  <script src="data/events_twilight.js?v=1.65"></script>
+  <script src="data/events_elder.js?v=1.65"></script>
+  <script src="data/sound.js?v=1.65"></script>
+  <script src="data/art.js?v=1.65"></script>
+  <script src="js/core.js?v=1.65"></script>
+  <script src="js/birth.js?v=1.65"></script>
+  <script src="js/plans.js?v=1.65"></script>
+  <script src="js/checks.js?v=1.65"></script>
+  <script src="js/events.js?v=1.65"></script>
+  <script src="js/career.js?v=1.65"></script>
+  <script src="js/life.js?v=1.65"></script>
+  <script src="js/shop.js?v=1.65"></script>
+  <script src="js/notices.js?v=1.65"></script>
+  <script src="js/game.js?v=1.65"></script>
+  <script src="js/endings.js?v=1.65"></script>
+  <script src="js/save.js?v=1.65"></script>
+  <script src="js/peek.js?v=1.65"></script>
+  <script src="js/online-config.js?v=1.65"></script>
+  <script src="js/online.js?v=1.65"></script>
+  <script src="js/share.js?v=1.65"></script>
+  <script src="js/sound.js?v=1.65"></script>
+  <script src="js/ui.js?v=1.65"></script>
 </body>
 </html>
