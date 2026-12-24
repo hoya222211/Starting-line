@@ -107,13 +107,13 @@
     text: ['반응 속도 측정 수치가 처음으로 떨어졌다. 열일곱 살 신인이 내 기록을 넘었다.',
       '한 시즌을 더 버텼다. 연습이 끝나면 손목에 얼음찜질을 하는 시간이 길어졌다.'],
     choices: [
-      { label: '은퇴를 발표한다', setFlag: { proPivotNow: true }, next: 'es_pivot', effects: { mental: 2 },
+      { label: '은퇴를 발표한다', setFlag: { proPivotNow: true }, next: ['pg_last_seat', 'es_pivot'], effects: { mental: 2 },
         result: '은퇴 방송에서 팬들의 채팅이 끝없이 올라갔다.' },
       { label: '1년만 더 한다', showIf: { counters: { retireDelay: { max: 0 } } }, incFlag: { retireDelay: 1 }, setFlagAge: { retireAt: 1 },
         effects: { mental: -2 }, result: '마지막 시즌, 경기 하나하나를 녹화해 두었다.' }
     ] });
   const DONE = { proPivotNow: false };
-  E.push({ id: 'es_pivot', title: '은퇴 이후', ageMin: 18, ageMax: 45, route: ['esports'], forced: true, weight: 1, once: true,
+  E.push({ id: 'es_pivot', title: '은퇴 이후', ageMin: 18, ageMax: 45, route: ['esports'], forced: true, weight: 1, once: false,   // v1.64: 복귀했다가 다시 은퇴할 수 있다
     condition: { pro: { field: 'esports', stage: ATH }, flags: { has: ['proPivotNow'] } },
     text: '게임만 하고 살아온 시간이었다. 이제 무엇을 할까?',
     choices: [

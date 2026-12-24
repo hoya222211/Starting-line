@@ -648,6 +648,18 @@ window.GAME_DATA.mentalPenalty = {
     failText: ['결승에서 한 세트가 모자랐다.', '4강 탈락 뒤 숙소로 돌아오는 버스가 조용했다.']
   });
 
+  // v1.64: 선수의 경기 (events_progamer.js). 목표치는 게임 값
+  C.push({
+    id: 'check_pg_play', name: '경기', base: 13, stat: 'reflex', talent: 'reflex', planBonus: ['yo_scrim', 'hi_game'], planLabel: '스크림에 매진',
+    successText: ['생각보다 손이 먼저 갔다. 이번에는 손이 맞았다.', '보이지 않던 틈이 딱 한 번 열렸다.'],
+    failText: ['반 박자가 늦었다. 반 박자는 아주 길었다.', '알고 있었는데 손이 가지 않았다.']
+  });
+  C.push({
+    id: 'check_pg_asiad', name: '아시안게임 결승', base: 18, stat: 'reflex', minStat: 50, talent: 'reflex', planBonus: ['yo_scrim'], planLabel: '스크림에 매진',
+    successText: ['마지막 세트가 끝나자 태극기가 화면에 떴다.'],
+    failText: ['마지막 세트에서 한 걸음이 모자랐다.']
+  });
+
   // ── 장사·창업 (기획서 7-5, v0.9). 형편 보정은 작게(최대 +2), 목표치는 게임 값 ──
   C.push({
     id: 'check_marketing', name: '홍보', base: 12, stat: 'social', talent: 'business',

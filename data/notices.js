@@ -113,6 +113,10 @@
   // v1.50: 일러스트레이터·디자이너
   add('il_cafe', '카페에서 앞사람의 손을 그리다가 눈이 마주쳤다. 커피잔을 그리는 척했다.', { pro: { field: 'art', stage: ['illustrator'] } });
   add('ds_menu', '식당 메뉴판의 줄이 안 맞아서 밥맛이 조금 없었다.', { pro: { field: 'art', stage: ['designer'] } });
+  // v1.64: 게임 선수
+  add('pg_elevator', '엘리베이터 단추를 1초에 여덟 번 눌렀다. 엘리베이터는 그대로였다.', { pro: { field: 'esports', stage: ['semi', 'pro', 'star'] } });
+  add('pg_ramen', '컵라면 3분을 재지 않고 맞혔다. 직업병이었다.', { pro: { field: 'esports', stage: ['semi', 'pro', 'star'] } }, { mental: 1 });
+  add('pg_dream', '꿈에서도 졌다. 일어나서 리플레이를 찾았다.', { pro: { field: 'esports', stage: ['semi', 'pro', 'star'] } });
   // v1.63: 미술 작가
   add('hw_sleeve', '면접도 결혼식도 아닌데 옷장의 옷마다 물감이 조금씩 묻어 있었다.', { pro: { field: 'art', stage: ['emerging', 'artist', 'star'] } });
   add('hw_sky', '노을을 보다가 "저건 너무 과하다"고 중얼거렸다.', { pro: { field: 'art', stage: ['emerging', 'artist', 'star'] } }, { sense: 1 });

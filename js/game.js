@@ -76,9 +76,9 @@
   function eventChance(s, period, data) {
     // v0.82: 활동 중인 아이돌은 멈춤이 더 있다 (컴백·재계약 같은 반드시 오는 일이 자리를 다 써서 아이돌 생활이 안 보였다)
     const MU = data && data.music, PR = data && data.pro, j = s.job;
-    // 활동 중인 아이돌(v0.82)·연습생(v1.60)·현역 선수(v0.94)·미술 작가(v1.63)·가게와 창업(v1.62)은 한 시기 멈춤이 더 많다
+    // 활동 중인 아이돌(v0.82)·연습생(v1.60)·현역 선수(v0.94)·미술 작가(v1.63)·게임 선수(v1.64)·가게와 창업(v1.62)은 한 시기 멈춤이 더 많다
     const extra = MU && j && j.kind === 'music' && (j.stage === 'trainee' || MU.idolStages.includes(j.stage)) ? MU.extraStops
-      : PR && PR.extraStops && j && j.kind === 'pro' && j.field !== 'esports' && PR.fields[j.field].athleteStages.includes(j.stage) ? PR.extraStops
+      : PR && PR.extraStops && j && j.kind === 'pro' && PR.fields[j.field].athleteStages.includes(j.stage) ? PR.extraStops
       : data && data.business && j && j.kind === 'business' ? data.business.extraStops : 0;
     if (s.stopsThisPeriod >= (period.maxStops || MAX_STOPS) + extra) return 0;
     const want = period.targetStops + extra - s.stopsThisPeriod;
