@@ -308,6 +308,9 @@
         white_coat: job(LifeSimMed(s && (s.job && s.job.kind === 'medical' ? s.job.profession : medProf(s)))), song_goes_on: job('music_lesson'), chalk: job(s && s.flags && s.flags.publicCareer === 'teacherSec' ? 'teacher_sec' : 'teacher_elem'),
         endless_exam: per('high'), endured: job('survival'), quiet_wealth: per('twilight'), default: per('senior')
       }[id];
+      // v1.66: 가장 오래 한 일의 엔딩은 그 일터 그림으로 (배우 촬영장, 다니던 회사 …)
+      const work = { credits: 'screen', on_air: 'voice', bench: 'bench', pencil: 'draw', shutter: 'shop', name_tag: 'company', song_goes_on: 'music' }[id];
+      if (work && s && s.lifeJob && s.flags.lifeWork === work) return job(A.jobOf({ age: s.age, job: s.lifeJob, flags: { sport: s.flags.sport } }));
       if (pick) return pick.stages ? pick.stages[pick.stages.length - 1] : pick;
       if (id === 'exec_room') return { svg: A.office('company', T.plateCompany), alt: A.text.officeAlt.company.replace('{plate}', T.plateCompany) };
       // 성공했지만 혼자: 같은 임원실, 불 꺼진 밤

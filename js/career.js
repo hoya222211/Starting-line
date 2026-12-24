@@ -505,6 +505,17 @@
     return next ? next.id : null;
   };
 
+  // 가장 오래 한 일 (v1.66, data/endings.js lifeWork): 분야별 햇수를 세고, 제일 긴 분야와 그때의 일을 엔딩용으로 적는다
+  LifeSim.countLifeWork = function (s, data) {
+    const j = s.job;
+    const name = j.kind === 'pro' ? `${j.field}.${j.stage}` : j.kind === 'music' || j.kind === 'business' ? `${j.kind}.${j.stage}` : j.kind;
+    const id = Object.keys(data.lifeWork).find(k => data.lifeWork[k].includes(name));
+    if (!id) return;
+    const f = s.flags, before = j.kind === 'company' || j.kind === 'business' ? j.years : j.stageYears;
+    f['w_' + id] = Math.max(Number(f['w_' + id] || 0) + 1, before || 0);   // 예전 저장본은 지금 자리의 햇수부터
+    if (!f.lifeWork || f['w_' + id] >= f['w_' + f.lifeWork]) { f.lifeWork = id; s.lifeJob = Object.assign({}, j); }
+  };
+
   // 한 해 일하기: 연차가 쌓이고, 수련이 끝나고, 생계 일은 나이가 차면 끝난다.
   // 돌려주는 값: { gross, net, lines }. 돈은 game.js 에서 더한다.
   LifeSim.careerYear = function (s, data) {
@@ -542,6 +553,7 @@
       const B = data.business;
       j.years = (j.years || 0) + 1;
       s.flags.workYears = Number(s.flags.workYears || 0) + 1;
+      LifeSim.countLifeWork(s, data);
       if (sal.luck >= 1.25) lines.push(B.text.goodYear);
       else if (sal.luck <= 0.75) lines.push(B.text.badYear);
       return { gross: sal.gross, net: sal.gross > 0 ? Math.round(sal.gross * C.takeHome) : sal.gross, lines };
@@ -568,6 +580,7 @@
     s.flags.workYears = Number(s.flags.workYears || 0) + 1;   // 국민연금 가입 햇수로 쓴다
     if (j.kind === 'company' || j.kind === 'public') j.yearsInRank = (j.yearsInRank || 0) + 1;
     if (j.kind === 'pro' || j.kind === 'music') j.stageYears = (j.stageYears || 0) + 1;   // 지금 자리에서 일한 햇수
+    LifeSim.countLifeWork(s, data);
     // v0.97: 아이돌로 활동한 햇수 → 장수 그룹, 톱스타였다면 국민 그룹
     if (j.kind === 'music' && data.music.idolStages.includes(j.stage)) {
       s.flags.idolYears = Number(s.flags.idolYears || 0) + 1;
