@@ -83,10 +83,16 @@
   add('sv_shift', '새벽 근무가 끝나고 첫차를 탔다.', { route: ['survival'] }, { health: -1 });
   add('sv_rain_delivery', '비 오는 날 배달 콜이 몰렸다.', { route: ['survival'], months: [6, 7, 8] }, { money: 30, health: -1 });
   add('sv_minimum_wage', '최저임금이 올랐다는 뉴스를 봤다.', { route: ['survival'], months: [1] });
-  add('sv_regular', '단골손님이 "오늘도 수고해요"라고 했다.', { route: ['survival', 'business'] }, { mental: 1 });
+  add('sv_regular', '단골손님이 "오늘도 수고해요"라고 했다.', { anyOf: [{ route: ['survival'] }, { bizStage: ['stall', 'shop', 'shop2'] }] }, { mental: 1 });
   add('sv_contract', '계약서의 "계약 기간" 칸을 오래 들여다봤다.', { route: ['survival'] });
-  add('bz_rent', '가게 월세 날이 돌아왔다.', { route: ['business'] }, { money: -50 });
-  add('bz_review', '가게에 좋은 리뷰가 달렸다.', { route: ['business'] }, { mental: 1, fame: 1 });
+  add('bz_rent', '가게 월세 날이 돌아왔다.', { bizStage: ['shop', 'shop2'] }, { money: -50 });
+  add('bz_review', '가게에 좋은 리뷰가 달렸다.', { bizStage: ['stall', 'shop', 'shop2', 'franchise'] }, { mental: 1, fame: 1 });
+  add('bz_wet', '비 예보를 보고 재료를 반만 준비했다. 해가 떴다.', { bizStage: ['stall'] }, { money: -10 });
+  add('bz_same_time', '손님 셋이 동시에 들어와 동시에 "여기요"라고 했다.', { bizStage: ['shop', 'shop2'] });
+  add('bz_franchise_song', '가맹점마다 나오는 우리 노래를 꿈에서도 들었다.', { bizStage: ['franchise'] });
+  add('su_coffee', '회의에서 "일단 해 보죠"가 열한 번 나왔다.', { bizStage: ['startup', 'growth'] });
+  add('su_night_mail', '밤 열한 시에 이용자가 고맙다는 메일을 보냈다.', { bizStage: ['startup', 'growth', 'listed'] }, { mental: 1 });
+  add('su_stock', '회사의 주가를 엘리베이터 화면에서 보았다. 못 본 척했다.', { bizStage: ['listed'] });
   add('mu_practice', '연습실 불을 마지막으로 껐다.', { musicStage: ['trainee', 'debut', 'mid', 'hot', 'star', 'solo', 'trainer', 'teacher', 'academy'] }, { sense: 1 });
   add('mu_busking', '거리에서 노래를 불렀다. 세 명이 멈춰 섰다.', { musicStage: ['creator'] }, { fame: 1 });
 

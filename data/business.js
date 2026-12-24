@@ -4,6 +4,7 @@
 // 이익·배율·운의 폭은 모두 게임 값이다 (실제 자영업 통계가 아니다).
 window.GAME_DATA.business = {
   stages: {
+    stall:     { name: '노점', icon: '🍢', profit: 1800 },   // v1.62: 푸드트럭·장터 자리. 2년 뒤부터 가게를 얻을 수 있다
     shop:      { name: '작은 가게', icon: '🏪', profit: 3000 },
     shop2:     { name: '가게 2호점', icon: '🏬', profit: 5100 },
     franchise: { name: '프랜차이즈 본사', icon: '🏢', profit: 9000 },
@@ -11,7 +12,7 @@ window.GAME_DATA.business = {
     growth:    { name: '스타트업 (성장)', icon: '📈', profit: 4000 },
     listed:    { name: '상장사 대표', icon: '🔔', profit: 15000 }
   },
-  shopStages: ['shop', 'shop2', 'franchise'],
+  extraStops: 3,         // 한 시기 멈춤을 더한다 (확장·투자·상장이 자리를 다 써서 가게 생활이 안 보였다, v1.62)
   luckMin: 0.6, luckMax: 1.4,
   multMin: 0.2, multMax: 2.5,
   crisisMult: 0.5,       // 배율이 이 아래로 떨어지면 폐업 위기

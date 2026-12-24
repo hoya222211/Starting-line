@@ -392,7 +392,7 @@
       if (j.kind === 'music') return { trainee: 'music_trainee', trainer: 'music_lesson', teacher: 'music_lesson', academy: 'music_lesson', composer: 'music_composer', creator: 'music_creator', actor: 'music_set', broadcaster: 'music_onair' }[j.stage] || 'music';   // v0.80·v0.83 (솔로는 무대)
       if (j.kind === 'company') return companyScene(j);   // v1.30: 규모·직무·업종마다
       if (j.kind === 'medical') return LifeSimMed(j.profession);   // v1.28: 치과·한의원·약국·동물병원 (의사는 병실)
-      if (j.kind === 'business') return { shop: 'biz_shop', shop2: 'biz_shop2', franchise: 'biz_franchise', startup: 'biz_startup', growth: 'biz_growth', listed: 'biz_listed' }[j.stage] || 'biz_shop';   // v1.31: 단계마다
+      if (j.kind === 'business') return { stall: 'biz_stall', shop: 'biz_shop', shop2: 'biz_shop2', franchise: 'biz_franchise', startup: 'biz_startup', growth: 'biz_growth', listed: 'biz_listed' }[j.stage] || 'biz_shop';   // v1.31: 단계마다
       if (j.kind === 'survival') return survivalScene(s);   // v1.33
       return null;
     },
@@ -1592,6 +1592,27 @@
   const sticky = (x, y, c, r) => '<rect x="' + x + '" y="' + y + '" width="9" height="9" fill="' + c + '" transform="rotate(' + (r || 0) + ' ' + (x + 4) + ' ' + (y + 4) + ')"/>';
 
   const back = '<rect x="0" y="16" width="360" height="84" fill="#d9cdb8"/>' + windows(296, 24, 3, 3, 14, 10, 7, '#9aa9b0') + windows(6, 24, 1, 3, 14, 10, 7, '#9aa9b0');
+  // v1.62 노점: 전구를 단 야시장의 푸드트럭. 옆 자리에는 어묵 노점
+  const bulbs = '<path d="M20 34 Q100 52 180 34 T340 34" fill="none" stroke="#5a4a3e" stroke-width="1"/>' + [[44, 38.6], [76, 42], [108, 42.6], [142, 39.6], [200, 30], [232, 26.4], [264, 25.6], [298, 27.6], [324, 31.4]].map(([x, y]) => '<circle cx="' + x + '" cy="' + (y + 2.5) + '" r="2.4" fill="#f3d98a"/>').join('');
+  A.jobScenes.biz_stall = {
+    alt: '전구를 줄줄이 단 야시장. 옆면을 연 푸드트럭에서 앞치마를 두른 주인이 꼬치를 굽고, 손님 셋이 줄을 서 있다. 옆에는 김이 나는 어묵 노점.',
+    svg: outdoor({
+      back,
+      body: '<rect x="18" y="32" width="3" height="66" fill="#6f5a46"/><rect x="339" y="32" width="3" height="66" fill="#6f5a46"/>' +
+        // 트럭: 짐칸(열린 옆면)·운전석·바퀴
+        '<rect x="66" y="46" width="112" height="50" rx="3" fill="#c2492f"/><path d="M178 60 h20 q6 0 9 7 l6 14 v15 h-35 z" fill="#c2492f"/><path d="M184 65 h13 q3 0 5 5 l4 10 h-22 z" fill="#cfe0e3"/><rect x="208" y="84" width="6" height="5" rx="1" fill="#f3d98a"/>' +
+        '<rect x="78" y="58" width="82" height="22" fill="#5a4032"/>' + apron(100, 96, 0.8, '#3f7a5a') + '<rect x="78" y="80" width="82" height="16" fill="#c2492f"/><rect x="74" y="79" width="90" height="4" rx="1" fill="#fffdf8"/>' +
+        '<rect x="118" y="73" width="34" height="6" fill="#2b2622"/>' + [122, 130, 138, 146].map(x => '<rect x="' + x + '" y="70" width="4" height="4" rx="1" fill="#d9a05a"/><path d="M' + (x + 2) + ' 74 v4" stroke="#e3d6c0" stroke-width="1"/>').join('') +
+        '<path d="M72 58 L166 58 L172 46 L66 46 Z" fill="#fffdf8"/>' + [72, 96, 120, 144].map(x => '<path d="M' + x + ' 46 h12 l-1 12 h-11 z" fill="#e8b04a"/>').join('') + T(119, 92, 7.5, '꼬치 하나 이천원', '#fffdf8') +
+        '<g class="sc-steam"><path d="M128 66 q-3 -5 0 -9 M140 66 q3 -5 0 -9" stroke="#fffdf8" stroke-width="1.6" fill="none" opacity=".8"/></g>' +
+        [[90, 98], [192, 98]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="8" fill="#2b2622"/><circle cx="' + x + '" cy="' + y + '" r="3.4" fill="#c9ced4"/>').join('') +
+        // 어묵 노점
+        '<path d="M244 58 h76 l-8 -14 h-60 z" fill="#3f6f8f"/><rect x="250" y="58" width="3" height="38" fill="#6f5a46"/><rect x="311" y="58" width="3" height="38" fill="#6f5a46"/>' + T(282, 54, 7, '어묵', '#fffdf8') + fig(272, 96, 0.76, '#7a5a8a') + '<rect x="246" y="80" width="72" height="16" fill="#8a6a4f"/><rect x="286" y="73" width="22" height="7" rx="1" fill="#c9ced4"/><path d="M291 74 v-6 M297 74 v-6 M303 74 v-6" stroke="#e3d6c0" stroke-width="1.4"/>' +
+        bulbs + street + fig(58, 106, 0.76, '#2f5aa0') + fig(42, 107, 0.7, '#e8b04a') + fig(26, 108, 0.78, '#6a8a5a') +
+        '<g class="sc-pass"><g transform="translate(0 116)">' + walker('#a0574a', 0.85) + '</g></g>',
+      lit: '<rect x="78" y="58" width="82" height="22" fill="#f3d98a" opacity=".55"/><rect x="252" y="58" width="60" height="22" fill="#f3d98a" opacity=".45"/>' + bulbs + windows(296, 24, 3, 3, 14, 10, 7, ['#f3d98a', 'none', 'none'])
+    })
+  };
   A.jobScenes.biz_shop = {
     alt: '동네의 작은 가게. 줄무늬 차양 아래 통유리 너머로 손님 두엇이 앉아 있고, 주인이 앞치마를 두르고 쟁반을 나른다. 문 앞엔 오늘의 메뉴 입간판, 밤에는 간판에 불이 켜진다.',
     svg: outdoor({

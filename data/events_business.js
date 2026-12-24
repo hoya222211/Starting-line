@@ -132,6 +132,7 @@
       { label: '메모장을 닫는다', effects: { mental: -1 }, result: '그 아이디어는 2년 뒤 다른 회사의 광고에서 봤다.' }
     ] });
   E.push({ id: 'bz_pitch', title: '투자 설명회', ageMin: 25, ageMax: 60, route: ['business'], forced: true, weight: 1, once: false,
+    then: ['su_ramen', 'su_garage', 'su_pivot', 'su_investor_dog', 'su_promise', 'su_first_user', 'su_bug', 'su_gr_name', 'su_gr_early'],   // v1.62: 설명회 뒤에는 회사의 한 장면이 이어진다
     condition: { bizStage: ['startup'], ageReached: 'pitchAt' },
     text: ['발표 순서는 열두 팀 중 열한 번째였다. 심사역들의 표정이 지쳐 보였다.',
       '다시 투자 설명회. 지난번 받은 질문들에 대한 답을 자료 맨 뒤에 붙여 두었다.',
@@ -142,9 +143,10 @@
           onFail: { effects: { mental: -4 } } } },
       { label: '접고 회사로 돌아간다', showIf: { counters: { pitchTries: { min: 1 } } }, bizClose: true, check: { id: 'check_job_move',
           onSuccess: { getJob: { kind: 'company', size: 'small', role: 'planning' }, result: '창업 경험을 반겨 주는 회사가 있었다.' },
-          onFail: { changeRoute: 'survival', effects: { mental: -3 }, result: '이력서의 2년 공백을 설명하기 어려웠다.' } } }
+          onFail: { changeRoute: 'survival', effects: { mental: -3 }, result: '창업하며 보낸 시간을 이력서 한 줄로 설명하기 어려웠다.' } } }
     ] });
   E.push({ id: 'bz_ipo', title: '상장 심사', ageMin: 28, ageMax: 65, route: ['business'], forced: true, weight: 1, once: false,
+    then: ['su_gr_early', 'su_gr_offer', 'su_gr_layoff', 'su_li_price', 'su_li_meeting', 'su_li_empty', 'su_li_kids'],
     condition: { bizStage: ['growth'], ageReached: 'ipoAt', counters: { ipoTries: { max: 1 } } },
     text: '증권사 사람들이 사무실에 상주하기 시작했다. 서류 더미가 천장까지 닿을 것 같았다.',
     choices: [
