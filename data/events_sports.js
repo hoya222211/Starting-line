@@ -130,7 +130,7 @@
     choices: [
       { label: '상무에 지원한다', showIf: { pro: { field: 'sports', stage: ATH } }, check: { id: 'check_sangmu',
           onSuccess: { enlist: true, setFlag: { sangmu: true }, effects: { health: 3, fame: 2 },
-            milestone: { icon: '🪖', text: '국군체육부대(상무) 입대' }, result: '군복을 입고도 매일 공을 만졌다. 경기 감각은 끊기지 않았다.' },
+            milestone: { icon: '🏋️', text: '국군체육부대(상무) 입대' }, result: '군복을 입고도 매일 공을 만졌다. 경기 감각은 끊기지 않았다.' },
           onFail: Object.assign({ result: '상무 명단에 이름이 없었다. 일반 부대로 입대했다. 2년 동안 공 대신 총을 잡았다.' }, NORMAL) } },
       Object.assign({ label: '일반 부대로 입대한다', result: '훈련소 앞에서 머리를 짧게 자르며, 2년 뒤의 몸을 걱정했다.' }, NORMAL)
     ] });

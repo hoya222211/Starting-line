@@ -71,7 +71,7 @@ window.GAME_DATA.career = {
   specialties: [
     { id: 'er',    name: '응급의학과',     icon: '🚑', acute: true },
     { id: 'obgy',  name: '산부인과',       icon: '🤰', acute: true },
-    { id: 'cs',    name: '흉부외과',       icon: '🫀', acute: true },
+    { id: 'cs',    name: '흉부외과',       icon: '💓', acute: true },
     { id: 'peds',  name: '소아청소년과',   icon: '🧸', acute: true },
     { id: 'gs',    name: '외과',           icon: '🔪', acute: true },
     { id: 'ns',    name: '신경외과',       icon: '🧠', acute: true },

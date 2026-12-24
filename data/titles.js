@@ -41,7 +41,7 @@ window.GAME_DATA.titles = [
   // v0.97 아이돌: 오래 함께한 그룹
   { id: 'idol_national', name: '👑 국민 그룹', desc: '톱스타 그룹으로 10년 넘게 무대를 지켰다', rank: 5, condition: { flags: { has: ['nationalGroup'] } } },
   { id: 'idol_long', name: '💿 장수 그룹', desc: '한 그룹으로 10년 넘게 활동했다', rank: 3, condition: { flags: { has: ['longIdol'] } } },
-  { id: 'idol_whole', name: '🫶 완전체', desc: '한 명도 떠나지 않고 7년 재계약을 함께했다', rank: 3, condition: { flags: { has: ['stayTogether'], not: ['memberLeft'] } } },
+  { id: 'idol_whole', name: '🤝 완전체', desc: '한 명도 떠나지 않고 7년 재계약을 함께했다', rank: 3, condition: { flags: { has: ['stayTogether'], not: ['memberLeft'] } } },
   // v0.83 아이돌
   { id: 'idol_viral', name: '📈 역주행의 주인공', desc: '잊힌 노래가 다시 불려 대세 아이돌이 되었다', rank: 4, condition: { flags: { has: ['viralHit'] } } },
   { id: 'idol_second', name: '🎬 두 번째 막', desc: '아이돌 다음에 솔로·배우·방송인으로 다시 섰다', rank: 3, condition: { flags: { has: ['secondAct'] } } },
@@ -76,7 +76,7 @@ window.GAME_DATA.titles = [
   // ── 흔함 (누구나 하나는 받도록) ──
   { id: 'parent', name: '👶 누군가의 부모', desc: '아이가 있었다', rank: 1, condition: { counters: { childCount: { min: 1 } } } },
   { id: 'married', name: '💍 함께 걸은 사람', desc: '결혼했다', rank: 1, condition: { flags: { has: ['married'] } } },
-  { id: 'served', name: '🪖 군필', desc: '병역을 마쳤다', rank: 1, condition: { flags: { has: ['served'] } } },
+  { id: 'served', name: '🥾 군필', desc: '병역을 마쳤다', rank: 1, condition: { flags: { has: ['served'] } } },
   { id: 'survivor', name: '🕯️ 끝까지 살아낸 사람', desc: '한 생을 끝까지 살았다', rank: 1, condition: {} }
 ];
 

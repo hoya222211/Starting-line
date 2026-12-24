@@ -199,7 +199,7 @@ window.GAME_DATA.planChange = {
     yearText: ['창밖 계절이 바뀌는 걸 지켜보았다.'] });
 
   // ── 황혼 (80~, v0.11) ──
-  add({ id: 'tw_family', periods: ['twilight'], label: '가족·이웃과 시간 보내기', emoji: '🫖',
+  add({ id: 'tw_family', periods: ['twilight'], label: '가족·이웃과 시간 보내기', emoji: '🍵',
     growth: { bond: 3, mental: 1 }, cost: 0, bondFadeMul: 0, perks: '관계가 멀어지지 않음',
     yearText: ['주말마다 누군가 반찬통을 들고 찾아왔다.', '경로당 문을 열면 "왔어?" 소리가 먼저 들렸다.'] });
   add({ id: 'tw_body', periods: ['twilight'], label: '몸 돌보기', emoji: '🧘',

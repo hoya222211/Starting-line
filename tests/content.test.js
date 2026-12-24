@@ -100,3 +100,15 @@ test('늦게 핀 꽃(lateSuccess) 플래그는 50세 이후에만 얻는다', ()
     if (sets(c) || (c.check && (sets(c.check.onSuccess) || sets(c.check.onFail)))) assert.ok(e.ageMin >= 50, e.id);
   }
 });
+
+// v1.67: 2020년 이후 이모지(13~)는 윈도우 10 글꼴에 없어 네모로 깨진다
+test('윈도우 10에서 깨지는 새 이모지를 쓰지 않는다', () => {
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+  const okay = new Set([...'🩰🩱🩲🩳🩸🩹🩺🪀🪁🪂🪐🪑🪒🪓🪔🪕']);   // 이 구간에서 12 이하인 것
+  const late = new Set([...'🛖🛗🛜🛝🛞🛟🛻🛼🟰🤌🥲🥷🥸🥹🦣🦤🦫🦬🦭🧋🧌']);
+  const bad = [];
+  for (const dir of ['data', 'js', '.']) for (const f of fs.readdirSync(path.join(root, dir)).filter(x => /\.(js|html)$/.test(x))) {
+    for (const c of fs.readFileSync(path.join(root, dir, f), 'utf8')) if (late.has(c) || (/[\u{1FA70}-\u{1FAFF}]/u.test(c) && !okay.has(c))) bad.push(`${dir}/${f} ${c}`);
+  }
+  assert.strictEqual(bad.join(), '');
+});

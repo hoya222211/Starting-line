@@ -16,7 +16,7 @@ window.GAME_DATA.public = {
       { id: 'col', name: '대령', post: '연대장', office: true, plate: '연대장 대령', badge: { kind: 'flower', n: 3 }, pay: '대령', years: 6, promoBase: 23, maxTries: 2, forcedOut: true },
       { id: 'gen', name: '장군', post: '여단장', office: true, plate: '여단장 준장', badge: { kind: 'star', n: 1 }, pay: '준장' }
     ] },
-    nco: { name: '육군 부사관', icon: '🪖', payTable: 'militaryPay', promoWord: '진급 심사', ranks: [
+    nco: { name: '육군 부사관', icon: '🥾', payTable: 'militaryPay', promoWord: '진급 심사', ranks: [
       { id: 'ssg', name: '하사', post: '분대장', pay: '하사', years: 3, promoBase: 7 },
       { id: 'sfc', name: '중사', post: '부소대장', pay: '중사', years: 6, promoBase: 11 },
       { id: 'msg', name: '상사', post: '행정보급관', pay: '상사', years: 8, promoBase: 15, maxTries: 2, forcedOut: true },

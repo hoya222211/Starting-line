@@ -59,7 +59,7 @@
     text: '주민센터 게시판에 고령 운전자 운전면허 자진 반납 안내문이 붙어 있었다. 반납하면 지자체에서 교통비를 지원해 준다고 했다.',
     choices: [
       { label: '면허를 반납하고 차를 판다', car: { lose: 1 }, setFlag: { licenseReturned: true }, effects: { mental: -2, social: 1 },
-        milestone: { icon: '🪪', text: '운전면허 반납' }, result: '마지막으로 세차를 하고 차 열쇠를 넘겼다. 버스 노선도를 냉장고에 붙였다.' },
+        milestone: { icon: '🚗', text: '운전면허 반납' }, result: '마지막으로 세차를 하고 차 열쇠를 넘겼다. 버스 노선도를 냉장고에 붙였다.' },
       { label: '아직은 운전하겠다', effects: { mental: 1 }, result: '대신 밤 운전과 고속도로는 하지 않기로 스스로 정했다.' }
     ] });
 })(window.GAME_DATA.events);
